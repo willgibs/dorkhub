@@ -648,3 +648,23 @@ One line each, newest last. Why, not just what.
     the Müller-Lyer corners the wrong way round (arrowheads read as a near, outside corner, fins as a room's far, inside one),
     and its way on to Penrose stairs names Escher's Waterfall, which is built on the Penrose triangle (his print of the stairs
     is Ascending and Descending). Settle both before it ships.
+- 2026-12-16 · **The writer's notes to itself come off the pages written ahead, and can't get back on.** Sonnet 5.5 writes
+  a page in one pass, and on 18 November it sometimes thought aloud in it: Northern lights opened with two abandoned
+  attempts ("I must restart cleanly, as the above contains errors. Here is the page."), Venus flytraps with "Correction of
+  format follows in the page proper.", Octopuses answered its brief ("The front-page claim holds up: …"), and Ice ages
+  showed a margin note's "^" mid-paragraph. All four were on dorkhub.com until now: every check counted what a page has,
+  none looked for what it shouldn't.
+  - **Cut by hand, nothing written:** taking a note off isn't rewriting a page (what a page says wrong is still the
+    prompt's to fix). Northern lights is its writer's third, whole attempt, so its deck and key facts are that attempt's;
+    one line of its link plan is turned round as its first attempt had it, or "magnetic field" would lose its link to
+    Magnets. Venus flytraps also loses the asterisks around a linked name.
+  - **The check:** `leftovers` (`scripts/seeds/batch.js`) reads what a reader would see for a second title line, the
+    format's marks and the phrases writers have used. `batch take` refuses such a page and says which words; the seeds
+    test asks it of every page on disk. They all pass now, and were also read whole.
+  - **On live pages**, by the same check over the answers kept from 18 November: none of the 132 whole pages the split writer
+    wrote in its trials has a note, since its head, plan and ways on are rebuilt line by line; its body is passed through
+    as written, so one could still slip by. One-pass pages, which readers on their own keys get, had notes or marks on 5
+    of 102 of Sonnet's and 31 of 161 of Haiku's (four ways of asking). `usablePage` passes 28 of those 36, so such a page
+    would be kept and served to other readers on that model. Not changed here.
+  - **Found on the way:** italics or bold around a link show as asterisks (`inline` styles the words between links apart),
+    on 5 of those 132 pages.
