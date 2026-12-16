@@ -641,7 +641,7 @@ One line each, newest last. Why, not just what.
   "the purpose of Dorkhub isn't to actually use demos like this. The goal of these visuals is to capture attention and get
   people into reading articles, not playing with demos. However, I think some light interaction, such as the Origami 3D, is
   neat, but trying to get too complex with each card kind of reduces the visual presentation of the page overall while
-  acting as a distraction." On `feat/cards-in-depth`, waiting for his look.
+  acting as a distraction." Shipped the same day: "Once ready, yes, Enigma can go live."
   - **The Enigma is a picture now:** the machine in the dark, R held down and T lit, rendered by the portfolio session, so
     it needs no credit. Its one light touch is the lamp, which comes on over .7 s on the card's turn and stays. The plate on
     its page, reduced motion and the share picture show it lit. On a phone it takes the other big cards' shape. The pair is
@@ -649,7 +649,8 @@ One line each, newest last. Why, not just what.
   - **Gone from the page:** the machine you typed into (rotors, wiring, tape, tally, keys), first built 2026-10-16 and given
     standing keys and lamplight on this branch earlier the same day; that version is commit 1dfe271. Its cipher,
     `src/shared/enigma.js`, is no part of the page any more: only the test that holds the cover to the machine reads it.
-  - **The flytrap is the one card left that you tap to work;** Origami's sheet follows the pointer, a thumb or the keyboard. Covers for other cards are not decided: Will has not been asked.
+  - **The flytrap is the one card left that you tap to work;** Origami's sheet follows the pointer, a thumb or the keyboard.
+    Every card gets a new cover in the Enigma's style next (Will, the same day), all going up together once he has seen them.
   - **Origami's sheet is lit across each face, not toned flat.** Each kind of face had one tone, from its angle; now the
     light over it is worked out for the fold as it stands: one window's light by the face's own angle, with the soft shadow
     each fold throws on the next; the light paper throws on paper (three bounces), which is why a face turned from the
