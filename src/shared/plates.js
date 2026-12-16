@@ -31,56 +31,88 @@ export function camera({ at, az, el, dist, k, ox, oy }) {
   };
 }
 
-/** How dark a face of the paper is under a light from L (a unit vector, z up): 0 turned full to it, 1 turned well away.
-    The light wraps a little, as it does round paper, so faces turned away still differ. @param {number[][]} f the
-    face's corners @param {number[]} L */
-function tone(f, L) {
-  const [a, b, c] = f, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-  let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-  const len = Math.hypot(n[0], n[1], n[2]) || 1; n = n.map(q => q / len); if (n[2] < 0) n = n.map(q => -q);
-  return Math.min(1, Math.max(0, (.95 - (n[0] * L[0] + n[1] * L[1] + n[2] * L[2])) / .9));
-}
-
 /** The Origami card's sheet: its size (a phone's has fewer columns, so its faces stay as big), the angles it rests at,
-    arrives from and opens to, its light, and a camera for a wide card and for a phone's, each set so the open sheet
-    fills its card below the title. */
-export const FOLD = { m: 18, n: 6, gam: 66 * Math.PI / 180, rest: 44 * Math.PI / 180, shut: 87 * Math.PI / 180, open: 10 * Math.PI / 180, light: [-.3, -.55, .78], cams: { w: { W: 745, H: 350, m: 18, az: -.24, el: .86, dist: 40, k: 30.8, ox: 187.8, oy: 152 }, n: { W: 360, H: 344, m: 8, az: -.34, el: .95, dist: 34, k: 35.1, ox: 65.9, oy: 162.3 } } };
+    arrives from and opens to, its one light (the way to it, and how wide it is: a window, not a point), and a camera
+    for a wide card and for a phone's, each set so the open sheet fills its card below the title. */
+export const FOLD = { m: 18, n: 6, gam: 66 * Math.PI / 180, rest: 44 * Math.PI / 180, shut: 85 * Math.PI / 180, open: 10 * Math.PI / 180, light: [-.76, .14, .63], wide: .1, cams: { w: { W: 745, H: 350, m: 18, az: -.24, el: .86, dist: 40, k: 30.8, ox: 187.8, oy: 152 }, n: { W: 360, H: 344, m: 8, az: -.34, el: .95, dist: 34, k: 35.1, ox: 65.9, oy: 162.3 } } };
 /** The sheet folded to th, held by the middle of its left edge so that it opens to the right, as one of FOLD's cameras
-    sees it: where a corner (i, j) of it is, and where it lands in the picture. @param {number} th @param {'w' | 'n'} v */
+    sees it: where a corner (i, j) of it is, and where a point lands in the picture. @param {number} th @param {'w' | 'n'} v */
 function foldAt(th, v) {
   const F = FOLD, C = F.cams[v], p = miura(C.m, F.n, th, 1, 1, F.gam), mid = (p[0][1] + p[F.n][1]) / 2;
   const cam = camera({ at: [0, 0, 0], az: C.az, el: C.el, dist: C.dist, k: C.k, ox: C.ox, oy: C.oy });
   const at = (/** @type {number} */ i, /** @type {number} */ j) => { const q = p[i * (F.n + 1) + j]; return [q[0], q[1] - mid, q[2]]; };
-  return { m: C.m, n: F.n, at, cam, to: (/** @type {number[]} */ q) => cam.to(q).map(c => Math.round(c * 10) / 10) };
+  return { m: C.m, n: F.n, at, cam };
 }
 /** Where the sheet's free corner is, the near one at its right: the corner a reader pulls. @param {number} th
     @param {'w' | 'n'} v */
-export const foldHand = (th, v) => { const s = foldAt(th, v); return s.to(s.at(s.m, 0)); };
-/** The sheet folded to th: its faces from back to front (a path, and which of the four ways it faces, 0 to 3); for each
-    of those four ways, how dark it is and the line its shading runs along, from the fold in its valley up to its ridge
-    (in the face's own box, 0 to 1); its ridges, its outline, the shadow it casts, and its free corner.
+export const foldHand = (th, v) => { const s = foldAt(th, v); return s.cam.to(s.at(s.m, 0)); };
+/** The outline of the sheet folded to th. @param {number} th @param {'w' | 'n'} v */
+export function foldRim(th, v) {
+  const { m, n, at, cam } = foldAt(th, v), run = (/** @type {number} */ c, /** @type {(k: number) => number[]} */ q) => Array.from({ length: c + 1 }, (_, k) => cam.to(q(k)));
+  return [...run(m, i => at(i, 0)), ...run(n, j => at(m, j)), ...run(m, i => at(m - i, n)), ...run(n, j => at(0, n - j))];
+}
+/** The sheet folded to th, to draw: its faces from back to front (their corners in the picture, round from (i, j), and
+    which of the four ways each lies, 0 to 3), and for each the shadow it drops on the table, straight down the light.
     @param {number} th @param {'w' | 'n'} v */
 export function foldView(th, v) {
-  const { m, n, at, cam, to } = foldAt(th, v), len = Math.hypot(...FOLD.light), light = FOLD.light.map(q => q / len);
-  /** @type {{ d: string, o: number, z: number }[]} */ const faces = []; /** @type {number[]} */ const tones = []; /** @type {number[][]} */ const runs = [];
+  const { m, n, at, cam } = foldAt(th, v), L = FOLD.light, faces = [];
+  const drop = (/** @type {number[]} */ c) => cam.to([c[0] - L[0] / L[2] * c[2], c[1] - L[1] / L[2] * c[2], 0]);
   for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) {
-    const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], s = q.map(to), o = (i % 2) * 2 + (j % 2);
-    faces.push({ d: `M${s.map(c => c.join(' ')).join('L')}Z`, o, z: q.reduce((t, c) => t + cam.depth(c), 0) });
-    /* one face near the middle stands for all that lie its way: they are the same face, moved */
-    if (i >> 1 !== m >> 2 || j >> 1 !== n >> 2) continue;
-    tones[o] = tone(q, light);
-    const xs = s.map(c => c[0]), ys = s.map(c => c[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 || 1, h = Math.max(...ys) - y0 || 1;
-    const box = (/** @type {number[]} */ c) => [(c[0] - x0) / w, (c[1] - y0) / h], low = box(s[j % 2 ? 3 : 0]), high = box(s[j % 2 ? 0 : 3]), e = box(s[1]).map((c, k) => c - box(s[0])[k]);
-    /* square to the fold's own line, as that line lies in the face's box */
-    const nx = -e[1], ny = e[0], nn = Math.hypot(nx, ny) || 1, far = ((high[0] - low[0]) * nx + (high[1] - low[1]) * ny) / nn;
-    runs[o] = [low[0], low[1], low[0] + nx / nn * far, low[1] + ny / nn * far].map(c => Math.round(c * 1000) / 1000);
+    const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+    faces.push({ i, j, o: (i % 2) * 2 + (j % 2), q: q.map(cam.to), shade: q.map(drop), z: q.reduce((t, c) => t + cam.depth(c), 0) });
   }
-  faces.sort((x, y) => x.z - y.z);
-  const rim = [...Array.from({ length: m + 1 }, (_, i) => at(i, 0)), ...Array.from({ length: n + 1 }, (_, j) => at(m, j)), ...Array.from({ length: m + 1 }, (_, i) => at(m - i, n)), ...Array.from({ length: n + 1 }, (_, j) => at(0, n - j))];
-  /* the shadow: the sheet's outline cast down and away from the light onto the table under it */
-  const drop = (/** @type {number[]} */ c) => to([c[0] - light[0] / light[2] * (c[2] + .1), c[1] - light[1] / light[2] * (c[2] + .1), -.1]).join(' ');
-  let ridge = ''; for (let j = 1; j < n; j += 2) ridge += `M${Array.from({ length: m + 1 }, (_, i) => to(at(i, j)).join(' ')).join('L')}`;
-  return { faces, tones, runs, ridge, rim: `M${rim.map(c => to(c).join(' ')).join('L')}Z`, shadow: `M${rim.map(drop).join('L')}Z`, hand: to(at(m, 0)) };
+  return faces.sort((x, y) => x.z - y.z);
+}
+/** The light on the folded paper, worked out rather than drawn. The sheet repeats, so its four ways of lying, each a face
+    beside its neighbours, stand for all of it. On every face a grid of N by N points (u along the fold, v from one fold
+    to the next) takes three kinds of light, returned point by point, each 0 to 1:
+    - the window's, by the face's own angle to it, and by how much of the window it sees past the folds between;
+    - the paper's across the valley, as bright as that paper is itself (three bounces): why a face turned from the
+      window still glows toward its valley;
+    - the room's, where the paper leaves the face open to it. @param {number} th @param {number} N */
+export function foldLight(th, N) {
+  const c = Math.cos(th), s = Math.sin(th), t = Math.tan(FOLD.gam), k = Math.hypot(1, c * t), H = s * Math.sin(FOLD.gam), S = c * t / k, L = Math.sqrt(1 - H * H), V = 1 / k;
+  const [dx, dy, dz] = FOLD.light, W = FOLD.wide;
+  /* the whole sheet as one height over the table: a zigzag across, along a zigzag (row: which fold a point is over) */
+  const zig = (/** @type {number} */ q) => { const r = q - 2 * Math.floor(q / 2); return r > 1 ? 2 - r : r; }, row = (/** @type {number} */ x, /** @type {number} */ y) => (y - V * zig(x / S)) / L, high = (/** @type {number} */ x, /** @type {number} */ y) => H * zig(row(x, y));
+  /* a point on each kind of face, and the way up from it */
+  const on = (/** @type {number} */ o, /** @type {number} */ u, /** @type {number} */ v) => [S * ((o >> 1) + u), L * ((o & 1) + v) + V * (o > 1 ? 1 - u : u), H * (o & 1 ? 1 - v : v)];
+  const up = [0, 1, 2, 3].map(o => { const a = o > 1 ? -V : V, b = o & 1 ? -H : H, n = [a * b, -S * b, S * L], l = Math.hypot(...n); return n.map(q => q / l); });
+  const face = up.map(n => Math.max(0, n[0] * dx + n[1] * dy + n[2] * dz));
+  /* the window's light at a point: the way to its middle comes nearest the paper at a ridge or where two columns meet,
+     so those are the only places to look, and how near it comes there is how much of the window is hidden */
+  const sun = (/** @type {number} */ o, /** @type {number[]} */ [x, y, z]) => {
+    let open = face[o] && 1; const end = (H - z) / (dz - W), look = (/** @type {number} */ q) => { if (q > .02) open = Math.min(open, .5 + (z + dz * q - high(x + dx * q, y + dy * q)) / (q * 2 * W)); };
+    for (let q = 0, col = Math.ceil(x / S - .001) - 1; open > 0 && q < end; col--) {
+      const to = Math.min(end, (col * S - x) / dx), a = row(x + dx * (q + 1e-6), y + dy * (q + 1e-6)), b = row(x + dx * (to - 1e-6), y + dy * (to - 1e-6));
+      for (let r = 2 * Math.ceil((Math.min(a, b) - 1) / 2) + 1; r < Math.max(a, b); r += 2) look(q + (to - q) * (r - a) / (b - a));
+      look(to); q = to;
+    }
+    return face[o] * Math.max(0, open);
+  };
+  /* all round: 4 by 4 places on a face, 48 ways from each, spread about the way up as paper takes in light */
+  const M = 4, G = 48, spots = Array.from({ length: 4 * M * M }, (_, q) => { const o = Math.floor(q / M / M), p = on(o, (q % M + .5) / M, (Math.floor(q / M) % M + .5) / M); return { o, p, e: sun(o, p), b: 0, open: 0 }; });
+  const ways = Array.from({ length: G }, (_, g) => { const r = Math.sqrt((g + .5) / G), a = g * 2.39996; return [r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - r * r)]; });
+  const meets = spots.map(({ o, p }) => ways.map(([a, b, w]) => {
+    const n = up[o], l = Math.hypot(n[2], n[0]), ex = n[2] / l, ez = -n[0] / l, gx = n[0] * w + ex * a + n[1] * ez * b, gy = n[1] * w + (n[2] * ex - n[0] * ez) * b, gz = n[2] * w + ez * a - n[1] * ex * b;
+    const far = gz > .06 ? Math.min(3, (H - p[2]) / gz) : 3;
+    for (let q = 1; q <= 14; q++) {
+      const f = far * q / 14, x = p[0] + gx * f, y = p[1] + gy * f; if (p[2] + gz * f > high(x, y) - .01) continue;
+      const X = x / S, Y = row(x, y), at = (/** @type {number} */ q) => Math.min(M - 1, Math.floor((q - Math.floor(q)) * M));
+      return ((Math.floor(X) & 1) * 2 + (Math.floor(Y) & 1)) * M * M + at(Y) * M + at(X);
+    }
+    return -1;
+  }));
+  spots.forEach((q, n) => { q.open = meets[n].filter(h => h < 0).length / G; });
+  for (let bounce = 0; bounce < 3; bounce++) { const was = spots.map(q => (q.e + q.b) * .85); spots.forEach((q, n) => { q.b = meets[n].reduce((e, h) => e + (h < 0 ? 0 : was[h]), 0) / G; }); }
+  const out = new Float32Array(12 * N * N);
+  for (let o = 0, q = 0; o < 4; o++) for (let b = 0; b < N; b++) for (let a = 0; a < N; a++, q += 3) {
+    const u = a / (N - 1), v = b / (N - 1); out[q] = sun(o, on(o, .01 + u * .98, .01 + v * .98));
+    /* between those places, evenly */
+    const x = Math.min(M - 1, Math.max(0, u * M - .5)), y = Math.min(M - 1, Math.max(0, v * M - .5)), i = Math.min(M - 2, Math.floor(x)), j = Math.min(M - 2, Math.floor(y)), f = x - i, g = y - j, P = [0, 1, M, M + 1].map(n => spots[(o * M + j) * M + i + n]);
+    out[q + 1] = (P[0].b * (1 - f) + P[1].b * f) * (1 - g) + (P[2].b * (1 - f) + P[3].b * f) * g; out[q + 2] = (P[0].open * (1 - f) + P[1].open * f) * (1 - g) + (P[2].open * (1 - f) + P[3].open * f) * g;
+  }
+  return out;
 }
 
 /** the convex hull of points in the picture (Andrew's monotone chain) @param {number[][]} pts @returns {number[][]} */

@@ -2,7 +2,10 @@
 
 _Rewrite this at the end of each session. Keep it under 40 lines._
 
-## Now (2026-11-18): wound down for the week, everything on main
+## On a branch, waiting for Will's look (2026-12-16)
+- `feat/cards-in-depth`: the Enigma's standing keys and lamplight, the origami sheet as lit paper (`docs/decisions.md`, last).
+
+## Live (2026-11-18): wound down for the week, everything on main
 - **Live on dorkhub.com:** the free pages on Will's Anthropic credit (`DH_ANTHROPIC_KEY`, Production only; Console
   workspace "Dorkhub", $50 monthly limit); the parser reading Haiku's slips (#54, #55); Sonnet 5.5's covers (#55,
   #56); Pompeii's town plan (#56); the split writer (#57), its frame as head lines (#58), its head and topic plan at
@@ -27,7 +30,8 @@ links tested first); the plans' misses; hooks on hover and readers' keys on the 
 ## Open, small
 - CI's second try for the walk warns when used: drop it after a clean week (from 14 Nov).
 - Never run `npm run verify` beside `npm run e2e`: verify rebuilds `public/` under the walk.
-- Room: the page is ~392 KB of its 400 KB budget (`tests/page.test.js`), `front.json` ~215 KB of 220 KB.
+- Room: the page is ~392 KB of its 400 KB budget on main and 398.5 KB on the branch (`tests/page.test.js`): the next
+  thing that adds to the page needs room made first. `front.json` ~214 KB of 220 KB.
 - Chrome finds no syllable early in a 45-letter word and breaks it once without a hyphen (WebKit hyphenates it).
 - On Will's Mac, untracked: `.e2e/desk/tools/` (`timing.mjs`, `live44b.mjs`, `check-split.mjs`, `replay44.mjs`,
   `judge-plans.mjs`, `score.mjs`); #59's 44 test pages in `.seeds-batch/split3-*`.

@@ -22,9 +22,9 @@ on camera without fighting the app._
    visit's first arrival only (a fresh browser context), then the composer with its glow.
 2. **The cards**, which peek in below the fold and each tell their story once, one at a time, as they come into
    view (a card plays when 60% of it has been on screen for 150 ms; wait for it to finish, 1–2.5 s). The strongest:
-   Black holes (the hero: the disk as Luminet drew it), Northern lights, Origami (pulls open; the pointer or a
-   thumb takes its corner), Venus flytraps (touch it: two touches within 20 s shut it, five digest), Enigma (type
-   into it), Magnets (filings follow the pointer), Pompeii (the town's plan: its quarters come out of the ash in the order they were dug, a third still buried),
+   Black holes (the hero: the disk as Luminet drew it), Northern lights, Origami (a sheet of real folded paper: pulls open; the pointer,
+   a thumb or the arrow keys take its corner, and each face is lit by its own angle), Venus flytraps (touch it: two touches within 20 s shut it, five digest), Enigma (type
+   into it: the key goes down and stays, its lamp lights the edges around it), Magnets (filings follow the pointer), Pompeii (the town's plan: its quarters come out of the ash in the order they were dug, a third still buried),
    Fireworks (a night show, each colour a metal), Rubik's Cube, Lightning, Giant squid, Infinity, Atlantis.
    Pointing at a drawing reads out what it shows.
 3. **The map of threads** between topics, below the cards, and the footer: the wordmark set in round lamps, ink at

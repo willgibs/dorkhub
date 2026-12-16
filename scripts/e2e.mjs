@@ -167,6 +167,12 @@ async function run(page, { mobile = false } = {}) {
     await en.locator('.en-x').click(); await en.locator('.en-keys [data-k="W"]').click(); await en.locator('.en-keys [data-k="E"]').click();
     const tapped = await en.evaluate(c => [c.querySelector('.en-pl')?.textContent, c.querySelector('.en-cy')?.textContent?.length, c.querySelector('.en-lamps i.on')?.textContent]);
     if (tapped[0] !== 'WE' || tapped[1] !== 2 || !tapped[2] || tapped[2] === 'E') throw new Error(`the Enigma's keys: ${JSON.stringify(tapped)}`);
+    /* the last key stays down while its lamp is lit, and the lamp's light lies on the board; G is a letter here, and not
+       the page's way to Your world */
+    await page.waitForTimeout(500);
+    const lit = await en.evaluate(c => { const on = /** @type {HTMLCanvasElement[]} */ ([...c.querySelectorAll('.en-light')]).filter(q => getComputedStyle(q).opacity === '1'); const d = on[0] && /** @type {CanvasRenderingContext2D} */ (on[0].getContext('2d')).getImageData(0, 0, on[0].width, on[0].height).data; let n = 0; if (d) for (let i = 3; i < d.length; i += 4) if (d[i] > 20) n++; return { down: [...c.querySelectorAll('.en-keys button')].filter(k => Number(getComputedStyle(k).getPropertyValue('--down')) > .99).map(k => /** @type {HTMLElement} */ (k).dataset.k).join(''), lights: on.length, n }; });
+    if (lit.down !== 'E' || lit.lights !== 1 || lit.n < 500) throw new Error(`the Enigma's key and lamp: ${JSON.stringify(lit)}`);
+    if (!mobile) { await page.keyboard.press('g'); await page.waitForTimeout(200); const g = await en.evaluate(c => c.querySelector('.en-pl')?.textContent); if (g !== 'WEG') throw new Error(`typing on the machine: ${g}`); }
     await en.screenshot({ path: `${shots}/${tag}-1c-enigma.png` });
     /* drawings answer the pointer: the black hole names the part pointed at; the magnet's filings turn toward it;
        the folded sheet opens and closes across the card */
@@ -182,11 +188,16 @@ async function run(page, { mobile = false } = {}) {
       await page.mouse.move(mb.x + mb.width * .8, mb.y + mb.height * .8, { steps: 6 }); await page.waitForTimeout(700); const after = await ink();
       if (before[0] < 1500 || before[1] === after[1]) throw new Error(`the magnet's filings: ${JSON.stringify({ before, after })}`);
       const mi = page.locator('.wc[data-card="origami"]'); await mi.evaluate(el => el.scrollIntoView({ block: 'center' })); await page.waitForTimeout(1600);
-      const face = () => mi.evaluate(c => c.querySelector('.vz-w .mi-f')?.getAttribute('d') || '');
+      const face = () => mi.evaluate(c => /** @type {HTMLElement} */ (c.querySelector('.fd-pull')).style.transform);
       const rest = await face(); const ob = /** @type {{ x: number, y: number, width: number, height: number }} */ (await mi.boundingBox());
       await page.mouse.move(ob.x + ob.width * .15, ob.y + ob.height * .6, { steps: 6 }); await page.waitForTimeout(700);
       if (!rest || (await face()) === rest) throw new Error('the fold did not answer the pointer');
-      await page.mouse.move(0, 0);
+      /* and by keyboard: its corner is a slider, which lets go as focus leaves */
+      await page.mouse.move(0, 0); await page.waitForTimeout(900); await mi.locator('.fd-pull').focus(); const held = await face();
+      await page.keyboard.press('Home'); await page.waitForTimeout(700); const shut = await mi.evaluate(c => c.querySelector('.fd-pull')?.getAttribute('aria-valuetext'));
+      if ((await face()) === held || shut !== '0% open') throw new Error(`the fold by keyboard: ${shut}`);
+      await page.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).blur()); await page.waitForTimeout(900);
+      if ((await face()) !== held) throw new Error('the fold did not settle back');
     }
     if (!mobile) {
       const stage = page.locator('#threadStage'); await stage.scrollIntoViewIfNeeded(); await page.waitForTimeout(1300);

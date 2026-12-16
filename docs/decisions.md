@@ -637,3 +637,24 @@ One line each, newest last. Why, not just what.
     syllables run out early in the 45-letter word, which it breaks once without a hyphen (WebKit hyphenates it at
     "microscopic-").
   - Cost: about 2 KB of the page, which is 392 KB of its 400 KB budget. Pictures: `.e2e/desk/shots/words-*`.
+- 2026-12-16 · **Two drawings in depth: the Enigma's keys and lamps, and the folded sheet** (from Will's portfolio
+  session's brief: real depth, live in the product, the card square-on and its words crisp). On `feat/cards-in-depth`,
+  waiting for Will's look.
+  - **The sheet is lit across each face, not toned flat.** Each kind of face had one tone, from its angle; now the light
+    over it is worked out for the fold as it stands: one window's light by the face's own angle, with the soft shadow each
+    fold throws on the next; the light paper throws on paper (three bounces), which is why a face turned from the window
+    still glows; and the room's, where the paper is open to it. The sheet has a closed form for its height and repeats
+    every two faces, so four small pictures cover it, and a test holds them against rays cast at the sheet `miura()` lays.
+  - **The Enigma's keys stand on stems and sink;** the last one stays down while its lamp is lit, as the machine's did
+    (the lamp went out when the key came up). The lamp is a disc of light at its own height: it falls on the rims that
+    face it and leaves the shadows of what stands between. The rotor wiring is untouched: it is what explains the machine.
+  - **Left out:** a tilted card or a thick slab edge (the brief's call: the words stay square-on, and neither says
+    anything about the subject), and WebGL (a canvas does it, with no shader to ship for two drawings).
+  - **Measured** with a real GPU (headless Chromium, M3 Max, its processor slowed for a phone): the sheet 1.1 ms of script a
+    frame on a desktop, 4.4 ms on a phone 4x slower and 7.4 ms at 6x, where a frame came every 13.6 ms (the slowest
+    twentieth, 20 ms); a key press 2.7, 15.5 and 23.1 ms, most of it layout it already did; nothing runs at rest. No
+    real phone was tried. Plain headless runs paint in software and say three times that.
+  - **Found on the way:** with a key of the machine in focus, typing G opened Your world (live since the keys took the
+    keyboard): the machine now keeps its letters to itself. The sheet's class `mi` was also the menu's, whose padding
+    shifted the drawing: it is `fd` now. The Enigma's share picture predated its wiring, and was laid out again.
+  - Cost: 6.6 KB of the page (2.7 KB gzipped), which is now 398.5 KB of its 400 KB budget.

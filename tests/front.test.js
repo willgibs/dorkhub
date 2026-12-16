@@ -8,7 +8,7 @@ import { CARDS, DOORS, EARLIER, FRONT, THREADS, frontData } from '../lib/front.j
 import { WIDTHS } from '../lib/picture.js';
 import { KINDS, parseArticle } from '../src/shared/article.js';
 import { enigma } from '../src/shared/enigma.js';
-import { FOLD, barField, miura } from '../src/shared/plates.js';
+import { FOLD, barField, foldLight, foldView, miura } from '../src/shared/plates.js';
 import { trace } from '../lib/plates/blackhole.js';
 import { PLAN } from '../lib/plates/pompeii.js';
 import { topicKey } from '../src/shared/world.js';
@@ -147,14 +147,39 @@ test('the drawings are true to their subjects', () => {
   assert.match(CARDS.find(c => c.t === 'Pompeii')?.credit || '', /OpenStreetMap contributors/);
 });
 
+/* The fold's light is worked out from a formula for the whole sheet; here it is held against the sheet itself, corner by
+   corner as miura() lays it. Wherever every ray from a spot to the window gets past the paper, the spot is as bright as
+   its face's angle to the light says, and wherever none does, it is dark */
+test('the light on the folded paper is the light on that paper', () => {
+  const N = 9, m = 26, n = 26, sub = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a.map((q, k) => q - b[k]), dot = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a.reduce((t, q, k) => t + q * b[k], 0), cross = (/** @type {number[]} */ a, /** @type {number[]} */ b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  let sunny = 0, shady = 0;
+  for (const deg of [85, 70, 56, 44, 25, 10]) {
+    const p = miura(m, n, deg * Math.PI / 180, 1, 1, FOLD.gam), at = (/** @type {number} */ i, /** @type {number} */ j) => p[i * (n + 1) + j], light = foldLight(deg * Math.PI / 180, N);
+    assert.ok(light.every(q => q >= 0 && q <= 1.0001), `fold ${deg}°: light out of range`);
+    /* does the paper stand in the way? every face is a parallelogram, so one look at each */
+    const faces = []; for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { const a = at(i, j), e = sub(at(i + 1, j), a), f = sub(at(i, j + 1), a); faces.push({ a, e, f, w: cross(e, f) }); }
+    const blocked = (/** @type {number[]} */ o, /** @type {number[]} */ d) => faces.some(({ a, e, f, w }) => { const det = -dot(d, w); if (Math.abs(det) < 1e-9) return false; const t = sub(o, a), q = cross(t, d), far = dot(t, w) / det, u = dot(f, q) / det, v = -dot(e, q) / det; return far > 1e-4 && u >= 0 && u <= 1 && v >= 0 && v <= 1; });
+    for (let o = 0; o < 4; o++) for (const [a, b] of [[4, 4], [1, 2], [7, 2], [2, 6], [6, 7]]) {
+      const i = 12 + (o >> 1), j = 12 + (o & 1), A = at(i, j), e = sub(at(i + 1, j), A), f = sub(at(i, j + 1), A), w = cross(e, f), k = Math.sign(w[2]) / Math.hypot(...w), up = w.map(q => q * k), u = a / (N - 1), v = b / (N - 1);
+      const spot = A.map((q, c) => q + e[c] * u + f[c] * v + up[c] * 1e-3), got = light[((o * N + b) * N + a) * 3], face = dot(up, FOLD.light);
+      const rays = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, y]) => blocked(spot, [FOLD.light[0] + x * FOLD.wide * 1.6, FOLD.light[1] + y * FOLD.wide * 1.6, FOLD.light[2]]) || blocked(spot, [FOLD.light[0], FOLD.light[1], FOLD.light[2] + (x + y) * FOLD.wide * 1.6]));
+      if (face <= 0 || rays.every(Boolean)) { shady++; assert.ok(got < .02, `fold ${deg}°, way ${o} at ${a},${b}: ${got} in the shade`); }
+      else if (!rays.some(Boolean)) { sunny++; assert.ok(Math.abs(got - face) < .03, `fold ${deg}°, way ${o} at ${a},${b}: ${got}, not ${face}`); }
+    }
+    /* drawn back to front: no face is nearer than one drawn after it */
+    const z = foldView(deg * Math.PI / 180, 'w').map(q => q.z); assert.ok(z.every((q, k) => !k || q >= z[k - 1]));
+  }
+  assert.ok(sunny > 20 && shady > 20, `${sunny} spots in the sun, ${shady} in the shade`);
+});
+
 /* only the front page wears the cards' look: it lives in src/front.css, which the build ships as /front.css */
 test('the cards\' styles live in their own sheet, not the page\'s', () => {
   const page = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(page, /\.(wc|vz|bento|threads)[-{.:\s]/, 'a front-page rule left in styles.css');
   const front = readFileSync(new URL('../public/front.css', import.meta.url), 'utf8');
   assert.match(front, /\.bento\{/); assert.doesNotMatch(front, /\/\*/, 'shipped without its notes');
-  /* with the rules the build computes from the drawings: the fold's shades and the cube's pieces coming apart */
-  assert.match(front, /\.vz\.mi\{--s0:/); assert.match(front, /\.rb-q25\{transform:translate/);
+  /* with the rules the build computes from the drawings: the cube's pieces coming apart */
+  assert.match(front, /\.rb-q25\{transform:translate/);
 });
 
 /* CSS grid's dense packing, as the browser does it: each card takes the first place it fits */

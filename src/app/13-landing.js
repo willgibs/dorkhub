@@ -9,9 +9,9 @@ import { capFirst, clip } from '../shared/article.js';
 import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { localGraph, nodeKeyOf } from '../shared/graph.js';
 import { EN_WIRE, enigma, enigmaWay, wired } from '../shared/enigma.js';
-import { BAR, FOLD, TRAP, barField, filings, foldHand, foldView, trapView } from '../shared/plates.js';
+import { BAR, FOLD, TRAP, barField, filings, foldHand, foldLight, foldView, trapView } from '../shared/plates.js';
 import { KIND_LABEL, LENSES, kattr, kindOf } from './01-data.js';
-import { $, $$, afterMotion, auth, esc, pagesLeft, reducedMotion, store } from './02-util.js';
+import { $, $$, afterMotion, auth, esc, isDark, pagesLeft, reducedMotion, store } from './02-util.js';
 import { ic } from './03-icons.js';
 import { DEAL, lampBoard, rethemeLamps } from './03-lamps.js';
 import { CUR, curMove, inView, onMove, openTopic, pageOf, worldCount } from './04-pages.js';
@@ -269,23 +269,47 @@ function readoutFx(card) {
 }
 /* Origami: the sheet moves as Miura's fold does, in one motion. Waiting its turn, it lies folded to a packet; on its
    turn it pulls open to rest; after that the pointer, or a thumb dragged across the card, takes its free corner along
-   the way that corner goes, from packet to open sheet, and the whole sheet follows; let go, it settles back to rest */
+   the way that corner goes, from packet to open sheet, and the whole sheet follows; let go, it settles back to rest.
+   With the keyboard its corner is a slider: the arrows pull, and moving on lets go. Drawn on a canvas: the light on
+   its four kinds of face is worked out for the fold as it stands (foldLight) and laid on every face of that kind */
 function origamiFx(card) {
-  if (card.dataset.wired) return;
-  const sheets = $$('.vz.mi', card).map(el => ({ el, v: /** @type {'w' | 'n'} */ (el.classList.contains('vz-n') ? 'n' : 'w'), way: null, faces: [], runs: $$('.mi-g', el), shadows: $$('.mi-shadow', el), ridge: $('.mi-ridge', el), hand: $('.mi-hand', el) }));
-  if (!sheets.length) return; card.dataset.wired = '1';
-  /* the sheet's faces, laid here rather than shipped, since they move */
-  for (const s of sheets) { const g = $('.mi-sheet', s.el); g.innerHTML = '<path class="mi-f"/>'.repeat(Number(g.dataset.faces) || 0); s.faces = $$('.mi-f', g); }
+  const cv = $('.fd-cv', card), slide = $('.fd-pull', card); if (!cv || !slide || cv.dataset.wired) return; cv.dataset.wired = '1';
+  const ctx = cv.getContext('2d'), N = 20, lit = document.createElement('canvas'), low = document.createElement('canvas'); lit.width = N * 4; lit.height = N; const sx = low.getContext('2d'), lx = lit.getContext('2d'), px = lx.createImageData(N * 4, N);
   let th = card.classList.contains('armed') && !card.classList.contains('seen') ? FOLD.shut : FOLD.rest, aim = th, raf = 0, tween = null, drag = null, from = null, dragged = 0;
+  let v = /** @type {'w' | 'n'} */ ('w'), k = 1, ox = 0, oy = 0, d = 1, way = [], dark = false, ink = '', table = '';
+  const size = () => {
+    const r = card.getBoundingClientRect(), st = getComputedStyle(card); if (!r.width) return; dark = isDark(); ink = st.getPropertyValue('--ink'); table = st.getPropertyValue('--fd-table');
+    v = $('.vz-n', card).getClientRects().length ? 'n' : 'w'; way = []; const C = FOLD.cams[v];
+    d = Math.min(3, devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); low.width = Math.ceil(r.width); low.height = Math.ceil(r.height);
+    k = Math.min(r.width / C.W, r.height / C.H); ox = (r.width - C.W * k) / 2; oy = (r.height - C.H * k) / 2; draw();
+  };
+  const trace = (c, pts, close) => { pts.forEach(([x, y], i) => { if (i) c.lineTo(x, y); else c.moveTo(x, y); }); if (close) c.closePath(); };
   const draw = () => {
-    for (const s of sheets) {
-      if (!s.el.getClientRects().length) continue;
-      const { faces, tones, runs, ridge, shadow, hand } = foldView(th, s.v);
-      /* back to front: a path takes whichever face is next, and with it the way that face lies */
-      faces.forEach((f, k) => { const p = s.faces[k]; if (!p) return; p.setAttribute('d', f.d); if (p.dataset.o === String(f.o)) return; p.dataset.o = String(f.o); p.setAttribute('class', `mi-f mi-o${f.o}`); p.setAttribute('fill', `url(#mi-g${s.v}${f.o})`); });
-      s.runs.forEach((g, o) => { ['x1', 'y1', 'x2', 'y2'].forEach((a, n) => g.setAttribute(a, String(runs[o][n]))); s.el.style.setProperty(`--s${o}`, tones[o].toFixed(3)); });
-      s.shadows.forEach(p => p.setAttribute('d', shadow)); s.ridge.setAttribute('d', ridge); s.hand.setAttribute('cx', String(hand[0])); s.hand.setAttribute('cy', String(hand[1]));
+    const faces = foldView(th, v), light = foldLight(th, N), C = FOLD.cams[v];
+    /* paper takes the window's light and the room's: by day a bright room, at night a lamp and little else */
+    const sun = dark ? [1, .95, .86] : [.78, .765, .74], back = [1, .95, .87], room = dark ? [.07, .075, .1] : [.42, .43, .46], tone = [0, 1, 2].map(c => e => 255 * Math.sqrt(Math.min(1, (light[e] + light[e + 1] * back[c]) * sun[c] + (light[e + 2] * .6 + .4) * room[c])));
+    const mean = [0, 1, 2, 3].map(() => [0, 0, 0]);
+    for (let o = 0; o < 4; o++) for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) { const e = (o * N * N + b * N + a) * 3, q = (b * N * 4 + o * N + a) * 4; for (let c = 0; c < 3; c++) { const t = tone[c](e); px.data[q + c] = t; mean[o][c] += t / N / N; } px.data[q + 3] = 255; }
+    lx.putImageData(px, 0, 0);
+    /* its shadow on the table, every face's, sharp near the paper and soft further off: cast from well off the canvas, and
+       at fewer points than the paper, since it is soft */
+    sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, low.width, low.height); sx.setTransform(k, 0, 0, k, ox - 4000, oy); sx.shadowOffsetX = 4000; sx.beginPath();
+    /* all wound one way, so where two overlap they add up instead of cancelling out */
+    for (const { shade: [A, B, E, F] } of faces) trace(sx, (B[0] - A[0]) * (F[1] - A[1]) > (B[1] - A[1]) * (F[0] - A[0]) ? [A, B, E, F] : [F, E, B, A], true);
+    for (const [blur, shade] of dark ? [[3, 'rgba(0,0,0,.6)'], [14, 'rgba(0,0,0,.6)']] : [[2, 'rgba(58,64,88,.2)'], [12, 'rgba(58,64,88,.26)']]) { sx.shadowColor = String(shade); sx.shadowBlur = Number(blur) * k; sx.fill(); }
+    const base = () => ctx.setTransform(d * k, 0, 0, d * k, d * ox, d * oy);
+    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, low.width, low.height); ctx.drawImage(low, 0, 0); base(); ctx.lineJoin = ctx.lineCap = 'round';
+    /* a crease is a little round, so along a ridge some of it always faces the window */
+    const crease = `rgb(${[0, 1, 2].map(c => Math.round(255 * Math.sqrt(Math.min(1, FOLD.light[2] * 1.3 * sun[c] + room[c]))))})`;
+    for (const { o, q } of faces) {
+      /* the face in its own tone first, a hair wider, so no table shows between two faces; then its light */
+      ctx.fillStyle = ctx.strokeStyle = `rgb(${mean[o].map(Math.round)})`; ctx.lineWidth = .7; ctx.beginPath(); trace(ctx, q, true); ctx.fill(); ctx.stroke();
+      const n = N - 1, [A, B, E, D] = q; ctx.transform((B[0] - A[0]) / n, (B[1] - A[1]) / n, (D[0] - A[0]) / n, (D[1] - A[1]) / n, A[0], A[1]); ctx.drawImage(lit, o * N + .5, .5, n, n, 0, 0, n, n); base();
+      if (!(o & 1)) { ctx.strokeStyle = crease; ctx.lineWidth = .9; ctx.beginPath(); trace(ctx, [D, E]); ctx.stroke(); }
     }
+    /* its free corner */
+    const [x, y] = foldHand(th, v); ctx.beginPath(); ctx.arc(x, y, 6 / k, 0, 7); ctx.fillStyle = table; ctx.fill(); ctx.lineWidth = 1.3 / k; ctx.strokeStyle = ink; ctx.stroke();
+    slide.style.transform = `translate(${ox + x * k}px,${oy + y * k}px)`;
   };
   const loop = now => {
     raf = 0;
@@ -294,20 +318,20 @@ function origamiFx(card) {
     draw(); if (tween || Math.abs(aim - th) > .002) raf = requestAnimationFrame(loop);
   };
   const go = () => { if (!raf) raf = requestAnimationFrame(loop); };
-  draw();
+  size();
   FX_PLAY.set(card, () => { tween = { from: th, to: FOLD.rest, t0: performance.now(), ms: 1400 }; go(); });
-  /* a sheet hidden at first (a phone's or a desk's) is laid when it shows */
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => draw()) : null; if (ro) ro.observe(card);
-  FX_STOP.push(() => { if (ro) ro.disconnect(); });
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(size) : null; if (ro) ro.observe(card);
+  const mo = new MutationObserver(size); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener('change', size);
+  FX_STOP.push(() => { if (ro) ro.disconnect(); mo.disconnect(); mq.removeEventListener('change', size); if (raf) cancelAnimationFrame(raf); raf = 0; });
   /* the corner goes to the point of its way nearest the pointer: its way, as the corner's place at some fifty openings */
   const STEPS = 48;
   const pull = e => {
-    const s = sheets.find(q => q.el.getClientRects().length), m = s && s.el.getScreenCTM(); if (!s || !m) return;
-    s.way = s.way || Array.from({ length: STEPS + 1 }, (_, i) => foldHand(FOLD.shut + (FOLD.open - FOLD.shut) * i / STEPS, s.v));
-    const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); let at = 0, near = Infinity;
+    const r = card.getBoundingClientRect(), qx = (e.clientX - r.left - ox) / k, qy = (e.clientY - r.top - oy) / k; let at = 0, near = Infinity;
+    if (!way.length) way = Array.from({ length: STEPS + 1 }, (_, i) => foldHand(FOLD.shut + (FOLD.open - FOLD.shut) * i / STEPS, v));
     for (let i = 0; i < STEPS; i++) {
-      const [ax, ay] = s.way[i], dx = s.way[i + 1][0] - ax, dy = s.way[i + 1][1] - ay, t = Math.min(1, Math.max(0, ((q.x - ax) * dx + (q.y - ay) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(q.x - ax - dx * t, q.y - ay - dy * t);
-      if (d < near) { near = d; at = (i + t) / STEPS; }
+      const [ax, ay] = way[i], dx = way[i + 1][0] - ax, dy = way[i + 1][1] - ay, t = Math.min(1, Math.max(0, ((qx - ax) * dx + (qy - ay) * dy) / (dx * dx + dy * dy || 1))), n = Math.hypot(qx - ax - dx * t, qy - ay - dy * t);
+      if (n < near) { near = n; at = (i + t) / STEPS; }
     }
     tween = null; aim = FOLD.shut + (FOLD.open - FOLD.shut) * at; go();
   };
@@ -325,7 +349,12 @@ function origamiFx(card) {
   /* letting go after a pull is not a tap on the card */
   card.addEventListener('click', e => { if (!dragged) return; dragged = 0; e.preventDefault(); e.stopPropagation(); }, true);
   card.addEventListener('pointerdown', () => { dragged = 0; }, true);
-  FX_STOP.push(() => { if (raf) cancelAnimationFrame(raf); raf = 0; });
+  /* the keyboard's way to pull: how far open, in hundredths. Without motion the sheet is simply there */
+  const span = FOLD.open - FOLD.shut, say = () => { slide.value = String(Math.round((aim - FOLD.shut) / span * 100)); slide.setAttribute('aria-valuetext', `${slide.value}% open`); };
+  const to = a => { tween = null; aim = a; say(); if (reducedMotion()) { th = aim; draw(); } else go(); };
+  aim = FOLD.rest; say(); aim = th;
+  slide.addEventListener('input', () => to(FOLD.shut + span * Number(slide.value) / 100));
+  slide.addEventListener('blur', () => to(FOLD.rest));
 }
 /* Magnets: about 1,800 filings on a canvas, each turned along the field where it lies (src/shared/plates.js). Waiting
    its turn they lie scattered; on its turn they swing into line, rippling out from the bar; the pointer, or a thumb
@@ -452,14 +481,70 @@ function enigmaPress(card, c) {
   if (input.value.length >= 16) { input.dataset.roll = '1'; input.value = input.value.slice(1); }
   input.value += c; input.dispatchEvent(new Event('input', { bubbles: true }));
 }
+/* The lit lamp's light on the machine's top, worked out from where everything on it stands. The lamp is a disc of light
+   just over the board, so it lies on the board brightest beside the lamp; every key and every lamp's rim in its way
+   throws a shadow straight away from it, long from a key, short from a rim, its edge soft because the lamp is wide (the
+   same light, from a ring of points across it, added up); and every edge and stem that faces it takes it, less the
+   further off and the more it is turned away. Drawn once for a letter, at rest after that: the stylesheet fades it */
+function enigmaLight(card) {
+  const top = $('.en-m', card), [A, B] = $$('.en-light', card), all = $$('.en-lamps i, .en-keys button', card), one = document.createElement('canvas'), sum = document.createElement('canvas'); let cv = A, now = ['', ''], w = 0, h = 0, spots = [];
+  /* where everything stands, measured when the board's size changes and not on every letter */
+  const size = () => {
+    const r0 = A.getBoundingClientRect(); w = r0.width; h = r0.height;
+    spots = all.map(e => { const q = e.getBoundingClientRect(), r = q.width / 2, k = e.dataset.k; return { c: e.dataset.l || k, k, r, x: q.left + r - r0.left, y: q.top + r - r0.top + r * (k ? .56 : .16) }; });
+  };
+  const draw = () => {
+    const [lamp, key] = now, d = Math.min(3, devicePixelRatio || 1); if (!w) size(); if (!w || !lamp) return;
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d); one.width = sum.width = Math.ceil(w); one.height = sum.height = Math.ceil(h);
+    const g = cv.getContext('2d'), s = one.getContext('2d'), add = sum.getContext('2d'), pink = a => `rgba(240,140,245,${Math.max(0, a).toFixed(3)})`;
+    /* what stands on the board, and how high (as the stylesheet has it) */
+    const things = spots.map(t => ({ ...t, up: t.r * (t.k && t.k !== key ? .56 : .16) }));
+    const me = things.find(t => t.c === lamp && !t.k); if (!me) return; const { x: X, y: Y, r: R } = me, Z = R * .34, reach = R * 8.5;
+    /* how bright at a distance from the lamp's middle */
+    const at = q => Math.pow(1 + Math.max(0, q - R) / (R * .8), -1.75) * Math.max(0, 1 - q / reach);
+    const N = 11, near = things.filter(t => t !== me && Math.hypot(t.x - X, t.y - Y) < reach); add.globalCompositeOperation = 'lighter'; add.globalAlpha = 1 / N;
+    for (let i = 0; i < N; i++) {
+      const a = i * 2.39996, q = R * .8 * Math.sqrt(i / N), x = X + q * Math.cos(a), y = Y + q * Math.sin(a), glow = s.createRadialGradient(x, y, 0, x, y, reach);
+      for (let n = 0; n <= 12; n++) glow.addColorStop(n / 12, pink(.72 * at(reach * n / 12)));
+      s.globalCompositeOperation = 'copy'; s.fillStyle = glow; s.fillRect(0, 0, w, h); s.globalCompositeOperation = 'destination-out'; s.fillStyle = '#000';
+      for (const t of near) {
+        const dx = t.x - x, dy = t.y - y, m = t.up < Z * .9 ? Z / (Z - t.up) : 9, to = Math.atan2(dy, dx);
+        /* from its near side out to where its top's shadow falls */
+        s.beginPath(); s.arc(t.x, t.y, t.r, to + Math.PI / 2, to - Math.PI / 2); s.arc(x + dx * m, y + dy * m, t.r * m, to - Math.PI / 2, to + Math.PI / 2); s.closePath(); s.fill();
+      }
+      add.drawImage(one, 0, 0);
+    }
+    /* soft light needs no more points than that: it is laid over the board once, at the screen's own */
+    g.scale(d, d); g.drawImage(sum, 0, 0);
+    /* nothing lies on top of what stands there but what its own edges take */
+    for (const t of things) {
+      const { x, y, r, up, k } = t, dx = X - x, dy = Y - y, far = Math.hypot(dx, dy) || 1, lx = dx / far, ly = dy / far, e = at(far - R) * 1.5;
+      g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, r, 0, Math.PI); g.arc(x, y - up, r, Math.PI, 0); g.closePath(); g.fill();
+      if (t === me || e < .01) continue; g.globalCompositeOperation = 'source-over';
+      /* its stem, each upright strip of it by the way that strip faces */
+      const stem = g.createLinearGradient(x - r, 0, x + r, 0); for (let n = 0; n <= 8; n++) { const c = n / 4 - 1; stem.addColorStop(n / 8, pink(e * .9 * (c * lx + Math.sqrt(1 - c * c) * ly))); }
+      g.fillStyle = stem; g.beginPath(); g.arc(x, y, r, 0, Math.PI); g.arc(x, y - up, r, Math.PI, 0, true); g.closePath(); g.fill();
+      /* its edge, brightest where it faces the lamp */
+      const rim = g.createLinearGradient(x + lx * r, y - up + ly * r, x - lx * r * .3, y - up - ly * r * .3); rim.addColorStop(0, pink(e * 1.5)); rim.addColorStop(.45, pink(e * .5)); rim.addColorStop(1, pink(0));
+      g.strokeStyle = rim; g.lineWidth = r * .1; g.beginPath(); g.arc(x, y - up, r * .95, 0, 7); g.stroke();
+      /* a lamp's glass is low enough to catch some of it too */
+      if (!k) { g.fillStyle = rim; g.globalAlpha = .22; g.beginPath(); g.arc(x, y - up, r * .9, 0, 7); g.fill(); g.globalAlpha = 1; }
+    }
+  };
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { size(); draw(); }) : null; if (ro) { ro.observe(top); FX_STOP.push(() => ro.disconnect()); }
+  return (lamp, key) => {
+    if (now[0] === lamp && now[1] === key) return; now = [lamp, key]; cv.classList.remove('on'); if (!lamp) return;
+    cv = cv === A ? B : A; draw(); cv.classList.add('on');
+  };
+}
 function enigmaFx(card) {
   const input = $('.en-in input', card); if (!input || input.dataset.wired) return; input.dataset.wired = '1';
   const pl = $('.en-pl', card), cy = $('.en-cy', card), lamps = new Map($$('.en-lamps i', card).map(i => [i.dataset.l, i])), keys = new Map($$('.en-keys button', card).map(k => [k.dataset.k, k]));
   const wheels = $$('.en-rw', card), meshes = $$('.en-mesh', card), ways = $$('.en-way', card), pins = $$('.en-pin', card), turn = $('linearGradient[gradientUnits]', card), at = [-1, -1, -1];
-  const { H, top, step, ukw, faces, entry } = EN_WIRE, Y = c => top + c * step;
+  const { H, top, step, ukw, faces, entry } = EN_WIRE, Y = c => top + c * step, light = enigmaLight(card);
   /* where a message starts from (AAA, until a rotor is turned by hand), where the tape now starts, how many letters
      have rolled off it (and how many of those lit themselves), and what it last held */
-  let home = 'AAA', start = home, gone = 0, same = 0, was = '';
+  let home = 'AAA', start = home, gone = 0, same = 0, was = '', typed = 0;
   $('.en-tape', card).insertAdjacentHTML('beforeend', `<button class="en-x" type="button"${tipAttrs('Clear')}>${ic('x')}</button>`);
   /* motion that plays again on every letter: off, then on again once the page has seen it off */
   const again = [];
@@ -488,7 +573,9 @@ function enigmaFx(card) {
     const { out, pos } = enigma(plain, start), p = [...pos].map(ch => ch.charCodeAt(0) - 65), key = plain.slice(-1), lamp = out.slice(-1);
     wheels.forEach((w, i) => roll(w, i, p[i]));
     for (const [c, l] of lamps) l.classList.toggle('on', c === lamp);
-    for (const [c, k] of keys) k.classList.toggle('last', c === key);
+    /* the same letter again: its key comes up and goes down again */
+    for (const [c, k] of keys) { if (c === key && k.classList.contains('last') && gone + plain.length > typed) replay(k, 'hit'); k.classList.toggle('last', c === key); }
+    typed = gone + plain.length; light(lamp, key);
     if (key) {
       /* the last letter's way: in at its contact, through the right, middle and left rotors, round the reflector, and
          out through the three again to the lamp's contact */
@@ -519,7 +606,8 @@ function enigmaFx(card) {
   /* with a key of the machine in focus the keyboard types too, and in the field once the tape is full */
   card.addEventListener('keydown', e => {
     const c = e.key.toUpperCase(); if (e.metaKey || e.ctrlKey || e.altKey || !/^[A-Z]$/.test(c) || !e.target.closest('.en') || (e.target === input && input.value.length < 16)) return;
-    e.preventDefault(); enigmaStop(card); enigmaPress(card, c);
+    /* and it is typing, so no letter is one of the page's shortcuts (G opens Your world) */
+    e.preventDefault(); e.stopPropagation(); enigmaStop(card); enigmaPress(card, c);
   });
   if (!motionOK()) input.value = 'WETTER';
   show();

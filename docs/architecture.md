@@ -169,8 +169,8 @@ _How it works and what must stay true. Read before touching `lib/`, `api/` or th
   2026-10-16); its hook goes with its link (the opened page's hint, the placeholder's promise, the
   writer's brief) but not on the card. The build writes `public/front.json` (the cards with their
   drawings, the topics, the threads) and `public/front.css` (`src/front.css`, every rule for the
-  cards and the map, plus the few rules `plateCss()` computes from the drawings: the fold's shades
-  at rest, how far each cube piece moves), both fetched by the front page only, so reading pages
+  cards and the map, plus the rules `plateCss()` computes from the drawings: how far each cube
+  piece moves), both fetched by the front page only, so reading pages
   carry neither. A wide card's drawing comes twice, `vz-w` and a phone version `vz-n`, switched by
   CSS; ids inside drawings are unique across cards (tested). The cards sit in a dense grid of 6
   columns (`tall` 2×3, `sq`, `wide`, `big`, the hero; 4 on a tablet, where a card may take another
@@ -181,9 +181,10 @@ _How it works and what must stay true. Read before touching `lib/`, `api/` or th
     light from Page–Thorne flux and redshift, stippled by error diffusion); Lightning grows from a
     seed as a stepped leader; Atlantis is a model built to Plato's measurements; Pompeii's column
     is to scale. Geometry the page also moves lives in `src/shared/plates.js`, inlined into the
-    page: Miura's fold at any angle (`foldView`), the flytrap's lobes at any opening (`trapView`),
+    page: Miura's fold at any angle (`foldView`) and the light on it (`foldLight`), the flytrap's lobes at any opening (`trapView`),
     and the bar magnet's field and filings (`barField`, `filings`). A test checks the drawings
-    against their subjects (the fold's faces stay unit parallelograms, the shadow is 3√3 M, the gas
+    against their subjects (the fold's faces stay unit parallelograms, and its light is what rays cast against the sheet
+    itself find; the shadow is 3√3 M, the gas
     coming toward you is brighter, the cube's count).
   - **One card at a time** (`stage` in `13-landing.js`; Will, 2026-10-16: when everything moves at
     once nothing is seen). Cards are rendered `armed` when motion is allowed. A card plays its
@@ -198,10 +199,16 @@ _How it works and what must stay true. Read before touching `lib/`, `api/` or th
   - **Effects** (`startFx`): the cube's count rolls in; the flytrap counts touches on a meter and
     snaps shut by turning its lobes in three dimensions; the Enigma (`src/shared/enigma.js`, a real
     Enigma I, tested) types from its keys or the keyboard, rolls its rotor windows, lights its
-    lamps, keeps a paper tape and a tally, and types WETTER once on its turn; the magnet's filings
+    lamps, keeps a paper tape and a tally, and types WETTER once on its turn. Its keys stand on
+    stems and go down as far as `--down` says (0 to 1; the last stays down while its lamp is lit),
+    and a lit lamp's light is worked out once per letter (`enigmaLight`: eleven points of the lamp,
+    each shadowed by what stands around it) on one of two canvases that CSS fades between; the magnet's filings
     are drawn on a canvas (about 1,000, chained along field lines), swing into line on its turn and
-    turn toward the pointer; the Miura sheet's faces are laid and moved by the page, opening on its
-    turn and folding as the pointer crosses it; and parts with a `data-read` reading show it in a
+    turn toward the pointer; the Miura sheet is drawn on a canvas, opening on its turn and folding
+    as the pointer or a thumb crosses it, or by keyboard (its corner is a slider). The sheet
+    repeats, so light is worked out for its four kinds of face only, each a 20 by 20 picture laid
+    on every face of that kind: about 1 ms a frame on a desktop, 4 to 5 on a phone four times
+    slower; nothing is drawn at rest; and parts with a `data-read` reading show it in a
     small label beside the pointer, found by position (`elementsFromPoint`) since the card's link
     lies over its drawing. Each stops with the page.
   Between the two groups of cards, a still map of every planned topic and its threads: the

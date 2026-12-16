@@ -95,25 +95,20 @@ a.wc-open:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .wc.armed.seen .bh-glow{animation:fade .8s var(--ease-out) .9s both}
 .wc.armed.seen .bh-g0,.wc.armed.seen .bh-ring{animation-delay:.35s}
 
-/* Origami: a sheet of white paper in Miura's fold on a table, lit from the upper left: paper on paper by day, a lit
-   sheet in a dark room at night. Each face lies one of four ways; how dark each way is (--s0 to --s3, 0 in the light,
-   1 turned from it) the build sets at rest and the page sets while it moves, and each face is shaded along itself,
-   darkest in its valley and lightest at its ridge. Round it, the outline of the whole sheet; on its free corner, a
-   ring to pull it by */
-.vz.mi{--mi-paper:#FFFEFB;--mi-ink:#4A5878;--mi-deep:.44;--mi-drop:rgba(60,68,96,.22);--mi-near:rgba(60,68,96,.16);--mi-top:#FFF;--mi-table:#F5F3EF}
-.wc[data-card="origami"]{background:#F5F3EF}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vz.mi{--mi-paper:#EEE9DF;--mi-ink:#12141C;--mi-deep:.74;--mi-drop:rgba(0,0,0,.8);--mi-near:rgba(0,0,0,.6);--mi-top:rgba(255,255,255,.55);--mi-table:#101114}:root:not([data-theme="light"]) .wc[data-card="origami"]{background:#101114}}
-:root[data-theme="dark"] .vz.mi{--mi-paper:#EEE9DF;--mi-ink:#12141C;--mi-deep:.74;--mi-drop:rgba(0,0,0,.8);--mi-near:rgba(0,0,0,.6);--mi-top:rgba(255,255,255,.55);--mi-table:#101114}:root[data-theme="dark"] .wc[data-card="origami"]{background:#101114}
-.vz .mi-ghost{fill:none;stroke:var(--ink);stroke-opacity:.34;stroke-dasharray:2.5 3.5}
-.vz .mi-shadow{fill:var(--mi-drop);stroke:none}
-.vz .mi-near{fill:var(--mi-near)}
-.vz :is(.mi-g0,.mi-o0){--s:var(--s0)}.vz :is(.mi-g1,.mi-o1){--s:var(--s1)}.vz :is(.mi-g2,.mi-o2){--s:var(--s2)}.vz :is(.mi-g3,.mi-o3){--s:var(--s3)}
-.vz .mi-g stop{stop-color:color-mix(in srgb,var(--mi-ink) clamp(0%,calc((var(--s,0) + var(--d,0))*var(--mi-deep)*100%),100%),var(--mi-paper))}
-.vz .mi-g stop:first-child{--d:.34}.vz .mi-g stop:last-child{--d:-.12}
-.vz .mi-f{stroke:color-mix(in srgb,var(--mi-ink) clamp(0%,calc((var(--s,0) + .25)*var(--mi-deep)*100%),100%),var(--mi-paper));stroke-width:.55;stroke-linejoin:round}
-.vz .mi-ridge{fill:none;stroke:var(--mi-top);stroke-width:.8;stroke-linejoin:round;stroke-linecap:round}
-.vz .mi-hand{fill:var(--mi-table);stroke:var(--ink);stroke-width:1.3}
-.wc[data-fx="origami"]{touch-action:pan-y}
+/* Origami: a sheet of white paper in Miura's fold on a table, lit from the upper left by one window: paper on paper by
+   day, a lit sheet on a dark table at night, where the light lies round it. The page draws the sheet on a canvas, each
+   point of it as bright as the light worked out there (src/shared/plates.js). Round it, the outline of the whole sheet;
+   on its free corner, a ring to pull it by, which is a slider to the keyboard */
+.wc[data-card="origami"]{--fd-table:#F5F3EF;--fd-lit:#F5F3EF;background:radial-gradient(80% 90% at 46% 52%,var(--fd-lit),var(--fd-table));touch-action:pan-y}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wc[data-card="origami"]{--fd-table:#0F1013;--fd-lit:#202126}}
+:root[data-theme="dark"] .wc[data-card="origami"]{--fd-table:#0F1013;--fd-lit:#202126}
+.vz .fd-ghost{fill:none;stroke:var(--ink);stroke-opacity:.34;stroke-dasharray:2.5 3.5}
+.fd-l{position:absolute;left:18px;bottom:17px;font:600 10px/1 var(--f-ui);letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.fd-cv{position:absolute;inset:0;width:100%;height:100%}
+.fd-pull{position:absolute;left:0;top:0;width:28px;height:28px;margin:-14px;border-radius:50%;appearance:none;-webkit-appearance:none;background:none;outline:none;pointer-events:none}
+.fd-pull::-webkit-slider-thumb{-webkit-appearance:none;width:0;height:0}
+.fd-pull::-moz-range-thumb{width:0;height:0;border:0}
+.fd-pull:focus-visible{box-shadow:0 0 0 2px var(--kc,var(--acc))}
 
 /* Atlantis: a model of the city in the theme's ink, its sea engraved in level lines and darker than its land in either
    theme, its land stippled, its banks and its three walls of metal taking the light from the upper left as round walls
@@ -358,9 +353,10 @@ a.wc-open:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
    go in and as long to come out, quick under a reader's fingers and slower while the machine types its own word */
 .wc[data-card="enigma-machine"]{background:#0B0C0F}
 .wc[data-card="enigma-machine"] .wc-art{container-type:size}
-.en{--kc:#F08CF5;--dw:745;--dh:350;--top:76;--u:1px;--lamp:calc(var(--u)*32);--en-on:70ms;--en-off:420ms;--en-flow:55ms;position:absolute;inset:0;color:#ECECEE}
+.en{--kc:#F08CF5;--dw:745;--dh:350;--top:76;--u:1px;--lamp:calc(var(--u)*32);--kh:calc(var(--lamp)*.28);--kt:calc(var(--lamp)*.2);--lh:calc(var(--lamp)*.08);--en-on:70ms;--en-off:420ms;--en-flow:55ms;position:absolute;inset:0;color:#ECECEE}
 @supports (width:1cqw){.en{--u:min(100cqw/var(--dw),100cqh/var(--dh))}}
-.en-sc,.en-tape{position:absolute;left:calc(var(--u)*18);width:calc(var(--u)*312)}
+/* over the board's light, which may reach them */
+.en-sc,.en-tape{position:absolute;z-index:1;left:calc(var(--u)*18);width:calc(var(--u)*312)}
 .en-sc{top:calc(var(--u)*var(--top));height:calc(var(--u)*142)}
 /* a rotor's window on its ivory ring, standing on its drum, and beside it the knurled edge of the wheel that turns it by
    hand: both roll on with the rotor (--i, its letter counted from A) */
@@ -419,32 +415,46 @@ a.wc-open:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .en-x:focus-visible{outline:2px solid var(--kc);outline-offset:-2px}
 .en-x .ic{width:calc(var(--u)*14);height:calc(var(--u)*14)}
 /* the machine's top, in brackets: four corners, drawn in while it has the keyboard */
-.en-m{position:absolute;right:calc(var(--u)*30);top:calc(50% + var(--u)*5);transform:translateY(-50%);display:grid;gap:calc(var(--u)*13)}
+.en-m{position:absolute;right:calc(var(--u)*30);top:calc(50% + var(--u)*5);padding-bottom:calc(var(--kh)*.8);transform:translateY(-50%);display:grid;gap:calc(var(--u)*13)}
 .en-m::before{--b:calc(var(--u)*12);content:"";position:absolute;inset:calc(var(--u)*-11);pointer-events:none;opacity:.38;transition:opacity var(--d-fast) var(--ease-out);
   background:linear-gradient(#ECECEE,#ECECEE) 0 0/var(--b) 1px,linear-gradient(#ECECEE,#ECECEE) 0 0/1px var(--b),linear-gradient(#ECECEE,#ECECEE) 100% 0/var(--b) 1px,linear-gradient(#ECECEE,#ECECEE) 100% 0/1px var(--b),linear-gradient(#ECECEE,#ECECEE) 0 100%/var(--b) 1px,linear-gradient(#ECECEE,#ECECEE) 0 100%/1px var(--b),linear-gradient(#ECECEE,#ECECEE) 100% 100%/var(--b) 1px,linear-gradient(#ECECEE,#ECECEE) 100% 100%/1px var(--b);background-repeat:no-repeat}
 .en:focus-within .en-m::before{opacity:1}
 .en-lamps,.en-keys{display:grid;gap:calc(var(--u)*7);justify-items:center}
 .en-lamps p,.en-keys p{display:flex;gap:calc(var(--u)*8)}
-/* a lamp: dark glass set into the board, its letter quiet until the lamp behind it lights; lit, it spills on its
-   neighbours */
-.en-lamps i{position:relative;width:var(--lamp);height:var(--lamp);border-radius:50%;background:radial-gradient(circle at 50% 28%,#24272D,#15171A 60%,#0E0F12);box-shadow:inset 0 calc(var(--u)*1.5) calc(var(--u)*2.5) rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.075),0 1px 0 0 rgba(255,255,255,.05),0 0 0 0 rgba(240,140,245,0),0 0 0 0 rgba(240,140,245,0),0 0 0 0 rgba(240,140,245,0);font-size:0;transition:box-shadow var(--en-off) var(--ease-out)}
+/* the board they stand on takes a little of the room's light, so what stands on it can throw a shadow */
+.en-m::after{content:"";position:absolute;inset:calc(var(--u)*-64);z-index:-1;background:radial-gradient(closest-side,#1B1C21,rgba(27,28,33,.55) 62%,rgba(27,28,33,0));pointer-events:none}
+/* a lamp: dark glass behind a low rim, its letter quiet until the bulb under it lights */
+.en-lamps i{position:relative;width:var(--lamp);height:var(--lamp);border-radius:50%;background:linear-gradient(155deg,#54575F,#24262B 42%,#131417 78%);box-shadow:0 var(--lh) 0 #08090A,0 calc(var(--lh)*1.6) calc(var(--u)*4) rgba(0,0,0,.7);font-size:0}
 /* upright, though nothing shows it: an <i> is italic by default, and that alone fetched Inter's 80 KB italic for the front page */
 .en-lamps i{font-style:normal}
-.en-lamps i::before,.en-lamps i::after{content:"";position:absolute;inset:0;border-radius:50%;transition:opacity var(--en-off) var(--ease-out),color var(--en-off) var(--ease-out)}
-.en-lamps i::before{background:radial-gradient(circle at 50% 46%,#FFF4FF,#FBC2FD 30%,var(--kc) 64%,#C363CB);opacity:0}
-.en-lamps i::after{content:attr(data-l);display:grid;place-items:center;font:600 calc(var(--u)*12.5)/1 var(--f-ui);font-style:normal;color:#9A9CA1}
-.en-lamps i.on{z-index:1;box-shadow:inset 0 calc(var(--u)*1.5) calc(var(--u)*2.5) rgba(0,0,0,0),inset 0 0 0 1px rgba(255,255,255,0),0 0 0 1px #FCD0FD,0 0 0 calc(var(--u)*4) rgba(240,140,245,.2),0 0 calc(var(--u)*22) 0 rgba(240,140,245,.62),0 0 calc(var(--u)*60) 0 rgba(240,140,245,.3)}
-.en-lamps i.on::before{opacity:1}
-.en-lamps i.on::after{color:#2A1230}
-.en-lamps i.on,.en-lamps i.on::before,.en-lamps i.on::after{transition-duration:var(--en-on);transition-delay:calc(var(--en-flow)*2.3)}
+.en-lamps i::before,.en-lamps i::after{content:"";position:absolute;inset:calc(var(--u)*1.6);border-radius:50%}
+.en-lamps i::before{background:radial-gradient(circle at 50% 45%,#FFEFFF,#FBC6FD 34%,var(--kc) 78%,#DB78E1);box-shadow:0 0 calc(var(--u)*9) calc(var(--u)*1.5) rgba(240,140,245,.55);opacity:0;transition:opacity var(--en-off) var(--ease-out)}
+.en-lamps i::after{content:attr(data-l);display:grid;place-items:center;background:radial-gradient(circle at 50% 120%,#1F2126,#101114 70%);box-shadow:inset 0 calc(var(--u)*1.5) calc(var(--u)*2) rgba(0,0,0,.75);font:600 calc(var(--u)*12.5)/1 var(--f-ui);font-style:normal;color:#9A9CA1;transition:color var(--en-off) var(--ease-out),background-color var(--en-off) var(--ease-out)}
+.en-lamps i.on{z-index:1}
+.en-lamps i.on::before{z-index:1;opacity:1}
+.en-lamps i.on::after{z-index:2;color:#2A1230;background:none;box-shadow:none}
+.en-lamps i.on::before,.en-lamps i.on::after{transition-duration:var(--en-on);transition-delay:calc(var(--en-flow)*2.3)}
+/* its light, laid over the board by the page for the lamp that is lit (13-landing.js): on the board, with the shadow of
+   everything in its way, and on every edge that faces it. Two, so one lamp fades as the next comes on */
+.en-light{position:absolute;left:calc(var(--u)*-64);top:calc(var(--u)*-64);width:calc(100% + var(--u)*128);height:calc(100% + var(--u)*128);z-index:2;pointer-events:none;opacity:0;transition:opacity var(--en-off) var(--ease-out)}
+.en-light.on{opacity:1;transition:opacity var(--en-on) linear calc(var(--en-flow)*2.3)}
 .en-keys{padding-top:calc(var(--u)*13);border-top:1px solid rgba(236,236,238,.1)}
-/* a key: black, ringed in nickel, standing off the board until it is pressed; the last one pressed stays lit in ink */
-.en-keys button{position:relative;width:var(--lamp);height:var(--lamp);padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 50% 24%,#3C3F47,#26282D 58%,#1C1D21);color:#F1F1F3;font:600 calc(var(--u)*12.5)/1 var(--f-ui);cursor:pointer;touch-action:manipulation;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 calc(var(--u)*1.5) rgba(255,255,255,.07),0 0 0 1px #000,0 calc(var(--u)*2.5) 0 #050506,0 calc(var(--u)*4) calc(var(--u)*5) rgba(0,0,0,.55);transition:transform var(--d-micro) var(--ease-out),box-shadow var(--d-micro) var(--ease-out),color var(--d-quick) var(--ease-out)}
-.en-keys button::after{content:"";position:absolute;inset:calc(var(--u)*-3.5)}
-.en-keys button:hover{background:radial-gradient(circle at 50% 24%,#4A4E57,#2E3036 58%,#222327)}
-.en-keys button.last{background:radial-gradient(circle at 50% 24%,#FFFFFF,#ECECEE 58%,#C9C9CD);color:#141518}
-.en-keys button:is(.down,:active){transform:translateY(calc(var(--u)*2));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 calc(var(--u)*1.5) rgba(255,255,255,.07),0 0 0 1px #000,0 calc(var(--u)*.5) 0 #050506,0 calc(var(--u)*1) calc(var(--u)*2) rgba(0,0,0,.55)}
-.en-keys button:focus-visible{outline:2px solid var(--kc);outline-offset:2px}
+/* a key: a black dish in a nickel ring on a stem, standing --kh off the board; pressed, it sinks --kt into its well, and
+   the last one stays down while its lamp is lit, as the machine's did, in ink (--down: 0 up, 1 down) */
+@property --down{syntax:"<number>";inherits:true;initial-value:0}
+.en-keys button{--down:0;position:relative;width:var(--lamp);height:var(--lamp);padding:0;border:0;border-radius:50%;background:none;box-shadow:0 var(--kh) 0 calc(var(--u)*1.2) #040405,0 calc(var(--kh) + var(--u)*.6) 0 calc(var(--u)*1.5) rgba(255,255,255,.05);color:#F1F1F3;font:600 calc(var(--u)*12.5)/1 var(--f-ui);cursor:pointer;touch-action:manipulation;transition:--down var(--d-micro) var(--ease-out)}
+.en-keys b{position:absolute;inset:0;display:grid;place-items:center;border:calc(var(--u)*1.7) solid transparent;border-radius:50%;font:inherit;background:radial-gradient(circle at 50% 110%,#3A3D45,#202226 62%,#17181B) padding-box,linear-gradient(150deg,#C3C6CC,#6C6F77 34%,#34363B 66%,#7D8087) border-box;transform:translateY(calc(var(--down)*var(--kt)))}
+/* its stem, down to the well it goes into, and the shadow it throws, both shorter as it sinks */
+.en-keys button::before{content:"";position:absolute;left:0;right:0;top:calc(50% + var(--down)*var(--kt));bottom:calc(var(--kh)*-1);border-radius:0 0 var(--lamp) var(--lamp)/0 0 calc(var(--lamp)*.5) calc(var(--lamp)*.5);background:linear-gradient(90deg,#08090A,#3B3E45 20%,#1D1E22 46%,#0B0C0D 82%,#1A1B1F);box-shadow:calc((1.15 - var(--down))*var(--kh)*.55) calc((1.2 - var(--down))*var(--kh)*.7) calc(var(--u)*7 - var(--down)*var(--u)*4) rgba(0,0,0,.75)}
+.en-keys button::after{content:"";position:absolute;inset:calc(var(--u)*-3.5);border-radius:50%}
+.en-keys button:hover b{background:radial-gradient(circle at 50% 110%,#4A4E57,#2A2D32 62%,#1E2023) padding-box,linear-gradient(150deg,#DDE0E5,#82858D 34%,#42444A 66%,#94979E) border-box}
+.en-keys button.last{--down:1}
+.en-keys button.last b{color:#141518;background:radial-gradient(circle at 50% 110%,#FFF,#E6E6E9 62%,#D3D3D7) padding-box,linear-gradient(150deg,#FFF,#B5B7BC 34%,#85878C 66%,#D6D7DA) border-box}
+.en-keys button:is(.down,:active){--down:1.12}
+.en-keys button.hit{animation:enhit var(--d-fast) var(--ease-out)}
+@keyframes enhit{30%{--down:.35}}
+.en-keys button:focus-visible{outline:none}
+.en-keys button:focus-visible b{outline:2px solid var(--kc);outline-offset:2px}
 /* a plate has no title over it */
 .wc-plate .en{--top:62}
 /* taller than it is wide (a phone, or its plate there): the same parts, one over the other, under the room the title
