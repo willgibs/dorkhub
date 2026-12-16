@@ -1,6 +1,6 @@
 // The front page, made by hand (lib/front.js): every topic, card and thread is checkable, each card's
 // drawing is accessible and inert and true to its subject, the bento tiles without holes at every width,
-// and the Enigma card's cipher is the machine's own.
+// and the lamp lit on the Enigma's cover is the one the machine would light.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -63,7 +63,7 @@ test('every card leads into a planned topic, with a source, and a drawing that i
     assert.ok(['hero', 'tall', 'big', 'wide', 'sq', 'small'].includes(c.size), `${c.t}: size ${c.size}`);
     assert.ok(card.src.length && card.src.every(https), `${c.t}: sources`);
     const html = c.art + (c.more || '');
-    assert.match(html, /role="img" aria-label="[^"]{20,}"|<img [^>]*alt="[^"]{10,}"|class="(tt|en)"/, `${c.t}: its drawing says what it shows`);
+    assert.match(html, /role="img" aria-label="[^"]{20,}"|<img [^>]*alt="[^"]{10,}"|class="tt"/, `${c.t}: its drawing says what it shows`);
     /* a canvas is drawn by the page and says nothing of its own: the labelled drawing beside it does */
     for (const m of html.matchAll(/<canvas[^>]*>/g)) assert.match(m[0], /aria-hidden="true"/, `${c.t}: its canvas is hidden from assistive tech`);
     /* the card shows its drawing, kind and title, nothing to read: no sentence of prose in its markup */
@@ -72,14 +72,16 @@ test('every card leads into a planned topic, with a source, and a drawing that i
     /* it plays its story on its turn, and the page waits for it */
     assert.ok(card.beat && card.beat >= 600 && card.beat <= 2500, `${c.t}: its entrance's length`);
     assert.doesNotMatch(html, /\son[a-z]+=|<script|javascript:|style="/i, `${c.t}: nothing runs, nothing is styled inline (the page's CSP)`);
-    /* nothing loads from anywhere else: a picture comes through the proxy, and a reference stays inside the card */
-    for (const m of html.matchAll(/\b(?:src|href)="([^"]*)"/g)) {
+    /* nothing loads from anywhere else: a picture comes through the proxy, or is a cover of our own, light enough for a
+       phone; and a reference stays inside the card */
+    for (const m of html.matchAll(/\b(?:src|srcset|href)="([^"]*)"/g)) {
+      if (m[1].startsWith('/covers/')) { const f = readFileSync(new URL(`../src/static${m[1]}`, import.meta.url)); assert.ok(f.toString('latin1', 8, 12) === 'WEBP' && f.length < 60 * 1024, `${m[1]}: ${f.length} bytes`); continue; }
       if (m[1].startsWith('#')) { assert.ok(html.includes(`id="${m[1].slice(1)}"`), `${c.t}: ${m[1]} is in the card`); continue; }
       assert.match(m[1], /^\/api\/picture\?f=[^"]+&amp;w=\d+$/, `${c.t}: ${m[1]}`);
     }
   }
   /* a photograph comes through the picture proxy, at a width it serves, and says whose it is */
-  for (const c of data.cards.filter(c => /<img /.test(c.art))) {
+  for (const c of data.cards.filter(c => /\/api\/picture/.test(c.art))) {
     const w = Number(/&amp;w=(\d+)/.exec(c.art)?.[1]); assert.ok(WIDTHS.includes(w), `${c.t}: width ${w}`);
     assert.ok(c.credit && /·/.test(c.credit), `${c.t}: credit and licence`);
   }
@@ -201,7 +203,10 @@ test('the cards tile without holes, on a desktop and on a tablet', () => {
   }
 });
 
-test('the Enigma card is an Enigma I: rotors I, II, III, reflector B, the double step, and never itself', () => {
+test('the Enigma’s cover is true to an Enigma I: rotors I, II, III, reflector B, the double step, and never itself', () => {
+  /* the cover: R held down, as the last letter of WETTER, lights T */
+  assert.equal(enigma('WETTER').out, 'KLHFRT');
+  assert.match(CARDS.find(c => c.t === 'Enigma machine')?.art() || '', /the R key is held down, and the lamp that lights is T/);
   assert.deepEqual(enigma('AAAAA'), { out: 'BDZGO', pos: 'AAF' });
   assert.equal(enigma('HELLOWORLD').out, 'ILBDAAMTAZ');
   assert.equal(enigma('A', 'ADU').pos, 'ADV'); assert.equal(enigma('AA', 'ADU').pos, 'AEW'); assert.equal(enigma('AAA', 'ADU').pos, 'BFX');

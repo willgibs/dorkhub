@@ -8,7 +8,6 @@ import { EARLIER, FRONT } from 'dorkhub:build';
 import { capFirst, clip } from '../shared/article.js';
 import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { localGraph, nodeKeyOf } from '../shared/graph.js';
-import { EN_WIRE, enigma, enigmaWay, wired } from '../shared/enigma.js';
 import { BAR, FOLD, TRAP, barField, filings, foldHand, foldLight, foldView, trapView } from '../shared/plates.js';
 import { KIND_LABEL, LENSES, kattr, kindOf } from './01-data.js';
 import { $, $$, afterMotion, auth, esc, isDark, pagesLeft, reducedMotion, store } from './02-util.js';
@@ -125,7 +124,7 @@ export function stopPlate() { FX_STOP.splice(0).forEach(f => f()); }
 export function mountPlate(p) {
   const slot = $('.a-plate'); if (!slot || slot.dataset.mounted) return; slot.dataset.mounted = '1';
   const wire = el => {
-    if (el.dataset.fx === 'flytrap') flytrapFx(el); else if (el.dataset.fx === 'enigma') enigmaFx(el); else if (el.dataset.fx === 'origami') origamiFx(el); else if (el.dataset.fx === 'magnets') magnetsFx(el);
+    if (el.dataset.fx === 'flytrap') flytrapFx(el); else if (el.dataset.fx === 'origami') origamiFx(el); else if (el.dataset.fx === 'magnets') magnetsFx(el);
     if ($('[data-read]', el)) readoutFx(el);
   };
   const ready = $('.wc[data-card]', slot); if (ready) { wire(ready); return; }
@@ -200,7 +199,7 @@ let STAGE = null; const FX_STOP = [];
 function startFx() {
   stopStage(); FX_STOP.splice(0).forEach(f => f());
   const cards = $$('#ways .wc');
-  $$('.wc[data-fx="flytrap"]').forEach(flytrapFx); $$('.wc[data-fx="enigma"]').forEach(enigmaFx); $$('.wc[data-fx="origami"]').forEach(origamiFx); $$('.wc[data-fx="magnets"]').forEach(magnetsFx);
+  $$('.wc[data-fx="flytrap"]').forEach(flytrapFx); $$('.wc[data-fx="origami"]').forEach(origamiFx); $$('.wc[data-fx="magnets"]').forEach(magnetsFx);
   cards.forEach(el => { if ($('[data-read]', el)) readoutFx(el); });
   if (!motionOK()) { cards.forEach(el => el.classList.add('seen')); if (THREADMAP) THREADMAP.play(); return; }
   cards.forEach(el => { if (!el.classList.contains('armed')) el.classList.add('seen'); });
@@ -211,7 +210,6 @@ function startFx() {
 const FX_PLAY = new WeakMap();
 function beatFx(el) {
   const n = $('[data-fx="odometer"]', el); if (n && !n.dataset.done) odometer(n);
-  if (el.dataset.fx === 'enigma') enigmaDemo(el);
   const play = FX_PLAY.get(el); if (play) play();
 }
 /* the stage: the cards still waiting, played one at a time. A card counts as in view once 60% of it (or of the
@@ -467,156 +465,6 @@ function flytrapFx(card) {
   });
   FX_STOP.push(() => { if (raf) cancelAnimationFrame(raf); clearTimeout(timer); clearTimeout(rest); });
 }
-/* an Enigma you can type into or tap: rotors I, II, III and reflector B from AAA. Each letter steps the rotors (their
-   windows roll on, and the wires under them move up with them), goes in through all three, round the reflector and out
-   by another way (the diagram draws it), lights the lamp it becomes and joins the tape; the tally counts the letters
-   that lit themselves, which never happens. A full tape rolls on, so the machine never stops taking letters. First
-   seen, it types WETTER by itself, once */
-const EN_DEMO = new WeakMap();
-const enigmaStop = card => { const t = EN_DEMO.get(card); if (t) { clearInterval(t); EN_DEMO.delete(card); card.classList.remove('demo'); } };
-function enigmaPress(card, c) {
-  const input = $('.en-in input', card); if (!input) return;
-  const k = $(`.en-keys [data-k="${c}"]`, card); if (k) { k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 140); }
-  /* a full tape rolls on: its first letter leaves, and the rotors stay where they have got to */
-  if (input.value.length >= 16) { input.dataset.roll = '1'; input.value = input.value.slice(1); }
-  input.value += c; input.dispatchEvent(new Event('input', { bubbles: true }));
-}
-/* The lit lamp's light on the machine's top, worked out from where everything on it stands. The lamp is a disc of light
-   just over the board, so it lies on the board brightest beside the lamp; every key and every lamp's rim in its way
-   throws a shadow straight away from it, long from a key, short from a rim, its edge soft because the lamp is wide (the
-   same light, from a ring of points across it, added up); and every edge and stem that faces it takes it, less the
-   further off and the more it is turned away. Drawn once for a letter, at rest after that: the stylesheet fades it */
-function enigmaLight(card) {
-  const top = $('.en-m', card), [A, B] = $$('.en-light', card), all = $$('.en-lamps i, .en-keys button', card), one = document.createElement('canvas'), sum = document.createElement('canvas'); let cv = A, now = ['', ''], w = 0, h = 0, spots = [];
-  /* where everything stands, measured when the board's size changes and not on every letter */
-  const size = () => {
-    const r0 = A.getBoundingClientRect(); w = r0.width; h = r0.height;
-    spots = all.map(e => { const q = e.getBoundingClientRect(), r = q.width / 2, k = e.dataset.k; return { c: e.dataset.l || k, k, r, x: q.left + r - r0.left, y: q.top + r - r0.top + r * (k ? .56 : .16) }; });
-  };
-  const draw = () => {
-    const [lamp, key] = now, d = Math.min(3, devicePixelRatio || 1); if (!w) size(); if (!w || !lamp) return;
-    cv.width = Math.round(w * d); cv.height = Math.round(h * d); one.width = sum.width = Math.ceil(w); one.height = sum.height = Math.ceil(h);
-    const g = cv.getContext('2d'), s = one.getContext('2d'), add = sum.getContext('2d'), pink = a => `rgba(240,140,245,${Math.max(0, a).toFixed(3)})`;
-    /* what stands on the board, and how high (as the stylesheet has it) */
-    const things = spots.map(t => ({ ...t, up: t.r * (t.k && t.k !== key ? .56 : .16) }));
-    const me = things.find(t => t.c === lamp && !t.k); if (!me) return; const { x: X, y: Y, r: R } = me, Z = R * .34, reach = R * 8.5;
-    /* how bright at a distance from the lamp's middle */
-    const at = q => Math.pow(1 + Math.max(0, q - R) / (R * .8), -1.75) * Math.max(0, 1 - q / reach);
-    const N = 11, near = things.filter(t => t !== me && Math.hypot(t.x - X, t.y - Y) < reach); add.globalCompositeOperation = 'lighter'; add.globalAlpha = 1 / N;
-    for (let i = 0; i < N; i++) {
-      const a = i * 2.39996, q = R * .8 * Math.sqrt(i / N), x = X + q * Math.cos(a), y = Y + q * Math.sin(a), glow = s.createRadialGradient(x, y, 0, x, y, reach);
-      for (let n = 0; n <= 12; n++) glow.addColorStop(n / 12, pink(.72 * at(reach * n / 12)));
-      s.globalCompositeOperation = 'copy'; s.fillStyle = glow; s.fillRect(0, 0, w, h); s.globalCompositeOperation = 'destination-out'; s.fillStyle = '#000';
-      for (const t of near) {
-        const dx = t.x - x, dy = t.y - y, m = t.up < Z * .9 ? Z / (Z - t.up) : 9, to = Math.atan2(dy, dx);
-        /* from its near side out to where its top's shadow falls */
-        s.beginPath(); s.arc(t.x, t.y, t.r, to + Math.PI / 2, to - Math.PI / 2); s.arc(x + dx * m, y + dy * m, t.r * m, to - Math.PI / 2, to + Math.PI / 2); s.closePath(); s.fill();
-      }
-      add.drawImage(one, 0, 0);
-    }
-    /* soft light needs no more points than that: it is laid over the board once, at the screen's own */
-    g.scale(d, d); g.drawImage(sum, 0, 0);
-    /* nothing lies on top of what stands there but what its own edges take */
-    for (const t of things) {
-      const { x, y, r, up, k } = t, dx = X - x, dy = Y - y, far = Math.hypot(dx, dy) || 1, lx = dx / far, ly = dy / far, e = at(far - R) * 1.5;
-      g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, r, 0, Math.PI); g.arc(x, y - up, r, Math.PI, 0); g.closePath(); g.fill();
-      if (t === me || e < .01) continue; g.globalCompositeOperation = 'source-over';
-      /* its stem, each upright strip of it by the way that strip faces */
-      const stem = g.createLinearGradient(x - r, 0, x + r, 0); for (let n = 0; n <= 8; n++) { const c = n / 4 - 1; stem.addColorStop(n / 8, pink(e * .9 * (c * lx + Math.sqrt(1 - c * c) * ly))); }
-      g.fillStyle = stem; g.beginPath(); g.arc(x, y, r, 0, Math.PI); g.arc(x, y - up, r, Math.PI, 0, true); g.closePath(); g.fill();
-      /* its edge, brightest where it faces the lamp */
-      const rim = g.createLinearGradient(x + lx * r, y - up + ly * r, x - lx * r * .3, y - up - ly * r * .3); rim.addColorStop(0, pink(e * 1.5)); rim.addColorStop(.45, pink(e * .5)); rim.addColorStop(1, pink(0));
-      g.strokeStyle = rim; g.lineWidth = r * .1; g.beginPath(); g.arc(x, y - up, r * .95, 0, 7); g.stroke();
-      /* a lamp's glass is low enough to catch some of it too */
-      if (!k) { g.fillStyle = rim; g.globalAlpha = .22; g.beginPath(); g.arc(x, y - up, r * .9, 0, 7); g.fill(); g.globalAlpha = 1; }
-    }
-  };
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { size(); draw(); }) : null; if (ro) { ro.observe(top); FX_STOP.push(() => ro.disconnect()); }
-  return (lamp, key) => {
-    if (now[0] === lamp && now[1] === key) return; now = [lamp, key]; cv.classList.remove('on'); if (!lamp) return;
-    cv = cv === A ? B : A; draw(); cv.classList.add('on');
-  };
-}
-function enigmaFx(card) {
-  const input = $('.en-in input', card); if (!input || input.dataset.wired) return; input.dataset.wired = '1';
-  const pl = $('.en-pl', card), cy = $('.en-cy', card), lamps = new Map($$('.en-lamps i', card).map(i => [i.dataset.l, i])), keys = new Map($$('.en-keys button', card).map(k => [k.dataset.k, k]));
-  const wheels = $$('.en-rw', card), meshes = $$('.en-mesh', card), ways = $$('.en-way', card), pins = $$('.en-pin', card), turn = $('linearGradient[gradientUnits]', card), at = [-1, -1, -1];
-  const { H, top, step, ukw, faces, entry } = EN_WIRE, Y = c => top + c * step, light = enigmaLight(card);
-  /* where a message starts from (AAA, until a rotor is turned by hand), where the tape now starts, how many letters
-     have rolled off it (and how many of those lit themselves), and what it last held */
-  let home = 'AAA', start = home, gone = 0, same = 0, was = '', typed = 0;
-  $('.en-tape', card).insertAdjacentHTML('beforeend', `<button class="en-x" type="button"${tipAttrs('Clear')}>${ic('x')}</button>`);
-  /* motion that plays again on every letter: off, then on again once the page has seen it off */
-  const again = [];
-  const replay = (el, cls) => { el.classList.remove(cls); again.push([el, cls]); };
-  /* a rotor turns: its window rolls on to its letter (past Z, on to the ring's second A, then it sits back on the
-     first), and its 26 wires, each from a contact on its right face to the one it is wired to on its left, are laid as
-     they now stand, a step higher than they were */
-  const sit = (w, i, snap) => { w.classList.toggle('snap', snap); w.style.setProperty('--i', String(i)); if (snap) { void w.offsetWidth; w.classList.remove('snap'); } };
-  const roll = (w, i, to) => {
-    const from = at[i]; if (to === from) return; at[i] = to; w.dataset.at = String.fromCharCode(65 + to); w.setAttribute('aria-label', `Turn the ${['left', 'middle', 'right'][i]} rotor, now at ${w.dataset.at}`);
-    const span = faces[i][0] - faces[i][1]; let d = '';
-    for (let c = 0; c < 26; c++) { const y0 = Y(c), y1 = Y(wired(i, to, c)); d += `M${span} ${y0}C${span / 2} ${y0} ${span / 2} ${y1} 0 ${y1}`; }
-    meshes[i].setAttribute('d', d);
-    if (w.style.getPropertyValue('--i') === '26') sit(w, 0, true);
-    if (from < 0) { sit(w, to, true); return; }
-    if ((to - from + 26) % 26 === 1) replay(meshes[i], 'step');
-    if (to || from !== 25) { sit(w, to, false); return; }
-    sit(w, 26, false); w.addEventListener('transitionend', () => { if (!at[i] && w.style.getPropertyValue('--i') === '26') sit(w, 0, true); }, { once: true });
-  };
-  const show = () => {
-    const plain = input.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 16); if (input.value !== plain) input.value = plain;
-    if (input.dataset.roll) { delete input.dataset.roll; const first = enigma(was[0], start); if (first.out === was[0]) same++; start = first.pos; gone++; was = was.slice(1); }
-    /* anything but the last message a letter longer or shorter is a new message: the rotors go back to its start */
-    if (!plain || !(plain.startsWith(was) || was.startsWith(plain))) { start = home; gone = same = 0; }
-    was = plain;
-    const { out, pos } = enigma(plain, start), p = [...pos].map(ch => ch.charCodeAt(0) - 65), key = plain.slice(-1), lamp = out.slice(-1);
-    wheels.forEach((w, i) => roll(w, i, p[i]));
-    for (const [c, l] of lamps) l.classList.toggle('on', c === lamp);
-    /* the same letter again: its key comes up and goes down again */
-    for (const [c, k] of keys) { if (c === key && k.classList.contains('last') && gone + plain.length > typed) replay(k, 'hit'); k.classList.toggle('last', c === key); }
-    typed = gone + plain.length; light(lamp, key);
-    if (key) {
-      /* the last letter's way: in at its contact, through the right, middle and left rotors, round the reflector, and
-         out through the three again to the lamp's contact */
-      const way = enigmaWay(key.charCodeAt(0) - 65, p), y = way.map(Y), deep = 5 + Math.abs(way[3] - way[4]) * .85;
-      let go = `M${entry} ${y[0]}`, back = `M${ukw} ${y[4]}`;
-      [2, 1, 0].forEach((r, n) => { const [a, b] = faces[r], m = (a + b) / 2; go += `H${a}C${m} ${y[n]} ${m} ${y[n + 1]} ${b} ${y[n + 1]}`; });
-      [0, 1, 2].forEach((r, n) => { const [a, b] = faces[r], m = (a + b) / 2; back += `H${b}C${m} ${y[4 + n]} ${m} ${y[5 + n]} ${a} ${y[5 + n]}`; });
-      [`${go}H${ukw}`, `M${ukw} ${y[3]}C${ukw - deep} ${y[3]} ${ukw - deep} ${y[4]} ${ukw} ${y[4]}`, `${back}H${entry}`].forEach((d, n) => { ways[n].setAttribute('d', d); replay(ways[n], 'run'); });
-      replay(pins[1], 'run');
-      turn.setAttribute('y1', String(y[3])); turn.setAttribute('y2', String(y[4]));
-      /* the two letters beside their contacts, kept clear of each other and of the edges */
-      const up = y[0] < y[7] ? 0 : 1, hi = Math.min(Math.max(y[up ? 7 : 0] + 3.2, 8.5), H - 12.5), lo = Math.min(H - .5, Math.max(y[up ? 0 : 7] + 3.2, hi + 10));
-      [[key, y[0], up ? lo : hi], [lamp, y[7], up ? hi : lo]].forEach(([ch, cy0, base], n) => { $('circle', pins[n]).setAttribute('cy', String(cy0)); const t = $('text', pins[n]); t.textContent = ch; t.setAttribute('y', String(base)); });
-    }
-    pl.innerHTML = [...plain].map(c => `<i>${c}</i>`).join(''); cy.innerHTML = [...out].map(c => `<i>${c}</i>`).join('');
-    $('.en-n', card).textContent = String(same + [...plain].filter((c, i) => c === out[i]).length); $('.en-of', card).textContent = String(gone + plain.length); $('.en-w', card).textContent = gone + plain.length === 1 ? 'letter lit itself' : 'letters lit themselves';
-    card.classList.toggle('typed', !!plain);
-    if (again.length) { void card.offsetWidth; again.splice(0).forEach(([el, cls]) => el.classList.add(cls)); }
-  };
-  input.addEventListener('input', () => { if (!EN_DEMO.has(card) || input.dataset.demo !== '1') enigmaStop(card); show(); });
-  card.addEventListener('click', e => {
-    const k = e.target.closest('.en-keys button'); if (k) { enigmaStop(card); enigmaPress(card, k.dataset.k); return; }
-    if (e.target.closest('.en-x')) { enigmaStop(card); input.value = ''; show(); return; }
-    /* a rotor turned by hand: what is on the tape now starts a step on, and comes out as other letters */
-    const i = wheels.indexOf(e.target.closest('.en-rw')); if (i < 0) return;
-    enigmaStop(card); home = start = [...start].map((ch, n) => (n === i ? String.fromCharCode(65 + (ch.charCodeAt(0) - 64) % 26) : ch)).join(''); gone = same = 0; show();
-  });
-  /* with a key of the machine in focus the keyboard types too, and in the field once the tape is full */
-  card.addEventListener('keydown', e => {
-    const c = e.key.toUpperCase(); if (e.metaKey || e.ctrlKey || e.altKey || !/^[A-Z]$/.test(c) || !e.target.closest('.en') || (e.target === input && input.value.length < 16)) return;
-    /* and it is typing, so no letter is one of the page's shortcuts (G opens Your world) */
-    e.preventDefault(); e.stopPropagation(); enigmaStop(card); enigmaPress(card, c);
-  });
-  if (!motionOK()) input.value = 'WETTER';
-  show();
-}
-function enigmaDemo(card) {
-  const input = $('.en-in input', card); if (!input || input.value || EN_DEMO.has(card)) return;
-  let i = 0; const t = setInterval(() => { if (i >= 6 || input.value.length !== i) { enigmaStop(card); delete input.dataset.demo; return; } input.dataset.demo = '1'; enigmaPress(card, 'WETTER'[i++]); input.dataset.demo = ''; }, 300);
-  EN_DEMO.set(card, t); card.classList.add('demo'); FX_STOP.push(() => enigmaStop(card));
-}
 export const voiceChipHTML = () => store.settings.lens === 'encyclopedic' ? '' : `<button class="cchip" type="button" data-act="voice-clear"${tipAttrs('Back to the encyclopedic voice')}><span class="cchip-t">${esc(LENSES[store.settings.lens][0])}</span>${ic('x')}</button>`;
 /* the key pill: free pages left, or the model a reader's own key writes with */
 export const seedKeyHTML = () => auth.byok ? `${ic('key')}<b>${esc(modelName(auth.byok.model).replace(/^Claude /, ''))}</b>` : `${ic('key')}<b>${pagesLeft()}</b>`;
@@ -771,7 +619,7 @@ export function stopLanding() { stopLiving(); clearTimeout(GLOW_T); if (GLOW_IO)
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {
 DOORS = [...FRONT, ...EARLIER];
-LIVE = new Set(['flytrap', 'enigma']);
+LIVE = new Set(['flytrap']);
 SEED_KINDS = new Map(DOORS.map(d => [topicKey(d.t), kindOf(d.k)]));
 document.addEventListener('input', e => { if (/** @type {HTMLElement} */ (e.target).id !== 'seedIn') return; growSeed(); syncSend(); heard(); const err = $('#seedErr'); if (err && err.textContent) err.textContent = ''; });
 /* Enter starts reading, Shift+Enter breaks the line, and a word mid-composition (an IME) is left alone */
