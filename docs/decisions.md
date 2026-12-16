@@ -637,3 +637,14 @@ One line each, newest last. Why, not just what.
     syllables run out early in the 45-letter word, which it breaks once without a hyphen (WebKit hyphenates it at
     "microscopic-").
   - Cost: about 2 KB of the page, which is 392 KB of its 400 KB budget. Pictures: `.e2e/desk/shots/words-*`.
+- 2026-12-16 · **Optical illusions, written ahead for the front page** (Will accepted it as a topic; branch
+  `feat/optical-illusions`, to go up with the new covers). Sonnet 5.5 wrote it in one pass through `seeds.mjs batch` with a
+  front-page brief: the hook "Your brain guesses what it sees. An illusion is that guess, caught out." and threads to Mona
+  Lisa and Infinity. It cost $0.020, twice the plan's estimate.
+  - **Listed with the earlier pages (`EARLIER`) for now,** so the front page doesn't change; Surprise me can open it. Its
+    brief came from a `FRONT` entry and two threads that were not committed. Moving it to `FRONT` needs a thread, and the
+    seeds test then asks the page at the thread's other end to link back, which neither Mona Lisa nor Infinity does yet.
+  - **Two claims in it are wrong,** checked against Wikipedia and left as written, since a page is not fixed by hand: it has
+    the Müller-Lyer corners the wrong way round (arrowheads read as a near, outside corner, fins as a room's far, inside one),
+    and its way on to Penrose stairs names Escher's Waterfall, which is built on the Penrose triangle (his print of the stairs
+    is Ascending and Descending). Settle both before it ships.

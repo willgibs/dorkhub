@@ -381,6 +381,15 @@
    "line": "Cut one in half and each piece still shows the whole scene.",
    "alt": "Holograms: Cut one in half and each piece still shows the whole scene. The picture: Two photographs of a single hologram taken from different viewpoints",
    "credit": "Holo-Mouse.jpg : Georg-Johann Lay derivative work: Epzcaw · Public domain"
+  },
+  "optical-illusions": {
+   "file": "optical-illusions.jpg",
+   "from": "picture",
+   "title": "Optical illusions",
+   "kind": "phenomenon",
+   "line": "Your brain guesses what it sees. An illusion is that guess, caught out.",
+   "alt": "Optical illusions: Your brain guesses what it sees. An illusion is that guess, caught out. The picture: The checker shadow illusion, originally published by en:Edward H. Adelson",
+   "credit": "Original: Edward H. Adelson · CC BY-SA 4.0"
   }
  },
  "generic": {
