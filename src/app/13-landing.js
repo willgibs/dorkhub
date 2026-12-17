@@ -468,7 +468,7 @@ export function seedMirror(v) {
   const m = document.createElement('span'); m.className = 'cmirror'; m.textContent = v.replace(/\s+/g, ' ');
   box.appendChild(m); i.style.color = 'transparent'; return m;
 }
-let LANDED = false, HERO_INTRO = false;
+let LANDED = false;
 /* the heading's last word steps once through a few of the front page's topics, each in its kind's colour, and comes
    to rest on "anything": the first arrival of a visit only, and never without motion. Screen readers hear the
    heading whole ("Learn about anything") from hidden text. Four corners of what there is to know (space, legend, an
@@ -523,7 +523,7 @@ export function viewStart() {
   </form>`;
   const status = `<div id="statusSlot" class="rise" style="--i:3">${trialLine()}</div>`;
   /* the hero prototypes (13-hero.js), only for a tab that asked for one */
-  HERO_INTRO = intro; const other = heroHTML(heroVariant(), { heading, composer, status, intro, cont: cont ? contHTML(cont) : '' });
+  const other = heroHTML(heroVariant(), { heading, composer, status, intro, cont: cont ? contHTML(cont) : '' });
   if (other) return `${other}
 ${frontShellHTML()}
 ${footHTML()}`;
@@ -588,7 +588,7 @@ export function startLanding(popped = false) {
   AT = (history.state && history.state.at) || null; const i = $('#seedIn');
   if (popped && AT && AT.k === 'seed' && i) { i.value = AT.t; growSeed(); syncSend(); seedKind($('#seedBox'), i); }
   watchGlow(); livingWord(); renderVoice(); renderKeyBtn(); syncSend(); mountFoot(); loadFront().then(() => { if (VIEW === 'home') renderFront(); });
-  mountHero(heroVariant(), { front: loadFront, intro: HERO_INTRO, read: new Set(worldIndex().read.keys()) }); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
+  mountHero(heroVariant(), { front: loadFront, read: new Set(worldIndex().read.keys()) }); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
 /* the theme changed: the front page's two maps redraw in its colours (the magnet's filings follow it themselves), and
    so does every board of lamps on screen */
 export function rethemeLanding() { for (const m of [THREADMAP, WORLDCARD]) if (m) m.retheme(); rethemeLamps(); }

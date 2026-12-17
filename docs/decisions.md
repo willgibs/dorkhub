@@ -743,3 +743,6 @@ One line each, newest last. Why, not just what.
     parts named, Atlantis to Plato's measurements, Fireworks' metals, Lightning's labelled bolt, and Pompeii's plan of the digs.
     Each explained something: if one is missed, a figure inside its article is the place for it.
   - **A caption drops wiki prefixes** ("en:Edward H. Adelson"), which Commons descriptions carry as typed (`lib/picture.js`).
+- 2026-12-17 · **The hero is built on the map** (Will, of three candidates: "I think the map is our best direction"). His
+  terms: the input stays centred, the connected knowledge is a visual behind it, and names don't compete with the box
+  ("a bit too noticeable and distracting from the actually functional UI as is"). Which take ships is still his call.

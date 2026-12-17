@@ -40,6 +40,8 @@ const dorkhubBuild = { name: 'dorkhub-build', setup(b) {
 const bundle = await build({
   entryPoints: [join(root, 'src', 'app', 'main.js')], bundle: true, format: 'iife', platform: 'browser', write: false,
   minifyWhitespace: true, legalComments: 'inline', charset: 'utf8', plugins: [dorkhubBuild], logLevel: 'warning',
+  /* for the hero prototypes only: short names, so three candidates fit the page's budget. It goes when one is chosen. */
+  minifyIdentifiers: true,
 });
 const script = bundle.outputFiles[0].text.trimEnd();
 if (script.includes('</script')) throw new Error('the page script must not contain "</script"');

@@ -2,18 +2,18 @@
 
 _Rewrite this at the end of each session. Keep it under 40 lines._
 
-## Now (2026-12-17): three candidate heroes, waiting on Will
-- Will: the hero "doesn't quite hit the mark". Three are on `feat/hero-alternatives` (`src/app/13-hero.js`,
-  `src/hero.css`): `/?hero=a` read first, `b` one cover, `c` the map, `now` today's. Preview
-  https://dorkhub-qpdx8g7xi-willgibs.vercel.app. On the desk as asks `hero-*`; my pick is read first.
-- Not for merge as it stands: with all three the page is 48 bytes under its 400 KB budget. The pick moves into the
-  front page's own code and the others go.
+## Now (2026-12-17): the hero is the map; three takes on it wait on Will
+- Will: "the map is our best direction". Three takes on `feat/hero-alternatives` (`src/app/13-hero.js`,
+  `src/hero.css`): `/?hero=trail` one connection drawn at a time, `branches` every line starts at the box, `globe` a
+  turning globe; `now` today's. No name shows until a thread, a pointer or typing calls for it. On the desk as asks
+  `hero-map-*`, with the preview links; my pick is branches. The first round: preview `qpdx8g7xi`, `?hero=a|b|c`.
+- Not for merge as it stands: the switcher, the three and `minifyIdentifiers` in `scripts/build.mjs` are prototype
+  scaffolding. The pick moves into the front page's own code and the others go.
 
 ## Live since 2026-12-16: every card is a cover
 - **Live, with Will's yes to all thirteen pictures:** covers whose lights come on one at a time, from one function and 60
   files; Apollo 11, Octopuses, Stonehenge, Optical illusions and Diamonds are cards, and Magnets, Giant squid, Rubik's Cube,
-  Infinity and Origami keep their pages and drawings (`docs/decisions.md`). Another picture is only its files changed.
-- **Live too:** Optical illusions has a page; a page with its writer's notes in it isn't kept; italics and bold hold links.
+  Infinity and Origami keep their pages (`docs/decisions.md`). Optical illusions has a page; italics and bold hold links; a page with its writer's notes in it isn't kept.
 
 ## Live since 2026-11-18
 - **Live on dorkhub.com:** the free pages on Will's Anthropic credit (`DH_ANTHROPIC_KEY`, Production only; Console
