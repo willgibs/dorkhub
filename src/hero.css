@@ -1,11 +1,16 @@
 /* ================= three heroes built on the map (a prototype to choose from; src/app/13-hero.js) =================
    Its own sheet so the page's budget isn't spent on candidates. The chosen one moves into styles.css. */
 .hero.hx{max-width:none;min-height:0;padding:0}
-.hx-stage{position:relative;width:100%;max-width:1320px;height:clamp(540px,calc(100svh - var(--top-h) - env(safe-area-inset-top,0px) - var(--peek)),920px);touch-action:pan-y}
-.hx-stage[data-v="globe"]{cursor:grab}
-.hx-stage[data-v="globe"]:active{cursor:grabbing}
-/* on a wide page the globe runs on under the fold: it fades out before the cards rather than stopping */
-@media (min-width:701px){ .hx-stage[data-v="globe"] .hx-sky{-webkit-mask-image:linear-gradient(#000 74%,transparent 99%);mask-image:linear-gradient(#000 74%,transparent 99%)} }
+.hx-stage{position:relative;width:100%;max-width:1320px;height:clamp(540px,calc(100svh - var(--top-h) - env(safe-area-inset-top,0px) - var(--peek)),920px);touch-action:pan-y;cursor:grab}
+.hx-stage:active{cursor:grabbing}
+/* the hero leads into the cards: what's drawn fades out downwards. The first globe's fade is the measure */
+@media (min-width:701px){ .hx-sky{-webkit-mask-image:linear-gradient(#000 74%,transparent 99%);mask-image:linear-gradient(#000 74%,transparent 99%)} }
+.hx-stage:not([data-v="globe"]) .hx-sky{-webkit-mask-image:linear-gradient(#000 80%,transparent 100%);mask-image:linear-gradient(#000 80%,transparent 100%)}
+/* on a phone the planet rises under the last line, so it needs the room down to the cards */
+@media (max-width:700px){ .hx-stage[data-v="horizon"] .hx-sky{-webkit-mask-image:linear-gradient(#000 92%,transparent 100%);mask-image:linear-gradient(#000 92%,transparent 100%)} }
+/* a sky runs the whole width, so no edge of the stage shows; from inside it thins in at the top too */
+.hx-stage:is([data-v="horizon"],[data-v="inside"]){max-width:none}
+.hx-stage[data-v="inside"] .hx-sky{-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 68%,transparent 99%);mask-image:linear-gradient(transparent,#000 18%,#000 68%,transparent 99%)}
 .hx-sky{position:absolute;inset:0;display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
 .intro .hx-sky{animation:hxin var(--d-vslow) var(--ease-out) .3s both}
 @keyframes hxin{from{opacity:0}}
@@ -37,6 +42,6 @@ body:has(.hx) #threads{display:none}
 
 /* ---------- the switcher ---------- */
 .hero-switch{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:2px;padding:4px;border-radius:var(--r-pill);background:var(--surface);box-shadow:var(--sh-3);transform:translateX(-50%)}
-.hero-switch a{display:grid;place-items:center;height:32px;padding:0 12px;border-radius:var(--r-pill);color:var(--mute);font:600 12px/1 var(--f-ui);text-decoration:none;white-space:nowrap}
+.hero-switch a{display:grid;place-items:center;height:32px;padding:0 10px;border-radius:var(--r-pill);color:var(--mute);font:600 12px/1 var(--f-ui);text-decoration:none;white-space:nowrap}
 .hero-switch a:hover{color:var(--ink)}
 .hero-switch a[aria-current="true"]{background:var(--ink);color:var(--base)}

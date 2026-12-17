@@ -746,3 +746,6 @@ One line each, newest last. Why, not just what.
 - 2026-12-17 · **The hero is built on the map** (Will, of three candidates: "I think the map is our best direction"). His
   terms: the input stays centred, the connected knowledge is a visual behind it, and names don't compete with the box
   ("a bit too noticeable and distracting from the actually functional UI as is"). Which take ships is still his call.
+  Later the same day, of those three: "the globe direction is the new favorite", and of the first globe, that it "did a
+  phenomenal job subtly filling the hero bg and leading into the cards below with the fade out downward". Whatever is
+  built next keeps those two things.
