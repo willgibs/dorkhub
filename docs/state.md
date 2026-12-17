@@ -4,7 +4,8 @@ _Rewrite this at the end of each session. Keep it under 40 lines._
 
 ## Now (2026-12-16): cards are covers
 - **Live:** the Enigma is a picture whose lamp comes on, Origami a sheet of lit paper; Optical illusions has a page (its card
-  comes with the covers); no page written ahead shows its writer's notes, and a check refuses one that does (`docs/decisions.md`, 2026-12-16).
+  comes with the covers); no page written ahead shows its writer's notes, and a check refuses one that does; a live one that does is written again for the next reader,
+  once a day; italics and bold hold links (`docs/decisions.md`, 2026-12-16).
 - **Next:** every card a new cover in that style, up together once Will has seen them; his topics change with them.
 
 ## Live since 2026-11-18
@@ -35,6 +36,5 @@ links tested first); the plans' misses; hooks on hover and readers' keys on the 
 - Room: the page is ~389 KB of its 400 KB budget (`tests/page.test.js`), `front.json` ~207 KB of 220 KB.
 - Chrome finds no syllable early in a 45-letter word and breaks it once without a hyphen (WebKit hyphenates it).
 - On Will's Mac, untracked: `.e2e/desk/tools/` (`timing.mjs`, `live44b.mjs`, `check-split.mjs`, `replay44.mjs`,
-  `judge-plans.mjs`, `score.mjs`); #59's 44 test pages in `.seeds-batch/split3-*`.
-
-The orchestrator's working notes: `.claude/orchestrator-handoff.md` (untracked, on Will's Mac).
+  `judge-plans.mjs`, `score.mjs`); #59's 44 test pages in `.seeds-batch/split3-*`;
+  the orchestrator's working notes, `.claude/orchestrator-handoff.md`.

@@ -1,5 +1,5 @@
 /* ================= what you've read: one index over your world, rebuilt only when it changes ================= */
-import { capFirst, cardsOf, clip, hookOf, keyOf, longWords, parseArticle, plain, quietRuns, splitLink, yearOf } from '../shared/article.js';
+import { capFirst, cardsOf, clip, emphasis, hookOf, inlineHTML, keyOf, parseArticle, plain, quietRuns, splitLink, yearOf } from '../shared/article.js';
 import { routeOf, topicKey } from '../shared/world.js';
 import { nodeKeyOf } from '../shared/graph.js';
 import { LENS_PHRASE, kattr, kindOf } from './01-data.js';
@@ -61,19 +61,14 @@ export function buildIndex() {
   return [...idx.values()];
 }
 const plural = k => ({ person: 'people', phenomenon: 'phenomena', mystery: 'mysteries', creature: 'creatures' }[k] || k + 's');
-export const fmt = h => h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
 /* a link is a real address, so a middle click or ⌘-click opens it in a new tab; one to a topic you've read carries a quiet mark */
 function holeHTML(disp, target, p) {
-  const k = keyOf(target); if (!k || (p && (keyOf(p.req.title) === k || keyOf(p.title) === k))) return fmt(esc(disp));
+  const k = keyOf(target); if (!k || (p && (keyOf(p.req.title) === k || keyOf(p.title) === k))) return emphasis(esc(disp));
   const g = p && parsed(p).gloss[k]; const kind = (g && g.kind) || '';
   const read = worldIndex().read.has(topicKey(target));
-  return `<a class="hole${read ? ' read' : ''}" href="${esc(routeOf({ title: target, lens: store.settings.lens }))}" data-t="${esc(target)}"${kattr(kind)}>${fmt(esc(disp))}</a>`;
+  return `<a class="hole${read ? ' read' : ''}" href="${esc(routeOf({ title: target, lens: store.settings.lens }))}" data-t="${esc(target)}"${kattr(kind)}>${emphasis(esc(disp))}</a>`;
 }
-export function inline(s, p) {
-  let out = '', last = 0; const re = /\[\[([^\]\n]+?)\]\]/g; let m;
-  while ((m = re.exec(s))) { out += fmt(esc(s.slice(last, m.index))); const [d, t] = splitLink(m[1]); out += holeHTML(d, t, p); last = re.lastIndex; }
-  return longWords(out + fmt(esc(s.slice(last))));
-}
+export const inline = (s, p) => inlineHTML(s, esc, (shown, target) => holeHTML(shown, target, p));
 /* a page has finished: its title, deck and kind settle, and its links join your world */
 function finalize(p) {
   const A = parseArticle(p.text || '', false);

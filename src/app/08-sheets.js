@@ -1,10 +1,9 @@
-import { capFirst, cardsOf, clip, keyOf, panelLines, parseArticle, plain } from '../shared/article.js';
+import { capFirst, cardsOf, clip, emphasis, keyOf, panelLines, parseArticle, plain } from '../shared/article.js';
 import { routeOf, topicKey } from '../shared/world.js';
 import { kattr } from './01-data.js';
 import { $, esc, relTime, save, toast, write } from './02-util.js';
 import { waitHTML } from './03-orbs.js';
 import { curTrail, pageOf, parsed, trailPages } from './04-pages.js';
-import { fmt } from './05-render.js';
 import { toolStateHTML } from './06-page-end.js';
 
 export let sheet;
@@ -38,8 +37,8 @@ function mdToHTML(md) {
     /* under the sheet's own title (an h2), the recap's headings go one and two levels down */
     if ((m = /^#\s+(.+)/.exec(l))) h += `<h3>${esc(m[1])}</h3>`;
     else if ((m = /^#{2,3}\s+(.+)/.exec(l))) h += `<h4>${esc(m[1])}</h4>`;
-    else if ((m = /^[-*]\s+(.+)/.exec(l))) { if (!list) { h += '<ul>'; list = true; } h += `<li>${fmt(esc(m[1]))}</li>`; }
-    else h += `<p>${fmt(esc(l))}</p>`;
+    else if ((m = /^[-*]\s+(.+)/.exec(l))) { if (!list) { h += '<ul>'; list = true; } h += `<li>${emphasis(esc(m[1]))}</li>`; }
+    else h += `<p>${emphasis(esc(l))}</p>`;
   }
   return h + (list ? '</ul>' : '');
 }

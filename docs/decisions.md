@@ -693,4 +693,34 @@ One line each, newest last. Why, not just what.
     of 102 of Sonnet's and 31 of 161 of Haiku's (four ways of asking). `usablePage` passes 28 of those 36, so such a page
     would be kept and served to other readers on that model. Not changed here.
   - **Found on the way:** italics or bold around a link show as asterisks (`inline` styles the words between links apart),
-    on 5 of those 132 pages.
+    on 5 of those 132 pages. Put right the same day (next entry).
+- 2026-12-16 · **Emphasis wraps the links inside it.** `*[[Architeuthis dux]]*` showed its asterisks, because `inline` styled the
+  words between links apart; and where a paragraph had two links in bold, everything between them went bold instead. The
+  writer isn't at fault: it sets a name in italics, and the split writer's own linker then links
+  it inside them. A link now counts as one character while the emphasis is found (`inlineHTML` in `src/shared/article.js`), so
+  species, ships and books read as they should, and what may stand beside a name in italics grew to quotation marks, dashes and
+  "'s". A star that ends a name stays one (Sagittarius A*). Every asterisk left on 572 pages is such a star, but for one "***".
+  - **While streaming** the marks wait until the run closes, as they did; but for a frame at the closing mark the opening one
+    used to flash, links or not. Now no prefix shows a mark (`holdMarks`, tested at every character).
+  - **Seen on the way, left alone:** a peek's or an expanded paragraph's text streams in without the page's parser, so its
+    half-written links and marks can show for a moment.
+- 2026-12-16 · **A live page that shows its writer's notes isn't kept for anyone else** (Will's choice, knowing the next reader
+  pays for the rewrite). Its own reader still has it as it was streamed; the next to ask gets it written again. `leftovers` moves to `lib/leftovers.js` and `usablePage` (now `wholePage`
+  and no leftovers) asks it.
+  - **Held to what it costs:** a wrong refusal costs the next reader a rewrite, so it names only what would look wrong to
+    anyone. Gone from the live check: the front-page phrases (only a page written ahead is given that brief) and "Keep
+    exploring" opening a paragraph (it reads as a way on), both still refused ahead of time (`seedLeftovers`). Narrowed: "::"
+    only between two things (`::before` and `::1` pass), marks only where a line begins ("a ^ b" passes), labels only opening
+    a paragraph (a panel may have a row called "Body"), nothing said in quotation marks, and Dorkhub's name is fine on a page
+    about Dorkhub. Asterisks around a link no longer count anywhere: the page draws them now (the entry above).
+  - **On November's kept answers:** refused, 4 of Sonnet's 102 whole one-pass pages and 17 of Haiku's 135 (7 of 38 on
+    production's own call), each read and each a real slip; none of the split writer's. Of the 8 it lets through and the
+    stricter bar refuses, two answer a brief live pages never get and six say "Keep exploring".
+  - **Worth it once readers' keys move to the split writer** (backlog, "Now" 3)? As a guard, yes, but with little left to do:
+    the split writer's head, plan and ways on are rebuilt line by line, and only its body could carry a note (none has). It is
+    already written, costs a page nothing to load, and pages written ahead need it anyway. Don't tune it further; move the keys.
+  - **At most one extra page a day** for a topic and a model: the second flawed page in a day is kept like any other
+    (`firstFlawed` in `lib/write.js`). Without it nothing held a topic that always comes out flawed but each visitor's own
+    allowance (10 pages a month, 100 a network) and the workspace's $50 a month, at about $0.0016 a page.
+  - **Pages kept before this** stay until their 14 days are up; the prompt version isn't bumped for it, which would drop
+    every good page too.

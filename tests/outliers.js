@@ -12,7 +12,8 @@ export const QUESTION = 'Why do some deep-sea anglerfish males fuse permanently 
 
 const LONG_HOOK = 'A mating system in which the male becomes part of the female for the rest of his life, sharing her blood, her skin and in some species even her bones';
 
-/** The page for QUESTION (or any title): long names, unbroken words, a long heading, wide panel cells, long questions. */
+/** The page for QUESTION (or any title): long names, unbroken words, a long heading, wide panel cells, long
+    questions, links in italics and bold. */
 export const outlierPage = (/** @type {string} */ title = QUESTION) => `# ${title} :: creature
 > In the lightless deep, a male anglerfish a few millimetres long can bite a female many times his size, fuse to her body and live on as a permanent part of her, his blood running into hers.
 !!!
@@ -31,7 +32,7 @@ Longest name on this page :: ${VILLAGE}
 [[Dana expeditions]] :: event
 [[Tate Regan]] :: person
 ---
-In the deep sea a female anglerfish can go weeks without meeting another of her kind, and a few species have answered that with [[Sexual parasitism]]: the male bites into her side and stays. In [[Ceratias holboelli]] the two bodies fuse until their blood runs together, and the male becomes little more than a source of sperm she carries for life. Naming such a fish from one preserved female, with a male still fused to her, tested [[the rules for naming a species from a single specimen|${RULES}]], and the longest words on this page, [[${DISEASE}]] among them, are here only to see whether a column can hold them.
+In the deep sea a female anglerfish can go weeks without meeting another of her kind, and a few species have answered that with [[Sexual parasitism]]: the male bites into her side and stays. In *[[Ceratias holboelli]]* the two bodies fuse until their blood runs together, and the male becomes little more than a source of sperm she carries for life. Naming such a fish from one preserved female, with a male still fused to her, tested [[the rules for naming a species from a single specimen|${RULES}]], and the longest words on this page, [[${DISEASE}]] among them, are here only to see whether a column can hold them.
 ^ ${LAW} was the real name of a German law, repealed in 2013, and no column on any screen is wide enough for it on one line.
 
 ## Why a male that gives up his eyes, his fins and most of his own organs to become a permanent part of a female's body is not an evolutionary dead end
@@ -43,7 +44,7 @@ Feeding :: Never feeds after the larval stage | Fed entirely through the female'
 :::
 
 ## Records
-The first fused males were noticed on females brought up by the [[Dana expeditions]], and [[Tate Regan]] described them in 1925, choosing the word parasite that biologists still argue over. A village in Anglesey, [[${VILLAGE}]], has nothing to do with any of it, and is here because its name is the longest link a page might carry. Its name was stretched in the 1860s to draw tourists off the railway, and the sign on its station is famous for running past the edge of most photographs.
+The first fused males were noticed on females brought up by the **[[Dana expeditions]]**, and [[Tate Regan]] described them in 1925, choosing the word parasite that biologists still argue over. A village in Anglesey, [[${VILLAGE}]], has nothing to do with any of it, and is here because its name is the longest link a page might carry. Its name was stretched in the 1860s to draw tourists off the railway, and the sign on its station is famous for running past the edge of most photographs.
 ::: timeline
 Between about 1922 and 1925, during the Danish Dana expeditions :: The first fused males are noticed on preserved females brought up from the deep
 1925 :: Tate Regan calls the fused males of Ceratias holboelli parasites, a word still argued over a century later
