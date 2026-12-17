@@ -35,10 +35,12 @@ _How it works and what must stay true. Read before touching `lib/`, `api/` or th
   and, after the first paragraph, the lead picture: a plate across the column (a tall or square picture on a mat),
   captioned with what it shows (`desc` from `api/picture`) and its credit. An aside is written straight after its
   paragraph, so it always arrives at the bottom of what is written. A front-page topic with a card opens with the card's
-  drawing as its plate, above the title (`plateSlotHTML`/`mountPlate` in `13-landing.js`): the build gives each card
-  topic its size (`c` in `FRONT`), so the slot is kept from the first frame; the drawing and `/front.css` come with
-  `/front.json`, fetched only for those topics; from the front page the view transition carries the card's drawing
-  (`plate`) into it; its effects are the card's own. A link's card sits in the margin beside its line where there is
+  cover as its plate, above the title (`plateSlotHTML` in `13-landing.js`): wide, or square on a phone, drawn from the
+  build's own data (`a` in `FRONT`, the cover's alt text) and preloaded in the page's head, so nothing is fetched first.
+  Five topics without a card open with a drawing instead (`PLATES` in `lib/front.js`: Origami, Magnets, Rubik's Cube,
+  Giant squid, Infinity): the build gives each its size (`c`), so the slot is kept from the first frame, and
+  `mountPlate` fills it from `/plates.json` and `/plates.css`, which only those pages fetch. From the front page the view
+  transition carries the card's picture (`plate`) into its page, cropped from the bottom all the way. A link's card sits in the margin beside its line where there is
   room (`placeCard` in `07-reading.js`). On a phone (the ≤900 px layout of the tools button, with no pointer that
   hovers: `docked()`) a tap shows the same card as a sheet docked at the bottom edge, as wide as the column and above
   the safe area; it is not modal (no scrim, nothing locked), its link stays marked (`hc-on`), the page moves up by the
@@ -163,54 +165,52 @@ _How it works and what must stay true. Read before touching `lib/`, `api/` or th
   of its own. The cards have no heading; their section is labelled for screen readers.
   `lib/front.js` is the front page made by hand: `FRONT`, the planned topics, each with a kind,
   a hook and a source (the build puts titles, kinds and hooks in the page for the suggestions);
-  `CARDS`, each with its size, hook, sources, entrance length (`beat`), whether it is night in
-  either theme, and its drawing; and `THREADS`, pairs of topics with a short label and a source.
-  A card shows only its drawing, edge to edge, with its kind and title in the top corner (Will,
+  `CARDS`, each with its size, its size on a tablet (`tab`), hook, sources and its cover's alt text; `PLATES`, the five
+  drawings that open a page and have no card; and `THREADS`, pairs of topics with a short label and a source.
+  A card shows only its picture, edge to edge, with its kind and title in the top corner (Will,
   2026-10-16); its hook goes with its link (the opened page's hint, the placeholder's promise, the
-  writer's brief) but not on the card. The build writes `public/front.json` (the cards with their
-  drawings, the topics, the threads) and `public/front.css` (`src/front.css`, every rule for the
-  cards and the map, plus the rules `plateCss()` computes from the drawings: how far each cube
-  piece moves), both fetched by the front page only, so reading pages
-  carry neither. A wide card's drawing comes twice, `vz-w` and a phone version `vz-n`, switched by
-  CSS; ids inside drawings are unique across cards (tested). The cards sit in a dense grid of 6
-  columns (`tall` 2×3, `sq`, `wide`, `big`, the hero; 4 on a tablet, where a card may take another
-  size so nothing leaves a hole; a test packs the grid as the browser does; one column on a phone,
-  each card with a shape of its own).
-  - **Drawings, computed:** the black hole is ray-traced at build time as Luminet did in 1979
-    (`lib/plates/blackhole.js`: photon paths integrated once per impact parameter, the disk's
-    light from Page–Thorne flux and redshift, stippled by error diffusion); Lightning grows from a
-    seed as a stepped leader; Atlantis is a model built to Plato's measurements; Pompeii's column
-    is to scale. Geometry the page also moves lives in `src/shared/plates.js`, inlined into the
-    page: Miura's fold at any angle (`foldView`) and the light on it (`foldLight`), the flytrap's lobes at any opening (`trapView`),
-    and the bar magnet's field and filings (`barField`, `filings`). A test checks the drawings
+  writer's brief) but not on the card. The build writes `public/front.json` (the cards, the topics, the threads:
+  15 KB) and `public/front.css` (`src/front.css`, every rule for the cards and the map), fetched by the front page only.
+  The cards sit in a dense grid of 6 columns (`tall` 2×3, `sq`, `wide`, `big`, the hero), its rows in proportion to its
+  columns, so a card keeps its shape and its cover stays whole at any width; 4 columns from 960 px down, where a card
+  may take another size so nothing leaves a hole (a test packs the grid as the browser does); one column on a phone,
+  every card the square cover's shape.
+  - **Covers:** a card is a render of our own, black in both themes, in `src/static/covers/`
+    (`<topic>-<shape>-<lit|dark>.webp`, cached for a day like the share pictures, and no topic's address).
+    `src/shared/covers.js` draws them all: `cover(slug, shape, alt)`, with the shapes square, wide, hero, tall and strip.
+    The lit picture is the card; the dark one lies over it while the card waits, then clears over .7 s. Both are cropped
+    from the bottom, never the top, so the light is whole. A card's pictures load, in the one shape the screen shows, once
+    it is within three quarters of a screen (`nearPics`: the browser's own lazy loading reaches several screens ahead and
+    fetched nearly all of them on opening), and its turn waits until they have arrived. A cover that fails leaves the card dark
+    with its title. The front page opens at about 725 KB on a desktop and 560 KB on a phone, and is 1.5 MB scrolled
+    to the end. To change a picture, replace its files at the sizes in `SHAPES`, then run `node scripts/share.mjs "<title>"`.
+  - **The five drawings**, each on its page: geometry the page also moves lives in `src/shared/plates.js`, inlined into
+    the page: Miura's fold at any angle (`foldView`) and the light on it (`foldLight`), and the bar magnet's field and
+    filings (`barField`, `filings`). `plateCss()` computes the rules that take the cube apart. A test checks the drawings
     against their subjects (the fold's faces stay unit parallelograms, and its light is what rays cast against the sheet
-    itself find; the shadow is 3√3 M, the gas
-    coming toward you is brighter, the cube's count, the lamp an Enigma I lights on its cover).
+    itself find; the cube's count), and the lamp on the Enigma's cover against what an Enigma I lights. A wide drawing
+    comes twice, `vz-w` and a phone version `vz-n`, switched by CSS; ids inside drawings are unique (tested).
+    `lib/plates/blackhole.js` (Luminet's disk, ray-traced) and `lib/plates/pompeii.js` (the survey of the digs) drew two
+    cards before the covers; nothing uses them now but their test.
   - **One card at a time** (`stage` in `13-landing.js`; Will, 2026-10-16: when everything moves at
     once nothing is seen). Cards are rendered `armed` when motion is allowed. A card plays its
-    entrance (gets `seen`, and `playing` while it leads) only once 60% of it has shown for 150 ms
+    entrance (gets `seen`, and `playing` while it leads) only once 45% of it has shown for 80 ms
     (`DWELL`: a card a fling only carries past never starts), the page isn't being flung (faster than
-    about 1.4 px/ms, and still for 180 ms), and no other card is leading; waiting cards keep a still
-    first frame and go in reading order, each starting as the one before it settles (70% of its
-    `beat`), or sooner if the reader scrolls that one away (under 25% showing). The map of threads takes its turn too (`makeGraph`'s `hold` and
+    about 2 px/ms, and still for 180 ms), and no other card is leading; waiting cards stay dark
+    and go in reading order. A cover leads for 180 ms, so the lights overlap and a steady scroll passes none still
+    dark; the map of threads, which has a length of its own (`data-beat`), for 70% of it; either ends sooner if the
+    reader scrolls it away (under 25% showing). The map of threads takes its turn too (`makeGraph`'s `hold` and
     `play()`). CSS keyed on `armed`/`seen` draws paths in (`dr`, `pathLength="1"`) and fades parts
     (`fade`, delays `w1`–`w16`); some entrances are the page's (`FX_PLAY`). The finished drawing is
     the default, so reduced motion shows it whole and nothing plays.
-  - **Covers:** a card can be a picture of our own, in `src/static/covers/` (WebP, about 40 KB each, cached for a day
-    like the share pictures, and no topic's address). The Enigma is the first: a wide and a nearly square shape
-    (`<picture>`, switched at 760 px), each with its lamp lit and out. Lit is the card; the dark one lies over it while the
-    card waits its turn, then clears over .7 s, and is fetched only by a card that has a turn to wait for. A card
-    without controls opens its page from anywhere on it.
-  - **Effects** (`startFx`): the cube's count rolls in; the flytrap counts touches on a meter and
-    snaps shut by turning its lobes in three dimensions; the magnet's filings
-    are drawn on a canvas (about 1,000, chained along field lines), swing into line on its turn and
-    turn toward the pointer; the Miura sheet is drawn on a canvas, opening on its turn and folding
+  - **Effects** (`mountPlate`): the cube's count rolls in; the magnet's filings
+    are drawn on a canvas (about 1,000, chained along field lines), swing into line as the page opens and
+    turn toward the pointer; the Miura sheet is drawn on a canvas, opening once and folding
     as the pointer or a thumb crosses it, or by keyboard (its corner is a slider). The sheet
     repeats, so light is worked out for its four kinds of face only, each a 20 by 20 picture laid
     on every face of that kind: about 1 ms a frame on a desktop, 4 to 5 on a phone four times
     slower; nothing is drawn at rest; and parts with a `data-read` reading show it in a
-    small label beside the pointer, found by position (`elementsFromPoint`) since the card's link
-    lies over its drawing. Each stops with the page.
+    small label beside the pointer, found by position (`elementsFromPoint`). Each stops with the page.
   Between the two groups of cards, a still map of every planned topic and its threads: the
   topic pointed at shows beside the map (`makeGraph`'s `panel`), and each of its threads is
   tagged at its middle with its label. A reader's world takes the last card's place, at its
@@ -444,13 +444,13 @@ which pages were cached.
 | Pre-written pages: served by topic, both index shapes, the real seeds complete and each naming its kind; every front-page topic opens free, its placeholder complete, linking only to pages written ahead of time and claiming nothing unchecked; a written page replaces it; the writer's brief | `tests/seeds.test.js` |
 | A batch of pages written ahead of time asks as production does (model, limit, thinking, words, for every vetted writer), sends a front-page topic with its brief, keeps only a page that stopped on its own and passes the seeds' checks, and prices itself | `tests/seeds-batch.test.js` |
 | The writer's route: Dorkhub's Anthropic key for the trial only (a reader's key never meets it, a preview never spends), the gateway without it; a page's shared instructions marked for the prompt cache, its words unchanged; out of credit or at the spend limit pauses | `tests/write.test.js`, `tests/thinking.test.js`, `tests/prompts.test.js` |
-| The front page by hand: topics, threads and cards each with a source, drawings labelled and inert (a canvas hidden from assistive tech), no line of prose on a card, an entrance length for each, ids unique across cards, a phone version of each wide drawing, short readings, drawings true to their subjects, the cards' styles in their own sheet with the computed rules, the door list, the grid without holes, our own covers' weight, the lamp the Enigma's cover lights | `tests/front.test.js` |
+| The front page by hand: topics, threads and cards each with a source, each card a cover there in every shape, at its size and within its weight, lit and dark, with nothing else on it; the five drawings labelled and inert (a canvas hidden from assistive tech), ids unique across them, a phone version of each wide one, short readings, true to their subjects; the cards' styles and the drawings' each in their own sheet, the door list, the grid without holes, the lamp the Enigma's cover lights | `tests/front.test.js` |
 | Page identity, addresses both ways, trails, the move-in from rabbit holes, what to drop when the browser is full | `tests/world.test.js` |
 | Sharing: every known page at its own address with its own head (otherwise the page itself), its picture made for it (1200 × 630, its title, kind and line, credited), an address told by itself to link previews only, a function that never writes, robots.txt's one exception, trail addresses both ways | `tests/share.test.js` |
 | Your world: what is drawn and its caps, the neighbourhood map, a layout that settles (and quickly, at 800 topics), where an arrow key moves a map's selection | `tests/graph.test.js` |
 | Caps, bursts, expiry, IPv6, both counter stores (Redis via a fake Upstash) | `tests/trial.test.js` |
 | The endpoint end to end with the mock writer: free repeats, private rewrites, prefetch, cache namespaces | `tests/write.test.js` |
-| A Chromium walkthrough on desktop and phone: the front page's cards (they peek above the fold, show only their kind and title, never play two at once after a fling nor play one it only passed, each play on its turn and finish, and the flytrap, the Enigma's cover, the black hole's reading, the filings and the fold answer), its suggestions and its map, addresses, cards, back and forward, every tool, Save, Your world, the sidebar, the guard, the trial, keys, a browser moving in, and sharing (each kind of page's head and picture, the share action on desktop and phone, a trail link walked) | `scripts/e2e.mjs` |
+| A Chromium walkthrough on desktop and phone: the front page's cards (they peek above the fold, show only their kind and title, never play two at once after a fling nor play one it only passed, each play on its turn and finish, each cover lit, in the shape the screen asks for, loaded only as it comes near, and opening its page from anywhere on it; a cover that fails), the cube, the filings and the fold on their own pages, its suggestions and its map, addresses, cards, back and forward, every tool, Save, Your world, the sidebar, the guard, the trial, keys, a browser moving in, and sharing (each kind of page's head and picture, the share action on desktop and phone, a trail link walked) | `scripts/e2e.mjs` |
 
 ## Operations
 

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { CARDS, EARLIER, FRONT } from '../lib/front.js';
+import { CARDS, EARLIER, FRONT, PLATES } from '../lib/front.js';
 import { addressMeta, GENERIC, handleShare, images, knownPages, PREVIEW_BOTS } from '../lib/share.js';
 import { parseRoute, routeOf, topicKey, trailRouteOf, TRAIL_MAX } from '../src/shared/world.js';
 
@@ -32,15 +32,18 @@ test('every page written ahead of time and every placeholder is known, at its ow
 
 test('the build gives each known page the head that says what it is, and changes nothing else', async () => {
   const index = read('public/index.html'); const known = await knownPages();
-  /* the head that says what a page is, and the preload of the cards (only the front page and the card topics fetch them) */
-  const cut = (/** @type {string} */ h) => h.replace(/<title>[\s\S]*?<meta name="twitter:card" content="summary_large_image">\n/, '').replace(/\n<link rel="preload" href="\/front\.(json|css)"[^>]*>/g, '');
+  /* the head that says what a page is, and the preload of what it shows first: the front page its cards, a card topic's
+     page its cover, and a page that opens with a drawing the drawings */
+  const cut = (/** @type {string} */ h) => h.replace(/<title>[\s\S]*?<meta name="twitter:card" content="summary_large_image">\n/, '').replace(/\n<link rel="preload" href="\/(?:front|plates|covers\/[a-z0-9-]+)\.(?:json|css|webp)"[^>]*>/g, '');
   const front = tags(index);
   assert.equal(front['og:title'], GENERIC.title); assert.ok(front['og:image'].endsWith(`/share/${GENERIC.image}`)); assert.equal(front['twitter:card'], 'summary_large_image');
   assert.ok(!front.robots, 'the front page stays findable');
   for (const p of known) {
     const html = read(`public/${p.word}.html`); const t = tags(html);
     assert.equal(cut(html), cut(index), `${p.word}.html is the page itself`);
-    assert.equal(html.includes('href="/front.json"'), CARDS.some(c => c.t === p.title), `${p.word}.html preloads the cards only if it is a card's page`);
+    assert.ok(!html.includes('href="/front.json"'), `${p.word}.html leaves the cards to the front page`);
+    assert.equal(html.includes(`href="/covers/${p.word}-wide-lit.webp"`) && html.includes(`href="/covers/${p.word}-square-lit.webp"`), CARDS.some(c => c.t === p.title), `${p.word}.html preloads its cover if it has one`);
+    assert.equal(html.includes('href="/plates.json"'), PLATES.some(c => c.t === p.title), `${p.word}.html preloads the drawings only if it opens with one`);
     assert.equal(t['og:title'], p.title); assert.equal(t['og:description'], (p.deck || p.line).slice(0, 300));
     assert.ok(t['og:url'].endsWith(p.path), p.path); assert.equal(t.robots, 'noindex');
     const im = images().pages[p.word]; assert.ok(t['og:image'].endsWith(`/share/${im ? im.file : GENERIC.image}`), `${p.word}: ${t['og:image']}`);
@@ -49,7 +52,7 @@ test('the build gives each known page the head that says what it is, and changes
 });
 
 test('every known page has its picture: 1200 × 630, made for its title, kind and line as they are now', async () => {
-  const idx = images(); const known = await knownPages(); const cards = new Set(CARDS.map(c => topicKey(c.t)));
+  const idx = images(); const known = await knownPages(); const cards = new Set([...CARDS, ...PLATES].map(c => topicKey(c.t)));
   const all = [...known.map(p => [p, idx.pages[p.word]]), [null, idx.generic]];
   for (const [p, im] of /** @type {[any, any][]} */ (all)) {
     const name = p ? p.title : 'the front page';

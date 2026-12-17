@@ -724,3 +724,22 @@ One line each, newest last. Why, not just what.
     allowance (10 pages a month, 100 a network) and the workspace's $50 a month, at about $0.0016 a page.
   - **Pages kept before this** stay until their 14 days are up; the prompt version isn't bumped for it, which would drop
     every good page too.
+- 2026-12-16 · **Every card is a cover** (Will's direction: the Enigma's cover, for all of them). Thirteen renders in the dark,
+  each with one light that comes on as its turn comes and stays; black in both themes; from one function
+  (`src/shared/covers.js`) and 60 files. In: Apollo 11, Octopuses, Stonehenge, Optical illusions, Diamonds. Out: Magnets, Giant
+  squid, Rubik's Cube, Infinity, Origami, whose pages still open with their drawings (`PLATES`).
+  - **Weight:** opening the front page went from 423 KB to about 725 KB on a desktop (349 to 560 on a phone), and reading to its end from 423 KB to
+    1.5 MB: pictures weigh what drawings didn't. The code went the other way: `front.json` from 207 KB to 15 KB, since the five
+    drawings have files of their own that only their pages fetch. `loading="lazy"` alone fetched 1.5 MB on opening, so a card's
+    picture waits until it is within three quarters of a screen.
+  - **The lights follow closer together.** The stage's timings suited drawings that told a story: at 700 px a second, 6 of the 13
+    covers passed still dark. A cover now hands on its turn after 180 ms instead of 630, and counts as in view at 45% for 80 ms
+    (was 60% for 150); a fling begins at 2 px/ms (was 1.4). Still one start at a time, in reading order.
+  - **Quality 86**, but 76 to 80 for the lit Fireworks, Apollo 11, Diamonds and Atlantis where grain and sparks made a file
+    heavy; Fireworks, compared at full size, shows no difference.
+  - **A tablet's rows follow its columns**, so every card keeps its desktop shape; with rows of a fixed height a narrower
+    screen would have cut the covers' sides.
+  - **Gone with the old cards**, in git history: the aurora's scale of heights, the flytrap's count of touches, Luminet's black hole with its
+    parts named, Atlantis to Plato's measurements, Fireworks' metals, Lightning's labelled bolt, and Pompeii's plan of the digs.
+    Each explained something: if one is missed, a figure inside its article is the place for it.
+  - **A caption drops wiki prefixes** ("en:Edward H. Adelson"), which Commons descriptions carry as typed (`lib/picture.js`).

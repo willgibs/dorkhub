@@ -16,6 +16,7 @@ Defining case :: ℵ₀ versus 2^ℵ₀
 [[Calculus]] :: concept
 [[Singularity (gravitational)|Gravitational singularity]] :: phenomenon
 [[Projective geometry]] :: concept
+[[Optical illusions]] :: phenomenon
 [[Kurt Gödel]] :: person
 [[Russell's paradox]] :: concept
 [[Rubik's Cube]] :: thing
@@ -48,7 +49,7 @@ The same trick works against any list, so the real numbers form a strictly large
 
 ## Infinity at work, and infinity in trouble
 
-Infinity is the engine of [[Calculus]], where Newton and Leibniz in the 1600s summed infinitely many infinitely thin slices, and where limits later gave the idea rigorous footing in the 1800s. Artists and geometers use it too: in [[Projective geometry]], parallel lines meet at a point at infinity, which is what a vanishing point in a Renaissance painting is. Its unrestricted use has costs, though. [[Russell's paradox]] of 1901, the set of all sets that do not contain themselves, showed naive set theory could contradict itself, and led to the careful axioms used today.
+Infinity is the engine of [[Calculus]], where Newton and Leibniz in the 1600s summed infinitely many infinitely thin slices, and where limits later gave the idea rigorous footing in the 1800s. Artists and geometers use it too: in [[Projective geometry]], parallel lines meet at a point at infinity, which is what a vanishing point in a Renaissance painting is. An artist can fake it, too: in some [[Optical illusions]], a staircase climbs forever in a closed loop. Its unrestricted use has costs, though. [[Russell's paradox]] of 1901, the set of all sets that do not contain themselves, showed naive set theory could contradict itself, and led to the careful axioms used today.
 
 In physics, a real infinity usually signals that a theory has been pushed past its limits, as with the [[Singularity (gravitational)|Gravitational singularity]] predicted at the center of a black hole, where density formally diverges. Finite things can be astronomically big without becoming infinite: the [[Rubik's Cube]] has about 4.3 × 10^19 positions, yet any can be solved in at most 20 moves. Whether physical space, or time, is truly infinite remains unknown.
 ===
@@ -63,6 +64,7 @@ Is there an infinity between the whole numbers and the real numbers?
 Why does a diagonal prove some infinities are bigger?
 Can an infinite hotel with every room full still take guests?
 &&&
+[[Optical illusions]] :: The brain's best guess, caught out, endless stairs included
 [[Georg Cantor]] :: Mocked for his infinities, now credited with reshaping mathematics.
 [[Cantor's diagonal argument]] :: One changed digit per row defeats every possible list.
 [[Hilbert's Hotel]] :: Always full, always room for infinitely many more.

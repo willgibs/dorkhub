@@ -14,7 +14,7 @@ Hyperradiant size :: about 3.7 m tall, Makapuʻu Point
 [[Catadioptric system]] :: concept
 [[Wave theory of light]] :: concept
 [[Overhead projector]] :: thing
-[[Mark-Louis Poisson spot]] :: phenomenon
+[[Poisson spot]] :: phenomenon
 [[Thomas Stevenson]] :: person
 [[Chance Brothers]] :: thing
 [[Makapuʻu Point Lighthouse]] :: place
@@ -49,7 +49,7 @@ Rotating the assembly with a weight-driven clockwork turned the fixed beam into 
 
 Flatten the rings onto a sheet and the same geometry shrinks into everyday life. An [[Overhead projector]] uses a large Fresnel lens, usually under its glass plate, to gather lamp light and send it up toward the projection head. Car taillights, solar concentrators, and the thin plastic magnifier cards in wallets all rely on the same idea. The trade-off is that the steps scatter some light and soften the image, which is why Fresnel lenses are poor for photography but excellent for throwing or collecting light.
 
-The wave-optics work that gave Fresnel his name also produced his equations for reflection and the [[Mark-Louis Poisson spot]], a bright point predicted at the centre of a circular shadow. That prediction, first used as an argument against his wave theory, was confirmed by experiment and helped win the argument for him.
+The wave-optics work that gave Fresnel his name also produced his equations for reflection and the [[Poisson spot]], a bright point predicted at the centre of a circular shadow. That prediction, first used as an argument against his wave theory, was confirmed by experiment and helped win the argument for him.
 
 ::: compare Ordinary lens | Fresnel lens
 Weight :: Heavy, grows with aperture | Light, mostly air gaps
@@ -59,7 +59,7 @@ Best use :: Cameras, eyes | Beams, concentrating, magnifying
 :::
 ===
 - [[Cordouan Lighthouse]] :: France's oldest working lighthouse, first to carry Fresnel's new lens :: place
-- [[Mark-Louis Poisson spot]] :: A bright dot inside a shadow that nearly sank wave optics :: phenomenon
+- [[Poisson spot]] :: A bright dot inside a shadow that nearly sank wave optics :: phenomenon
 - [[Argand lamp]] :: The hollow-wick oil burner that made lighthouse flames bright enough :: thing
 - [[Makapuʻu Point Lighthouse]] :: Hawaii cliff tower holding a hyperradiant lens as tall as a doorway :: place
 - [[Catadioptric system]] :: Mirrors and lenses combined, from telescopes to lighthouse prisms :: concept
@@ -77,7 +77,7 @@ Who proposed stepped lenses before Fresnel built one?
 [[Catadioptric system]] :: Bending and bouncing light in a single piece of glass
 [[Wave theory of light]] :: The idea Fresnel championed against Newton's corpuscles
 [[Overhead projector]] :: A Fresnel lens hidden beneath every classroom transparency
-[[Mark-Louis Poisson spot]] :: Bright dot at a shadow's centre, predicted as an absurdity
+[[Poisson spot]] :: Bright dot at a shadow's centre, predicted as an absurdity
 [[Thomas Stevenson]] :: Lighthouse engineer, and father of Robert Louis Stevenson
 [[Chance Brothers]] :: Glassmakers who cast huge lenses for British towers
 [[Makapuʻu Point Lighthouse]] :: Hawaiian cliff light with a hyperradiant lens

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { test } from 'node:test';
-import { CARDS, DOORS as AHEAD, FRONT, THREADS } from '../lib/front.js';
+import { CARDS, DOORS as AHEAD, FRONT, PLATES, THREADS } from '../lib/front.js';
 import { placeholderText } from '../lib/placeholder.js';
 import { pageInput, pagePrompt } from '../lib/prompts.js';
 import { seedOf, seedText } from '../lib/seeds.js';
@@ -85,7 +85,7 @@ test('every topic on the front page opens free: its page, or a placeholder until
   const dir = new URL('../lib/seeds/', import.meta.url);
   const written = new Set(Object.keys(JSON.parse(readFileSync(new URL('index.json', dir), 'utf8')).pages));
   const free = new Set(AHEAD.map(d => topicKey(d.t)));
-  const checked = [...FRONT.map(t => t.h), ...CARDS.map(c => c.hook || ''), ...THREADS.map(t => t.l)].join(' ');
+  const checked = [...FRONT.map(t => t.h), ...[...CARDS, ...PLATES].map(c => c.hook || ''), ...THREADS.map(t => t.l)].join(' ');
   const nums = (/** @type {string} */ s) => s.match(/\d[\d,.]*\d|\d/g) || [];
   for (const T of FRONT) {
     const s = await seedOf(pageInput({ title: T.t }), dir);
@@ -112,7 +112,7 @@ test('every topic on the front page opens free: its page, or a placeholder until
     /* its sources are what its claims were checked against, not claims: the topic's own, its card's and its threads' */
     const [said] = s.text.split('\n@@@\n');
     for (const n of nums(said)) assert.ok(checked.includes(n) || counts.includes(n), `${T.t}: ${n} comes from nowhere checked`);
-    const card = CARDS.find(c => c.t === T.t); const theirs = new Set([T.src, ...(card ? card.src : []), ...THREADS.filter(x => x.a === T.t || x.b === T.t).map(x => x.src)]);
+    const card = [...CARDS, ...PLATES].find(c => c.t === T.t); const theirs = new Set([T.src, ...(card ? card.src : []), ...THREADS.filter(x => x.a === T.t || x.b === T.t).map(x => x.src)]);
     assert.ok(A.sources.length >= 1 && A.sources.every(x => theirs.has(x.url) && x.label), `${T.t}: lists the sources its claims were checked against, each named`);
     assert.doesNotMatch(s.text, /mock|lorem/i, `${T.t}: no stand-in from the mock writer`);
   }
@@ -126,7 +126,7 @@ test('every topic on the front page opens free: its page, or a placeholder until
 test('the brief for a front-page topic carries its prompt, its card\'s claims and every thread, with sources', () => {
   const out = execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/seeds.mjs', import.meta.url)), 'brief', 'Black holes'], { encoding: 'utf8' });
   assert.ok(out.startsWith(pagePrompt(pageInput({ title: 'Black holes' }))), 'the page\'s own prompt first, unchanged');
-  for (const c of [FRONT[0].h, FRONT[0].src, /** @type {any} */ (CARDS.find(c => c.t === 'Black holes')).hook, 'Its card\'s drawing shows a black hole with a disk of gas']) assert.ok(out.includes(c), c);
+  for (const c of [FRONT[0].h, FRONT[0].src, /** @type {any} */ (CARDS.find(c => c.t === 'Black holes')).hook, 'The picture over its page shows a black hole in its glowing disk']) assert.ok(out.includes(c), c);
   for (const th of THREADS.filter(x => x.a === 'Black holes' || x.b === 'Black holes')) assert.ok(out.includes(`- [[${th.a === 'Black holes' ? th.b : th.a}]]: ${th.l} (${th.src})`), th.l);
 });
 

@@ -55,7 +55,7 @@ export async function prove(baseUrl, options = {}) {
     }
     return `${scripts.length} inline script, hash matches, ${(html.length / 1024).toFixed(0)} KB`;
   });
-  for (const path of ['/front.json', '/front.css']) {
+  for (const path of ['/front.json', '/front.css', '/plates.json', '/plates.css', '/covers/black-holes-hero-lit.webp']) {
     await check(`static: GET ${path} is 200`, async () => { const res = await get(path); const n = (await res.arrayBuffer()).byteLength; need(res.status === 200, `status ${res.status}`); need(n > 0, 'empty'); return `${n} bytes`; });
   }
   await check('static: an unknown file (/nope.txt) is 404', async () => { const res = await get(`/nope-${rand()}.txt`); await res.arrayBuffer(); need(res.status === 404, `status ${res.status}`); });

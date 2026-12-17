@@ -8,6 +8,7 @@ Home :: Louvre, Paris, since 1797
 +++
 [[Leonardo da Vinci]] :: person
 [[Sfumato]] :: technique
+[[Optical illusions]] :: phenomenon
 [[Lisa Gherardini]] :: person
 [[Vincenzo Peruggia]] :: person
 [[Theft of the Mona Lisa]] :: event
@@ -27,7 +28,7 @@ The *Mona Lisa* is a half-length portrait, barely bigger than a large laptop scr
 
 The sitter is generally identified as [[Lisa Gherardini]], wife of the Florentine cloth and silk merchant [[Francesco del Giocondo]], which is why the French call the painting *La Joconde* and the Italians *La Gioconda*. The identification rests on a 1503 marginal note by a Florence official, Agostino Vespucci, in a printed book, which records Leonardo working on a portrait of "Lisa del Giocondo". Leonardo left for Milan and later Rome, took the panel with him, and kept refining it. He moved to France in 1516 at the invitation of [[Francis I of France]], and the painting entered the royal collection, probably after his death in 1519.
 
-The painting's famous softness comes from [[Sfumato]], the building of transitions from light to shadow through many ultra-thin glazes, so that no hard outline separates lip from cheek. The corners of the mouth dissolve into shadow, which is why the smile seems to flicker depending on where your eye lands: look at the eyes and the mouth appears to curve, look at the mouth and it flattens. Behind her, [[Aerial perspective]] turns distant rock steadily bluer and paler, a method Leonardo studied in the atmosphere itself.
+The painting's famous softness comes from [[Sfumato]], the building of transitions from light to shadow through many ultra-thin glazes, so that no hard outline separates lip from cheek. The corners of the mouth dissolve into shadow, which is why the smile [[Optical illusions|seems to flicker]] depending on where your eye lands: look at the eyes and the mouth appears to curve, look at the mouth and it flattens. Behind her, [[Aerial perspective]] turns distant rock steadily bluer and paler, a method Leonardo studied in the atmosphere itself.
 
 ^ The panel is poplar, which warps with humidity; a long crack running down from the top of the head has been stabilised since the 1950s, and the Louvre keeps the painting in a climate-controlled case.
 
@@ -66,6 +67,7 @@ How was Leonardo's sfumato technique actually painted?
 &&&
 [[Leonardo da Vinci]] :: Painter, engineer, anatomist who never finished most of what he began
 [[Sfumato]] :: Smoky glazing that makes outlines vanish into shadow
+[[Optical illusions]] :: Your brain's best guess, caught out; her smile is one
 [[Lisa Gherardini]] :: Merchant's wife who became the world's most scrutinised face
 [[Vincenzo Peruggia]] :: Glazier who carried it out under his smock
 [[Theft of the Mona Lisa]] :: Two years missing turned a masterpiece into an icon

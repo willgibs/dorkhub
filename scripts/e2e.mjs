@@ -10,7 +10,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { FRONT } from '../lib/front.js';
+import { CARDS, FRONT } from '../lib/front.js';
 import { placeholderText } from '../lib/placeholder.js';
 import { DISEASE, LAW, OUTLIER_AROUND, QUESTION, RULES, VILLAGE, outlierPage } from '../tests/outliers.js';
 import { slugOf, topicKey } from '../src/shared/world.js';
@@ -105,28 +105,29 @@ async function run(page, { mobile = false } = {}) {
     const after = await page.$$eval('.door[data-seed]', bs => bs.map(b => /** @type {HTMLElement} */ (b).dataset.seed));
     if (after.length !== 4 || after.some(t => before.includes(t))) throw new Error(`shuffle: ${JSON.stringify({ before, after })}`);
   });
-  /* below the composer, ways in: every card its own drawing leading into a planned topic, with only its kind and
-     title, the first one peeking above the fold; one card plays at a time, never two even after a fling; a flytrap
-     that counts touches; an Enigma whose lamp comes on; drawings that answer the pointer; and a map of
+  /* below the composer, ways in: every card a cover leading into a planned topic, with only its kind and title, the
+     first one peeking above the fold; one card's light comes on at a time, never two even after a fling; and a map of
      the threads between the topics that says why, beside it, for the topic pointed at */
   await step(`${tag}: ways in below the composer`, async () => {
     await page.waitForSelector('#bentoB .wc'); await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(600);
-    const f = await page.evaluate(() => { const cards = [.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#ways .wc'))]; return { n: cards.length, hero: cards[0].classList.contains('wc-hero'), peek: Math.round(cards[0].getBoundingClientRect().top), vh: innerHeight, drawn: cards.filter(c => c.querySelector('.wc-art [role="img"][aria-label], .wc-art img[alt], .wc-art .tt')).length, links: cards.map(c => { const a = /** @type {HTMLAnchorElement} */ (c.querySelector('.wc-t a')); return [a.getAttribute('href'), a.dataset.way]; }), map: !!document.querySelector('#threadStage canvas'), chips: document.querySelectorAll('.door[data-seed]').length }; });
+    const f = await page.evaluate(() => { const cards = [.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#ways .wc'))]; return { n: cards.length, hero: cards[0].classList.contains('wc-hero'), peek: Math.round(cards[0].getBoundingClientRect().top), vh: innerHeight, drawn: cards.filter(c => c.querySelector('.wc-art .cv-lit[alt]')).length, links: cards.map(c => { const a = /** @type {HTMLAnchorElement} */ (c.querySelector('.wc-t a')); return [a.getAttribute('href'), a.dataset.way]; }), map: !!document.querySelector('#threadStage canvas'), chips: document.querySelectorAll('.door[data-seed]').length }; });
     if (f.n !== 13 || !f.hero || f.peek >= f.vh || f.drawn !== f.n || !f.map || f.chips !== 4 || f.links.some(([h, t]) => !t || h !== `/${slugOf(t)}`)) throw new Error(`ways in: ${JSON.stringify(f)}`);
     /* a card says only its kind and title: no number, no hook */
     const words = await page.evaluate(() => ({ hooks: document.querySelectorAll('#ways .wc-h, #ways .wc-n').length, caps: [...document.querySelectorAll('#ways .wc:not(.wc-world)')].filter(c => c.querySelector('.wc-cap .wc-kind .kind') && c.querySelector('.wc-cap .wc-t a')).length }));
     if (words.hooks || words.caps !== 13) throw new Error(`cards' words: ${JSON.stringify(words)}`);
+    /* its pictures load as it comes near: at the top of the page, the last card has asked for none */
+    const early = await page.$$eval('#ways .wc .cv-lit', is => [is[0], is[is.length - 1]].map(i => i.hasAttribute('src'))); if (!early[0] || early[1]) throw new Error(`pictures loaded too late or too early: ${early}`);
     await page.screenshot({ path: `${shots}/${tag}-1b-front.png` });
     /* one card plays at a time: after a fling down the page, sample what is playing until it settles. The fling
-       starts with the hero half in view, short of its turn, and only cards where it lands may play, none it passed */
+       starts with two fifths of the hero in view, short of its turn, and only cards where it lands may play, none it passed */
     if (!mobile) {
-      await page.evaluate(() => { const r = /** @type {HTMLElement} */ (document.querySelector('#ways .wc-hero')).getBoundingClientRect(); window.scrollTo(0, window.scrollY + r.top - (innerHeight - r.height * .5)); });
+      await page.evaluate(() => { const r = /** @type {HTMLElement} */ (document.querySelector('#ways .wc-hero')).getBoundingClientRect(); window.scrollTo(0, window.scrollY + r.top - (innerHeight - r.height * .4)); });
       await page.waitForTimeout(900);
       await page.waitForFunction(() => !document.querySelector('#ways .playing'), null, { timeout: 15000 });
       const seenBefore = await page.$$eval('#ways .seen', cs => cs.map(c => c.id || /** @type {HTMLElement} */ (c).dataset.card));
       /* The fling is made in the page, not from here: a screenful every frame, and never slower than 3 px a
          millisecond by the page's own clock. So no card it passes is on screen for two frames running, and it is a
-         fling by the stage's measure (1.4 px/ms) however slowly this machine runs. Wheel events sent from here
+         fling by the stage's measure (2 px/ms) however slowly this machine runs. Wheel events sent from here
          arrived as slowly as the machine was busy, and then the stage, rightly, saw a reader scrolling. */
       await page.evaluate(() => new Promise(done => {
         let left = 2100, t = performance.now();
@@ -140,52 +141,16 @@ async function run(page, { mobile = false } = {}) {
     }
     /* every card tells its story on its turn, and ends finished: bring each to the middle of the screen and wait for it */
     for (const c of await page.locator('#ways .wc').all()) { await c.evaluate(el => el.scrollIntoView({ block: 'center' })); await page.waitForFunction(el => el.classList.contains('seen') && !el.classList.contains('playing'), await c.elementHandle(), { timeout: 20000 }); }
-    await page.waitForTimeout(2200);
-    await page.waitForFunction(() => ![...document.querySelectorAll('#ways .wc .dr')].some(d => d.getClientRects().length && parseFloat(getComputedStyle(d).strokeDashoffset) > .01), null, { timeout: 15000 }).catch(() => {});
-    const done = await page.evaluate(() => { const cards = [...document.querySelectorAll('#ways .wc')]; const draws = [...document.querySelectorAll('#ways .wc .dr')].filter(d => d.getClientRects().length); return { unseen: cards.filter(c => !c.classList.contains('seen')).map(c => c.dataset.card), unfinished: draws.filter(d => parseFloat(getComputedStyle(d).strokeDashoffset) > .01).length, draws: draws.length }; });
-    if (done.unseen.length || done.unfinished || !done.draws) throw new Error(`entrances: ${JSON.stringify(done)}`);
-    /* the cube's count rolls in on reels drawn for the eye; a screen reader still hears the number, once and whole */
-    const count = await page.locator('[data-card="rubiks-cube"] .rb-n').ariaSnapshot();
-    if (!count.includes('43,252,003,274,489,856,000') || /\d \d/.test(count)) throw new Error(`the cube's count, read aloud: ${count.slice(0, 120)}`);
-    if (!mobile) for (const c of await page.locator('#ways .wc').all()) { const name = await c.getAttribute('data-card'); if (name) await c.screenshot({ path: `${shots}/${tag}-card-${name}.png` }); }
-    /* the flytrap counts touches on its record: it shuts on the second (marked SHUTS) and digests at five */
-    const ft = page.locator('.wc[data-fx="flytrap"]'); await ft.scrollIntoViewIfNeeded();
-    const ftLit = () => ft.evaluate(c => [c.dataset.state, c.querySelectorAll('.ft-k.lit').length, [...c.querySelectorAll('.ft-at.lit')].map(a => a.textContent).join(' ')].join('/'));
-    await ft.locator('.ft-btn').click(); const one = await ftLit();
-    await ft.locator('.ft-btn').click(); const two = await ftLit();
-    for (let i = 0; i < 3; i++) await ft.locator('.ft-btn').click();
-    const five = await ftLit();
-    if (one !== 'armed/1/' || two !== 'shut/2/SHUTS' || five !== 'digest/5/SHUTS DIGESTS') throw new Error(`the flytrap: ${one}, then ${two}, then ${five}`);
-    /* the Enigma is a cover: its lamp has come on over the dark picture and stays, in the shape this screen asks for, and
-       the whole card opens the page */
-    const en = page.locator('.wc[data-card="enigma-machine"]'); await en.evaluate(el => el.scrollIntoView({ block: 'center' })); await page.waitForTimeout(300);
-    const cover = await en.evaluate(c => { const [lit, dark] = c.querySelectorAll('img'), r = c.getBoundingClientRect(); return { lit: lit.naturalWidth > 0 && getComputedStyle(lit).visibility === 'visible' && lit.currentSrc.split('/').pop(), out: getComputedStyle(dark).opacity, top: getComputedStyle(lit).objectPosition, opens: document.elementFromPoint(r.x + r.width * .7, r.y + r.height * .8)?.getAttribute('href'), controls: c.querySelectorAll('button,input,canvas').length }; });
-    if (cover.lit !== `enigma-machine-${mobile ? 'square' : 'wide'}-lit.webp` || cover.out !== '0' || !/^50% 0(%|px)$/.test(cover.top) || cover.opens !== '/enigma-machine' || cover.controls) throw new Error(`the Enigma's cover: ${JSON.stringify(cover)}`);
-    await en.screenshot({ path: `${shots}/${tag}-1c-enigma.png` });
-    /* drawings answer the pointer: the black hole names the part pointed at; the magnet's filings turn toward it;
-       the folded sheet opens and closes across the card */
-    if (!mobile) {
-      const bh = page.locator('.wc[data-card="black-holes"]'); await bh.evaluate(el => el.scrollIntoView({ block: 'center' })); await page.waitForTimeout(300);
-      const hb = /** @type {{ x: number, y: number, width: number, height: number }} */ (await bh.boundingBox());
-      await page.mouse.move(hb.x + hb.width * .5, hb.y + hb.height * .3, { steps: 4 }); await page.waitForTimeout(200);
-      const read = await bh.evaluate(c => c.classList.contains('reading') ? c.querySelector('.wc-read')?.textContent : '');
-      if (!/far side of the disk/.test(read || '')) throw new Error(`the black hole's reading: ${read}`);
-      const mg = page.locator('.wc[data-card="magnets"]'); await mg.evaluate(el => el.scrollIntoView({ block: 'center' })); await page.waitForTimeout(1600);
-      const ink = () => mg.evaluate(c => { const cv = /** @type {HTMLCanvasElement} */ (c.querySelector('.mg-cv')); const d = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d')).getImageData(0, 0, cv.width, cv.height).data; let n = 0, h = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) { n++; h = (h * 31 + i) % 1000003; } return [n, h]; });
-      const before = await ink(); const mb = /** @type {{ x: number, y: number, width: number, height: number }} */ (await mg.boundingBox());
-      await page.mouse.move(mb.x + mb.width * .8, mb.y + mb.height * .8, { steps: 6 }); await page.waitForTimeout(700); const after = await ink();
-      if (before[0] < 1500 || before[1] === after[1]) throw new Error(`the magnet's filings: ${JSON.stringify({ before, after })}`);
-      const mi = page.locator('.wc[data-card="origami"]'); await mi.evaluate(el => el.scrollIntoView({ block: 'center' })); await page.waitForTimeout(1600);
-      const face = () => mi.evaluate(c => /** @type {HTMLElement} */ (c.querySelector('.fd-pull')).style.transform);
-      const rest = await face(); const ob = /** @type {{ x: number, y: number, width: number, height: number }} */ (await mi.boundingBox());
-      await page.mouse.move(ob.x + ob.width * .15, ob.y + ob.height * .6, { steps: 6 }); await page.waitForTimeout(700);
-      if (!rest || (await face()) === rest) throw new Error('the fold did not answer the pointer');
-      /* and by keyboard: its corner is a slider, which lets go as focus leaves */
-      await page.mouse.move(0, 0); await page.waitForTimeout(900); await mi.locator('.fd-pull').focus(); const held = await face();
-      await page.keyboard.press('Home'); await page.waitForTimeout(700); const shut = await mi.evaluate(c => c.querySelector('.fd-pull')?.getAttribute('aria-valuetext'));
-      if ((await face()) === held || shut !== '0% open') throw new Error(`the fold by keyboard: ${shut}`);
-      await page.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).blur()); await page.waitForTimeout(900);
-      if ((await face()) !== held) throw new Error('the fold did not settle back');
+    await page.waitForTimeout(900);
+    const unseen = await page.$$eval('#ways .wc', cs => cs.filter(c => !c.classList.contains('seen')).map(c => /** @type {HTMLElement} */ (c).dataset.card)); if (unseen.length) throw new Error(`never lit: ${unseen}`);
+    /* each is lit now, in the shape this screen asks for, cropped from the bottom, the dark picture gone from over it, and
+       the whole card opens its page */
+    const SHAPE = { hero: 'hero', tall: 'tall', big: 'wide', wide: 'strip', sq: 'square' };
+    for (const card of CARDS) {
+      const name = slugOf(card.t), c = page.locator(`.wc[data-card="${name}"]`); await c.evaluate(el => el.scrollIntoView({ block: 'center' })); await page.waitForTimeout(120);
+      const is = await c.evaluate(el => { const [lit, dark] = el.querySelectorAll('img'), r = el.getBoundingClientRect(); return { lit: lit.naturalWidth > 0 && getComputedStyle(lit).visibility === 'visible' && lit.currentSrc.split('/').pop(), out: getComputedStyle(dark).opacity, top: getComputedStyle(lit).objectPosition, opens: document.elementFromPoint(r.x + r.width * .7, r.y + r.height * .8)?.getAttribute('href'), ground: getComputedStyle(el).backgroundColor }; });
+      if (is.lit !== `${name}-${mobile ? 'square' : SHAPE[card.size]}-lit.webp` || is.out !== '0' || !/^50% 0(%|px)$/.test(is.top) || is.opens !== `/${name}` || is.ground !== 'rgb(6, 7, 11)') throw new Error(`the cover of ${card.t}: ${JSON.stringify(is)}`);
+      await c.screenshot({ path: `${shots}/${tag}-card-${name}.png` });
     }
     if (!mobile) {
       const stage = page.locator('#threadStage'); await stage.scrollIntoViewIfNeeded(); await page.waitForTimeout(1300);
@@ -195,6 +160,32 @@ async function run(page, { mobile = false } = {}) {
       if (!found || !th.t || !th.n || th.way !== th.t) throw new Error(`the map of threads: ${JSON.stringify({ found, ...th })}`);
       await page.locator('#threads').screenshot({ path: `${shots}/${tag}-1d-threads.png` });
     }
+  });
+  /* five topics' pages open with a drawing, not a cover: the cube's count is read aloud whole; and pointed at, a piece of
+     the cube is named, the magnet's filings turn toward the pointer, and the folded sheet opens and closes */
+  if (!mobile) await step(`${tag}: a drawing over its page answers the pointer and the keyboard`, async () => {
+    /* a visit of its own, so this one has read nothing yet */
+    const page = await browser.newPage({ viewport: { width: 1360, height: 900 } }); page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
+    const plate = async (/** @type {string} */ word) => { await page.goto(`${base}/${word}`); const el = page.locator(`.a-plate .wc[data-card="${word}"].seen`); await el.waitFor({ timeout: 8000 }); await el.evaluate(x => x.scrollIntoView({ block: 'center' })); await page.waitForTimeout(1900); return { el, b: /** @type {{ x: number, y: number, width: number, height: number }} */ (await el.boundingBox()) }; };
+    const cube = await plate('rubiks-cube'); const count = await cube.el.locator('.rb-n').ariaSnapshot();
+    if (!count.includes('43,252,003,274,489,856,000') || /\d \d/.test(count)) throw new Error(`the cube's count, read aloud: ${count.slice(0, 120)}`);
+    await page.mouse.move(cube.b.x + cube.b.width * .5, cube.b.y + cube.b.height * .45, { steps: 4 }); await page.waitForTimeout(200);
+    const read = await cube.el.evaluate(c => c.classList.contains('reading') ? c.querySelector('.wc-read')?.textContent : '');
+    if (!/ways|its face/.test(read || '')) throw new Error(`the cube's reading: ${read}`);
+    const mg = await plate('magnets');
+    const ink = () => mg.el.evaluate(c => { const cv = /** @type {HTMLCanvasElement} */ (c.querySelector('.mg-cv')); const d = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d')).getImageData(0, 0, cv.width, cv.height).data; let n = 0, h = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) { n++; h = (h * 31 + i) % 1000003; } return [n, h]; });
+    const before = await ink(); await page.mouse.move(mg.b.x + mg.b.width * .8, mg.b.y + mg.b.height * .8, { steps: 6 }); await page.waitForTimeout(700); const after = await ink();
+    if (before[0] < 1500 || before[1] === after[1]) throw new Error(`the magnet's filings: ${JSON.stringify({ before, after })}`);
+    const mi = await plate('origami'); const face = () => mi.el.evaluate(c => /** @type {HTMLElement} */ (c.querySelector('.fd-pull')).style.transform);
+    const rest = await face(); await page.mouse.move(mi.b.x + mi.b.width * .15, mi.b.y + mi.b.height * .6, { steps: 6 }); await page.waitForTimeout(700);
+    if (!rest || (await face()) === rest) throw new Error('the fold did not answer the pointer');
+    /* and by keyboard: its corner is a slider, which lets go as focus leaves */
+    await page.mouse.move(0, 0); await page.waitForTimeout(900); await mi.el.locator('.fd-pull').focus(); const held = await face();
+    await page.keyboard.press('Home'); await page.waitForTimeout(700); const shut = await mi.el.evaluate(c => c.querySelector('.fd-pull')?.getAttribute('aria-valuetext'));
+    if ((await face()) === held || shut !== '0% open') throw new Error(`the fold by keyboard: ${shut}`);
+    await page.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).blur()); await page.waitForTimeout(900);
+    if ((await face()) !== held) throw new Error('the fold did not settle back');
+    await page.close();
   });
   /* the page ends on the wordmark set in lamps, across its width: it lights across in the kinds' colours once it is
      seen, then cools to ink, since nothing is read yet, and holds still; its key names the eight kinds, and pointing at
@@ -262,15 +253,15 @@ async function run(page, { mobile = false } = {}) {
   });
   /* a card leads into one of the front page's topics: until its page is written it opens a placeholder, free
      and instant, shaped like a page, and every page it leads to opens free too. Every card's page is written
-     today, so the walk serves Origami's and its neighbours' placeholders the way the server does for a new topic */
+     today, so the walk serves Stonehenge's and its neighbours' placeholders the way the server does for a new topic */
   await step(`${tag}: a card opens its topic free, a placeholder until it is written`, async () => {
     await page.route('**/api/write', async r => { const b = r.request().postDataJSON(); const ph = b && b.task === 'page' && b.input && !b.input.ctx && placeholderText(b.input.title || ''); if (ph) await r.fulfill({ status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'x-dh-cache': 'placeholder' }, body: ph }); else await r.continue(); });
-    const card = page.locator('.wc[data-card="origami"] .wc-t a'); await card.scrollIntoViewIfNeeded(); await card.click(); await waitDone();
+    const card = page.locator('.wc[data-card="stonehenge"] .wc-t a'); await card.scrollIntoViewIfNeeded(); await card.click(); await waitDone();
     const p = await page.evaluate(() => ({ url: location.pathname, title: document.querySelector('.a-title')?.textContent, kind: document.querySelector('.where .kind')?.textContent || '', fine: document.querySelector('.fineprint')?.textContent || '', paras: document.querySelectorAll('.a-body .pb').length, cards: [.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.a-end .card'))].map(c => c.dataset.t || ''), qs: document.querySelectorAll('.a-end [data-q]').length }));
-    if (p.url !== '/origami' || p.title !== 'Origami' || p.kind !== 'Technique' || !/placeholder/i.test(p.fine) || p.paras < 3 || p.cards.length !== 6 || p.qs !== 3) throw new Error(`placeholder: ${JSON.stringify(p)}`);
-    /* the card's drawing came with it, as the page's plate above its title, and the page lists the sources its claims were checked against */
-    const plate = await page.evaluate(() => { const pl = document.querySelector('.a-head > .a-plate'); const t = document.querySelector('.a-title'); return { card: pl?.querySelector('.wc[data-card="origami"] svg') ? 'drawn' : pl ? 'empty' : 'none', above: !!pl && !!t && pl.getBoundingClientRect().bottom <= t.getBoundingClientRect().top, sources: document.querySelectorAll('.fineprint details.pv .pv-list a[href^="https://"]').length }; });
-    if (plate.card !== 'drawn' || !plate.above || plate.sources < 2) throw new Error(`the card's plate and the sources: ${JSON.stringify(plate)}`);
+    if (p.url !== '/stonehenge' || p.title !== 'Stonehenge' || p.kind !== 'Place' || !/placeholder/i.test(p.fine) || p.paras < 3 || p.cards.length !== 6 || p.qs !== 3) throw new Error(`placeholder: ${JSON.stringify(p)}`);
+    /* the card's cover came with it, as the page's plate above its title, and the page lists the sources its claims were checked against */
+    const plate = await page.evaluate(() => { const pl = document.querySelector('.a-head > .a-plate'); const t = document.querySelector('.a-title'); return { card: pl?.querySelector('.cv-lit[src*="/stonehenge-wide-"]') ? 'drawn' : pl ? 'empty' : 'none', above: !!pl && !!t && pl.getBoundingClientRect().bottom <= t.getBoundingClientRect().top, sources: document.querySelectorAll('.fineprint details.pv .pv-list a[href^="https://"]').length }; });
+    if (plate.card !== 'drawn' || !plate.above || plate.sources < 2) throw new Error(`the card's cover and the sources: ${JSON.stringify(plate)}`);
     if ((await left()) !== String(PAGES)) throw new Error(`a placeholder spent a free page: ${await left()}`);
     await page.screenshot({ path: `${shots}/${tag}-1e-placeholder.png` });
     await page.locator('.a-end .card').first().click();
@@ -287,29 +278,29 @@ async function run(page, { mobile = false } = {}) {
       const miss = [...document.querySelectorAll('.fan-svg .fan-t')].map(t => { const n = (t.getAttribute('d') || '').match(/-?[\d.]+/g)?.map(Number) || []; const ring = /** @type {HTMLElement} */ (document.querySelector(`.fan-door[data-n="${/** @type {HTMLElement} */ (t).dataset.n}"] .fan-dot`)); const [x, y] = at(ring); return Math.max(Math.abs(n[n.length - 2] - x), Math.abs(n[n.length - 1] - y)); });
       return { from: document.querySelector('.where .from b')?.textContent || '', me: !!document.querySelector('.fan-me'), named: (document.querySelector('.fan-in')?.textContent || '').trim(), out: miss.length, miss: Math.max(0, ...miss), rings: document.querySelectorAll('.a-end .fan-door .fan-dot').length };
     });
-    if (thread.from !== 'Origami' || !thread.me || thread.named || thread.rings !== 6 || (!mobile && (thread.out !== 6 || thread.miss > 1))) throw new Error(`the thread: ${JSON.stringify(thread)}`);
+    if (thread.from !== 'Stonehenge' || !thread.me || thread.named || thread.rings !== 6 || (!mobile && (thread.out !== 6 || thread.miss > 1))) throw new Error(`the thread: ${JSON.stringify(thread)}`);
     /* once its page is written, the placeholder kept in this browser gives way to it */
-    const written = '# Origami :: technique\n> Written at last.\n---\nThe written page, with a link to [[DNA]].\n===\n- [[DNA]] :: Folded into shapes of its own. :: thing\n???\nHow far can a sheet of paper be folded?\n';
-    await page.route('**/api/write', async r => { const b = r.request().postDataJSON(); if (b && b.cachedOnly && b.input && b.input.title === 'Origami') await r.fulfill({ status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'x-dh-cache': 'seed' }, body: written }); else await r.continue(); });
-    await page.goto(`${base}/origami`); await page.waitForFunction(() => /The written page/.test(document.querySelector('.a-body')?.textContent || ''), null, { timeout: 20000 }); await waitDone();
+    const written = '# Stonehenge :: place\n> Written at last.\n---\nThe written page, with a link to [[DNA]].\n===\n- [[DNA]] :: Read from the people who built it. :: thing\n???\nWho raised the stones?\n';
+    await page.route('**/api/write', async r => { const b = r.request().postDataJSON(); if (b && b.cachedOnly && b.input && b.input.title === 'Stonehenge') await r.fulfill({ status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'x-dh-cache': 'seed' }, body: written }); else await r.continue(); });
+    await page.goto(`${base}/stonehenge`); await page.waitForFunction(() => /The written page/.test(document.querySelector('.a-body')?.textContent || ''), null, { timeout: 20000 }); await waitDone();
     const after = await page.evaluate(() => document.querySelector('.fineprint')?.textContent || '');
     if (after.trim()) throw new Error(`the written page: ${after}`);
     await page.unroute('**/api/write');
     await page.goto(base); await page.waitForSelector('#seedIn');
   });
-  /* a front-page topic written ahead of time, by the same writer as any page: its card's drawing as its plate, then
+  /* a front-page topic written ahead of time, by the same writer as any page: its card's cover as its plate, then
      its key facts under the deck, side by side when every value fits on one line and down the column when one doesn't,
      never wrapping a value side by side or running past the column; the page says nothing about when it was written */
-  await step(`${tag}: a card's page written ahead of time opens with its drawing and its key facts`, async () => {
+  await step(`${tag}: a card's page written ahead of time opens with its cover and its key facts`, async () => {
     const card = page.locator('.wc[data-card="black-holes"] .wc-t a'); await card.scrollIntoViewIfNeeded(); await card.click(); await waitDone();
     const p = await page.evaluate(() => {
       const kf = document.querySelector('.a-head .keyfacts'), deck = document.querySelector('.a-head .deck'), body = document.querySelector('.a-body');
       const rows = kf ? [...kf.children].map(d => { const dd = /** @type {HTMLElement} */ (d.querySelector('dd')); return { dt: d.querySelector('dt')?.textContent || '', dd: dd?.textContent || '', top: Math.round(d.getBoundingClientRect().top), lines: dd ? Math.round(dd.getBoundingClientRect().height / parseFloat(getComputedStyle(dd).lineHeight)) : 0 }; }) : [];
-      return { url: location.pathname, fine: document.querySelector('.fineprint')?.textContent || '', rows, fit: /** @type {HTMLElement | null} */ (kf)?.dataset.fit || '', over: kf ? kf.scrollWidth - kf.clientWidth : 0, under: !!kf && !!deck && deck.getBoundingClientRect().bottom <= kf.getBoundingClientRect().top, above: !!kf && !!body && kf.getBoundingClientRect().bottom <= body.getBoundingClientRect().top, plate: !!document.querySelector('.a-head > .a-plate .wc[data-card="black-holes"] svg.vz.bh') };
+      return { url: location.pathname, fine: document.querySelector('.fineprint')?.textContent || '', rows, fit: /** @type {HTMLElement | null} */ (kf)?.dataset.fit || '', over: kf ? kf.scrollWidth - kf.clientWidth : 0, under: !!kf && !!deck && deck.getBoundingClientRect().bottom <= kf.getBoundingClientRect().top, above: !!kf && !!body && kf.getBoundingClientRect().bottom <= body.getBoundingClientRect().top, plate: (/** @type {HTMLImageElement | null} */ (document.querySelector('.a-head > .a-plate .cv-lit'))?.currentSrc || '').split('/').pop() };
     });
     const tops = new Set(p.rows.map(r => r.top)).size;
     const laid = p.over <= 1 && (p.fit === 'across' ? tops === 1 && p.rows.every(r => r.lines === 1) : p.fit === 'down' && tops === 3);
-    if (p.url !== '/black-holes' || p.fine.trim() || p.rows.length !== 3 || p.rows.some(r => !r.dt || !r.dd) || !p.under || !p.above || !laid || !p.plate) throw new Error(`the written page: ${JSON.stringify(p)}`);
+    if (p.url !== '/black-holes' || p.fine.trim() || p.rows.length !== 3 || p.rows.some(r => !r.dt || !r.dd) || !p.under || !p.above || !laid || p.plate !== `black-holes-${mobile ? 'square' : 'wide'}-lit.webp`) throw new Error(`the written page: ${JSON.stringify(p)}`);
     if ((await left()) !== String(PAGES)) throw new Error(`a page written ahead of time spent a free page: ${await left()}`);
     await page.screenshot({ path: `${shots}/${tag}-1f-written.png` });
     await page.goto(base); await page.waitForSelector('#seedIn');
@@ -888,22 +879,23 @@ async function outliers(mobile) {
   await ctx.close();
 }
 
-/* A photo that fails never prints its alt text over the page (Will, 2026-10-19): the Northern lights card steps back
-   to the aurora drawn under its photo, with no credit for a photo it doesn't show, and a page's lead picture that fails
+/* A photo that fails never prints its alt text over the page (Will, 2026-10-19): a cover that fails leaves
+   its card dark, with its title, and a page's lead picture that fails
    on a later visit is dropped, as one that failed the first time is. */
 async function failedPhotos() {
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
   const page = await ctx.newPage(); page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
   let pictures = true;
   await page.route('**/api/picture?t=*', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ src: '/api/picture?f=a%2Fab%2FTest.jpg&w=500', w: 500, h: 300, alt: 'A test picture', desc: '', credit: 'E2E', license: 'CC0', file: 'https://commons.wikimedia.org/wiki/File:Test.jpg' }) }));
-  await page.route('**/api/picture?f=*', r => (pictures && !/Aurora/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="300"><rect width="500" height="300" fill="#4a7"/></svg>' }) : r.fulfill({ status: 404, body: '' })));
-  await step('a failed photo: the card shows its aurora, never the alt text', async () => {
+  await page.route('**/api/picture?f=*', r => (pictures ? r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="300"><rect width="500" height="300" fill="#4a7"/></svg>' }) : r.fulfill({ status: 404, body: '' })));
+  await step('a cover that fails: the card stays dark with its title, never the alt text, and its turn still passes', async () => {
+    await page.route('**/covers/northern-lights-*', r => r.fulfill({ status: 404, body: '' }));
     await page.goto(base); await page.waitForSelector('#seedIn');
-    await page.locator('.wc[data-card="northern-lights"]').scrollIntoViewIfNeeded();
-    await page.waitForSelector('.nl-img.gone', { state: 'attached', timeout: 8000 });
-    const c = await page.evaluate(() => { const card = document.querySelector('.wc[data-card="northern-lights"]'); const img = card.querySelector('.nl-img'); return { img: getComputedStyle(img).visibility, alt: getComputedStyle(img).color, credit: getComputedStyle(card.querySelector('.wc-cr')).visibility, art: getComputedStyle(card.querySelector('.wc-art')).backgroundImage, title: card.querySelector('.wc-t')?.textContent || '' }; });
-    if (c.img !== 'hidden' || c.alt !== 'rgba(0, 0, 0, 0)' || c.credit !== 'hidden' || !/radial-gradient/.test(c.art) || c.title !== 'Northern lights') throw new Error(`the card: ${JSON.stringify(c)}`);
-    await page.locator('.wc[data-card="northern-lights"]').screenshot({ path: `${shots}/desktop-11-photo-failed.png` });
+    const at = page.locator('.wc[data-card="northern-lights"]'); await at.waitFor(); await at.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await page.waitForSelector('.wc[data-card="northern-lights"].seen .cv-lit.gone', { state: 'attached', timeout: 12000 });
+    const c = await at.evaluate(card => { const img = /** @type {HTMLImageElement} */ (card.querySelector('.cv-lit')); return { img: getComputedStyle(img).visibility, alt: getComputedStyle(img).color, ground: getComputedStyle(card).backgroundColor, title: card.querySelector('.wc-t')?.textContent || '' }; });
+    if (c.img !== 'hidden' || c.alt !== 'rgba(0, 0, 0, 0)' || c.ground !== 'rgb(6, 7, 11)' || c.title !== 'Northern lights') throw new Error(`the card: ${JSON.stringify(c)}`);
+    await at.screenshot({ path: `${shots}/desktop-11-photo-failed.png` });
   });
   /* a board rests: a picture waiting off screen asks for no frames, and still arrives once the reader reaches it */
   await step('a picture waiting off screen rests, and arrives when reached', async () => {

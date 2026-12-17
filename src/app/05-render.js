@@ -644,13 +644,13 @@ export function setACC(v) { return (ACC = v); }
 export function init() {
 FROM_VIA = new Set(['link', 'card', 'question', 'select', 'peek', 'around', 'connect']);
 document.fonts?.ready.then(() => { for (const h of $$('.a-head')) { h._fit = ''; const kf = $('.keyfacts', h); if (kf) kf._fit = ''; fitHead(h); } for (const t of $$('.cd-t')) { t._fw = ''; fitWord(t, .66); } });
-/* A photo that fails to load never prints its alt text over the page (Will, 2026-10-19): a card's photo steps aside for
-   what is drawn under it, and a page's lead picture that fails on a later visit is dropped, like one that failed to
+/* A photo that fails to load never prints its alt text over the page (Will, 2026-10-19): a cover steps aside
+   for the dark under it, and a page's lead picture that fails on a later visit is dropped, like one that failed to
    arrive the first time (the alt text is transparent meanwhile, so it never shows even for a moment). An image's error
    doesn't bubble, so one listener catches them all on the way down. */
 document.addEventListener('error', e => {
   const img = e.target; if (!(img instanceof HTMLImageElement)) return;
-  if (img.closest('.wc')) { img.classList.add('gone'); return; }
+  if (img.matches('.cv')) { img.classList.add('gone'); return; }
   const box = img.closest('.pic-box'); if (!box) return;
   const node = pageOf(/** @type {HTMLElement} */ (box.closest('.chamber'))?.dataset.pid);
   if (node && node.pic) dropPic(node); else box.closest('figure')?.remove();
