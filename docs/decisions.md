@@ -670,10 +670,10 @@ One line each, newest last. Why, not just what.
   - **Listed with the earlier pages (`EARLIER`) for now,** so the front page doesn't change; Surprise me can open it. Its
     brief came from a `FRONT` entry and two threads that were not committed. Moving it to `FRONT` needs a thread, and the
     seeds test then asks the page at the thread's other end to link back, which neither Mona Lisa nor Infinity does yet.
-  - **Two claims in it are wrong,** checked against Wikipedia and left as written, since a page is not fixed by hand: it has
-    the Müller-Lyer corners the wrong way round (arrowheads read as a near, outside corner, fins as a room's far, inside one),
-    and its way on to Penrose stairs names Escher's Waterfall, which is built on the Penrose triangle (his print of the stairs
-    is Ascending and Descending). Settle both before it ships.
+  - **Two wrong facts were put right by hand,** checked against Wikipedia, before the page went up. It had the Müller-Lyer
+    corners the wrong way round (arrowheads read as a building's near, outside corner, fins as a room's far, inside one),
+    and tied the Penrose stairs to Escher's Waterfall, which is built on the Penrose triangle (his print of the stairs is
+    Ascending and Descending). What a page lacks is still the prompt's to fix; no prompt would have caught either of these.
 - 2026-12-16 · **The writer's notes to itself come off the pages written ahead, and can't get back on.** Sonnet 5.5 writes
   a page in one pass, and on 18 November it sometimes thought aloud in it: Northern lights opened with two abandoned
   attempts ("I must restart cleanly, as the above contains errors. Here is the page."), Venus flytraps with "Correction of

@@ -3,7 +3,8 @@
 _Rewrite this at the end of each session. Keep it under 40 lines._
 
 ## Now (2026-12-16): cards are covers
-- **Live:** the Enigma is a picture whose lamp comes on, Origami a sheet of lit paper (`docs/decisions.md`, 2026-12-16).
+- **Live:** the Enigma is a picture whose lamp comes on, Origami a sheet of lit paper; Optical illusions has a page (its card
+  comes with the covers); no page written ahead shows its writer's notes, and a check refuses one that does (`docs/decisions.md`, 2026-12-16).
 - **Next:** every card a new cover in that style, up together once Will has seen them; his topics change with them.
 
 ## Live since 2026-11-18
