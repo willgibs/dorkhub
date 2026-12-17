@@ -704,8 +704,8 @@ One line each, newest last. Why, not just what.
     used to flash, links or not. Now no prefix shows a mark (`holdMarks`, tested at every character).
   - **Seen on the way, left alone:** a peek's or an expanded paragraph's text streams in without the page's parser, so its
     half-written links and marks can show for a moment.
-- 2026-12-16 · **A live page that shows its writer's notes isn't kept for anyone else.** Its own reader still has it as it was
-  streamed; the next to ask gets it written again. `leftovers` moves to `lib/leftovers.js` and `usablePage` (now `wholePage`
+- 2026-12-16 · **A live page that shows its writer's notes isn't kept for anyone else** (Will's choice, knowing the next reader
+  pays for the rewrite). Its own reader still has it as it was streamed; the next to ask gets it written again. `leftovers` moves to `lib/leftovers.js` and `usablePage` (now `wholePage`
   and no leftovers) asks it.
   - **Held to what it costs:** a wrong refusal costs the next reader a rewrite, so it names only what would look wrong to
     anyone. Gone from the live check: the front-page phrases (only a page written ahead is given that brief) and "Keep
@@ -719,5 +719,8 @@ One line each, newest last. Why, not just what.
   - **Worth it once readers' keys move to the split writer** (backlog, "Now" 3)? As a guard, yes, but with little left to do:
     the split writer's head, plan and ways on are rebuilt line by line, and only its body could carry a note (none has). It is
     already written, costs a page nothing to load, and pages written ahead need it anyway. Don't tune it further; move the keys.
+  - **At most one extra page a day** for a topic and a model: the second flawed page in a day is kept like any other
+    (`firstFlawed` in `lib/write.js`). Without it nothing held a topic that always comes out flawed but each visitor's own
+    allowance (10 pages a month, 100 a network) and the workspace's $50 a month, at about $0.0016 a page.
   - **Pages kept before this** stay until their 14 days are up; the prompt version isn't bumped for it, which would drop
     every good page too.

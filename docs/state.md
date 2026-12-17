@@ -4,9 +4,9 @@ _Rewrite this at the end of each session. Keep it under 40 lines._
 
 ## Now (2026-12-16): cards are covers
 - **Live:** the Enigma is a picture whose lamp comes on, Origami a sheet of lit paper; Optical illusions has a page (its card
-  comes with the covers); no page written ahead shows its writer's notes, and a check refuses one that does (`docs/decisions.md`, 2026-12-16).
-- **Next:** every card a new cover in that style, up together once Will has seen them; his topics change with them. Held for his
-  choice on `fix/live-leftovers`: a live page showing its writer's notes isn't kept for others, so the next reader pays for a rewrite.
+  comes with the covers); no page written ahead shows its writer's notes, and a check refuses one that does; a live one that does is written again for the next reader,
+  once a day; italics and bold hold links (`docs/decisions.md`, 2026-12-16).
+- **Next:** every card a new cover in that style, up together once Will has seen them; his topics change with them.
 
 ## Live since 2026-11-18
 - **Live on dorkhub.com:** the free pages on Will's Anthropic credit (`DH_ANTHROPIC_KEY`, Production only; Console

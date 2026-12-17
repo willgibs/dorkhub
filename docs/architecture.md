@@ -390,7 +390,8 @@ _How it works and what must stay true. Read before touching `lib/`, `api/` or th
   It is never logged, cached or echoed.
 - Trial units are reserved before writing and refunded only if nothing was bought.
 - Only finished answers are cached: a clean stop, not aborted, passing `usable()`. For a page that means whole, and
-  showing none of its writer's notes to itself or the format's marks (`lib/leftovers.js`); its own reader has it either way.
+  showing none of its writer's notes to itself or the format's marks (`lib/leftovers.js`); its own reader has it either way. The second
+  flawed page in a day for the same topic and model is kept all the same (`firstFlawed` in `lib/write.js`), which caps what it can cost.
 - A rewrite (`fresh`) is private: it never reads the shared page and is never cached, so
   one reader can't replace everyone's page.
 - Nothing about the reader's path reaches a page prompt or its cache key; old browsers
@@ -439,7 +440,7 @@ which pages were cached.
 | Fonts, CSP, cache and crawler headers, topic addresses and their rewrites, the page's size budget | `tests/page.test.js` |
 | Lead pictures against a fake Wikimedia: crawler refusals, input limits, licences, the image proxy, captions (the article's own, else an English description, never a bare name) | `tests/picture.test.js` |
 | Prompts and input validation | `tests/prompts.test.js` |
-| What a page shows that isn't for its reader (the writer's notes to itself, the format's marks), the ordinary prose that comes close, and that a live page showing any is kept for nobody else | `tests/leftovers.test.js` |
+| What a page shows that isn't for its reader (the writer's notes to itself, the format's marks), the ordinary prose that comes close, and that a live page showing any is written again for the next reader, once a day | `tests/leftovers.test.js` |
 | Pre-written pages: served by topic, both index shapes, the real seeds complete and each naming its kind; every front-page topic opens free, its placeholder complete, linking only to pages written ahead of time and claiming nothing unchecked; a written page replaces it; the writer's brief | `tests/seeds.test.js` |
 | A batch of pages written ahead of time asks as production does (model, limit, thinking, words, for every vetted writer), sends a front-page topic with its brief, keeps only a page that stopped on its own and passes the seeds' checks, and prices itself | `tests/seeds-batch.test.js` |
 | The writer's route: Dorkhub's Anthropic key for the trial only (a reader's key never meets it, a preview never spends), the gateway without it; a page's shared instructions marked for the prompt cache, its words unchanged; out of credit or at the spend limit pauses | `tests/write.test.js`, `tests/thinking.test.js`, `tests/prompts.test.js` |

@@ -48,7 +48,7 @@ test('ordinary prose that comes close is kept', () => {
   for (const r of RECORDED) assert.deepEqual(leftovers(r.text), [], r.title);
 });
 
-test('a live page that shows its writer\'s notes reaches the reader who asked, and nobody else', async () => {
+test('a live page that shows its writer\'s notes is written again for the next reader, once a day', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'dh-pages-'));
   process.env.DH_MOCK_PAGES = dir;
   try {
@@ -65,6 +65,19 @@ test('a live page that shows its writer\'s notes reaches the reader who asked, a
     assert.equal(next.headers.get('x-dh-cache'), null); assert.doesNotMatch(next.text, /restart/);
     const third = await client({ store: c.store, ip: '198.51.100.5' }).call(pageBody('Umami'), KEY);
     assert.equal(third.headers.get('x-dh-cache'), 'hit'); assert.equal(third.text, next.text);
+    /* a topic that comes out that way every time is bought twice in a day, not on every visit: the second page is kept */
+    const always = of('Natto', withLine('I must restart cleanly, as the above contains errors. Here is the page.')); writeFileSync(join(dir, 'natto.txt'), always);
+    const held = /** @type {any[]} */ ([]); const set = c.store.set.bind(c.store); c.store.set = async (k, v, /** @type {any} */ ...o) => { held.push([k, o[0]]); return set(k, v); };
+    for (const [ip, cached] of /** @type {[string, boolean][]} */ ([['198.51.100.6', false], ['198.51.100.7', true]])) {
+      const r = client({ store: c.store, ip }); const a = await r.call(pageBody('Natto'), KEY);
+      assert.equal(a.headers.get('x-dh-cache'), null); assert.equal(a.text, always); assert.equal(r.logs.at(-1).cached, cached);
+    }
+    assert.deepEqual(held.filter(([k]) => k.startsWith('flawed:')).map(([, o]) => o), [{ ttl: 86400, name: 'flawed' }], 'noted once, for a day');
+    const last = await client({ store: c.store, ip: '198.51.100.8' }).call(pageBody('Natto'), KEY);
+    assert.equal(last.headers.get('x-dh-cache'), 'hit'); assert.equal(last.text, always);
+    /* a store that can't say keeps the page, rather than have it bought again and again */
+    const r = client({ store: { ...c.store, get: async (/** @type {string} */ k) => { if (k.startsWith('flawed:')) throw new Error('down'); return c.store.get(k); } }, ip: '198.51.100.9' });
+    writeFileSync(join(dir, 'miso.txt'), of('Miso', always)); await r.call(pageBody('Miso'), KEY); assert.equal(r.logs.at(-1).cached, true);
     /* a name in italics is no reason to write a page again */
     await c.call(pageBody('Kombu'), KEY); assert.equal(c.logs.at(-1).cached, true);
   } finally { delete process.env.DH_MOCK_PAGES; rmSync(dir, { recursive: true, force: true }); }
