@@ -107,7 +107,7 @@ export function draw(S, now) {
   const N = g.nodes; const k = cam.k, ox = cw / 2 - cam.x * k, oy = ch / 2 - cam.y * k;
   const P = N.map(n => [n.x * k + ox, n.y * k + oy]);
   grid(S, ctx, cw, ch, k, ox, oy, 1 / DPR, 1, S.keyFocus);
-  if (!S.seenAt) { if (!S.visible || !N.length || S.held) return; S.seenAt = reducedMotion() ? -1e9 : now; if (S.seenAt > 0) planTrace(S, P); }
+  if (!S.seenAt) { if (!S.visible || !N.length) return; S.seenAt = reducedMotion() ? -1e9 : now; if (S.seenAt > 0) planTrace(S, P); }
   const since = now - S.seenAt; const tD = S.tD, nD = S.nD;
   const hi = hover >= 0 ? hover : sel >= 0 ? sel : kb; const nb = hi >= 0 ? new Set([hi, ...adj[hi]]) : null;
   const trailSet = replay ? replay.lit : null;

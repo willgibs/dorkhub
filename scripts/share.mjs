@@ -164,7 +164,7 @@ for (const p of due) {
 if (front) {
   await open();
   await page.evaluate(() => {
-    document.querySelectorAll('.top-r,.presets,.seed-err,.prog,#status').forEach(e => e.remove());
+    document.querySelectorAll('.top-r,.hero-foot,.hero-cap,.seed-err,.prog,.globe,.globe-dots').forEach(e => e.remove());
     const h = /** @type {HTMLElement} */ (document.querySelector('.hero')); [...h.parentNode.children].forEach(e => { if (e !== h) e.remove(); });
     /** @type {HTMLElement} */ (document.querySelector('.ckey')).style.visibility = 'hidden';
     const r = h.getBoundingClientRect(); h.style.transform = `translateY(${Math.round((630 - r.height) / 2 - r.top + 14)}px) scale(1.18)`;

@@ -2,14 +2,12 @@
 
 _Rewrite this at the end of each session. Keep it under 40 lines._
 
-## Now (2026-12-17): the hero is a globe; four of them wait on Will
-- Will picked the map, then its globe, and asked that my first globe stay in the running ("subtly filling the hero bg
-  and leading into the cards below with the fade out downward"). On `feat/hero-alternatives` (`src/app/13-hero.js`,
-  `src/hero.css`): `/?hero=globe` that one, `journey` turns to follow connected topics, `horizon` a planet under the
-  box, `inside` you at its centre, `now` today's. On the desk as `hero-*` asks, with the preview links; my pick is
-  `globe` given journey's lit path, at a slower pace.
-- Not for merge as it stands: the switcher, the four and `minifyIdentifiers` in `scripts/build.mjs` are prototype
-  scaffolding. The pick moves into the front page's own code and the others go. Never `npm run build` beside `dev`.
+## Now (2026-12-17): the globe hero is built, waiting on Will's look
+- On `feat/hero-alternatives`, not merged: the globe behind the composer with a slow lit path, muted as Will asked
+  (`src/app/13-globe.js`; `docs/decisions.md`). The suggestions, shuffle and the map of threads are gone, to match
+  the preview he chose from: say so to him, and bring either back if he wants it. On the desk as `hero-globe`, rev 2.
+- Cost on an M3 Max: 12% of the main thread on a desktop (live: 7%), 18% on a 4x-slowed phone (live: 5%), 120 fps
+  held. Not tried on a real phone. The share picture for dorkhub.com still shows the box alone.
 
 ## Live since 2026-12-16: every card is a cover
 - **Live, with Will's yes to all thirteen pictures:** covers whose lights come on one at a time, from one function and 60
@@ -34,7 +32,8 @@ links tested first); the plans' misses; hooks on hover and readers' keys on the 
 
 ## Open, small
 - CI's second try for the walk warns when used: drop it after a clean week (from 14 Nov). Never run `verify` beside `e2e`.
-- Room: on `main` the page is ~386 KB of its 400 KB budget (`tests/page.test.js`), `front.json` ~15 KB of 20 KB.
+- Room: the page is ~397 KB of its 400 KB budget (`tests/page.test.js`; ~3,300 characters spare), so the next
+  addition has to buy its space. `front.json` ~15 KB of 20 KB.
 - Chrome finds no syllable early in a 45-letter word and breaks it once without a hyphen (WebKit hyphenates it).
 - On Will's Mac, untracked: `.e2e/desk/tools/` (timing and check scripts); #59's 44 test pages in
   `.seeds-batch/split3-*`; the orchestrator's working notes, `.claude/orchestrator-handoff.md`.

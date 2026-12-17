@@ -204,7 +204,7 @@ function holes(/** @type {{ w: number, h: number }[]} */ items, /** @type {numbe
 test('the cards tile without holes, on a desktop and on a tablet', () => {
   const desk = { hero: [4, 3], tall: [2, 3], big: [4, 2], wide: [4, 1], sq: [2, 2] };
   const tab = { ...desk };
-  const cut = CARDS.findIndex(c => c.t === 'Fireworks'); assert.ok(cut > 0, 'the map of threads sits before Fireworks');
+  const cut = CARDS.findIndex(c => c.t === 'Fireworks'); assert.ok(cut > 0, 'the cards close into a second group at Fireworks');
   for (const [name, part] of [['above the map', CARDS.slice(0, cut)], ['below it', CARDS.slice(cut)]]) {
     assert.equal(holes(part.map(c => ({ w: desk[c.size][0], h: desk[c.size][1] })), 6), 0, `desktop, ${name}`);
     assert.equal(holes(part.map(c => { const [w, h] = tab[c.tab || c.size]; return { w, h }; }), 4), 0, `tablet, ${name}`);

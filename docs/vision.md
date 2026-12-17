@@ -44,13 +44,13 @@ cards and its tools; Your world is one step away, in the sidebar or at /world.
    World features never add weight to the article: they are hidden magic, there when you
    pause (Will, 2026-10-15).
 5. **The front page** gets a visitor into their first page. One composer, front and centre,
-   with suggestions for anyone who would rather not type; below it, peeking above the fold,
-   ways in: cards made by hand, each its own drawing leading into one topic (a black hole's
-   disk as Luminet first drew one, the aurora's colours by height, a sheet in Miura's fold that
-   opens in one pull, an Enigma in the dark as its lamp comes on), and a map of the
-   threads between the topics that says why each leads to the next. While the front page is
-   updated by hand, every card is designed on its own, and no two look alike. A reader finds
-   their own world in the last card's place. No marketing (Will, 2026-10-15).
+   with a globe of the front page's topics turning quietly behind it for anyone who would rather
+   not type: its threads join them, and one at a time lights and says why one leads to the next.
+   Below it, peeking above the fold, ways in: cards made by hand, each its own drawing leading
+   into one topic (a black hole's disk as Luminet first drew one, the aurora's colours by height,
+   a sheet in Miura's fold that opens in one pull, an Enigma in the dark as its lamp comes on).
+   While the front page is updated by hand, every card is designed on its own, and no two look
+   alike. A reader finds their own world in the last card's place. No marketing (Will, 2026-10-15).
    A card is a cover (Will, 2026-12-16): it stops you and leads you into its article. "The goal of
    these visuals is to capture attention and get people into reading articles, not playing with
    demos." So a gorgeous picture first, with a light touch here and there (the folded sheet that
@@ -60,13 +60,16 @@ cards and its tools; Your world is one step away, in the sidebar or at /world.
    would lose its meaning without them, and the rest answers the pointer. As you scroll, one
    card tells its story at a time, in reading order, so each is seen; nothing moves for its own
    sake after that. The front page's topics are chosen for what their cards can show.
-   The hero (Will, 2026-10-17): the heading, the composer and the suggestions, nothing above them
-   and no heading over the cards. The heading says "Learn about anything", but on a visit's first
+   The hero (Will, 2026-10-17 and 2026-12-17): the heading and the composer in the middle, nothing
+   above them and no heading over the cards; behind them the globe, which fills the hero and fades
+   down into the cards. It is connected knowledge as a visual behind the box, never a rival to it:
+   muted ink, a name only where there is attention, one thread lit at a time and slowly, colour
+   only on what is lit. The heading says "Learn about anything", but on a visit's first
    arrival its last word first steps through a few of the front page's topics, each in its kind's
    colour, once, so "anything" comes having been shown: black holes, Atlantis, time travel, DNA
    (Will, 2026-10-19: four corners of what there is to know, and widths that alternate, so the line
-   shrinks and grows at every step). The page you were last on leads the suggestions, marked with
-   a small play mark in its kind's colour, and isn't suggested again beside it. The composer has
+   shrinks and grows at every step). The page you were last on waits under the composer, marked
+   with a small play mark in its kind's colour. The composer has
    the first screen to itself: the heading is set at most 48 px, and the cards peek in by a card's
    name and the edge of its drawing, no more (Will, 2026-10-19).
 
@@ -150,8 +153,8 @@ cards and its tools; Your world is one step away, in the sidebar or at /world.
     card or the link they came from. Readers go back and forth all the time; a move that only works going in
     teaches them the way back is second-class (Will, 2026-11-13). Your world is no exception: a page's title lands on
     its topic's name on the map and comes back from it, and a name opened on the map becomes the title. The same
-    holds for the front page's own maps (the threads, the Your world card), and for the composer: Back puts the
-    reader's words back in it and lands the title there; a suggestion's title lands on the suggestion.
+    holds for the front page's globe and Your world card, and for the composer: Back puts the reader's words back
+    in it and lands the title there.
   - Reduced motion turns all of it off.
 - **Lamps** (2026-11-13; up for Will's look). The dot face made physical: Dorkhub's mark is a board of round lamps
   on a regular grid. It answers three things Will asked for: a footer wordmark with its colour but "distinct from
@@ -206,7 +209,7 @@ appear (the page, its cards and panels, link cards, the sidebar, Around this, Yo
 breaks inside it rather than pushing the box wider, and a name that leads somewhere is kept whole: shortened only where
 the whole of it is a tap away. An outlier page (`tests/outliers.js`) holds the line in the browser walk.
 
-**One bar for every page** (Will, 2026-10-19): the front page's cards and suggestions are an
+**One bar for every page** (Will, 2026-10-19): the front page's cards and globe are an
 economical, engaging way in, and the pages behind them are what any page is. A page written ahead
 of time comes from the same writer and prompt, in one pass, with no research and no fact-check, so
 the next page a reader opens is never a letdown after a showcase. What a page gets wrong is fixed

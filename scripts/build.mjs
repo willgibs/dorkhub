@@ -40,8 +40,6 @@ const dorkhubBuild = { name: 'dorkhub-build', setup(b) {
 const bundle = await build({
   entryPoints: [join(root, 'src', 'app', 'main.js')], bundle: true, format: 'iife', platform: 'browser', write: false,
   minifyWhitespace: true, legalComments: 'inline', charset: 'utf8', plugins: [dorkhubBuild], logLevel: 'warning',
-  /* for the hero prototypes only: short names, so three candidates fit the page's budget. It goes when one is chosen. */
-  minifyIdentifiers: true,
 });
 const script = bundle.outputFiles[0].text.trimEnd();
 if (script.includes('</script')) throw new Error('the page script must not contain "</script"');
@@ -104,7 +102,6 @@ if (bare.length) console.log(`${bare.length} known page${bare.length === 1 ? '' 
    show them fetch them */
 writeFileSync(join(out, 'front.json'), JSON.stringify(frontData()));
 writeFileSync(join(out, 'front.css'), `${css('front.css')}\n`);
-writeFileSync(join(out, 'hero.css'), `${css('hero.css')}\n`);
 writeFileSync(join(out, 'plates.json'), JSON.stringify(plateData()));
 writeFileSync(join(out, 'plates.css'), `${css('plates.css')}\n${plateCss()}\n`);
 console.log(`public/index.html  ${(html.length / 1024).toFixed(0)} KB (script ${(script.length / 1024).toFixed(0)} KB), and ${known.length} known pages' heads`);

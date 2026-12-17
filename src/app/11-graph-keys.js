@@ -14,7 +14,7 @@ import { hideTip, openNode, showTip } from './11-graph-card.js';
 const OWN = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'Enter', 'Escape', '+', '=', '-', '0'];
 /* what a move says, short: the topic, its kind, read or not, how many links */
 function heard(S, i) {
-  const n = S.g.nodes[i]; if (S.speak) return S.speak(n);
+  const n = S.g.nodes[i];
   const links = S.adj[i].length;
   return `${n.title}, ${n.kind || 'topic'}, ${n.read ? 'read' : 'not read yet'}, ${links} link${links === 1 ? '' : 's'}`;
 }

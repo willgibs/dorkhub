@@ -68,7 +68,7 @@ async function run(page, { mobile = false } = {}) {
      but moves only transform and opacity, so the main thread never draws it, and is brighter while the composer has
      focus. A row of lamps, unlit at rest, awake while it listens, in a kind's colour only once the kind of what is typed
      is known, all lit as a page is asked for. Nothing else in it runs on a loop. Send is Surprise me until there is
-     something to read about, and the presets re-roll */
+     something to read about */
   await step(`${tag}: the composer`, async () => {
     /* the glow turns while someone is near the composer and rests after a while without them: wake it first */
     await page.locator('#seedBox').dispatchEvent('pointerenter');
@@ -98,20 +98,34 @@ async function run(page, { mobile = false } = {}) {
     const typed = await page.evaluate(() => { const b = /** @type {HTMLButtonElement} */ (document.querySelector('#seedGo')); return { label: b.getAttribute('aria-label'), type: b.type, act: b.dataset.act || '', kind: /** @type {HTMLElement} */ (document.querySelector('#seedBox')).dataset.kind || '' }; });
     if (typed.label !== 'Start reading' || typed.type !== 'submit' || typed.act || typed.kind) throw new Error(`send after typing: ${JSON.stringify(typed)}`);
     await page.fill('#seedIn', '');
-    const before = await page.$$eval('.door[data-seed]', bs => bs.map(b => /** @type {HTMLElement} */ (b).dataset.seed));
-    await page.locator('[data-act="shuffle"]').click();
-    /* the new set, whenever it lands: the swap runs on the page's timers, and a busy machine keeps its own time */
-    await page.waitForFunction(was => { const now = [...document.querySelectorAll('.door[data-seed]')].map(d => /** @type {HTMLElement} */ (d).dataset.seed); return now.length === 4 && !now.some(t => was.includes(t)); }, before, { timeout: 15000 }).catch(() => {});
-    const after = await page.$$eval('.door[data-seed]', bs => bs.map(b => /** @type {HTMLElement} */ (b).dataset.seed));
-    if (after.length !== 4 || after.some(t => before.includes(t))) throw new Error(`shuffle: ${JSON.stringify({ before, after })}`);
+    await page.fill('#seedIn', '');
+  });
+  /* behind the composer, a globe of the front page's topics: a dot and a link for each, one tab stop between them
+     (arrows move), a name only for what has attention, the hook of the one pointed at or typed under the box, and
+     nothing of it over the box */
+  await step(`${tag}: a globe of topics behind the composer`, async () => {
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForSelector('.globe-dot');
+    const g = await page.evaluate(() => { const dots = [.../** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll('.globe-dot'))], box = /** @type {Element} */ (document.querySelector('#seedBox')).getBoundingClientRect();
+      const c = /** @type {HTMLCanvasElement} */ (document.querySelector('.globe')), d = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')).getImageData(0, 0, c.width, c.height).data; let drawn = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 8) drawn++;
+      return { drawn, links: dots.map(a => [a.getAttribute('href'), a.dataset.way || '']), stops: dots.filter(a => a.tabIndex === 0).length, boxFree: [.2, .5, .8].every(x => [.3, .7].every(y => document.querySelector('#seedBox')?.contains(document.elementFromPoint(box.x + box.width * x, box.y + box.height * y)))),
+        wide: document.documentElement.scrollWidth - innerWidth }; });
+    if (g.links.length < FRONT.length || g.links.some(([h, t]) => !t || h !== `/${slugOf(t)}`) || g.stops !== 1 || g.drawn < 2000 || !g.boxFree || g.wide > 0) throw new Error(`the globe: ${JSON.stringify({ ...g, links: g.links.length })}`);
+    /* typing a topic brings it up with its hook under the box */
+    await page.fill('#seedIn', 'volcano');
+    await page.waitForFunction(() => /^Volcanoes /.test(document.querySelector('.hero-cap')?.textContent || '') && [...document.querySelectorAll('.globe-dot span')].some(s => s.textContent === 'Volcanoes' && Number(/** @type {HTMLElement} */ (s).style.opacity) > .8), null, { timeout: 8000 });
+    await page.fill('#seedIn', ''); await page.waitForFunction(() => !document.querySelector('.hero-cap')?.textContent);
+    /* by keyboard: an arrow moves to the next topic, which is named, with its hook */
+    await page.locator('.globe-dot[tabindex="0"]').evaluate(el => /** @type {HTMLElement} */ (el).focus({ preventScroll: true })); await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(() => { const a = /** @type {HTMLElement} */ (document.activeElement); return a.classList.contains('globe-dot') && (document.querySelector('.hero-cap')?.textContent || '').startsWith(`${a.dataset.way} `) && Number(/** @type {HTMLElement} */ (a.firstElementChild).style.opacity) > .8; }, null, { timeout: 8000 });
+    await page.screenshot({ path: `${shots}/${tag}-1a-globe.png` });
+    await page.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).blur());
   });
   /* below the composer, ways in: every card a cover leading into a planned topic, with only its kind and title, the
-     first one peeking above the fold; one card's light comes on at a time, never two even after a fling; and a map of
-     the threads between the topics that says why, beside it, for the topic pointed at */
+     first one peeking above the fold; one card's light comes on at a time, never two even after a fling */
   await step(`${tag}: ways in below the composer`, async () => {
     await page.waitForSelector('#bentoB .wc'); await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(600);
-    const f = await page.evaluate(() => { const cards = [.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#ways .wc'))]; return { n: cards.length, hero: cards[0].classList.contains('wc-hero'), peek: Math.round(cards[0].getBoundingClientRect().top), vh: innerHeight, drawn: cards.filter(c => c.querySelector('.wc-art .cv-lit[alt]')).length, links: cards.map(c => { const a = /** @type {HTMLAnchorElement} */ (c.querySelector('.wc-t a')); return [a.getAttribute('href'), a.dataset.way]; }), map: !!document.querySelector('#threadStage canvas'), chips: document.querySelectorAll('.door[data-seed]').length }; });
-    if (f.n !== 13 || !f.hero || f.peek >= f.vh || f.drawn !== f.n || !f.map || f.chips !== 4 || f.links.some(([h, t]) => !t || h !== `/${slugOf(t)}`)) throw new Error(`ways in: ${JSON.stringify(f)}`);
+    const f = await page.evaluate(() => { const cards = [.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#ways .wc'))]; return { n: cards.length, hero: cards[0].classList.contains('wc-hero'), peek: Math.round(cards[0].getBoundingClientRect().top), vh: innerHeight, drawn: cards.filter(c => c.querySelector('.wc-art .cv-lit[alt]')).length, links: cards.map(c => { const a = /** @type {HTMLAnchorElement} */ (c.querySelector('.wc-t a')); return [a.getAttribute('href'), a.dataset.way]; }) }; });
+    if (f.n !== 13 || !f.hero || f.peek >= f.vh || f.drawn !== f.n || f.links.some(([h, t]) => !t || h !== `/${slugOf(t)}`)) throw new Error(`ways in: ${JSON.stringify(f)}`);
     /* a card says only its kind and title: no number, no hook */
     const words = await page.evaluate(() => ({ hooks: document.querySelectorAll('#ways .wc-h, #ways .wc-n').length, caps: [...document.querySelectorAll('#ways .wc:not(.wc-world)')].filter(c => c.querySelector('.wc-cap .wc-kind .kind') && c.querySelector('.wc-cap .wc-t a')).length }));
     if (words.hooks || words.caps !== 13) throw new Error(`cards' words: ${JSON.stringify(words)}`);
@@ -151,14 +165,6 @@ async function run(page, { mobile = false } = {}) {
       const is = await c.evaluate(el => { const [lit, dark] = el.querySelectorAll('img'), r = el.getBoundingClientRect(); return { lit: lit.naturalWidth > 0 && getComputedStyle(lit).visibility === 'visible' && lit.currentSrc.split('/').pop(), out: getComputedStyle(dark).opacity, top: getComputedStyle(lit).objectPosition, opens: document.elementFromPoint(r.x + r.width * .7, r.y + r.height * .8)?.getAttribute('href'), ground: getComputedStyle(el).backgroundColor }; });
       if (is.lit !== `${name}-${mobile ? 'square' : SHAPE[card.size]}-lit.webp` || is.out !== '0' || !/^50% 0(%|px)$/.test(is.top) || is.opens !== `/${name}` || is.ground !== 'rgb(6, 7, 11)') throw new Error(`the cover of ${card.t}: ${JSON.stringify(is)}`);
       await c.screenshot({ path: `${shots}/${tag}-card-${name}.png` });
-    }
-    if (!mobile) {
-      const stage = page.locator('#threadStage'); await stage.scrollIntoViewIfNeeded(); await page.waitForTimeout(1300);
-      const box = /** @type {{ x: number, y: number, width: number, height: number }} */ (await stage.boundingBox()); let found = false;
-      for (let y = box.y + box.height * .25; y < box.y + box.height * .75 && !found; y += 9) for (let x = box.x + box.width * .25; x < box.x + box.width * .75; x += 9) { await page.mouse.move(x, y); if (await page.evaluate(() => /** @type {HTMLElement} */ (document.querySelector('#threadStage canvas')).style.cursor === 'pointer')) { found = true; break; } }
-      const th = await page.evaluate(() => { const b = /** @type {HTMLElement} */ (document.querySelector('#threads .th-body')); return { t: b.querySelector('.th-t')?.textContent || '', n: b.querySelectorAll('.th-list li').length, way: /** @type {HTMLElement} */ (b.querySelector('.wc-go'))?.dataset.way || '' }; });
-      if (!found || !th.t || !th.n || th.way !== th.t) throw new Error(`the map of threads: ${JSON.stringify({ found, ...th })}`);
-      await page.locator('#threads').screenshot({ path: `${shots}/${tag}-1d-threads.png` });
     }
   });
   /* five topics' pages open with a drawing, not a cover: the cube's count is read aloud whole; and pointed at, a piece of
@@ -226,18 +232,18 @@ async function run(page, { mobile = false } = {}) {
     await page.waitForTimeout(300); const back = await lit();
     if (Math.abs(dark[2] - rest[2]) < 30 || Math.abs(back[2] - rest[2]) > 6) throw new Error(`the board's ink: light ${rest[2].toFixed(0)}, dark ${dark[2].toFixed(0)}, back ${back[2].toFixed(0)}`);
   });
-  /* the map of threads is drawn on a canvas: switching the theme draws it again in the new theme's ink */
-  if (!mobile) await step(`${tag}: the map of threads follows the theme`, async () => {
-    await page.mouse.move(0, 0); await page.locator('#threadStage').scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
-    const ink = () => page.evaluate(() => { const c = /** @type {HTMLCanvasElement} */ (document.querySelector('#threadStage canvas')); const d = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')).getImageData(0, 0, c.width, c.height).data; let n = 0, l = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40) { n++; l += d[i] + d[i + 1] + d[i + 2]; } return n ? l / n / 3 : -1; });
+  /* the globe is drawn on a canvas: switching the theme draws it again in the new theme's ink */
+  if (!mobile) await step(`${tag}: the globe follows the theme`, async () => {
+    await page.mouse.move(0, 0); await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(600);
+    const ink = () => page.evaluate(() => { const c = /** @type {HTMLCanvasElement} */ (document.querySelector('.globe')); const d = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')).getImageData(0, 0, c.width, c.height).data; let n = 0, sum = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 8) { n++; sum += (d[i] + d[i + 1] + d[i + 2]) / 3; } return n ? sum / n : -1; });
     const theme = () => page.evaluate(() => document.documentElement.dataset.theme || '');
-    const light = await ink(); if (light < 0) throw new Error('the map of threads is empty');
+    const light = await ink(); if (light < 0) throw new Error('the globe is not drawn');
     /* the switch steps Device, Light, Dark: on to Dark, then back to Device */
     for (let i = 0; i < 3 && (await theme()) !== 'dark'; i++) await page.locator('#themeBtn').click();
-    await page.waitForTimeout(300); const dark = await ink();
+    await page.waitForTimeout(400); const dark = await ink();
     for (let i = 0; i < 3 && (await theme()) !== ''; i++) await page.locator('#themeBtn').click();
-    await page.waitForTimeout(300); const back = await ink();
-    if (Math.abs(dark - light) < 30 || Math.abs(back - light) > 6) throw new Error(`the map's ink: light ${light.toFixed(0)}, dark ${dark.toFixed(0)}, back ${back.toFixed(0)}`);
+    await page.waitForTimeout(400); const back = await ink();
+    if (dark - light < 30 || Math.abs(back - light) > 12) throw new Error(`the globe's ink: light ${light.toFixed(0)}, dark ${dark.toFixed(0)}, back ${back.toFixed(0)}`);
   });
   await step(`${tag}: a page written ahead of time opens at its own address, free`, async () => {
     await page.fill('#seedIn', 'Tardigrades'); await page.press('#seedIn', 'Enter'); await waitDone();
@@ -343,8 +349,8 @@ async function run(page, { mobile = false } = {}) {
     await page.goto(base); await page.waitForSelector('#seedIn');
   });
   /* the front page's other ways in run both ways too: Back sends a page's title home to where it was opened from (the
-     composer, keeping what was typed; a topic's name on the map of threads, or the panel beside it; a name on the world
-     card), and Forward sends it out again */
+     composer, keeping what was typed; a topic's name on the globe; a name on the world card), and Forward sends it
+     out again */
   const landsOn = (/** @type {string} */ sel) => page.evaluate(sel => new Promise(ok => { const t0 = performance.now(); const look = () => { if ([...document.querySelectorAll(sel)].some(el => /** @type {HTMLElement} */ (el).style.viewTransitionName === 'hero')) ok(true); else if (performance.now() - t0 > 2500) ok(false); else requestAnimationFrame(look); }; look(); }), sel);
   const opened = () => page.waitForFunction(() => location.pathname !== '/' && document.querySelector('.chamber .article')?.getAttribute('aria-busy') === 'false', null, { timeout: 20000 });
   /* point across a map until a topic is under the pointer (read: one the reader has read, as its card says) */
@@ -368,22 +374,20 @@ async function run(page, { mobile = false } = {}) {
     const out = await moved; await waitDone(); await page.waitForTimeout(900); const atPage = await leftover();
     if (!back || !out || box.v !== 'Black holes' || box.color || box.mirrors || box.send !== 'go' || atHome.named.length || atPage.named.length) throw new Error(`composer and page: ${JSON.stringify({ back, out, box, atHome, atPage })}`);
   });
-  await step(`${tag}: Back lands a suggestion's page on its suggestion, become Continue`, async () => {
-    await page.goto(base); const door = page.locator('#presetList .door').first(); await door.waitFor(); await page.waitForTimeout(600);
-    const t = await door.getAttribute('data-seed'); const moved = heroMoves(); await door.click(); await opened(); const went = await moved; await page.waitForTimeout(600);
-    const home = landsOn('.door-cont .dc-t'); await page.goBack(); await page.waitForFunction(() => location.pathname === '/');
-    const back = await home; await page.waitForTimeout(900); const after = await leftover(); const cont = await page.locator('.door-cont .dc-t').textContent();
-    if (!went || !back || !t || !cont || !t.startsWith(cont.replace(/…$/, '')) || after.named.length) throw new Error(`suggestion and page: ${JSON.stringify({ t, cont, went, back, after })}`);
-  });
-  await step(`${tag}: a topic opened from the map of threads becomes the title, and Back sends it home`, async () => {
-    await page.goto(base); await page.waitForSelector('#threadStage canvas'); await page.evaluate(() => document.querySelector('#threads')?.scrollIntoView({ block: 'center' })); await page.waitForTimeout(1500);
-    const at = await topicOn('#threadStage canvas'); const moved = heroMoves();
-    /* on a desk, a click on the topic (its name travels); on a phone, a tap shows it beside the map, and its panel opens it */
-    if (mobile) { await page.touchscreen.tap(at.x, at.y); await page.waitForTimeout(300); await page.locator('#threads .wc-go').click(); } else await page.mouse.click(at.x, at.y);
+  await step(`${tag}: a topic opened from the globe becomes the title, and Back sends it home to its dot`, async () => {
+    await page.goto(base); await page.waitForSelector('.globe-dot'); await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(800);
+    /* a dot that can be pointed at: the globe turns, so it is caught where it is now and clicked there */
+    const dot = () => page.evaluate(() => { for (const a of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.globe-dot'))) { const r = a.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; if (y < innerHeight && document.elementFromPoint(x, y) === a) return { x, y, t: a.dataset.way || '' }; } return null; });
+    const at = await dot(); if (!at) throw new Error('no dot on the globe can be pointed at');
+    const moved = heroMoves();
+    /* on a desk, a click; on a phone, one tap names the dot and the next opens it */
+    if (mobile) { await page.touchscreen.tap(at.x, at.y); await page.waitForFunction(t => (document.querySelector('.hero-cap')?.textContent || '').startsWith(`${t} `), at.t); await page.locator(`.globe-dot[data-way="${at.t}"]`).tap(); }
+    else await page.mouse.click(at.x, at.y);
     await opened(); const went = await moved; await page.waitForTimeout(600);
-    const home = landsOn(mobile ? '#threads .th-t' : '#threadStage .gv-stand'); await page.goBack(); await page.waitForFunction(() => location.pathname === '/');
+    const home = landsOn('.globe-dot span'); await page.goBack(); await page.waitForFunction(() => location.pathname === '/');
     const back = await home; await page.waitForTimeout(900); const after = await leftover();
-    if (!went || !back || after.named.length || after.stands) throw new Error(`threads and page: ${JSON.stringify({ went, back, after })}`);
+    const off = await page.evaluate(t => { const r = /** @type {Element} */ (document.querySelector(`.globe-dot[data-way="${t}"]`)).getBoundingClientRect(); return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)]; }, at.t);
+    if (!went || !back || after.named.length || Math.hypot(off[0] - at.x, off[1] - at.y) > 30) throw new Error(`globe and page: ${JSON.stringify({ at, off, went, back, after })}`);
   });
   await step(`${tag}: a topic opened on the world card becomes the title, and Back sends it home to its name`, async () => {
     await page.goto(`${base}/black-holes`); await waitDone();
@@ -396,15 +400,11 @@ async function run(page, { mobile = false } = {}) {
     if (!went || !back || after.named.length || after.stands) throw new Error(`world card and page: ${JSON.stringify({ went, back, after })}`);
     await page.goto(base); await page.waitForSelector('#seedIn');
   });
-  /* the dice only ever opens a page written ahead of time, and never one already on screen */
-  await step(`${tag}: the dice opens a pre-written topic that isn't on screen`, async () => {
-    const shown = await page.$$eval('.door[data-seed]', bs => bs.map(b => /** @type {HTMLElement} */ (b).dataset.seed));
-    /* the page Continue offers is never suggested beside it as well */
-    const cont = await page.evaluate(() => document.querySelector('.door-cont .dc-t')?.textContent || '');
-    if (cont && shown.includes(cont)) throw new Error(`suggested twice: ${cont} in ${JSON.stringify(shown)}`);
+  /* the dice only ever opens a page written ahead of time */
+  await step(`${tag}: the dice opens a pre-written topic`, async () => {
     await page.locator('[data-act="surprise"]').click(); await waitDone();
     const p = await page.evaluate(() => ({ title: document.querySelector('.a-title')?.textContent || '', fine: document.querySelector('.fineprint')?.textContent || '' }));
-    if (shown.includes(p.title) || !p.title) throw new Error(`dice: ${JSON.stringify({ shown, ...p })}`);
+    if (!p.title) throw new Error(`dice: ${JSON.stringify(p)}`);
     if ((await left()) !== String(PAGES)) throw new Error(`the dice spent a free page: ${await left()}`);
     await page.goto(base); await page.waitForSelector('#seedIn');
   });

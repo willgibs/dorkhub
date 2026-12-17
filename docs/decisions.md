@@ -749,3 +749,8 @@ One line each, newest last. Why, not just what.
   Later the same day, of those three: "the globe direction is the new favorite", and of the first globe, that it "did a
   phenomenal job subtly filling the hero bg and leading into the cards below with the fade out downward". Whatever is
   built next keeps those two things.
+- 2026-12-17 · **The globe ships as the first one, with a slow lit path** (Will, taking my pick: "Globe and Litpath
+  running slower", and the globe "slightly more subtle overall (mostly just a bit more muted color), so it doesn't
+  fight quite as much with the actual Dorkhub hero UI"). So it is drawn in the muted ink, and a thread takes about
+  4 s to draw and 4 s to read. It replaces the four suggestions, shuffle and the map of threads further down, which
+  the preview he judged didn't have: the globe's dots are the ways in, and the same web twice was one too many.

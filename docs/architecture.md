@@ -156,21 +156,30 @@ _How it works and what must stay true. Read before touching `lib/`, `api/` or th
   (`prepMove`, `nameFor`, `onMove`, `endMove`): it clears only the names it set, and runs what it left
   to do once the old view is captured and once it has landed. Positions are kept when
   they move (a settle, a drag let go) and on sleep, destroy and pagehide, never on a timer.
-- **The front page** (`src/app/13-landing.js`, `lib/front.js`): the composer, then ways in.
+- **The front page** (`src/app/13-landing.js`, `13-globe.js`, `lib/front.js`): the composer, then ways in.
   The hero (`viewStart`): the heading, whose last word steps once through four of `FRONT`'s topics
   in their kinds' colours to "anything" (`livingWord`, the first arrival of a visit only, never
-  without motion; screen readers hear the whole heading from hidden text), the composer, and the
-  suggestions, led by the page you were last on (`contHTML`, a `door-cont` chip with a play mark,
-  which shuffle leaves be). On a phone they keep to one row, and the heading's word takes a line
-  of its own. The cards have no heading; their section is labelled for screen readers.
+  without motion; screen readers hear the whole heading from hidden text), the composer, and under
+  it the hook of the globe's topic that has attention, the page you were last on (`contHTML`, a
+  `door-cont` chip with a play mark) and the free-pages line. On a phone the heading's word takes a
+  line of its own. The cards have no heading; their section is labelled for screen readers.
+  **The globe** (`13-globe.js`) is one canvas behind the hero and a link for every topic in
+  `front.json`, lying on its dot. The canvas draws the ball, its grid and dust, the threads as arcs,
+  and the dots, in the muted ink; the web is cleared away around the heading and the box, and fades
+  into the cards. One thread at a time lights in its far topic's kind colour, then the next from
+  where it arrived, with the reason written along it (never over a name or the box; desktop only).
+  A topic is named only when it has attention: pointed at, focused (one tab stop, arrows move),
+  typed in the composer, or an end of the lit thread. A finger's first tap names, the second opens.
+  It draws 30 frames a second left alone and 60 under a hand, stops off screen and in a hidden tab,
+  is one still frame without motion, and keeps its angle for Back, so a title goes home to its dot.
   `lib/front.js` is the front page made by hand: `FRONT`, the planned topics, each with a kind,
-  a hook and a source (the build puts titles, kinds and hooks in the page for the suggestions);
+  a hook and a source (the build puts titles, kinds and hooks in the page: the dice draws on them, and the composer knows their kinds);
   `CARDS`, each with its size, its size on a tablet (`tab`), hook, sources and its cover's alt text; `PLATES`, the five
   drawings that open a page and have no card; and `THREADS`, pairs of topics with a short label and a source.
   A card shows only its picture, edge to edge, with its kind and title in the top corner (Will,
   2026-10-16); its hook goes with its link (the opened page's hint, the placeholder's promise, the
   writer's brief) but not on the card. The build writes `public/front.json` (the cards, the topics, the threads:
-  15 KB) and `public/front.css` (`src/front.css`, every rule for the cards and the map), fetched by the front page only.
+  15 KB) and `public/front.css` (`src/front.css`, every rule for the cards), fetched by the front page only.
   The cards sit in a dense grid of 6 columns (`tall` 2×3, `sq`, `wide`, `big`, the hero), its rows in proportion to its
   columns, so a card keeps its shape and its cover stays whole at any width; 4 columns from 960 px down, where a card
   may take another size so nothing leaves a hole (a test packs the grid as the browser does); one column on a phone,
@@ -198,9 +207,7 @@ _How it works and what must stay true. Read before touching `lib/`, `api/` or th
     (`DWELL`: a card a fling only carries past never starts), the page isn't being flung (faster than
     about 2 px/ms, and still for 180 ms), and no other card is leading; waiting cards stay dark
     and go in reading order. A cover leads for 180 ms, so the lights overlap and a steady scroll passes none still
-    dark; the map of threads, which has a length of its own (`data-beat`), for 70% of it; either ends sooner if the
-    reader scrolls it away (under 25% showing). The map of threads takes its turn too (`makeGraph`'s `hold` and
-    `play()`). CSS keyed on `armed`/`seen` draws paths in (`dr`, `pathLength="1"`) and fades parts
+    dark; its turn ends sooner if the reader scrolls it away (under 25% showing). CSS keyed on `armed`/`seen` draws paths in (`dr`, `pathLength="1"`) and fades parts
     (`fade`, delays `w1`–`w16`); some entrances are the page's (`FX_PLAY`). The finished drawing is
     the default, so reduced motion shows it whole and nothing plays.
   - **Effects** (`mountPlate`): the cube's count rolls in; the magnet's filings
@@ -211,9 +218,7 @@ _How it works and what must stay true. Read before touching `lib/`, `api/` or th
     on every face of that kind: about 1 ms a frame on a desktop, 4 to 5 on a phone four times
     slower; nothing is drawn at rest; and parts with a `data-read` reading show it in a
     small label beside the pointer, found by position (`elementsFromPoint`). Each stops with the page.
-  Between the two groups of cards, a still map of every planned topic and its threads: the
-  topic pointed at shows beside the map (`makeGraph`'s `panel`), and each of its threads is
-  tagged at its middle with its label. A reader's world takes the last card's place, at its
+  A reader's world takes the last card's place, at its
   size, as their map edge to edge. Surprise me, and the ways on a page offers when it can't be
   read (not written yet, paused, out of free pages, failed: a state is a page, `stateOf` in
   `06-page-end.js`), draw on `DOORS`: the front page's topics, then the pages written before them (`EARLIER`), each
@@ -450,7 +455,7 @@ which pages were cached.
 | Your world: what is drawn and its caps, the neighbourhood map, a layout that settles (and quickly, at 800 topics), where an arrow key moves a map's selection | `tests/graph.test.js` |
 | Caps, bursts, expiry, IPv6, both counter stores (Redis via a fake Upstash) | `tests/trial.test.js` |
 | The endpoint end to end with the mock writer: free repeats, private rewrites, prefetch, cache namespaces | `tests/write.test.js` |
-| A Chromium walkthrough on desktop and phone: the front page's cards (they peek above the fold, show only their kind and title, never play two at once after a fling nor play one it only passed, each play on its turn and finish, each cover lit, in the shape the screen asks for, loaded only as it comes near, and opening its page from anywhere on it; a cover that fails), the cube, the filings and the fold on their own pages, its suggestions and its map, addresses, cards, back and forward, every tool, Save, Your world, the sidebar, the guard, the trial, keys, a browser moving in, and sharing (each kind of page's head and picture, the share action on desktop and phone, a trail link walked) | `scripts/e2e.mjs` |
+| A Chromium walkthrough on desktop and phone: the front page's cards (they peek above the fold, show only their kind and title, never play two at once after a fling nor play one it only passed, each play on its turn and finish, each cover lit, in the shape the screen asks for, loaded only as it comes near, and opening its page from anywhere on it; a cover that fails), the cube, the filings and the fold on their own pages, the globe (its dots, typing, arrows, the theme, and a title going out and home), addresses, cards, back and forward, every tool, Save, Your world, the sidebar, the guard, the trial, keys, a browser moving in, and sharing (each kind of page's head and picture, the share action on desktop and phone, a trail link walked) | `scripts/e2e.mjs` |
 
 ## Operations
 
