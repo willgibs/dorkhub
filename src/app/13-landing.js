@@ -17,6 +17,7 @@ import { DEAL, lampBoard, rethemeLamps } from './03-lamps.js';
 import { CUR, curMove, inView, onMove, openTopic, pageOf, worldCount } from './04-pages.js';
 import { worldIndex } from './05-render.js';
 import { renderVoice, trialLine } from './09-start.js';
+import { heroHTML, heroVariant, mountHero, stopHero } from './13-hero.js';
 import { makeGraph, worldLabel } from './11-graph.js';
 import { MINI_POS, oneClickAway, worldGraph } from './11-world.js';
 import { tipAttrs } from './14-map-tips.js';
@@ -65,7 +66,7 @@ function loadFront() {
 }
 /* the drawings five topics' pages open with (lib/front.js PLATES) */
 const loadPlates = () => (PLATESP = PLATESP || Promise.all([fetch('/plates.json').then(r => (r.ok ? r.json() : null)), sheet('front'), sheet('plates')]).then(([j]) => (j && j.cards) || [], () => { PLATESP = null; return []; }));
-const slugOfCard = t => topicKey(t).replace(/[^a-z0-9]+/g, '-');
+export const slugOfCard = t => topicKey(t).replace(/[^a-z0-9]+/g, '-');
 /* a card's light comes on once a visit, on its turn (see stage); without motion every card shows lit */
 const PLAYED = new Set();
 const motionOK = () => !reducedMotion() && typeof IntersectionObserver === 'function';
@@ -467,7 +468,7 @@ export function seedMirror(v) {
   const m = document.createElement('span'); m.className = 'cmirror'; m.textContent = v.replace(/\s+/g, ' ');
   box.appendChild(m); i.style.color = 'transparent'; return m;
 }
-let LANDED = false;
+let LANDED = false, HERO_INTRO = false;
 /* the heading's last word steps once through a few of the front page's topics, each in its kind's colour, and comes
    to rest on "anything": the first arrival of a visit only, and never without motion. Screen readers hear the
    heading whole ("Learn about anything") from hidden text. Four corners of what there is to know (space, legend, an
@@ -505,9 +506,8 @@ export function viewStart() {
   const doors = suggestions(cont ? 3 : 4, cont ? cont.title : '');
   /* the first arrival of a visit rises in, line by line; coming back to it later doesn't replay that */
   const intro = !LANDED && !reducedMotion(); LANDED = true;
-  return `<section class="hero${intro ? ' intro' : ''}" aria-labelledby="startH">
-  <h1 class="s-h rise" style="--i:0" id="startH" tabindex="-1">Learn about <span class="sr">anything</span>${livingHTML(intro)}</h1>
-  <form class="composer rise" style="--i:1" id="seedForm" autocomplete="off">
+  const heading = `<h1 class="s-h rise" style="--i:0" id="startH" tabindex="-1">Learn about <span class="sr">anything</span>${livingHTML(intro)}</h1>`;
+  const composer = `<form class="composer rise" style="--i:1" id="seedForm" autocomplete="off">
     <div class="cbox" id="seedBox">
       <textarea id="seedIn" rows="1" maxlength="160" aria-labelledby="startH" placeholder="A topic, question, or idea…" enterkeyhint="go"></textarea>
       <div class="ctools">
@@ -520,12 +520,21 @@ export function viewStart() {
       <span class="cglow" aria-hidden="true"><i class="cg-in"><i class="cg-turn"><i class="cg-fix"></i></i></i><i class="cg-edge"><i class="cg-turn"><i class="cg-fix"></i></i><i class="cg-hl"></i></i><i class="cg-bloom"><i class="cg-blur"><i class="cg-bead"></i></i></i></span>
     </div>
     <p class="seed-err" id="seedErr" aria-live="polite"></p>
-  </form>
+  </form>`;
+  const status = `<div id="statusSlot" class="rise" style="--i:3">${trialLine()}</div>`;
+  /* the hero prototypes (13-hero.js), only for a tab that asked for one */
+  HERO_INTRO = intro; const other = heroHTML(heroVariant(), { heading, composer, status, intro, cont: cont ? contHTML(cont) : '' });
+  if (other) return `${other}
+${frontShellHTML()}
+${footHTML()}`;
+  return `<section class="hero${intro ? ' intro' : ''}" aria-labelledby="startH">
+  ${heading}
+  ${composer}
   <div class="presets rise" style="--i:2" role="group" aria-label="Or start with one of these">
     ${cont ? contHTML(cont) : ''}<div class="pr-list" id="presetList">${doors.map(doorHTML).join('')}</div>
     <button class="pr-shuf" type="button" data-act="shuffle"${tipAttrs('Show other topics')}>${ic('shuffle')}</button>
   </div>
-  <div id="statusSlot" class="rise" style="--i:3">${trialLine()}</div>
+  ${status}
 </section>
 ${frontShellHTML()}
 ${footHTML()}`;
@@ -578,11 +587,12 @@ export function startLanding(popped = false) {
      entry (the wordmark, say) starts empty */
   AT = (history.state && history.state.at) || null; const i = $('#seedIn');
   if (popped && AT && AT.k === 'seed' && i) { i.value = AT.t; growSeed(); syncSend(); seedKind($('#seedBox'), i); }
-  watchGlow(); livingWord(); renderVoice(); renderKeyBtn(); syncSend(); mountFoot(); loadFront().then(() => { if (VIEW === 'home') renderFront(); }); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
+  watchGlow(); livingWord(); renderVoice(); renderKeyBtn(); syncSend(); mountFoot(); loadFront().then(() => { if (VIEW === 'home') renderFront(); });
+  mountHero(heroVariant(), { front: loadFront, intro: HERO_INTRO, read: new Set(worldIndex().read.keys()) }); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
 /* the theme changed: the front page's two maps redraw in its colours (the magnet's filings follow it themselves), and
    so does every board of lamps on screen */
 export function rethemeLanding() { for (const m of [THREADMAP, WORLDCARD]) if (m) m.retheme(); rethemeLamps(); }
-export function stopLanding() { stopLiving(); clearTimeout(GLOW_T); if (GLOW_IO) { GLOW_IO.disconnect(); GLOW_IO = null; } stopStage(); FX_STOP.splice(0).forEach(f => f()); for (const m of [THREADMAP, WORLDCARD]) if (m) m.destroy(); THREADMAP = WORLDCARD = null; if (FOOT) { FOOT.destroy(); FOOT = null; } }
+export function stopLanding() { stopHero(); stopLiving(); clearTimeout(GLOW_T); if (GLOW_IO) { GLOW_IO.disconnect(); GLOW_IO = null; } stopStage(); FX_STOP.splice(0).forEach(f => f()); for (const m of [THREADMAP, WORLDCARD]) if (m) m.destroy(); THREADMAP = WORLDCARD = null; if (FOOT) { FOOT.destroy(); FOOT = null; } }
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {

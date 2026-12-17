@@ -102,6 +102,7 @@ if (bare.length) console.log(`${bare.length} known page${bare.length === 1 ? '' 
    show them fetch them */
 writeFileSync(join(out, 'front.json'), JSON.stringify(frontData()));
 writeFileSync(join(out, 'front.css'), `${css('front.css')}\n`);
+writeFileSync(join(out, 'hero.css'), `${css('hero.css')}\n`);
 writeFileSync(join(out, 'plates.json'), JSON.stringify(plateData()));
 writeFileSync(join(out, 'plates.css'), `${css('plates.css')}\n${plateCss()}\n`);
 console.log(`public/index.html  ${(html.length / 1024).toFixed(0)} KB (script ${(script.length / 1024).toFixed(0)} KB), and ${known.length} known pages' heads`);
