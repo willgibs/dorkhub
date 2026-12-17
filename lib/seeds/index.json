@@ -264,6 +264,12 @@
    "file": "tulip-mania/index.txt",
    "model": "anthropic/claude-sonnet-5.5",
    "prompt": "2026-10-19-v3.1"
+  },
+  "optical illusions": {
+   "title": "Optical illusions",
+   "file": "optical-illusions/index.txt",
+   "model": "anthropic/claude-sonnet-5.5",
+   "prompt": "2026-10-19-v3.1"
   }
  }
 }

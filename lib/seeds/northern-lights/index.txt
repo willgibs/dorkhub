@@ -1,40 +1,4 @@
 # Northern lights :: phenomenon
-> Curtains of green and crimson fire hang 100 kilometres overhead, lit by a solar wind that left the Sun a few days earlier.
-!!!
-Key facts :: 3 lines
-Green height :: about 100–300 km altitude
-Red wavelength :: 630 nm, above about 300 km
-Green wavelength :: 557.7 nm, from atomic oxygen
-+++
-[[Aurora australis]] :: phenomenon
-[[Solar wind]] :: phenomenon
-[[Earth's magnetic field|Magnets]] :: concept
-[[Carrington Event]] :: event
-[[Geomagnetic storm]] :: phenomenon
-[[Auroral oval]] :: phenomenon
-[[Forbidden mechanism|Forbidden transition]] :: mechanism
-[[Emission spectrum]] :: concept
-[[Fireworks]] :: thing
-[[Antarctica]] :: place
-[[Kristian Birkeland]] :: person
-[[Saturn's aurora|Aurorae on Saturn]] :: phenomenon
-[[Steve (atmospheric phenomenon)|STEVE]] :: phenomenon
----
-Key facts: exactly 3 lines, "Label :: value"
-
-Correction to the output order; the final page follows.
-
-# Northern lights :: phenomenon
-> Curtains of green and crimson hang 100 kilometres overhead, lit by particles that left the Sun a few days earlier.
-!!!
-Key facts: exactly 3 lines
-Key facts :: placeholder
-+++
----
-
-I must restart cleanly, as the above contains errors. Here is the page.
-
-# Northern lights :: phenomenon
 > Curtains of green and crimson hang 100 kilometres overhead, lit by particles that left the Sun only days earlier.
 !!!
 Green light :: 557.7 nm, 100–300 km up
@@ -42,7 +6,7 @@ Red light :: 630 nm, above about 300 km
 Seen from :: auroral oval, roughly 65–70° latitude
 +++
 [[Solar wind]] :: phenomenon
-[[Magnets|Earth's magnetic field]] :: concept
+[[Earth's magnetic field|Magnets]] :: concept
 [[Aurora australis]] :: phenomenon
 [[Antarctica]] :: place
 [[Fireworks]] :: thing

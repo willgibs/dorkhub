@@ -22,11 +22,7 @@ Closing time :: about 0.1 seconds
 [[Sundew]] :: creature
 [[Bog]] :: place
 ---
-Key facts :: Home :: Carolina coastal plain, USA
-
-Correction of format follows in the page proper.
-
-Venus flytraps (*[[Dionaea muscipula]]*) grow wild in only one corner of the world: a strip of damp, sandy, acidic pine savanna within about 100 kilometres of Wilmington, North Carolina, reaching just into South Carolina. Each plant is a low rosette of leaves whose tips are hinged into twin lobes, edged with stiff bristles called cilia and, when open, often blushing red inside from [[Anthocyanin]] pigment. The soil is hopeless for a plant: waterlogged, starved of nitrogen and phosphorus. So the flytrap, like every [[Carnivorous plant]], buys what the ground cannot supply by catching animals, mostly beetles, spiders and ants rather than the flies of its name. Darwin called it "one of the most wonderful in the world."
+Venus flytraps ([[Dionaea muscipula]]) grow wild in only one corner of the world: a strip of damp, sandy, acidic pine savanna within about 100 kilometres of Wilmington, North Carolina, reaching just into South Carolina. Each plant is a low rosette of leaves whose tips are hinged into twin lobes, edged with stiff bristles called cilia and, when open, often blushing red inside from [[Anthocyanin]] pigment. The soil is hopeless for a plant: waterlogged, starved of nitrogen and phosphorus. So the flytrap, like every [[Carnivorous plant]], buys what the ground cannot supply by catching animals, mostly beetles, spiders and ants rather than the flies of its name. Darwin called it "one of the most wonderful in the world."
 
 ## A trap that counts
 

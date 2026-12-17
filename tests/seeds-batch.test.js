@@ -11,7 +11,7 @@ import { createAnthropic } from '@ai-sdk/anthropic';
 import { cachedPrompt, writerSettings } from '../lib/ai.js';
 import { TASKS, composePage, pageInput, pageParts, pagePrompt } from '../lib/prompts.js';
 import { MODELS, TRIAL_MODEL, directId } from '../src/shared/models.js';
-import { batchCost, readResult, scorecard, seedProblems, seedRequest } from '../scripts/seeds/batch.js';
+import { batchCost, leftovers, readResult, scorecard, seedProblems, seedRequest } from '../scripts/seeds/batch.js';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 
@@ -98,6 +98,28 @@ test('only a page that passes the checks a page written ahead of time must is ke
   assert.ok(seedProblems('Black holes', page.slice(0, Math.floor(page.length / 3))).includes('not a whole page'), 'a cut-off page does not');
   const kind = /^# .+ :: (\S+)/.exec(page)?.[1];
   assert.match(seedProblems('Black holes', page.replace(`:: ${kind}`, kind === 'person' ? ':: place' : ':: person')).join(), /not the front page's/, 'nor one in another kind than its card');
+});
+
+/* The notes writers left on real pages: the first seven stood on dorkhub.com from 18 November to December 2026, the
+   rest are from answers that were never kept. */
+test('a page that shows its writer\'s notes, or the format\'s marks, is never kept', () => {
+  const page = readFileSync(new URL('../lib/seeds/black-holes/index.txt', import.meta.url), 'utf8');
+  const [head, body] = page.split('\n---\n');
+  for (const note of [
+    'Key facts: exactly 3 lines, "Label :: value"', 'Correction to the output order; the final page follows.',
+    'I must restart cleanly, as the above contains errors. Here is the page.', 'Key facts :: Home :: Carolina coastal plain, USA',
+    'Correction of format follows in the page proper.', "The front-page claim holds up: about two-thirds of an octopus's neurons sit in its arms.",
+    'It was about 3 kilometres thick over Hudson Bay. ^ The weight of that ice pressed the crust down.',
+    'Body: placeholder', 'I need to correct this: the output above broke the required format.', 'Keep exploring: [[Volcanoes]], [[Pompeii]]',
+    "Dorkhub's giant squid page covers the other cephalopod.", 'Venus flytraps (*[[Dionaea muscipula]]*) grow wild in one corner of the world.', '=== The timeline below traces the idea.',
+  ]) {
+    const problems = seedProblems('Black holes', `${head}\n---\n${note}\n\n${body}`);
+    assert.equal(problems.length, 1, `${note}: refused, and for nothing else`); assert.match(problems[0], /^not for a reader: "/, note);
+  }
+  assert.ok(leftovers(`${head}\n---\n\n${page}`).includes('2 title lines'), 'a page that starts over is refused');
+  /* the same words in a page's own story are fine */
+  for (const prose of ['The theft made front pages around the world.', 'Without that correction, positions would drift by 11 km a day.', 'Zero began as a placeholder.', 'The machine could restart itself.', 'The set has size 2^ℵ₀, written with C++ or std::vector.', 'A *chain* of cranes strung on a panel.'])
+    assert.deepEqual(leftovers(`${head}\n---\n${prose}\n\n${body}`), [], prose);
 });
 
 test('what a batch costs: half the model\'s price, cache writes at twice the input price and reads at a tenth', () => {

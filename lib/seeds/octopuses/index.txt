@@ -35,7 +35,7 @@ Arms :: eight, each with suckers
 
 ## A body that thinks in pieces
 
-The front-page claim holds up: about two-thirds of an octopus's neurons sit in its arms, not its central brain. Each arm carries a chain of ganglia that can taste, touch and decide, and experiments on severed arms show they keep reaching and grasping reflexively for a while. Work on [[arm autonomy|Octopus arm autonomy]] suggests the brain issues broad intentions ("go there", "grab that") while the arm works out the details, which makes sense for a body with no skeleton and effectively infinite degrees of freedom. The suckers themselves are covered in chemoreceptors, so an octopus tastes what it touches.
+About two-thirds of an octopus's neurons sit in its arms, not its central brain. Each arm carries a chain of ganglia that can taste, touch and decide, and experiments on severed arms show they keep reaching and grasping reflexively for a while. Work on [[arm autonomy|Octopus arm autonomy]] suggests the brain issues broad intentions ("go there", "grab that") while the arm works out the details, which makes sense for a body with no skeleton and effectively infinite degrees of freedom. The suckers themselves are covered in chemoreceptors, so an octopus tastes what it touches.
 
 ^ Octopus arms can regrow after loss, and the brain does not map each arm's position the way a human brain maps a hand.
 
