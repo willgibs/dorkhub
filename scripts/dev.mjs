@@ -34,7 +34,7 @@ for (const dir of ['src', 'lib']) watch(join(root, dir), { recursive: true }, ()
 const { handleWrite } = await import('../lib/write.js');
 const { handlePicture } = await import('../lib/picture.js');
 const { handleShare } = await import('../lib/share.js');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 /* The page's own addresses, read from vercel.json's rewrites (a topic, /world, /connect/a/b, /trail/a/b/…), so the
    two never drift. A source is a path pattern: ":name" is one segment, ":name*" any number of them, ":name(…)" or
    "(…)" a regex group. A rewrite with "has" applies only when the request's header matches (vercel.json sends link

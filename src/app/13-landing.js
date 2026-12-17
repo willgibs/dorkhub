@@ -8,10 +8,9 @@ import { EARLIER, FRONT } from 'dorkhub:build';
 import { capFirst, clip } from '../shared/article.js';
 import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { localGraph, nodeKeyOf } from '../shared/graph.js';
-import { EN_WIRE, enigma, enigmaWay, wired } from '../shared/enigma.js';
-import { BAR, FOLD, TRAP, barField, filings, foldHand, foldView, trapView } from '../shared/plates.js';
+import { BAR, FOLD, TRAP, barField, filings, foldHand, foldLight, foldView, trapView } from '../shared/plates.js';
 import { KIND_LABEL, LENSES, kattr, kindOf } from './01-data.js';
-import { $, $$, afterMotion, auth, esc, pagesLeft, reducedMotion, store } from './02-util.js';
+import { $, $$, afterMotion, auth, esc, isDark, pagesLeft, reducedMotion, store } from './02-util.js';
 import { ic } from './03-icons.js';
 import { DEAL, lampBoard, rethemeLamps } from './03-lamps.js';
 import { CUR, curMove, inView, onMove, openTopic, pageOf, worldCount } from './04-pages.js';
@@ -125,7 +124,7 @@ export function stopPlate() { FX_STOP.splice(0).forEach(f => f()); }
 export function mountPlate(p) {
   const slot = $('.a-plate'); if (!slot || slot.dataset.mounted) return; slot.dataset.mounted = '1';
   const wire = el => {
-    if (el.dataset.fx === 'flytrap') flytrapFx(el); else if (el.dataset.fx === 'enigma') enigmaFx(el); else if (el.dataset.fx === 'origami') origamiFx(el); else if (el.dataset.fx === 'magnets') magnetsFx(el);
+    if (el.dataset.fx === 'flytrap') flytrapFx(el); else if (el.dataset.fx === 'origami') origamiFx(el); else if (el.dataset.fx === 'magnets') magnetsFx(el);
     if ($('[data-read]', el)) readoutFx(el);
   };
   const ready = $('.wc[data-card]', slot); if (ready) { wire(ready); return; }
@@ -200,7 +199,7 @@ let STAGE = null; const FX_STOP = [];
 function startFx() {
   stopStage(); FX_STOP.splice(0).forEach(f => f());
   const cards = $$('#ways .wc');
-  $$('.wc[data-fx="flytrap"]').forEach(flytrapFx); $$('.wc[data-fx="enigma"]').forEach(enigmaFx); $$('.wc[data-fx="origami"]').forEach(origamiFx); $$('.wc[data-fx="magnets"]').forEach(magnetsFx);
+  $$('.wc[data-fx="flytrap"]').forEach(flytrapFx); $$('.wc[data-fx="origami"]').forEach(origamiFx); $$('.wc[data-fx="magnets"]').forEach(magnetsFx);
   cards.forEach(el => { if ($('[data-read]', el)) readoutFx(el); });
   if (!motionOK()) { cards.forEach(el => el.classList.add('seen')); if (THREADMAP) THREADMAP.play(); return; }
   cards.forEach(el => { if (!el.classList.contains('armed')) el.classList.add('seen'); });
@@ -211,7 +210,6 @@ function startFx() {
 const FX_PLAY = new WeakMap();
 function beatFx(el) {
   const n = $('[data-fx="odometer"]', el); if (n && !n.dataset.done) odometer(n);
-  if (el.dataset.fx === 'enigma') enigmaDemo(el);
   const play = FX_PLAY.get(el); if (play) play();
 }
 /* the stage: the cards still waiting, played one at a time. A card counts as in view once 60% of it (or of the
@@ -269,23 +267,47 @@ function readoutFx(card) {
 }
 /* Origami: the sheet moves as Miura's fold does, in one motion. Waiting its turn, it lies folded to a packet; on its
    turn it pulls open to rest; after that the pointer, or a thumb dragged across the card, takes its free corner along
-   the way that corner goes, from packet to open sheet, and the whole sheet follows; let go, it settles back to rest */
+   the way that corner goes, from packet to open sheet, and the whole sheet follows; let go, it settles back to rest.
+   With the keyboard its corner is a slider: the arrows pull, and moving on lets go. Drawn on a canvas: the light on
+   its four kinds of face is worked out for the fold as it stands (foldLight) and laid on every face of that kind */
 function origamiFx(card) {
-  if (card.dataset.wired) return;
-  const sheets = $$('.vz.mi', card).map(el => ({ el, v: /** @type {'w' | 'n'} */ (el.classList.contains('vz-n') ? 'n' : 'w'), way: null, faces: [], runs: $$('.mi-g', el), shadows: $$('.mi-shadow', el), ridge: $('.mi-ridge', el), hand: $('.mi-hand', el) }));
-  if (!sheets.length) return; card.dataset.wired = '1';
-  /* the sheet's faces, laid here rather than shipped, since they move */
-  for (const s of sheets) { const g = $('.mi-sheet', s.el); g.innerHTML = '<path class="mi-f"/>'.repeat(Number(g.dataset.faces) || 0); s.faces = $$('.mi-f', g); }
+  const cv = $('.fd-cv', card), slide = $('.fd-pull', card); if (!cv || !slide || cv.dataset.wired) return; cv.dataset.wired = '1';
+  const ctx = cv.getContext('2d'), N = 20, lit = document.createElement('canvas'), low = document.createElement('canvas'); lit.width = N * 4; lit.height = N; const sx = low.getContext('2d'), lx = lit.getContext('2d'), px = lx.createImageData(N * 4, N);
   let th = card.classList.contains('armed') && !card.classList.contains('seen') ? FOLD.shut : FOLD.rest, aim = th, raf = 0, tween = null, drag = null, from = null, dragged = 0;
+  let v = /** @type {'w' | 'n'} */ ('w'), k = 1, ox = 0, oy = 0, d = 1, way = [], dark = false, ink = '', table = '';
+  const size = () => {
+    const r = card.getBoundingClientRect(), st = getComputedStyle(card); if (!r.width) return; dark = isDark(); ink = st.getPropertyValue('--ink'); table = st.getPropertyValue('--fd-table');
+    v = $('.vz-n', card).getClientRects().length ? 'n' : 'w'; way = []; const C = FOLD.cams[v];
+    d = Math.min(3, devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); low.width = Math.ceil(r.width); low.height = Math.ceil(r.height);
+    k = Math.min(r.width / C.W, r.height / C.H); ox = (r.width - C.W * k) / 2; oy = (r.height - C.H * k) / 2; draw();
+  };
+  const trace = (c, pts, close) => { pts.forEach(([x, y], i) => { if (i) c.lineTo(x, y); else c.moveTo(x, y); }); if (close) c.closePath(); };
   const draw = () => {
-    for (const s of sheets) {
-      if (!s.el.getClientRects().length) continue;
-      const { faces, tones, runs, ridge, shadow, hand } = foldView(th, s.v);
-      /* back to front: a path takes whichever face is next, and with it the way that face lies */
-      faces.forEach((f, k) => { const p = s.faces[k]; if (!p) return; p.setAttribute('d', f.d); if (p.dataset.o === String(f.o)) return; p.dataset.o = String(f.o); p.setAttribute('class', `mi-f mi-o${f.o}`); p.setAttribute('fill', `url(#mi-g${s.v}${f.o})`); });
-      s.runs.forEach((g, o) => { ['x1', 'y1', 'x2', 'y2'].forEach((a, n) => g.setAttribute(a, String(runs[o][n]))); s.el.style.setProperty(`--s${o}`, tones[o].toFixed(3)); });
-      s.shadows.forEach(p => p.setAttribute('d', shadow)); s.ridge.setAttribute('d', ridge); s.hand.setAttribute('cx', String(hand[0])); s.hand.setAttribute('cy', String(hand[1]));
+    const faces = foldView(th, v), light = foldLight(th, N), C = FOLD.cams[v];
+    /* paper takes the window's light and the room's: by day a bright room, at night a lamp and little else */
+    const sun = dark ? [1, .95, .86] : [.78, .765, .74], back = [1, .95, .87], room = dark ? [.07, .075, .1] : [.42, .43, .46], tone = [0, 1, 2].map(c => e => 255 * Math.sqrt(Math.min(1, (light[e] + light[e + 1] * back[c]) * sun[c] + (light[e + 2] * .6 + .4) * room[c])));
+    const mean = [0, 1, 2, 3].map(() => [0, 0, 0]);
+    for (let o = 0; o < 4; o++) for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) { const e = (o * N * N + b * N + a) * 3, q = (b * N * 4 + o * N + a) * 4; for (let c = 0; c < 3; c++) { const t = tone[c](e); px.data[q + c] = t; mean[o][c] += t / N / N; } px.data[q + 3] = 255; }
+    lx.putImageData(px, 0, 0);
+    /* its shadow on the table, every face's, sharp near the paper and soft further off: cast from well off the canvas, and
+       at fewer points than the paper, since it is soft */
+    sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, low.width, low.height); sx.setTransform(k, 0, 0, k, ox - 4000, oy); sx.shadowOffsetX = 4000; sx.beginPath();
+    /* all wound one way, so where two overlap they add up instead of cancelling out */
+    for (const { shade: [A, B, E, F] } of faces) trace(sx, (B[0] - A[0]) * (F[1] - A[1]) > (B[1] - A[1]) * (F[0] - A[0]) ? [A, B, E, F] : [F, E, B, A], true);
+    for (const [blur, shade] of dark ? [[3, 'rgba(0,0,0,.6)'], [14, 'rgba(0,0,0,.6)']] : [[2, 'rgba(58,64,88,.2)'], [12, 'rgba(58,64,88,.26)']]) { sx.shadowColor = String(shade); sx.shadowBlur = Number(blur) * k; sx.fill(); }
+    const base = () => ctx.setTransform(d * k, 0, 0, d * k, d * ox, d * oy);
+    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, low.width, low.height); ctx.drawImage(low, 0, 0); base(); ctx.lineJoin = ctx.lineCap = 'round';
+    /* a crease is a little round, so along a ridge some of it always faces the window */
+    const crease = `rgb(${[0, 1, 2].map(c => Math.round(255 * Math.sqrt(Math.min(1, FOLD.light[2] * 1.3 * sun[c] + room[c]))))})`;
+    for (const { o, q } of faces) {
+      /* the face in its own tone first, a hair wider, so no table shows between two faces; then its light */
+      ctx.fillStyle = ctx.strokeStyle = `rgb(${mean[o].map(Math.round)})`; ctx.lineWidth = .7; ctx.beginPath(); trace(ctx, q, true); ctx.fill(); ctx.stroke();
+      const n = N - 1, [A, B, E, D] = q; ctx.transform((B[0] - A[0]) / n, (B[1] - A[1]) / n, (D[0] - A[0]) / n, (D[1] - A[1]) / n, A[0], A[1]); ctx.drawImage(lit, o * N + .5, .5, n, n, 0, 0, n, n); base();
+      if (!(o & 1)) { ctx.strokeStyle = crease; ctx.lineWidth = .9; ctx.beginPath(); trace(ctx, [D, E]); ctx.stroke(); }
     }
+    /* its free corner */
+    const [x, y] = foldHand(th, v); ctx.beginPath(); ctx.arc(x, y, 6 / k, 0, 7); ctx.fillStyle = table; ctx.fill(); ctx.lineWidth = 1.3 / k; ctx.strokeStyle = ink; ctx.stroke();
+    slide.style.transform = `translate(${ox + x * k}px,${oy + y * k}px)`;
   };
   const loop = now => {
     raf = 0;
@@ -294,20 +316,20 @@ function origamiFx(card) {
     draw(); if (tween || Math.abs(aim - th) > .002) raf = requestAnimationFrame(loop);
   };
   const go = () => { if (!raf) raf = requestAnimationFrame(loop); };
-  draw();
+  size();
   FX_PLAY.set(card, () => { tween = { from: th, to: FOLD.rest, t0: performance.now(), ms: 1400 }; go(); });
-  /* a sheet hidden at first (a phone's or a desk's) is laid when it shows */
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => draw()) : null; if (ro) ro.observe(card);
-  FX_STOP.push(() => { if (ro) ro.disconnect(); });
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(size) : null; if (ro) ro.observe(card);
+  const mo = new MutationObserver(size); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener('change', size);
+  FX_STOP.push(() => { if (ro) ro.disconnect(); mo.disconnect(); mq.removeEventListener('change', size); if (raf) cancelAnimationFrame(raf); raf = 0; });
   /* the corner goes to the point of its way nearest the pointer: its way, as the corner's place at some fifty openings */
   const STEPS = 48;
   const pull = e => {
-    const s = sheets.find(q => q.el.getClientRects().length), m = s && s.el.getScreenCTM(); if (!s || !m) return;
-    s.way = s.way || Array.from({ length: STEPS + 1 }, (_, i) => foldHand(FOLD.shut + (FOLD.open - FOLD.shut) * i / STEPS, s.v));
-    const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); let at = 0, near = Infinity;
+    const r = card.getBoundingClientRect(), qx = (e.clientX - r.left - ox) / k, qy = (e.clientY - r.top - oy) / k; let at = 0, near = Infinity;
+    if (!way.length) way = Array.from({ length: STEPS + 1 }, (_, i) => foldHand(FOLD.shut + (FOLD.open - FOLD.shut) * i / STEPS, v));
     for (let i = 0; i < STEPS; i++) {
-      const [ax, ay] = s.way[i], dx = s.way[i + 1][0] - ax, dy = s.way[i + 1][1] - ay, t = Math.min(1, Math.max(0, ((q.x - ax) * dx + (q.y - ay) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(q.x - ax - dx * t, q.y - ay - dy * t);
-      if (d < near) { near = d; at = (i + t) / STEPS; }
+      const [ax, ay] = way[i], dx = way[i + 1][0] - ax, dy = way[i + 1][1] - ay, t = Math.min(1, Math.max(0, ((qx - ax) * dx + (qy - ay) * dy) / (dx * dx + dy * dy || 1))), n = Math.hypot(qx - ax - dx * t, qy - ay - dy * t);
+      if (n < near) { near = n; at = (i + t) / STEPS; }
     }
     tween = null; aim = FOLD.shut + (FOLD.open - FOLD.shut) * at; go();
   };
@@ -325,7 +347,12 @@ function origamiFx(card) {
   /* letting go after a pull is not a tap on the card */
   card.addEventListener('click', e => { if (!dragged) return; dragged = 0; e.preventDefault(); e.stopPropagation(); }, true);
   card.addEventListener('pointerdown', () => { dragged = 0; }, true);
-  FX_STOP.push(() => { if (raf) cancelAnimationFrame(raf); raf = 0; });
+  /* the keyboard's way to pull: how far open, in hundredths. Without motion the sheet is simply there */
+  const span = FOLD.open - FOLD.shut, say = () => { slide.value = String(Math.round((aim - FOLD.shut) / span * 100)); slide.setAttribute('aria-valuetext', `${slide.value}% open`); };
+  const to = a => { tween = null; aim = a; say(); if (reducedMotion()) { th = aim; draw(); } else go(); };
+  aim = FOLD.rest; say(); aim = th;
+  slide.addEventListener('input', () => to(FOLD.shut + span * Number(slide.value) / 100));
+  slide.addEventListener('blur', () => to(FOLD.rest));
 }
 /* Magnets: about 1,800 filings on a canvas, each turned along the field where it lies (src/shared/plates.js). Waiting
    its turn they lie scattered; on its turn they swing into line, rippling out from the bar; the pointer, or a thumb
@@ -437,97 +464,6 @@ function flytrapFx(card) {
     rest = setTimeout(reset, 9000);
   });
   FX_STOP.push(() => { if (raf) cancelAnimationFrame(raf); clearTimeout(timer); clearTimeout(rest); });
-}
-/* an Enigma you can type into or tap: rotors I, II, III and reflector B from AAA. Each letter steps the rotors (their
-   windows roll on, and the wires under them move up with them), goes in through all three, round the reflector and out
-   by another way (the diagram draws it), lights the lamp it becomes and joins the tape; the tally counts the letters
-   that lit themselves, which never happens. A full tape rolls on, so the machine never stops taking letters. First
-   seen, it types WETTER by itself, once */
-const EN_DEMO = new WeakMap();
-const enigmaStop = card => { const t = EN_DEMO.get(card); if (t) { clearInterval(t); EN_DEMO.delete(card); card.classList.remove('demo'); } };
-function enigmaPress(card, c) {
-  const input = $('.en-in input', card); if (!input) return;
-  const k = $(`.en-keys [data-k="${c}"]`, card); if (k) { k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 140); }
-  /* a full tape rolls on: its first letter leaves, and the rotors stay where they have got to */
-  if (input.value.length >= 16) { input.dataset.roll = '1'; input.value = input.value.slice(1); }
-  input.value += c; input.dispatchEvent(new Event('input', { bubbles: true }));
-}
-function enigmaFx(card) {
-  const input = $('.en-in input', card); if (!input || input.dataset.wired) return; input.dataset.wired = '1';
-  const pl = $('.en-pl', card), cy = $('.en-cy', card), lamps = new Map($$('.en-lamps i', card).map(i => [i.dataset.l, i])), keys = new Map($$('.en-keys button', card).map(k => [k.dataset.k, k]));
-  const wheels = $$('.en-rw', card), meshes = $$('.en-mesh', card), ways = $$('.en-way', card), pins = $$('.en-pin', card), turn = $('linearGradient[gradientUnits]', card), at = [-1, -1, -1];
-  const { H, top, step, ukw, faces, entry } = EN_WIRE, Y = c => top + c * step;
-  /* where a message starts from (AAA, until a rotor is turned by hand), where the tape now starts, how many letters
-     have rolled off it (and how many of those lit themselves), and what it last held */
-  let home = 'AAA', start = home, gone = 0, same = 0, was = '';
-  $('.en-tape', card).insertAdjacentHTML('beforeend', `<button class="en-x" type="button"${tipAttrs('Clear')}>${ic('x')}</button>`);
-  /* motion that plays again on every letter: off, then on again once the page has seen it off */
-  const again = [];
-  const replay = (el, cls) => { el.classList.remove(cls); again.push([el, cls]); };
-  /* a rotor turns: its window rolls on to its letter (past Z, on to the ring's second A, then it sits back on the
-     first), and its 26 wires, each from a contact on its right face to the one it is wired to on its left, are laid as
-     they now stand, a step higher than they were */
-  const sit = (w, i, snap) => { w.classList.toggle('snap', snap); w.style.setProperty('--i', String(i)); if (snap) { void w.offsetWidth; w.classList.remove('snap'); } };
-  const roll = (w, i, to) => {
-    const from = at[i]; if (to === from) return; at[i] = to; w.dataset.at = String.fromCharCode(65 + to); w.setAttribute('aria-label', `Turn the ${['left', 'middle', 'right'][i]} rotor, now at ${w.dataset.at}`);
-    const span = faces[i][0] - faces[i][1]; let d = '';
-    for (let c = 0; c < 26; c++) { const y0 = Y(c), y1 = Y(wired(i, to, c)); d += `M${span} ${y0}C${span / 2} ${y0} ${span / 2} ${y1} 0 ${y1}`; }
-    meshes[i].setAttribute('d', d);
-    if (w.style.getPropertyValue('--i') === '26') sit(w, 0, true);
-    if (from < 0) { sit(w, to, true); return; }
-    if ((to - from + 26) % 26 === 1) replay(meshes[i], 'step');
-    if (to || from !== 25) { sit(w, to, false); return; }
-    sit(w, 26, false); w.addEventListener('transitionend', () => { if (!at[i] && w.style.getPropertyValue('--i') === '26') sit(w, 0, true); }, { once: true });
-  };
-  const show = () => {
-    const plain = input.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 16); if (input.value !== plain) input.value = plain;
-    if (input.dataset.roll) { delete input.dataset.roll; const first = enigma(was[0], start); if (first.out === was[0]) same++; start = first.pos; gone++; was = was.slice(1); }
-    /* anything but the last message a letter longer or shorter is a new message: the rotors go back to its start */
-    if (!plain || !(plain.startsWith(was) || was.startsWith(plain))) { start = home; gone = same = 0; }
-    was = plain;
-    const { out, pos } = enigma(plain, start), p = [...pos].map(ch => ch.charCodeAt(0) - 65), key = plain.slice(-1), lamp = out.slice(-1);
-    wheels.forEach((w, i) => roll(w, i, p[i]));
-    for (const [c, l] of lamps) l.classList.toggle('on', c === lamp);
-    for (const [c, k] of keys) k.classList.toggle('last', c === key);
-    if (key) {
-      /* the last letter's way: in at its contact, through the right, middle and left rotors, round the reflector, and
-         out through the three again to the lamp's contact */
-      const way = enigmaWay(key.charCodeAt(0) - 65, p), y = way.map(Y), deep = 5 + Math.abs(way[3] - way[4]) * .85;
-      let go = `M${entry} ${y[0]}`, back = `M${ukw} ${y[4]}`;
-      [2, 1, 0].forEach((r, n) => { const [a, b] = faces[r], m = (a + b) / 2; go += `H${a}C${m} ${y[n]} ${m} ${y[n + 1]} ${b} ${y[n + 1]}`; });
-      [0, 1, 2].forEach((r, n) => { const [a, b] = faces[r], m = (a + b) / 2; back += `H${b}C${m} ${y[4 + n]} ${m} ${y[5 + n]} ${a} ${y[5 + n]}`; });
-      [`${go}H${ukw}`, `M${ukw} ${y[3]}C${ukw - deep} ${y[3]} ${ukw - deep} ${y[4]} ${ukw} ${y[4]}`, `${back}H${entry}`].forEach((d, n) => { ways[n].setAttribute('d', d); replay(ways[n], 'run'); });
-      replay(pins[1], 'run');
-      turn.setAttribute('y1', String(y[3])); turn.setAttribute('y2', String(y[4]));
-      /* the two letters beside their contacts, kept clear of each other and of the edges */
-      const up = y[0] < y[7] ? 0 : 1, hi = Math.min(Math.max(y[up ? 7 : 0] + 3.2, 8.5), H - 12.5), lo = Math.min(H - .5, Math.max(y[up ? 0 : 7] + 3.2, hi + 10));
-      [[key, y[0], up ? lo : hi], [lamp, y[7], up ? hi : lo]].forEach(([ch, cy0, base], n) => { $('circle', pins[n]).setAttribute('cy', String(cy0)); const t = $('text', pins[n]); t.textContent = ch; t.setAttribute('y', String(base)); });
-    }
-    pl.innerHTML = [...plain].map(c => `<i>${c}</i>`).join(''); cy.innerHTML = [...out].map(c => `<i>${c}</i>`).join('');
-    $('.en-n', card).textContent = String(same + [...plain].filter((c, i) => c === out[i]).length); $('.en-of', card).textContent = String(gone + plain.length); $('.en-w', card).textContent = gone + plain.length === 1 ? 'letter lit itself' : 'letters lit themselves';
-    card.classList.toggle('typed', !!plain);
-    if (again.length) { void card.offsetWidth; again.splice(0).forEach(([el, cls]) => el.classList.add(cls)); }
-  };
-  input.addEventListener('input', () => { if (!EN_DEMO.has(card) || input.dataset.demo !== '1') enigmaStop(card); show(); });
-  card.addEventListener('click', e => {
-    const k = e.target.closest('.en-keys button'); if (k) { enigmaStop(card); enigmaPress(card, k.dataset.k); return; }
-    if (e.target.closest('.en-x')) { enigmaStop(card); input.value = ''; show(); return; }
-    /* a rotor turned by hand: what is on the tape now starts a step on, and comes out as other letters */
-    const i = wheels.indexOf(e.target.closest('.en-rw')); if (i < 0) return;
-    enigmaStop(card); home = start = [...start].map((ch, n) => (n === i ? String.fromCharCode(65 + (ch.charCodeAt(0) - 64) % 26) : ch)).join(''); gone = same = 0; show();
-  });
-  /* with a key of the machine in focus the keyboard types too, and in the field once the tape is full */
-  card.addEventListener('keydown', e => {
-    const c = e.key.toUpperCase(); if (e.metaKey || e.ctrlKey || e.altKey || !/^[A-Z]$/.test(c) || !e.target.closest('.en') || (e.target === input && input.value.length < 16)) return;
-    e.preventDefault(); enigmaStop(card); enigmaPress(card, c);
-  });
-  if (!motionOK()) input.value = 'WETTER';
-  show();
-}
-function enigmaDemo(card) {
-  const input = $('.en-in input', card); if (!input || input.value || EN_DEMO.has(card)) return;
-  let i = 0; const t = setInterval(() => { if (i >= 6 || input.value.length !== i) { enigmaStop(card); delete input.dataset.demo; return; } input.dataset.demo = '1'; enigmaPress(card, 'WETTER'[i++]); input.dataset.demo = ''; }, 300);
-  EN_DEMO.set(card, t); card.classList.add('demo'); FX_STOP.push(() => enigmaStop(card));
 }
 export const voiceChipHTML = () => store.settings.lens === 'encyclopedic' ? '' : `<button class="cchip" type="button" data-act="voice-clear"${tipAttrs('Back to the encyclopedic voice')}><span class="cchip-t">${esc(LENSES[store.settings.lens][0])}</span>${ic('x')}</button>`;
 /* the key pill: free pages left, or the model a reader's own key writes with */
@@ -683,7 +619,7 @@ export function stopLanding() { stopLiving(); clearTimeout(GLOW_T); if (GLOW_IO)
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {
 DOORS = [...FRONT, ...EARLIER];
-LIVE = new Set(['flytrap', 'enigma']);
+LIVE = new Set(['flytrap']);
 SEED_KINDS = new Map(DOORS.map(d => [topicKey(d.t), kindOf(d.k)]));
 document.addEventListener('input', e => { if (/** @type {HTMLElement} */ (e.target).id !== 'seedIn') return; growSeed(); syncSend(); heard(); const err = $('#seedErr'); if (err && err.textContent) err.textContent = ''; });
 /* Enter starts reading, Shift+Enter breaks the line, and a word mid-composition (an IME) is left alone */

@@ -32,7 +32,7 @@ export function pageId({ title = '', lens = 'encyclopedic', q = false, ctx = '',
    a name chosen inside a page (?in=) and a question the address alone can't show (?q=1) ride in the
    query; a connecting page lives at /connect/a/b. Names the site itself uses get a trailing hyphen,
    which no topic's own address ever has. */
-const RESERVED = ['world', 'connect', 'trail', 'share', 'api', 'fonts', 'index', 'about', 'pro', 'privacy', 'terms', 'help', 'settings', 'new', 'search', 'saved', 'trails', 'keys', 'licenses', '404'];
+const RESERVED = ['world', 'connect', 'trail', 'share', 'covers', 'api', 'fonts', 'index', 'about', 'pro', 'privacy', 'terms', 'help', 'settings', 'new', 'search', 'saved', 'trails', 'keys', 'licenses', '404'];
 /** @param {unknown} t */
 export function slugOf(t) { const k = topicKey(t).replace(/ /g, '-'); return RESERVED.includes(k) ? `${k}-` : k; }
 /** @param {string} s */
