@@ -693,4 +693,14 @@ One line each, newest last. Why, not just what.
     of 102 of Sonnet's and 31 of 161 of Haiku's (four ways of asking). `usablePage` passes 28 of those 36, so such a page
     would be kept and served to other readers on that model. Not changed here.
   - **Found on the way:** italics or bold around a link show as asterisks (`inline` styles the words between links apart),
-    on 5 of those 132 pages.
+    on 5 of those 132 pages. Put right the same day (next entry).
+- 2026-12-16 · **Emphasis wraps the links inside it.** `*[[Architeuthis dux]]*` showed its asterisks, because `inline` styled the
+  words between links apart; and where a paragraph had two links in bold, everything between them went bold instead. The
+  writer isn't at fault: it sets a name in italics, and the split writer's own linker then links
+  it inside them. A link now counts as one character while the emphasis is found (`inlineHTML` in `src/shared/article.js`), so
+  species, ships and books read as they should, and what may stand beside a name in italics grew to quotation marks, dashes and
+  "'s". A star that ends a name stays one (Sagittarius A*). Every asterisk left on 572 pages is such a star, but for one "***".
+  - **While streaming** the marks wait until the run closes, as they did; but for a frame at the closing mark the opening one
+    used to flash, links or not. Now no prefix shows a mark (`holdMarks`, tested at every character).
+  - **Seen on the way, left alone:** a peek's or an expanded paragraph's text streams in without the page's parser, so its
+    half-written links and marks can show for a moment.

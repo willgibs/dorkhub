@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
-import { KINDS, capFirst, cardsOf, hookOf, isQuestion, keyOf, longWords, panelLines, parseArticle, plain, quietRuns, splitLink, timeOf, titleIsLocked, yearOf } from '../src/shared/article.js';
+import { KINDS, capFirst, cardsOf, hookOf, inlineHTML, isQuestion, keyOf, longWords, panelLines, parseArticle, plain, quietRuns, splitLink, timeOf, titleIsLocked, yearOf } from '../src/shared/article.js';
 import { FIXTURES } from './fixtures.js';
 import { DISEASE, LAW, QUESTION, RULES, VILLAGE, outlierPage } from './outliers.js';
 import { mockModel, page as mockPage, splitTimeline } from '../lib/mock.js';
@@ -391,6 +391,43 @@ test('small helpers', () => {
   assert.equal(yearOf('1404–1438'), 1404);
   assert.equal(yearOf('65 million years ago'), new Date().getFullYear() - 65e6);
   assert.equal(yearOf('soon'), null);
+});
+
+/* a run of text as the page draws it, with a link as a bare <a> */
+const esc = (/** @type {string} */ s) => s.replace(/[&<>"']/g, c => /** @type {Record<string, string>} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const drawn = (/** @type {string} */ s) => inlineHTML(s, esc, (shown, target) => `<a href="${esc(target)}">${esc(shown)}</a>`);
+
+test('emphasis wraps the links inside it', () => {
+  assert.equal(drawn('The giant squid, *[[Architeuthis dux]]*, is large.'), 'The giant squid, <em><a href="Architeuthis dux">Architeuthis dux</a></em>, is large.');
+  assert.equal(drawn('(*[[stepped leader|Stepped leader]]*)'), '(<em><a href="Stepped leader">stepped leader</a></em>)');
+  assert.equal(drawn('The first is the **[[Type Ia supernova]]**, in a *white [[dwarf|White dwarf]] star*.'), 'The first is the <strong><a href="Type Ia supernova">Type Ia supernova</a></strong>, in a <em>white <a href="White dwarf">dwarf</a> star</em>.');
+  assert.equal(drawn('***[[Beagle]]***'), '<em><strong><a href="Beagle">Beagle</a></strong></em>');
+  /* what may follow a name in italics, and stand before it */
+  assert.equal(drawn('Darwin sailed on "*[[HMS Beagle]]*"—*Beagle*\'s second voyage'), 'Darwin sailed on &quot;<em><a href="HMS Beagle">HMS Beagle</a></em>&quot;—<em>Beagle</em>&#39;s second voyage');
+  /* a star that belongs to a name stays, in a link or out of one, and so do the stars of a sum */
+  assert.equal(drawn('[[Sagittarius A*]], then M87* and *both [[M87*]]* at 5 * 3 * 2'), '<a href="Sagittarius A*">Sagittarius A*</a>, then M87* and <em>both <a href="M87*">M87*</a></em> at 5 * 3 * 2');
+  assert.equal(drawn('[[Sgr A]]*, M87*, [[a <b>|x]]'), '<a href="Sgr A">Sgr A</a>*, M87*, <a href="x">a &lt;b&gt;</a>');
+});
+
+test('emphasis around a link never shows its stars or its brackets while it streams in', () => {
+  const start = '# Squid :: creature\n> Deck\n+++\n[[Architeuthis dux]] :: creature\n---\n';
+  for (const [line, words] of [
+    ['The giant squid, *[[Architeuthis dux]]*, is large.', 'The giant squid, Architeuthis dux, is large.'],
+    ['It is the **[[Type Ia|Type Ia supernova]]** and *a [[White dwarf]] star*\'s end.', 'It is the Type Ia and a White dwarf star\'s end.'],
+    ['Both ***[[Beagle]]*** and "*Beagle*" and **bold *and* plain.', null],
+  ]) {
+    let was = '';
+    for (let n = 1; n <= /** @type {string} */ (line).length; n++) {
+      const html = drawn(parseArticle(start + /** @type {string} */ (line).slice(0, n), true).blocks.map(b => b.s).join('')); const at = `"${/** @type {string} */ (line).slice(0, n)}"`;
+      assert.doesNotMatch(html, /\*|\[\[|\]\]/, `${at} shows ${html}`);
+      const t = html.replace(/<[^>]+>/g, ''); assert.ok(t.startsWith(was), `${at}: "${was}" became "${t}"`); was = t;
+    }
+    if (words) assert.equal(was, esc(words));
+  }
+  /* a star that ends a name is only late by a character */
+  const star = (/** @type {string} */ s) => parseArticle(start + s, true).blocks.map(b => b.s).join('');
+  assert.equal(star('The closest is Sagittarius A*'), 'The closest is Sagittarius A'); assert.equal(star('The closest is Sagittarius A*,'), 'The closest is Sagittarius A*,');
+  assert.equal(star('The closest is [[Sagittarius A*]]'), 'The closest is [[Sagittarius A*]]');
 });
 
 test('a word longer than a phone line may break at a syllable; no other word, and no tag or address, is touched', () => {

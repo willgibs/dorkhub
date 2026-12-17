@@ -131,8 +131,8 @@ const ASIDE = new RegExp([
   String.raw`\bfront[- ]page(?:'s)? (?:claim|hook|card|points|says|shows|links)\b`, String.raw`\bsources for this page\b`, String.raw`\bdorkhub\b`,
 ].join('|'), 'i');
 /* the format's marks, where a reader would see them as themselves: a "::", a section's marker, a margin note's "^" in the
-   middle of a paragraph, a heading's "#" at the start of one, and asterisks around a link, which the page shows as they are */
-const MARKUP = /(?:^|\s)::|::(?:\s|$)|(?:^|\s)(?:={3,}|\+{3,}|!{3,}|\?{3,}|&{3,}|-{3,}|\^+)(?:\s|$)|^#+\s|```|\*\[\[|\]\]\*/;
+   middle of a paragraph and a heading's "#" at the start of one. Asterisks around a link are none: the page draws them */
+const MARKUP = /(?:^|\s)::|::(?:\s|$)|(?:^|\s)(?:={3,}|\+{3,}|!{3,}|\?{3,}|&{3,}|-{3,}|\^+)(?:\s|$)|^#+\s|```/;
 /**
  * What a reader would see on a page that was never meant for them: the writer's notes to itself and the format's marks
  * (2026-12-16: "I must restart cleanly, as the above contains errors" stood on Northern lights for a month, since every

@@ -111,14 +111,14 @@ test('a page that shows its writer\'s notes, or the format\'s marks, is never ke
     'Correction of format follows in the page proper.', "The front-page claim holds up: about two-thirds of an octopus's neurons sit in its arms.",
     'It was about 3 kilometres thick over Hudson Bay. ^ The weight of that ice pressed the crust down.',
     'Body: placeholder', 'I need to correct this: the output above broke the required format.', 'Keep exploring: [[Volcanoes]], [[Pompeii]]',
-    "Dorkhub's giant squid page covers the other cephalopod.", 'Venus flytraps (*[[Dionaea muscipula]]*) grow wild in one corner of the world.', '=== The timeline below traces the idea.',
+    "Dorkhub's giant squid page covers the other cephalopod.", '=== The timeline below traces the idea.',
   ]) {
     const problems = seedProblems('Black holes', `${head}\n---\n${note}\n\n${body}`);
     assert.equal(problems.length, 1, `${note}: refused, and for nothing else`); assert.match(problems[0], /^not for a reader: "/, note);
   }
   assert.ok(leftovers(`${head}\n---\n\n${page}`).includes('2 title lines'), 'a page that starts over is refused');
   /* the same words in a page's own story are fine */
-  for (const prose of ['The theft made front pages around the world.', 'Without that correction, positions would drift by 11 km a day.', 'Zero began as a placeholder.', 'The machine could restart itself.', 'The set has size 2^ℵ₀, written with C++ or std::vector.', 'A *chain* of cranes strung on a panel.'])
+  for (const prose of ['The theft made front pages around the world.', 'Venus flytraps (*[[Dionaea muscipula]]*) grow wild in one corner of the world.', 'Without that correction, positions would drift by 11 km a day.', 'Zero began as a placeholder.', 'The machine could restart itself.', 'The set has size 2^ℵ₀, written with C++ or std::vector.', 'A *chain* of cranes strung on a panel.'])
     assert.deepEqual(leftovers(`${head}\n---\n${prose}\n\n${body}`), [], prose);
 });
 
