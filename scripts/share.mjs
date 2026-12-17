@@ -42,7 +42,7 @@ const ART = {
   lightning: '.wc-art{left:560px}',
   'giant-squid': '.wc-art{left:560px}.wc-line{max-width:470px}',
   pompeii: '.wc-art{left:500px;top:-150px;right:-10px;bottom:-30px}.wc-line{max-width:430px}.wc-cr{left:68px!important;right:auto!important}.pm-l{stroke-width:.5}.pm-ring{stroke-width:1.6}',
-  'enigma-machine': '.wc-art{left:560px;top:40px;right:20px;bottom:30px;transform:scale(1.42);transform-origin:62% 50%}.en-tape,.en-tally{display:none}',
+  'enigma-machine': '.wc-art{left:270px;right:-30px;top:-55px;bottom:auto;height:914px;-webkit-mask-image:linear-gradient(to right,transparent 2%,#000 34%);mask-image:linear-gradient(to right,transparent 2%,#000 34%)}.en-lit{content:url(/covers/enigma-machine-square-lit.webp)}.wc-art::after{display:none}',
   infinity: '.wc-art{left:520px;top:0;right:-10px;bottom:-10px}',
 };
 /* The frame: the card's own look, scaled up for a picture seen small in a message */
@@ -90,7 +90,7 @@ if (!due.length && !front) { console.log('Every known page has its picture. (--a
 /* the built page, as the site serves it */
 const b = spawnSync(process.execPath, [join(root, 'scripts', 'build.mjs')], { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, DH_SITE: 'https://dorkhub.com' } });
 if (b.status !== 0) process.exit(1);
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain', '.webp': 'image/webp' };
 const base = 'https://dorkhub.test';
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: 'light' });

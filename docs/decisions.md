@@ -637,3 +637,29 @@ One line each, newest last. Why, not just what.
     syllables run out early in the 45-letter word, which it breaks once without a hyphen (WebKit hyphenates it at
     "microscopic-").
   - Cost: about 2 KB of the page, which is 392 KB of its 400 KB budget. Pictures: `.e2e/desk/shots/words-*`.
+- 2026-12-16 · **A card is a cover, not a demo** (Will, on seeing the Enigma and Origami cards rebuilt in depth). His words:
+  "the purpose of Dorkhub isn't to actually use demos like this. The goal of these visuals is to capture attention and get
+  people into reading articles, not playing with demos. However, I think some light interaction, such as the Origami 3D, is
+  neat, but trying to get too complex with each card kind of reduces the visual presentation of the page overall while
+  acting as a distraction." Shipped the same day: "Once ready, yes, Enigma can go live."
+  - **The Enigma is a picture now:** the machine in the dark, R held down and T lit, rendered by the portfolio session, so
+    it needs no credit. Its one light touch is the lamp, which comes on over .7 s on the card's turn and stays. The plate on
+    its page, reduced motion and the share picture show it lit. On a phone it takes the other big cards' shape. The pair is
+    the machine's own: the last letter of WETTER from AAA, and a test holds it.
+  - **Gone from the page:** the machine you typed into (rotors, wiring, tape, tally, keys), first built 2026-10-16 and given
+    standing keys and lamplight on this branch earlier the same day; that version is commit 1dfe271. Its cipher,
+    `src/shared/enigma.js`, is no part of the page any more: only the test that holds the cover to the machine reads it.
+  - **The flytrap is the one card left that you tap to work;** Origami's sheet follows the pointer, a thumb or the keyboard.
+    Every card gets a new cover in the Enigma's style next (Will, the same day), all going up together once he has seen them.
+  - **Origami's sheet is lit across each face, not toned flat.** Each kind of face had one tone, from its angle; now the
+    light over it is worked out for the fold as it stands: one window's light by the face's own angle, with the soft shadow
+    each fold throws on the next; the light paper throws on paper (three bounces), which is why a face turned from the
+    window still glows; and the room's, where the paper is open to it. The sheet has a closed form for its height and
+    repeats every two faces, so four small pictures cover it, and a test holds them against rays cast at the sheet
+    `miura()` lays. Its corner is a slider to the keyboard. Its class `mi` was also the menu's, whose padding shifted the
+    drawing: it is `fd` now.
+  - **Measured** with a real GPU (headless Chromium, M3 Max, its processor slowed for a phone): the sheet takes 1.1 ms of
+    script a frame on a desktop, 4.4 ms on a phone 4x slower and 7.4 ms at 6x, where a frame came every 13.6 ms (the
+    slowest twentieth, 20 ms); nothing runs at rest. No real phone was tried.
+  - **Weight:** the page is 389 KB of its 400 KB budget (392 KB on main), `front.json` 207 KB (215), `front.css` 29 KB (39).
+    A card waiting its turn fetches two pictures, about 75 KB; a page, or a reader without motion, one.
