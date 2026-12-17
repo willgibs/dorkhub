@@ -1,8 +1,8 @@
 // The pictures a shared link shows, 1200 × 630: one for every page known before anyone asks (lib/share.js), and
 // the front page's. Each is laid out like a front-page card, its kind and title in the corner and the topic's line
-// under them: a card's own drawing, finished and still, for the topics with a card; else the page's Wikipedia lead
-// picture, credited; else the words alone, in the kind's colour. Rendered in Chromium from the built page itself, so a
-// drawing is the real one (Magnets' filings are drawn on a canvas), then kept in src/static/share/ with their index,
+// under them: a topic's cover, lit, or the drawing its page opens with, finished and still; else the page's Wikipedia
+// lead picture, credited; else the words alone, in the kind's colour. Rendered in Chromium from the built page itself, so
+// a drawing is the real one (Magnets' filings are drawn on a canvas), then kept in src/static/share/ with their index,
 // which the build and api/share read. Not part of the build: Vercel has no browser. Run it after a page is written.
 //   node scripts/share.mjs                      the pictures missing or out of date
 //   node scripts/share.mjs --all                every picture again
@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { createRequire } from 'node:module';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CARDS } from '../lib/front.js';
+import { CARDS, PLATES } from '../lib/front.js';
 import { handlePicture, lookup } from '../lib/picture.js';
 import { GENERIC, images, knownPages } from '../lib/share.js';
 import { topicKey } from '../src/shared/world.js';
@@ -28,21 +28,17 @@ const args = process.argv.slice(2); const all = args.includes('--all'); const as
 /* Pages whose lead picture shouldn't travel on a link: the Great Emu War's is a dead emu (it is kept off the dice for
    that too). They get the words alone. */
 const NO_PICTURE = new Set(['great emu war'].map(topicKey));
-/* How each card's drawing sits in the wider frame, beside its words: where its art goes, and anything of the card's
-   own that only works on the front page (its controls, its readings) left out. Set by eye, card by card. */
+/* A cover fills the frame with its article's wide picture, whose subject stands to the right, dark behind the words. How
+   anything else sits there is set by eye: the Enigma and Stonehenge, their light beside the words, and the drawings five pages open with,
+   with anything of their own that only works on the page (a control, a reading) left out. */
+const COVER = (/** @type {string} */ word) => `.cv-lit{content:url(/covers/${word}-wide-lit.webp);object-position:100% 0}.wc-art::after{background:linear-gradient(to right,rgba(6,7,11,.94),rgba(6,7,11,.74) 36%,rgba(6,7,11,0) 70%)}`;
 const ART = {
-  'black-holes': '',
-  'northern-lights': '',
+  'enigma-machine': '.wc-art{left:270px;right:-30px;top:-55px;bottom:auto;height:914px;-webkit-mask-image:linear-gradient(to right,transparent 2%,#000 34%);mask-image:linear-gradient(to right,transparent 2%,#000 34%)}.cv-lit{content:url(/covers/enigma-machine-square-lit.webp)}.wc-art::after{display:none}',
+  stonehenge: '.wc-art{left:500px;-webkit-mask-image:linear-gradient(to right,transparent 2%,#000 30%);mask-image:linear-gradient(to right,transparent 2%,#000 30%)}.cv-lit{content:url(/covers/stonehenge-square-lit.webp)}.wc-art::after{display:none}',
   origami: '.wc-art{transform:translate(300px,100px) scale(1.08)}',
-  atlantis: '.wc-art{left:510px;top:30px;bottom:-10px;right:-10px}',
-  'venus-flytraps': '.wc-art{left:500px;top:-20px;right:-30px;bottom:-10px}',
   magnets: '.wc-art{-webkit-mask-image:radial-gradient(ellipse 640px 210px at 300px 115px,transparent 58%,#000 100%);mask-image:radial-gradient(ellipse 640px 210px at 300px 115px,transparent 58%,#000 100%)}',
   'rubiks-cube': '.wc-art{left:600px;top:30px;right:20px;bottom:30px}.rb-n{left:-532px;bottom:64px;font-size:34px}.rb-cap{left:-532px;bottom:34px;font-size:19px}',
-  fireworks: '&{background:#03040A}.wc-art{top:262px}',
-  lightning: '.wc-art{left:560px}',
   'giant-squid': '.wc-art{left:560px}.wc-line{max-width:470px}',
-  pompeii: '.wc-art{left:500px;top:-150px;right:-10px;bottom:-30px}.wc-line{max-width:430px}.wc-cr{left:68px!important;right:auto!important}.pm-l{stroke-width:.5}.pm-ring{stroke-width:1.6}',
-  'enigma-machine': '.wc-art{left:270px;right:-30px;top:-55px;bottom:auto;height:914px;-webkit-mask-image:linear-gradient(to right,transparent 2%,#000 34%);mask-image:linear-gradient(to right,transparent 2%,#000 34%)}.en-lit{content:url(/covers/enigma-machine-square-lit.webp)}.wc-art::after{display:none}',
   infinity: '.wc-art{left:520px;top:0;right:-10px;bottom:-10px}',
 };
 /* The frame: the card's own look, scaled up for a picture seen small in a message */
@@ -56,7 +52,7 @@ body.sharing>:not(.share-frame){display:none!important}
 .share-frame .wc-line{margin:20px 0 0;max-width:600px;font:500 30px/1.32 var(--f-ui);letter-spacing:-.01em;color:var(--mute);text-wrap:pretty}
 .share-frame.wc-night .wc-cap{text-shadow:0 0 18px #06070B,0 0 6px #06070B,0 0 2px #06070B}
 .share-frame .wc-open{display:none}
-.share-frame .wc-cr{left:68px;bottom:44px;z-index:2;font-size:17px}
+.share-frame .wc-cr{position:absolute;left:68px;bottom:44px;z-index:2;font-size:17px;color:var(--faint)}
 .share-frame.sf-pic .wc-cap{max-width:640px}
 .share-frame.sf-pic .wc-art{inset:0 0 0 auto;width:500px;background:var(--sunken)}
 .share-frame.sf-pic .wc-art img{display:block;width:100%;height:100%;object-fit:cover}
@@ -79,7 +75,7 @@ const paced = async (url, init) => {
   try { const r = await fetch(url, init); if (r.status === 429) refused++; return r; } finally { last = Date.now(); }
 };
 const known = await knownPages(); const have = images();
-const cards = new Map(CARDS.map(c => [topicKey(c.t), c]));
+const cards = new Set([...CARDS, ...PLATES].map(c => topicKey(c.t))), covers = new Set(CARDS.map(c => topicKey(c.t)));
 const due = known.filter(p => {
   const im = have.pages[p.word]; if (all || asked.has(p.key) || !im || !existsSync(join(dir, im.file))) return true;
   return im.line !== p.line || im.title !== p.title || im.kind !== p.kind || (im.from === 'card') !== cards.has(p.key);
@@ -99,13 +95,13 @@ await ctx.route('**/*', async route => {
   if (u.origin !== base) return route.abort();
   if (u.pathname === '/api/picture') { const r = await handlePicture(new Request(u, { headers: { 'sec-fetch-site': 'same-origin' } }), { fetch: paced }); return route.fulfill({ status: r.status, headers: Object.fromEntries(r.headers), body: Buffer.from(await r.arrayBuffer()) }); }
   if (u.pathname.startsWith('/api/')) return route.fulfill({ status: 204, body: '' });
-  const f = join(pub, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
+  const f = join(pub, u.pathname === '/' ? 'index.html' : extname(u.pathname) ? decodeURIComponent(u.pathname) : `${u.pathname.slice(1)}.html`);
   if (!f.startsWith(pub) || !existsSync(f) || !extname(f)) return route.fulfill({ status: 404, body: '' });
   return route.fulfill({ status: 200, headers: { 'content-type': TYPES[/** @type {keyof typeof TYPES} */ (extname(f))] || 'application/octet-stream' }, body: readFileSync(f) });
 });
 const page = await ctx.newPage();
 page.on('pageerror', e => console.error(`page error: ${e.message}`));
-const open = async () => { await page.goto(`${base}/`); await page.waitForSelector('#ways .wc'); await page.evaluate(() => document.fonts.ready); await page.addStyleTag({ content: FRAME }); };
+const open = async (path = '/', there = '#ways .wc') => { await page.goto(`${base}${path}`); await page.waitForSelector(there); await page.evaluate(() => document.fonts.ready); await page.addStyleTag({ content: FRAME }); };
 await open();
 
 mkdirSync(dir, { recursive: true });
@@ -116,22 +112,26 @@ const say = (/** @type {string} */ what, /** @type {string} */ file, /** @type {
 const drop = (/** @type {Record<string, any> | undefined} */ old, /** @type {string} */ file) => { if (old && old.file !== file && existsSync(join(dir, old.file))) rmSync(join(dir, old.file)); };
 
 for (const p of due) {
-  const card = cards.get(p.key); let from = 'type', file = `${p.word}.png`, alt = `${p.title}: ${p.line}`, credit = '';
+  const card = cards.has(p.key); let from = 'type', file = `${p.word}.png`, alt = `${p.title}: ${p.line}`, credit = '';
   if (card) {
     from = 'card'; file = `${p.word}.jpg`;
+    /* a cover is on the front page; a drawing is on its own page, which is opened for it */
+    await open(...(covers.has(p.key) ? [] : /** @type {[string, string]} */ ([p.path, `.a-plate .wc[data-card="${p.word}"] svg`])));
     alt = await page.evaluate(({ slug, kind, title, line, css }) => {
       /* the card itself, moved into the frame, so the page lays its drawing out again at the frame's size (the fold's
          faces, the filings on their canvas) */
       document.querySelectorAll('.share-frame').forEach(e => e.remove());
-      const f = /** @type {HTMLElement} */ (document.querySelector(`#ways .wc[data-card="${slug}"]`)); f.classList.remove('armed', 'playing'); f.classList.add('share-frame', 'seen');
+      const f = /** @type {HTMLElement} */ (document.querySelector(`.wc[data-card="${slug}"]`)); f.classList.remove('armed', 'playing', 'wc-plate'); f.classList.add('share-frame', 'seen');
+      if (!f.querySelector('.wc-cap')) f.insertAdjacentHTML('beforeend', `<div class="wc-cap"><p class="wc-kind"><span class="kind" data-kind="${f.dataset.kind}">${kind[0].toUpperCase()}${kind.slice(1)}</span></p><h3 class="wc-t">${title}</h3></div>`);
+      f.querySelectorAll('img').forEach(i => { i.loading = 'eager'; });
       const line_ = document.createElement('p'); line_.className = 'wc-line'; line_.textContent = line; f.querySelector('.wc-cap')?.appendChild(line_);
       const st = document.createElement('style'); st.className = 'sf-art'; st.textContent = css.replace(/(^|\})([^{}]+)\{/g, (m, a, sel) => `${a}${sel.split(',').map(s => s.trim() === '&' ? '.share-frame' : `.share-frame ${s.trim().replace(/^&/, '')}`).join(',')}{`);
       document.querySelectorAll('style.sf-art').forEach(e => e.remove()); document.head.appendChild(st);
       document.body.appendChild(f); document.body.classList.add('sharing'); dispatchEvent(new Event('resize'));
       const art = f.querySelector('.wc-art [role="img"][aria-label], .wc-art [role="group"][aria-label], .wc-art img[alt]');
-      return `${title}, a ${kind}: ${line} ${art ? art.getAttribute('aria-label') || art.getAttribute('alt') : ''}`.trim();
-    }, { slug: p.word, kind: p.kind, title: p.title, line: p.line, css: ART[/** @type {keyof typeof ART} */ (p.word)] ?? '' });
-    if (p.word === 'magnets') await page.waitForTimeout(600);
+      return `${title}, ${/^[aeiou]/.test(kind) ? 'an' : 'a'} ${kind}: ${line} ${art ? art.getAttribute('aria-label') || art.getAttribute('alt') : ''}`.trim();
+    }, { slug: p.word, kind: p.kind, title: p.title, line: p.line, css: ART[/** @type {keyof typeof ART} */ (p.word)] ?? COVER(p.word) });
+    await page.waitForTimeout(600);
   } else {
     const trouble = { failed: false };
     const pic = NO_PICTURE.has(p.key) || p.nopic ? null : await lookup(paced, p.own, trouble);

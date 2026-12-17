@@ -1,12 +1,12 @@
-// The front page, made by hand (lib/front.js): every topic, card and thread is checkable, each card's
-// drawing is accessible and inert and true to its subject, the bento tiles without holes at every width,
-// and the lamp lit on the Enigma's cover is the one the machine would light.
+// The front page, made by hand (lib/front.js): every topic, card and thread is checkable, each card's cover is there
+// in every shape it is asked for, each drawing a page still opens with is accessible, inert and true to its subject,
+// the bento tiles without holes at every width, and the lamp lit on the Enigma's cover is the one the machine would light.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { CARDS, DOORS, EARLIER, FRONT, THREADS, frontData } from '../lib/front.js';
-import { WIDTHS } from '../lib/picture.js';
+import { CARDS, DOORS, EARLIER, FRONT, PLATES, THREADS, frontData, plateData } from '../lib/front.js';
 import { KINDS, parseArticle } from '../src/shared/article.js';
+import { SHAPES, cover } from '../src/shared/covers.js';
 import { enigma } from '../src/shared/enigma.js';
 import { FOLD, barField, foldLight, foldView, miura } from '../src/shared/plates.js';
 import { trace } from '../lib/plates/blackhole.js';
@@ -14,10 +14,11 @@ import { PLAN } from '../lib/plates/pompeii.js';
 import { topicKey } from '../src/shared/world.js';
 
 const titles = new Set(FRONT.map(t => t.t));
+const slug = (/** @type {string} */ t) => topicKey(t).replace(/[^a-z0-9]+/g, '-');
 const https = (/** @type {string} */ u) => /^https:\/\/[^\s"]+$/.test(u);
 
 test('the planned topics: each once, with a kind, a hook and a source', () => {
-  assert.equal(FRONT.length, 33, 'the 32 planned, and Bioluminescence');
+  assert.equal(FRONT.length, 34, 'the 32 planned, Bioluminescence, and Optical illusions');
   assert.equal(titles.size, FRONT.length, 'no topic twice');
   for (const t of FRONT) {
     assert.ok(KINDS.includes(t.k), `${t.t}: kind ${t.k}`);
@@ -53,48 +54,56 @@ test('the threads join two planned topics, each with a short label and a source,
   for (const t of titles) assert.ok(THREADS.some(th => th.a === t || th.b === t), `${t} has no thread`);
 });
 
-test('every card leads into a planned topic, with a source, and a drawing that is labelled and inert', () => {
+/** a cover's file: its size in pixels and its weight @param {string} path */
+function webp(path) {
+  const b = readFileSync(new URL(`../src/static${path}`, import.meta.url)); assert.equal(b.toString('latin1', 8, 12), 'WEBP', path);
+  assert.equal(b.toString('latin1', 12, 16), 'VP8 ', `${path}: a photograph's encoding, without transparency`);
+  return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff, kb: b.length / 1024 };
+}
+test('every card leads into a planned topic, with a source, and is a cover: there in every shape, lit and dark', () => {
   const data = frontData();
-  assert.equal(data.cards.length, CARDS.length);
-  assert.equal(new Set(CARDS.map(c => c.t)).size, CARDS.length, 'one card per topic');
-  for (const c of data.cards) {
-    const card = /** @type {import('../lib/front.js').Card} */ (CARDS.find(x => x.t === c.t));
-    assert.ok(titles.has(c.t), c.t);
-    assert.ok(['hero', 'tall', 'big', 'wide', 'sq', 'small'].includes(c.size), `${c.t}: size ${c.size}`);
+  assert.equal(data.cards.length, 13); assert.equal(new Set(CARDS.map(c => c.t)).size, CARDS.length, 'one card per topic');
+  for (const [i, c] of data.cards.entries()) {
+    const card = CARDS[i]; assert.ok(titles.has(c.t) && c.t === card.t, c.t);
     assert.ok(card.src.length && card.src.every(https), `${c.t}: sources`);
-    const html = c.art + (c.more || '');
-    assert.match(html, /role="img" aria-label="[^"]{20,}"|<img [^>]*alt="[^"]{10,}"|class="tt"/, `${c.t}: its drawing says what it shows`);
-    /* a canvas is drawn by the page and says nothing of its own: the labelled drawing beside it does */
-    for (const m of html.matchAll(/<canvas[^>]*>/g)) assert.match(m[0], /aria-hidden="true"/, `${c.t}: its canvas is hidden from assistive tech`);
-    /* the card shows its drawing, kind and title, nothing to read: no sentence of prose in its markup */
-    const words = html.replace(/<[^>]+>/g, '\n').split('\n').map(w => w.trim()).filter(Boolean);
-    assert.ok(words.every(w => w.length <= 48), `${c.t}: a long line on the card: ${words.find(w => w.length > 48)}`);
-    /* it plays its story on its turn, and the page waits for it */
-    assert.ok(card.beat && card.beat >= 600 && card.beat <= 2500, `${c.t}: its entrance's length`);
-    assert.doesNotMatch(html, /\son[a-z]+=|<script|javascript:|style="/i, `${c.t}: nothing runs, nothing is styled inline (the page's CSP)`);
-    /* nothing loads from anywhere else: a picture comes through the proxy, or is a cover of our own, light enough for a
-       phone; and a reference stays inside the card */
-    for (const m of html.matchAll(/\b(?:src|srcset|href)="([^"]*)"/g)) {
-      if (m[1].startsWith('/covers/')) { const f = readFileSync(new URL(`../src/static${m[1]}`, import.meta.url)); assert.ok(f.toString('latin1', 8, 12) === 'WEBP' && f.length < 60 * 1024, `${m[1]}: ${f.length} bytes`); continue; }
-      if (m[1].startsWith('#')) { assert.ok(html.includes(`id="${m[1].slice(1)}"`), `${c.t}: ${m[1]} is in the card`); continue; }
-      assert.match(m[1], /^\/api\/picture\?f=[^"]+&amp;w=\d+$/, `${c.t}: ${m[1]}`);
+    assert.ok(card.alt.length >= 40 && card.alt.length <= 130 && !/["<&]/.test(card.alt), `${c.t}: says what is in the picture`);
+    /* nothing but pictures of our own: nothing to read, to press or to run */
+    assert.doesNotMatch(c.art.replace(/<\/?(?:picture|source|img)\b[^>]*>/g, ''), /\S/, `${c.t}: only its pictures`);
+    const [lit, dark, ...rest] = [...c.art.matchAll(/<img class="cv cv-(lit|dark)"[^>]*>/g)]; assert.ok(!rest.length && lit[1] === 'lit' && dark[1] === 'dark', `${c.t}: the lit picture, then the dark one over it`);
+    assert.ok(lit[0].includes(`alt="${card.alt}"`) && dark[0].includes('alt=""'), `${c.t}: the dark one says nothing of its own`);
+    /* each shape the card, or its page, can ask for is there, at the size its markup says, and light enough for a phone */
+    for (const m of (c.art + cover(slug(c.t), 'wide', card.alt)).matchAll(/\b(?:src|srcset)="([^"]*)"/g)) {
+      const [, word, shape, state] = /^\/covers\/([a-z0-9-]+)-([a-z]+)-(lit|dark)\.webp$/.exec(m[1]) || []; assert.equal(word, slug(c.t), m[1]);
+      const { w, h, kb } = webp(m[1]); assert.deepEqual([w, h], SHAPES[shape], m[1]); assert.ok(kb < (state === 'lit' ? 200 : 60), `${m[1]}: ${kb.toFixed(0)} KB`);
     }
+    for (const img of [lit[0], dark[0]]) assert.match(img, /loading="lazy"/, `${c.t}: loads as the card comes near`);
   }
-  /* a photograph comes through the picture proxy, at a width it serves, and says whose it is */
-  for (const c of data.cards.filter(c => /\/api\/picture/.test(c.art))) {
-    const w = Number(/&amp;w=(\d+)/.exec(c.art)?.[1]); assert.ok(WIDTHS.includes(w), `${c.t}: width ${w}`);
-    assert.ok(c.credit && /·/.test(c.credit), `${c.t}: credit and licence`);
-  }
-  /* the drawings carry real geometry (some 5,000 dots in the black hole's disk alone): about 52 KB compressed. Raised
-     from 192 to 200 KB on 2026-11-14 for Fireworks' night show, every shell's stars computed, and to 220 KB on
-     2026-11-18 for Pompeii's plan, every wall the survey maps, the look Will approved (7 KB more by brotli) */
-  assert.ok(JSON.stringify(data).length < 220 * 1024, `front.json is ${(JSON.stringify(data).length / 1024).toFixed(0)} KB`);
+  /* a phone gets the square, a page the wide one at once */
+  assert.match(cover('x', 'wide', 'y', { now: true }), /^<picture><source media="\(max-width:760px\)" srcset="\/covers\/x-square-lit\.webp"><img class="cv cv-lit" src="\/covers\/x-wide-lit\.webp" (?!.*lazy)/);
+  assert.ok(JSON.stringify(data).length < 20 * 1024, `front.json is ${(JSON.stringify(data).length / 1024).toFixed(0)} KB`);
 });
 
-/* the cards share one page: an id in one card's drawing (a gradient, a mask, a path for words to follow) must not
-   be another's, or one card would borrow another's */
+/* five topics' pages open with the drawing their card had before the covers */
+test('every drawing opens a planned topic without a card, with a source, and is labelled and inert', () => {
+  const data = plateData(); assert.equal(data.cards.length, PLATES.length);
+  for (const [i, c] of data.cards.entries()) {
+    const card = PLATES[i]; assert.ok(titles.has(c.t) && !CARDS.some(x => x.t === c.t), c.t);
+    assert.ok(card.src.length && card.src.every(https), `${c.t}: sources`);
+    assert.match(c.art, /role="img" aria-label="[^"]{20,}"/, `${c.t}: its drawing says what it shows`);
+    /* a canvas is drawn by the page and says nothing of its own: the labelled drawing beside it does */
+    for (const m of c.art.matchAll(/<canvas[^>]*>/g)) assert.match(m[0], /aria-hidden="true"/, `${c.t}: its canvas is hidden from assistive tech`);
+    const words = c.art.replace(/<[^>]+>/g, '\n').split('\n').map(w => w.trim()).filter(Boolean);
+    assert.ok(words.every(w => w.length <= 48), `${c.t}: a long line on the drawing: ${words.find(w => w.length > 48)}`);
+    assert.doesNotMatch(c.art, /\son[a-z]+=|<script|javascript:|style="/i, `${c.t}: nothing runs, nothing is styled inline (the page's CSP)`);
+    /* a reference stays inside the drawing */
+    for (const m of c.art.matchAll(/\b(?:src|srcset|href)="([^"]*)"/g)) assert.ok(m[1].startsWith('#') && c.art.includes(`id="${m[1].slice(1)}"`), `${c.t}: ${m[1]} is in the drawing`);
+  }
+  assert.ok(JSON.stringify(data).length < 40 * 1024, `plates.json is ${(JSON.stringify(data).length / 1024).toFixed(0)} KB`);
+});
+
+/* an id in one drawing (a gradient, a clip) must not be another's: while one page gives way to the next, both are there */
 test('no two drawings use the same id', () => {
-  const ids = frontData().cards.flatMap(c => [...(c.art + (c.more || '')).matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
+  const ids = plateData().cards.flatMap(c => [...c.art.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
   assert.ok(ids.length, 'the drawings have their defs');
   assert.equal(new Set(ids).size, ids.length, `twice: ${ids.filter((x, i) => ids.indexOf(x) !== i).join(', ')}`);
 });
@@ -102,9 +111,9 @@ test('no two drawings use the same id', () => {
 /* a wide drawing has a phone version, drawn for the narrow column rather than shrunk; and whatever answers the
    pointer has a short reading (the page shows it beside the pointer) */
 test('wide drawings come in a phone version, and readings are short', () => {
-  for (const c of frontData().cards) {
-    const html = c.art + (c.more || '');
-    if (c.size === 'wide' && /<svg/.test(c.art)) assert.ok(/class="vz vz-w/.test(c.art) && /class="vz vz-n/.test(c.art), `${c.t}: a phone version`);
+  for (const c of plateData().cards) {
+    const html = c.art;
+    if (c.size === 'big') assert.ok(/class="vz vz-w/.test(c.art) && /class="vz vz-n/.test(c.art), `${c.t}: a phone version`);
     const reads = [...html.matchAll(/data-read="([^"]*)"/g)].map(m => m[1]);
     for (const r of reads) assert.ok(r.length >= 3 && r.length <= 90, `${c.t}: reading "${r}"`);
   }
@@ -125,7 +134,7 @@ test('the drawings are true to their subjects', () => {
     }
     const s = at(FOLD.m, 0)[0]; assert.ok(s < span, `fold ${deg}°: shorter as it folds`); span = s;
   }
-  /* Luminet's black hole: rays closer than 3√3 M fall in, so the shadow is about 2.6 times the horizon's width;
+  /* a black hole, as its card's hook has it. Luminet's, worked out by tracing light: rays closer than 3√3 M fall in, so the shadow is about 2.6 times the horizon's width;
      the far side shows over the top; the gas coming toward you (on the left) is brighter */
   assert.equal(trace(0, 5.1).at, 'shadow'); assert.notEqual(trace(0, 5.35).at, 'shadow');
   assert.equal(Math.round(3 * Math.sqrt(3) / 2 * 10) / 10, 2.6);
@@ -139,14 +148,11 @@ test('the drawings are true to their subjects', () => {
   const fact = (/** @type {number} */ n) => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
   const ways = fact(8) * 3n ** 7n * fact(12) / 2n * 2n ** 11n;
   assert.equal(ways.toLocaleString('en-US'), '43,252,003,274,489,856,000');
-  assert.match(frontData().cards.find(c => c.t === 'Rubik’s Cube')?.art || '', /43,252,003,<wbr>274,489,856,000/);
-  /* Pompeii: what the survey of the ruins leaves undug inside the walls is about a third of the town (Wikipedia:
-     two-thirds of it has been excavated), as its line says; the quarters come out in five steps, and the survey is
-     credited, as its licence asks */
+  assert.match(plateData().cards.find(c => c.t === 'Rubik’s Cube')?.art || '', /43,252,003,<wbr>274,489,856,000/);
+  /* Pompeii: what OpenStreetMap's survey of the ruins leaves undug inside the walls is about a third of the town
+     (Wikipedia: two-thirds of it has been excavated), as its line says */
   assert.ok(PLAN.still > .25 && PLAN.still < .4, `Pompeii: ${PLAN.still} of the town still buried`);
-  assert.equal(PLAN.walled.length, 5); assert.ok(PLAN.walled.every(Boolean) && PLAN.ash.every(Boolean), 'Pompeii: every quarter has walls and ash');
   assert.match(FRONT.find(t => t.t === 'Pompeii')?.h || '', /Two-thirds/);
-  assert.match(CARDS.find(c => c.t === 'Pompeii')?.credit || '', /OpenStreetMap contributors/);
 });
 
 /* The fold's light is worked out from a formula for the whole sheet; here it is held against the sheet itself, corner by
@@ -174,14 +180,16 @@ test('the light on the folded paper is the light on that paper', () => {
   assert.ok(sunny > 20 && shady > 20, `${sunny} spots in the sun, ${shady} in the shade`);
 });
 
-/* only the front page wears the cards' look: it lives in src/front.css, which the build ships as /front.css */
-test('the cards\' styles live in their own sheet, not the page\'s', () => {
+/* only the front page wears the cards' look, and only five pages the drawings': each lives in a sheet of its own, which
+   the build ships as /front.css and /plates.css */
+test('the cards\' styles live in their own sheet, and the drawings\' in theirs, not the page\'s', () => {
   const page = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(page, /\.(wc|vz|bento|threads)[-{.:\s]/, 'a front-page rule left in styles.css');
-  const front = readFileSync(new URL('../public/front.css', import.meta.url), 'utf8');
-  assert.match(front, /\.bento\{/); assert.doesNotMatch(front, /\/\*/, 'shipped without its notes');
+  const [front, plates] = ['front', 'plates'].map(n => readFileSync(new URL(`../public/${n}.css`, import.meta.url), 'utf8'));
+  assert.match(front, /\.bento\{/); assert.doesNotMatch(front + plates, /\/\*/, 'shipped without their notes');
+  assert.doesNotMatch(front, /\.vz/, 'a drawing\'s rule left in front.css');
   /* with the rules the build computes from the drawings: the cube's pieces coming apart */
-  assert.match(front, /\.rb-q25\{transform:translate/);
+  assert.match(plates, /\.rb-q25\{transform:translate/);
 });
 
 /* CSS grid's dense packing, as the browser does it: each card takes the first place it fits */
@@ -194,7 +202,7 @@ function holes(/** @type {{ w: number, h: number }[]} */ items, /** @type {numbe
   let n = 0; for (const row of g) for (let x = 0; x < cols; x++) if (!row[x]) n++; return n;
 }
 test('the cards tile without holes, on a desktop and on a tablet', () => {
-  const desk = { hero: [4, 3], tall: [2, 3], big: [4, 2], wide: [4, 1], sq: [2, 2], small: [2, 1] };
+  const desk = { hero: [4, 3], tall: [2, 3], big: [4, 2], wide: [4, 1], sq: [2, 2] };
   const tab = { ...desk };
   const cut = CARDS.findIndex(c => c.t === 'Fireworks'); assert.ok(cut > 0, 'the map of threads sits before Fireworks');
   for (const [name, part] of [['above the map', CARDS.slice(0, cut)], ['below it', CARDS.slice(cut)]]) {
@@ -206,7 +214,7 @@ test('the cards tile without holes, on a desktop and on a tablet', () => {
 test('the Enigma’s cover is true to an Enigma I: rotors I, II, III, reflector B, the double step, and never itself', () => {
   /* the cover: R held down, as the last letter of WETTER, lights T */
   assert.equal(enigma('WETTER').out, 'KLHFRT');
-  assert.match(CARDS.find(c => c.t === 'Enigma machine')?.art() || '', /the R key is held down, and the lamp that lights is T/);
+  assert.match(CARDS.find(c => c.t === 'Enigma machine')?.alt || '', /the R key is held down, and the lamp that lights is T/);
   assert.deepEqual(enigma('AAAAA'), { out: 'BDZGO', pos: 'AAF' });
   assert.equal(enigma('HELLOWORLD').out, 'ILBDAAMTAZ');
   assert.equal(enigma('A', 'ADU').pos, 'ADV'); assert.equal(enigma('AA', 'ADU').pos, 'AEW'); assert.equal(enigma('AAA', 'ADU').pos, 'BFX');

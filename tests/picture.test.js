@@ -54,6 +54,7 @@ test('a picture says what it shows: the article\'s own caption, or the first sen
   assert.equal(await desc(404, meta('<div lang="en">Monkeys dressed as tulip traders, weighing bulbs. Oil on panel.</div><div lang="nl">Apen</div>')), 'Monkeys dressed as tulip traders, weighing bulbs', 'else the English description\'s first sentence');
   assert.equal(await desc(404, meta('Satire op de tulpenmanie, door Jan Brueghel de Jonge')), '', 'never another language');
   assert.equal(await desc(404, meta('Tulip mania')), '', 'nor one that only repeats the name');
+  assert.equal(await desc(404, meta('<div lang="en">The checker shadow illusion, originally published by en:Edward H. Adelson (w:en:MIT)</div>')), 'The checker shadow illusion, originally published by Edward H. Adelson (MIT)', 'a wiki link’s prefix is not part of a name');
   assert.equal(await desc(media(`A painting of ${'tulip traders in a tavern, '.repeat(6)}with monkeys`), META), `A painting of ${'tulip traders in a tavern, '.repeat(5).slice(0, -2)}`, 'a long one ends at a clause');
 });
 

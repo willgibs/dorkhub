@@ -114,7 +114,7 @@
    "title": "Black holes",
    "kind": "phenomenon",
    "line": "Squeeze Earth into an 18 mm marble and it would become one.",
-   "alt": "Black holes, a phenomenon: Squeeze Earth into an 18 mm marble and it would become one. A black hole with a disk of gas round it, seen from just above the disk and drawn in dots as Luminet first drew one in 1979: the far side of the disk bent up over the top, the near side passing in front, brighter on the left where the gas comes toward you, and a thin ring of light hugging the shadow"
+   "alt": "Black holes, a phenomenon: Squeeze Earth into an 18 mm marble and it would become one. A black hole in its glowing disk, the far side of the disk bent up and over the top"
   },
   "northern-lights": {
    "file": "northern-lights.jpg",
@@ -122,7 +122,7 @@
    "title": "Northern lights",
    "kind": "phenomenon",
    "line": "The green and the red are the same oxygen, glowing at different heights.",
-   "alt": "Northern lights, a phenomenon: The green and the red are the same oxygen, glowing at different heights. The northern lights over Luray, Virginia: red light high above a band of green"
+   "alt": "Northern lights, a phenomenon: The green and the red are the same oxygen, glowing at different heights. Curtains of green light with crimson and violet tops, falling over a frozen lake that mirrors them"
   },
   "venus-flytraps": {
    "file": "venus-flytraps.jpg",
@@ -130,7 +130,7 @@
    "title": "Venus flytraps",
    "kind": "creature",
    "line": "It counts: two touches within 20 seconds shut it, five start digestion.",
-   "alt": "Venus flytraps, a creature: It counts: two touches within 20 seconds shut it, five start digestion. A Venus flytrap, open: two lobes red inside with anthocyanin and dotted with glands, fringed with cilia, three trigger hairs on each. Under it a record with a place for each of five signals, one per touch of a hair: a second within 20 seconds of the first shuts it, and the fifth starts digestion"
+   "alt": "Venus flytraps, a creature: It counts: two touches within 20 seconds shut it, five start digestion. An open Venus flytrap lit from behind, its lobes glowing crimson between long teeth, a fly’s shadow on one of them"
   },
   "quicksand": {
    "file": "quicksand.jpg",
@@ -143,12 +143,11 @@
   },
   "stonehenge": {
    "file": "stonehenge.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Stonehenge",
    "kind": "place",
    "line": "Its Altar Stone came from the north of Scotland, about 750 km away.",
-   "alt": "Stonehenge: Its Altar Stone came from the north of Scotland, about 750 km away. The picture: Prehistoric monument in England",
-   "credit": "garethwiscombe · CC BY 2.0"
+   "alt": "Stonehenge, a place: Its Altar Stone came from the north of Scotland, about 750 km away. The sun coming through a trilithon at Stonehenge, long shadows on frosted grass"
   },
   "supernovas": {
    "file": "supernovas.jpg",
@@ -161,12 +160,11 @@
   },
   "diamonds": {
    "file": "diamonds.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Diamonds",
    "kind": "thing",
    "line": "Most natural diamonds are between 1 and 3.5 billion years old.",
-   "alt": "Diamonds: Most natural diamonds are between 1 and 3.5 billion years old. The picture: Form of carbon",
-   "credit": "DGPC/ADF Luísa Oliveira · CC0"
+   "alt": "Diamonds, a thing: Most natural diamonds are between 1 and 3.5 billion years old. A round brilliant diamond standing in the dark, its facets split into white fire and flashes of colour"
   },
   "volcanoes": {
    "file": "volcanoes.jpg",
@@ -218,7 +216,7 @@
    "title": "Atlantis",
    "kind": "mystery",
    "line": "Every telling of it goes back to two dialogues Plato wrote around 360 BC.",
-   "alt": "Atlantis, a mystery: Every telling of it goes back to two dialogues Plato wrote around 360 BC. The ringed city of Atlantis as a model drawn to Plato’s measurements: an island 5 stadia across with Poseidon’s temple, rings of sea and land 1, 2, 2, 3 and 3 stadia wide, walls of orichalcum, tin and brass, a racecourse, and the canal leading in from the sea"
+   "alt": "Atlantis, a mystery: Every telling of it goes back to two dialogues Plato wrote around 360 BC. A ringed city lying whole on the sea floor, one shaft of sunlight falling on the temple at its centre"
   },
   "magnets": {
    "file": "magnets.jpg",
@@ -260,7 +258,7 @@
    "title": "Fireworks",
    "kind": "thing",
    "line": "Every colour is a metal, and blue is the hardest to make.",
-   "alt": "Fireworks, a thing: Every colour is a metal, and blue is the hardest to make. A night sky full of fireworks, each colour named by the metal that makes it: a great red burst of strontium, green barium, yellow sodium, white glittering aluminium, purple from strontium and copper together, and, small and faint, the only blue, copper, the hardest colour to make"
+   "alt": "Fireworks, a thing: Every colour is a metal, and blue is the hardest to make. A golden burst seen from inside, its trails arcing over to red and blue tips"
   },
   "rubiks-cube": {
    "file": "rubiks-cube.jpg",
@@ -276,7 +274,7 @@
    "title": "Pompeii",
    "kind": "place",
    "line": "Two-thirds of the town has been dug out of the ash. The rest is still buried.",
-   "alt": "Pompeii, a place: Two-thirds of the town has been dug out of the ash. The rest is still buried. Pompeii from above, inside its walls: every wall dug out of the ash drawn in ink, about two-thirds of the town, and the rest, never dug, left as ash"
+   "alt": "Pompeii, a place: Two-thirds of the town has been dug out of the ash. The rest is still buried. Vesuvius erupting at night at the end of Pompeii’s colonnaded Forum, ash lit red over the empty square"
   },
   "mona-lisa": {
    "file": "mona-lisa.jpg",
@@ -293,16 +291,15 @@
    "title": "Lightning",
    "kind": "phenomenon",
    "line": "A bolt heats the air to 30,000 °C, five times hotter than the Sun’s surface.",
-   "alt": "Lightning, a phenomenon: A bolt heats the air to 30,000 °C, five times hotter than the Sun’s surface. A bolt of lightning at night from the base of a cloud to a hill, its channel branching as the stepped leader felt its way down: the air in it is heated to about 30,000 °C, five times hotter than the Sun’s surface"
+   "alt": "Lightning, a phenomenon: A bolt heats the air to 30,000 °C, five times hotter than the Sun’s surface. A storm cloud lit violet from inside by one forked bolt, its reflection on wet ground"
   },
   "octopuses": {
    "file": "octopuses.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Octopuses",
    "kind": "creature",
    "line": "Two-thirds of an octopus’s neurons are in its arms.",
-   "alt": "Octopuses: Two-thirds of an octopus’s neurons are in its arms. The picture: Soft-bodied eight-limbed order of molluscs",
-   "credit": "albert kok · CC BY-SA 3.0"
+   "alt": "Octopuses, a creature: Two-thirds of an octopus’s neurons are in its arms. An octopus arm curled into a spiral in the dark, its suckers catching the light"
   },
   "hieroglyphs": {
    "file": "hieroglyphs.jpg",
@@ -366,12 +363,11 @@
   },
   "apollo-11": {
    "file": "apollo-11.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Apollo 11",
    "kind": "event",
    "line": "Armstrong steered past a boulder field and landed with under a minute of fuel to spare.",
-   "alt": "Apollo 11: Armstrong steered past a boulder field and landed with under a minute of fuel to spare. The picture: Apollo 11 Hasselblad image from film magazine 40/S - EVA",
-   "credit": "Neil A. Armstrong · Public domain"
+   "alt": "Apollo 11, an event: Armstrong steered past a boulder field and landed with under a minute of fuel to spare. A boot print in grey Moon dust, its ridges cut by a low Sun, under a black sky"
   },
   "holograms": {
    "file": "holograms.jpg",
@@ -384,12 +380,11 @@
   },
   "optical-illusions": {
    "file": "optical-illusions.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Optical illusions",
    "kind": "phenomenon",
    "line": "Your brain guesses what it sees. An illusion is that guess, caught out.",
-   "alt": "Optical illusions: Your brain guesses what it sees. An illusion is that guess, caught out. The picture: The checker shadow illusion, originally published by en:Edward H. Adelson",
-   "credit": "Original: Edward H. Adelson · CC BY-SA 4.0"
+   "alt": "Optical illusions, a phenomenon: Your brain guesses what it sees. An illusion is that guess, caught out. A stone triangle whose three corners cannot all be right; its shadow gives the trick away"
   }
  },
  "generic": {

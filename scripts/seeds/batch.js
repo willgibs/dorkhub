@@ -4,7 +4,7 @@
    through Anthropic's Message Batches API (`batch`): half the price of a live page, written within the hour, never
    for a reader who is waiting. tests/seeds-batch.test.js holds a batch's request to production's own call. */
 import { writerSettings } from '../../lib/ai.js';
-import { CARDS, FRONT, THREADS } from '../../lib/front.js';
+import { CARDS, FRONT, PLATES, THREADS } from '../../lib/front.js';
 import { leftovers } from '../../lib/leftovers.js';
 import { PAGE_VARIANT, TASKS, pageInput, pageParts, seedBrief, usablePage, wholePage } from '../../lib/prompts.js';
 import { KINDS, cardsOf, keyOf, parseArticle, splitLink } from '../../src/shared/article.js';
@@ -26,11 +26,12 @@ const unesc = s => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;
 /** What the front page says about one of its topics, and the threads it draws from it, as the writer's brief.
     @param {typeof FRONT[number]} t */
 export function briefOf(t) {
-  /* what the front page says about it: the hook its suggestion and the map carry, and its card's hook and drawings */
-  const card = CARDS.find(c => c.t === t.t); const promises = [{ text: t.h, src: [t.src] }];
+  /* what the front page says about it: the hook its suggestion and the map carry, and its card's hook and picture, or its drawing's */
+  const cover = CARDS.find(c => c.t === t.t), plate = PLATES.find(c => c.t === t.t), card = cover || plate; const promises = [{ text: t.h, src: [t.src] }];
   if (card) {
     if (card.hook && card.hook !== t.h) promises.push({ text: card.hook, src: card.src });
-    for (const m of (card.art() + (card.more || '')).matchAll(/role="img" aria-label="([^"]+)"/g)) promises.push({ text: `Its card's drawing shows ${unesc(m[1]).replace(/^(A|An|The) /, w => w.toLowerCase())}.`, src: card.src });
+    const shown = cover ? [cover.alt] : plate ? [...plate.art().matchAll(/role="img" aria-label="([^"]+)"/g)].map(m => unesc(m[1])) : [];
+    for (const s of shown) promises.push({ text: `The picture over its page shows ${s.replace(/^(A|An|The) /, w => w.toLowerCase())}.`, src: card.src });
   }
   const threads = THREADS.filter(x => x.a === t.t || x.b === t.t).map(x => ({ to: x.a === t.t ? x.b : x.a, label: x.l, src: x.src }));
   return seedBrief({ promises, threads, kind: t.k });

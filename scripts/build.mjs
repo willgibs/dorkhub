@@ -9,7 +9,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { CARDS, EARLIER, FRONT, frontData, plateCss } from '../lib/front.js';
+import { CARDS, EARLIER, FRONT, PLATES, frontData, plateCss, plateData } from '../lib/front.js';
 import { frontMeta, images, knownPages, metaTags, pageMeta, siteOf } from '../lib/share.js';
 import { trialConfig } from '../lib/trial.js';
 
@@ -22,11 +22,12 @@ const vendorDir = join(root, 'src', 'vendor');
 const vendorCss = (existsSync(vendorDir) ? readdirSync(vendorDir).sort() : []).filter((f) => f.endsWith('.css')).map((f) => src('vendor', f).trimEnd());
 
 /* What only the build knows, as a module the page imports ('dorkhub:build'; its types are in src/app/build.d.ts).
-   A topic with a card on the front page carries the card's size (c) and whether it is night (n): its page keeps the
-   drawing's place from the first frame, before /front.json brings the drawing itself. */
+   A topic with a card on the front page carries what its cover shows (a): its page draws the cover itself, at once. One
+   whose page opens with a drawing carries the drawing's size (c), so its place is kept from the first frame, before
+   /plates.json brings the drawing. */
 const buildData = [
   `export const TRIAL_PAGES = ${trialConfig(process.env).pages};`,
-  `export const FRONT = ${JSON.stringify(FRONT.map(({ t, k, h }) => { const c = CARDS.find(x => x.t === t); return c ? { t, k, h, c: c.size, ...(c.night ? { n: 1 } : {}) } : { t, k, h }; }))};`,
+  `export const FRONT = ${JSON.stringify(FRONT.map(({ t, k, h }) => { const a = CARDS.find(x => x.t === t)?.alt, c = PLATES.find(x => x.t === t)?.size; return { t, k, h, ...(a ? { a } : {}), ...(c ? { c } : {}) }; }))};`,
   `export const EARLIER = ${JSON.stringify(EARLIER)};`,
 ].join('\n');
 /** @type {import('esbuild').Plugin} */
@@ -58,11 +59,14 @@ const csp = [
 
 /* the page, with the head a link to it shows (lib/share.js): the front page's own, or a known page's */
 const site = siteOf(process.env);
-/* the front page and a card topic's page fetch the cards and their stylesheet: start both with the page, not after its
-   script has run (they came after it, in a chain) */
-const CARD_PRELOAD = '<link rel="preload" href="/front.json" as="fetch" crossorigin>\n<link rel="preload" href="/front.css" as="style">';
-const pageHTML = (/** @type {import('../lib/share.js').Meta} */ meta, cards = false) => [
-  src('head.html').trimEnd().replace('<!--csp-->', `<meta http-equiv="Content-Security-Policy" content="${csp}">`).replace('<!--meta-->', metaTags(meta, site)) + (cards ? `\n${CARD_PRELOAD}` : ''),
+/* what a page fetches first starts with it, not after its script has run: the front page its cards and their look, a
+   card topic's page its cover, in the shape this screen shows, and a page with a drawing the drawings */
+const sheets = (/** @type {string[]} */ ...names) => names.map(n => `\n<link rel="preload" href="/${n}.css" as="style">`).join('');
+const data = (/** @type {string} */ name) => `\n<link rel="preload" href="/${name}.json" as="fetch" crossorigin>`;
+const pic = (/** @type {string} */ word, /** @type {string} */ shape, /** @type {string} */ at) => `\n<link rel="preload" href="/covers/${word}-${shape}-lit.webp" as="image" media="(${at})">`;
+const preloads = (/** @type {{ title: string, word: string }} */ p) => CARDS.some(c => c.t === p.title) ? pic(p.word, 'wide', 'min-width:761px') + pic(p.word, 'square', 'max-width:760px') : PLATES.some(c => c.t === p.title) ? data('plates') + sheets('front', 'plates') : '';
+const pageHTML = (/** @type {import('../lib/share.js').Meta} */ meta, first = '') => [
+  src('head.html').trimEnd().replace('<!--csp-->', `<meta http-equiv="Content-Security-Policy" content="${csp}">`).replace('<!--meta-->', metaTags(meta, site)) + first,
   '<style>',
   /* the stylesheet's notes stay in the source; the page ships without them (vendored notices stay) */
   css('styles.css'),
@@ -75,7 +79,7 @@ const pageHTML = (/** @type {import('../lib/share.js').Meta} */ meta, cards = fa
   '</html>',
   '',
 ].join('\n');
-const html = pageHTML(frontMeta(), true);
+const html = pageHTML(frontMeta(), data('front') + sheets('front'));
 if (!html.includes('Content-Security-Policy')) throw new Error('src/head.html lost its <!--csp--> placeholder');
 if (!html.includes('og:image')) throw new Error('src/head.html lost its <!--meta--> placeholder');
 
@@ -89,12 +93,15 @@ cpSync(join(root, 'src', 'static'), out, { recursive: true });
 const known = await knownPages();
 for (const p of known) {
   if (!/^[a-z0-9-]+$/.test(p.word) || existsSync(join(out, `${p.word}.html`))) throw new Error(`a known page can't take the address ${p.path}`);
-  writeFileSync(join(out, `${p.word}.html`), pageHTML(pageMeta(p), CARDS.some(c => c.t === p.title)));
+  writeFileSync(join(out, `${p.word}.html`), pageHTML(pageMeta(p), preloads(p)));
 }
 const pics = images().pages; const bare = known.filter(p => !pics[p.word]).map(p => p.title);
 if (bare.length) console.log(`${bare.length} known page${bare.length === 1 ? '' : 's'} without a picture of ${bare.length === 1 ? 'its' : 'their'} own yet (node scripts/share.mjs): ${bare.join(', ')}`);
-/* the front page's cards and map, made by hand in lib/front.js, and their look (src/front.css, with the few rules
-   lib/front.js computes from its drawings): only the front page fetches them, so reading pages carry neither */
+/* the front page's cards and map, made by hand in lib/front.js, and their look (src/front.css); and the drawings five
+   pages open with, and theirs (src/plates.css, with the few rules lib/front.js computes from them). Only the pages that
+   show them fetch them */
 writeFileSync(join(out, 'front.json'), JSON.stringify(frontData()));
-writeFileSync(join(out, 'front.css'), `${css('front.css')}\n${plateCss()}\n`);
+writeFileSync(join(out, 'front.css'), `${css('front.css')}\n`);
+writeFileSync(join(out, 'plates.json'), JSON.stringify(plateData()));
+writeFileSync(join(out, 'plates.css'), `${css('plates.css')}\n${plateCss()}\n`);
 console.log(`public/index.html  ${(html.length / 1024).toFixed(0)} KB (script ${(script.length / 1024).toFixed(0)} KB), and ${known.length} known pages' heads`);
