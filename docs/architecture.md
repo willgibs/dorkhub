@@ -382,7 +382,8 @@ _How it works and what must stay true. Read before touching `lib/`, `api/` or th
 - A reader's key goes only to their provider and can't fall back to Dorkhub's credits.
   It is never logged, cached or echoed.
 - Trial units are reserved before writing and refunded only if nothing was bought.
-- Only finished answers are cached: a clean stop, not aborted, passing `usable()`.
+- Only finished answers are cached: a clean stop, not aborted, passing `usable()`. For a page that means whole, and
+  showing none of its writer's notes to itself or the format's marks (`lib/leftovers.js`); its own reader has it either way.
 - A rewrite (`fresh`) is private: it never reads the shared page and is never cached, so
   one reader can't replace everyone's page.
 - Nothing about the reader's path reaches a page prompt or its cache key; old browsers
@@ -427,10 +428,11 @@ which pages were cached.
 | What | Where |
 | --- | --- |
 | Parser, including every prefix of every recorded page, hand-written v2 edge cases (`tests/fixtures.js`), mock pages and the outlier page (nothing shown while streaming may change or vanish) | `tests/article.test.js` |
-| The outliers: a page with what a writer can send that a prompt asks it not to (a 149-character question for a title, names of 58 and 63 letters in one word, a 150-character heading, wide panel cells, long hooks, an unknown kind). The parser keeps every name whole; the browser walk opens it on desktop and phone and checks nothing runs past its box, the page never scrolls sideways, a link card holds a 58-letter name, and Around this keeps names whole and its map's labels inside the map and apart | `tests/outliers.js`, `tests/article.test.js`, `scripts/e2e.mjs` |
+| The outliers: a page with what a writer can send that a prompt asks it not to (a 149-character question for a title, names of 58 and 63 letters in one word, a 150-character heading, wide panel cells, long hooks, an unknown kind, links in italics and bold). The parser keeps every name whole; the browser walk opens it on desktop and phone and checks nothing runs past its box, no asterisk shows, the page never scrolls sideways, a link card holds a 58-letter name, and Around this keeps names whole and its map's labels inside the map and apart | `tests/outliers.js`, `tests/article.test.js`, `scripts/e2e.mjs` |
 | Fonts, CSP, cache and crawler headers, topic addresses and their rewrites, the page's size budget | `tests/page.test.js` |
 | Lead pictures against a fake Wikimedia: crawler refusals, input limits, licences, the image proxy, captions (the article's own, else an English description, never a bare name) | `tests/picture.test.js` |
 | Prompts and input validation | `tests/prompts.test.js` |
+| What a page shows that isn't for its reader (the writer's notes to itself, the format's marks), the ordinary prose that comes close, and that a live page showing any is kept for nobody else | `tests/leftovers.test.js` |
 | Pre-written pages: served by topic, both index shapes, the real seeds complete and each naming its kind; every front-page topic opens free, its placeholder complete, linking only to pages written ahead of time and claiming nothing unchecked; a written page replaces it; the writer's brief | `tests/seeds.test.js` |
 | A batch of pages written ahead of time asks as production does (model, limit, thinking, words, for every vetted writer), sends a front-page topic with its brief, keeps only a page that stopped on its own and passes the seeds' checks, and prices itself | `tests/seeds-batch.test.js` |
 | The writer's route: Dorkhub's Anthropic key for the trial only (a reader's key never meets it, a preview never spends), the gateway without it; a page's shared instructions marked for the prompt cache, its words unchanged; out of credit or at the spend limit pauses | `tests/write.test.js`, `tests/thinking.test.js`, `tests/prompts.test.js` |

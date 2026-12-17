@@ -5,8 +5,9 @@
    for a reader who is waiting. tests/seeds-batch.test.js holds a batch's request to production's own call. */
 import { writerSettings } from '../../lib/ai.js';
 import { CARDS, FRONT, THREADS } from '../../lib/front.js';
-import { PAGE_VARIANT, TASKS, pageInput, pageParts, seedBrief, usablePage } from '../../lib/prompts.js';
-import { KINDS, cardsOf, clip, keyOf, parseArticle, splitLink } from '../../src/shared/article.js';
+import { leftovers } from '../../lib/leftovers.js';
+import { PAGE_VARIANT, TASKS, pageInput, pageParts, seedBrief, usablePage, wholePage } from '../../lib/prompts.js';
+import { KINDS, cardsOf, keyOf, parseArticle, splitLink } from '../../src/shared/article.js';
 import { PAGE_TOKENS, directId, findModel } from '../../src/shared/models.js';
 import { topicKey } from '../../src/shared/world.js';
 
@@ -120,33 +121,12 @@ export function readResult(r) {
   return { text, why: null, usage: m.usage };
 }
 
-/* What a writer says to itself or to whoever asked, in the words it has used (three of the 44 pages of 2026-11-18, and
-   the answers in .seeds-batch): a label of the format opening a paragraph, the page starting over, the brief answered
-   ("The front-page claim holds up"), Dorkhub by name. Phrases, not single words: a page may well have a correction, a
-   placeholder or a theft that made front pages. */
-const ASIDE = new RegExp([
-  String.raw`^\W*(?:key facts?|labels and values|link plan|margin notes?|body)\s*(?::|$)`, String.raw`^\W*keep exploring\b`,
-  String.raw`\bI (?:must|need to|will|should|have to) (?:correct|fix|redo|restart|rewrite|start)\b`, String.raw`\bcorrection (?:of|to) (?:the )?(?:output|format|page)\b`,
-  String.raw`\b(?:output above|output order|page proper|required format|link plan|final page follows|page is complete)\b`, String.raw`\bhere is the (?:\w+ )?page\b`,
-  String.raw`\bfront[- ]page(?:'s)? (?:claim|hook|card|points|says|shows|links)\b`, String.raw`\bsources for this page\b`, String.raw`\bdorkhub\b`,
-].join('|'), 'i');
-/* the format's marks, where a reader would see them as themselves: a "::", a section's marker, a margin note's "^" in the
-   middle of a paragraph, a heading's "#" at the start of one, and asterisks around a link, which the page shows as they are */
-const MARKUP = /(?:^|\s)::|::(?:\s|$)|(?:^|\s)(?:={3,}|\+{3,}|!{3,}|\?{3,}|&{3,}|-{3,}|\^+)(?:\s|$)|^#+\s|```|\*\[\[|\]\]\*/;
-/**
- * What a reader would see on a page that was never meant for them: the writer's notes to itself and the format's marks
- * (2026-12-16: "I must restart cleanly, as the above contains errors" stood on Northern lights for a month, since every
- * other check only counts what is there). Each is the words as shown, so a person can find and judge them.
- * @param {string} text @returns {string[]}
- */
-export function leftovers(text) {
-  const A = parseArticle(text, false); /** @type {string[]} */ const out = [];
-  /* a page begun again shows its second head as a paragraph; whatever came before it was an attempt */
-  const heads = text.split('\n').filter(L => /^#\s+\S/.test(L.trim())); if (heads.length > 1) out.push(`${heads.length} title lines`);
-  const shown = [A.title, A.deck, ...A.blocks.map(b => b.s), ...A.notes.map(n => n.s), ...A.keyFacts.flatMap(f => [f.label, f.value]), ...A.panels.flatMap(p => [p.title, ...p.heads, ...p.rows.flat()]), ...cardsOf(A).map(c => c.teaser), ...A.questions, ...Object.values(A.gloss).map(g => g.gloss)];
-  for (const s of shown) { const m = MARKUP.exec(s) || ASIDE.exec(s); if (m) { const at = Math.max(0, m.index - 30); out.push(clip(s.slice(at).replace(at ? /^\S*\s+/ : /^\s+/, ''), 90)); } }
-  return out;
-}
+/* What a page written ahead of time may not say beyond what no page may (lib/leftovers.js): its brief answered ("The
+   front-page claim holds up"), which only these pages are given, and the format's "Keep exploring" opening a paragraph,
+   which reads well enough on a live page not to be worth writing it again, but there is no hurry here. */
+const BRIEFED = /^\W*keep exploring\b|\bfront[- ]page(?:'s)? (?:claim|hook|card|points|says|shows|links)\b|\bsources for this page\b/i;
+/** @param {string} text @returns {string[]} */
+export const seedLeftovers = text => leftovers(text, BRIEFED);
 
 /**
  * What keeps a page from being kept: production's bar for keeping a page, then the checks tests/seeds.test.js makes
@@ -155,10 +135,10 @@ export function leftovers(text) {
  */
 export function seedProblems(title, text) {
   const A = parseArticle(text, false); /** @type {string[]} */ const P = [];
-  if (!usablePage(text)) P.push('not a whole page');
+  if (!wholePage(text)) P.push('not a whole page');
   if (!(A.title && A.deck && A.blocks.filter(b => b.t === 'p').length >= 3 && cardsOf(A).length >= 5 && A.questions.length === 3)) P.push('incomplete: a deck, three paragraphs, five cards and three questions');
   if (!KINDS.includes(A.kind)) P.push('no kind on its title line');
-  for (const x of leftovers(text)) P.push(`not for a reader: "${x}"`);
+  for (const x of seedLeftovers(text)) P.push(`not for a reader: "${x}"`);
   const t = frontTopic(title);
   if (t) {
     const kind = parseArticle(`# x :: ${t.k}\n`, false).kind;

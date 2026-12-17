@@ -819,7 +819,7 @@ async function movingIn() {
 
 /* The outliers (tests/outliers.js): a page with everything a writer can send that a prompt asks it not to, a 149-character
    question for a title, names of 58 and 63 letters in one word, a heading of 150 characters, wide panel cells and long
-   hooks. Whatever it holds, nothing runs past its box, the page never scrolls sideways, and every name stays whole
+   hooks, links in italics and bold. Whatever it holds, nothing runs past its box, the page never scrolls sideways, and every name stays whole
    where it leads somewhere (Will, 2026-10-19: design for what the writer sends). In a browser of its own, so its pages
    don't join the walk's world. */
 async function outliers(mobile) {
@@ -854,6 +854,8 @@ async function outliers(mobile) {
     await page.waitForTimeout(400);
     const head = await page.evaluate(() => ({ title: document.querySelector('.a-title')?.className || '', fit: /** @type {HTMLElement | null} */ (document.querySelector('.keyfacts'))?.dataset.fit || '' }));
     if (!/\bt-xl\b/.test(head.title) || head.fit !== 'down') throw new Error(`the head: ${JSON.stringify(head)}`);
+    const marks = await page.evaluate(() => { const b = /** @type {HTMLElement} */ (document.querySelector('.a-body')); return { stars: /.{0,20}\*.{0,20}/.exec(b.textContent || '')?.[0] || '', em: b.querySelector('em > a.hole')?.textContent || '', strong: b.querySelector('strong > a.hole')?.textContent || '' }; });
+    if (marks.stars || marks.em !== 'Ceratias holboelli' || marks.strong !== 'Dana expeditions') throw new Error(`links in italics and bold: ${JSON.stringify(marks)}`);
     const out = await spills('.article'); if (out.length) throw new Error(out.join('; '));
     await page.screenshot({ path: `${shots}/${mobile ? 'mobile' : 'desktop'}-10-outliers.png` });
     await page.locator('.a-end').scrollIntoViewIfNeeded(); await page.waitForTimeout(400);

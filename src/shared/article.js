@@ -64,6 +64,33 @@ export function quietRuns(text) {
 /** @param {string} html @returns {string} */
 export const longWords = html => String(html).replace(/(<[^>]*>)|[\p{L}\p{M}]{24,}/gu, (m, tag) => tag || `<span class="hy">${m}</span>`);
 
+/* Emphasis as writers mark it: **bold**, and *italic* around whole words, which what follows may lean on ("*Beagle*'s").
+   A star that ends a word is its own ("Sagittarius A*"). The same on escaped text, where a quote mark ends in ";". */
+const LINK = /\[\[([^\]\n]+?)\]\]/g, BOLD = /\*\*([^*]+)\*\*/g, ITALIC = /(^|[\s("'“‘—–;/-])\*([^*\s][^*]*)\*(?![\p{L}\p{N}*])/gu;
+/** @param {string} html */
+export const emphasis = html => html.replace(BOLD, '<strong>$1</strong>').replace(ITALIC, '$1<em>$2</em>');
+/* A run of text drawn, its links by `link`. Each link is one character (NUL, which no page holds: lib/write.js) while
+   the emphasis is found, so a link can stand inside it: the linker of the split writer links a name the writer set in
+   italics as *[[Architeuthis dux]]*, and styling the words between links apart left the stars showing (2026-12-16). */
+/** @param {string} s @param {(t: string) => string} esc @param {(shown: string, target: string) => string} link */
+export function inlineHTML(s, esc, link) {
+  /** @type {string[]} */ const links = [];
+  const html = emphasis(esc(s.replace(LINK, (_, inner) => { links.push(link(...splitLink(inner))); return '\0'; })));
+  return longWords(html.replace(/\0/g, () => links.shift() || ''));
+}
+/* The line being written, without the marks of emphasis that hasn't closed: a run that has keeps its marks, one still
+   open shows its words plain, and a star at the very end waits, since it can't yet be told what it is. */
+/** @param {string} line */
+function holdMarks(line) {
+  const done = (/** @type {string} */ m) => m.replace(/\*/g, '_');
+  let seen = line.replace(LINK, done).replace(BOLD, done).replace(ITALIC, done).replace(/\*+$/, ''), out = line.slice(0, seen.length), m;
+  while ((m = /()(\*{2,})[^*]*$|(^|[\s("'“‘—–;/-])(\*)[^*\s][^*]*$/.exec(seen))) {
+    const at = m.index + (m[3] || '').length, to = at + (m[2] || m[4]).length;
+    seen = seen.slice(0, at) + seen.slice(to); out = out.slice(0, at) + out.slice(to);
+  }
+  return out;
+}
+
 /* For answers that should be JSON: tolerate code fences and stray prose around the value. */
 /** @param {unknown} text @returns {any} */
 export function looseJSON(text) {
@@ -199,7 +226,7 @@ export function parseArticle(raw, streaming) {
   let text = String(raw || '').replace(/\r/g, '').replace(/^\s*```[a-z]*\s*\n/i, '').replace(/\n```\s*$/, '');
   if (streaming) {
     const o = text.lastIndexOf('[['); if (o >= 0 && !/\]\]|\n/.test(text.slice(o))) text = text.slice(0, o);
-    text = text.replace(/\*\*[^*\n]*$/, m => m.replace(/\*\*/, '')).replace(/(^|[\s(])\*([^*\s][^*\n]*)$/, '$1$2').replace(/[[*]$/, '');
+    text = text.replace(/\[$/, ''); const at = text.lastIndexOf('\n') + 1; text = text.slice(0, at) + holdMarks(text.slice(at));
   }
   /** @type {Article} */
   const A = { title: '', kind: '', deck: '', bridge: '', blocks: [], panels: [], tunnels: [], next: null, gloss: {}, notes: [], questions: [], sources: [], keyFacts: [], bodyDone: false, wait: false };

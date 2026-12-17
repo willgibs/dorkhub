@@ -10,7 +10,7 @@ import { CARDS, DOORS as AHEAD, FRONT, THREADS } from '../lib/front.js';
 import { placeholderText } from '../lib/placeholder.js';
 import { pageInput, pagePrompt } from '../lib/prompts.js';
 import { seedOf, seedText } from '../lib/seeds.js';
-import { leftovers } from '../scripts/seeds/batch.js';
+import { seedLeftovers } from '../scripts/seeds/batch.js';
 import { KINDS, cardsOf, keyOf, parseArticle, splitLink } from '../src/shared/article.js';
 import { asksQuestion, topicKey } from '../src/shared/world.js';
 import { KEY, memoryStore, pageBody } from './helpers.js';
@@ -73,7 +73,7 @@ test('every pre-written page is complete and reachable by its title', async () =
     const text = readFileSync(new URL(p.file, dir), 'utf8'); const A = parseArticle(text, false);
     assert.ok(A.title && A.deck && A.blocks.filter(b => b.t === 'p').length >= 3 && cardsOf(A).length >= 5 && A.questions.length === 3, `${p.title}: a complete page`);
     assert.ok(KINDS.includes(A.kind), `${p.title}: names its kind on the title line, so it opens in its colour from anywhere`);
-    assert.deepEqual(leftovers(text), [], `${p.title}: nothing the writer wrote to itself, and none of the format's marks, shows to a reader`);
+    assert.deepEqual(seedLeftovers(text), [], `${p.title}: nothing the writer wrote to itself, and none of the format's marks, shows to a reader`);
     assert.match(await seedText(pageInput({ title: p.title }), dir) || '', /\S/, `${p.title}: served when typed`);
   }
 });
