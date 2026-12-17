@@ -637,17 +637,43 @@ One line each, newest last. Why, not just what.
     syllables run out early in the 45-letter word, which it breaks once without a hyphen (WebKit hyphenates it at
     "microscopic-").
   - Cost: about 2 KB of the page, which is 392 KB of its 400 KB budget. Pictures: `.e2e/desk/shots/words-*`.
-- 2026-12-16 · **Optical illusions, written ahead for the front page** (Will accepted it as a topic; branch
-  `feat/optical-illusions`, to go up with the new covers). Sonnet 5.5 wrote it in one pass through `seeds.mjs batch` with a
+- 2026-12-16 · **A card is a cover, not a demo** (Will, on seeing the Enigma and Origami cards rebuilt in depth). His words:
+  "the purpose of Dorkhub isn't to actually use demos like this. The goal of these visuals is to capture attention and get
+  people into reading articles, not playing with demos. However, I think some light interaction, such as the Origami 3D, is
+  neat, but trying to get too complex with each card kind of reduces the visual presentation of the page overall while
+  acting as a distraction." Shipped the same day: "Once ready, yes, Enigma can go live."
+  - **The Enigma is a picture now:** the machine in the dark, R held down and T lit, rendered by the portfolio session, so
+    it needs no credit. Its one light touch is the lamp, which comes on over .7 s on the card's turn and stays. The plate on
+    its page, reduced motion and the share picture show it lit. On a phone it takes the other big cards' shape. The pair is
+    the machine's own: the last letter of WETTER from AAA, and a test holds it.
+  - **Gone from the page:** the machine you typed into (rotors, wiring, tape, tally, keys), first built 2026-10-16 and given
+    standing keys and lamplight on this branch earlier the same day; that version is commit 1dfe271. Its cipher,
+    `src/shared/enigma.js`, is no part of the page any more: only the test that holds the cover to the machine reads it.
+  - **The flytrap is the one card left that you tap to work;** Origami's sheet follows the pointer, a thumb or the keyboard.
+    Every card gets a new cover in the Enigma's style next (Will, the same day), all going up together once he has seen them.
+  - **Origami's sheet is lit across each face, not toned flat.** Each kind of face had one tone, from its angle; now the
+    light over it is worked out for the fold as it stands: one window's light by the face's own angle, with the soft shadow
+    each fold throws on the next; the light paper throws on paper (three bounces), which is why a face turned from the
+    window still glows; and the room's, where the paper is open to it. The sheet has a closed form for its height and
+    repeats every two faces, so four small pictures cover it, and a test holds them against rays cast at the sheet
+    `miura()` lays. Its corner is a slider to the keyboard. Its class `mi` was also the menu's, whose padding shifted the
+    drawing: it is `fd` now.
+  - **Measured** with a real GPU (headless Chromium, M3 Max, its processor slowed for a phone): the sheet takes 1.1 ms of
+    script a frame on a desktop, 4.4 ms on a phone 4x slower and 7.4 ms at 6x, where a frame came every 13.6 ms (the
+    slowest twentieth, 20 ms); nothing runs at rest. No real phone was tried.
+  - **Weight:** the page is 389 KB of its 400 KB budget (392 KB on main), `front.json` 207 KB (215), `front.css` 29 KB (39).
+    A card waiting its turn fetches two pictures, about 75 KB; a page, or a reader without motion, one.
+- 2026-12-16 · **Optical illusions, written ahead for the front page** (Will accepted it as a topic;
+  the page is up now, its card comes with the new covers). Sonnet 5.5 wrote it in one pass through `seeds.mjs batch` with a
   front-page brief: the hook "Your brain guesses what it sees. An illusion is that guess, caught out." and threads to Mona
   Lisa and Infinity. It cost $0.020, twice the plan's estimate.
   - **Listed with the earlier pages (`EARLIER`) for now,** so the front page doesn't change; Surprise me can open it. Its
     brief came from a `FRONT` entry and two threads that were not committed. Moving it to `FRONT` needs a thread, and the
     seeds test then asks the page at the thread's other end to link back, which neither Mona Lisa nor Infinity does yet.
-  - **Two claims in it are wrong,** checked against Wikipedia and left as written, since a page is not fixed by hand: it has
-    the Müller-Lyer corners the wrong way round (arrowheads read as a near, outside corner, fins as a room's far, inside one),
-    and its way on to Penrose stairs names Escher's Waterfall, which is built on the Penrose triangle (his print of the stairs
-    is Ascending and Descending). Settle both before it ships.
+  - **Two wrong facts were put right by hand,** checked against Wikipedia, before the page went up. It had the Müller-Lyer
+    corners the wrong way round (arrowheads read as a building's near, outside corner, fins as a room's far, inside one),
+    and tied the Penrose stairs to Escher's Waterfall, which is built on the Penrose triangle (his print of the stairs is
+    Ascending and Descending). What a page lacks is still the prompt's to fix; no prompt would have caught either of these.
 - 2026-12-16 · **The writer's notes to itself come off the pages written ahead, and can't get back on.** Sonnet 5.5 writes
   a page in one pass, and on 18 November it sometimes thought aloud in it: Northern lights opened with two abandoned
   attempts ("I must restart cleanly, as the above contains errors. Here is the page."), Venus flytraps with "Correction of
@@ -667,24 +693,7 @@ One line each, newest last. Why, not just what.
     of 102 of Sonnet's and 31 of 161 of Haiku's (four ways of asking). `usablePage` passes 28 of those 36, so such a page
     would be kept and served to other readers on that model. Not changed here.
   - **Found on the way:** italics or bold around a link show as asterisks (`inline` styles the words between links apart),
-    on 5 of those 132 pages.
-- 2026-12-16 · **A live page that shows its writer's notes isn't kept for anyone else.** Its own reader still has it as it was
-  streamed; the next to ask gets it written again. `leftovers` moves to `lib/leftovers.js` and `usablePage` (now `wholePage`
-  and no leftovers) asks it.
-  - **Held to what it costs:** a wrong refusal costs the next reader a rewrite, so it names only what would look wrong to
-    anyone. Gone from the live check: the front-page phrases (only a page written ahead is given that brief) and "Keep
-    exploring" opening a paragraph (it reads as a way on), both still refused ahead of time (`seedLeftovers`). Narrowed: "::"
-    only between two things (`::before` and `::1` pass), marks only where a line begins ("a ^ b" passes), labels only opening
-    a paragraph (a panel may have a row called "Body"), nothing said in quotation marks, and Dorkhub's name is fine on a page
-    about Dorkhub. Asterisks around a link no longer count anywhere: the page draws them now (next entry).
-  - **On November's kept answers:** refused, 4 of Sonnet's 102 whole one-pass pages and 17 of Haiku's 135 (7 of 38 on
-    production's own call), each read and each a real slip; none of the split writer's. Of the 8 it lets through and the
-    stricter bar refuses, two answer a brief live pages never get and six say "Keep exploring".
-  - **Worth it once readers' keys move to the split writer** (backlog, "Now" 3)? As a guard, yes, but with little left to do:
-    the split writer's head, plan and ways on are rebuilt line by line, and only its body could carry a note (none has). It is
-    already written, costs a page nothing to load, and pages written ahead need it anyway. Don't tune it further; move the keys.
-  - **Pages kept before this** stay until their 14 days are up; the prompt version isn't bumped for it, which would drop
-    every good page too.
+    on 5 of those 132 pages. Put right the same day (next entry).
 - 2026-12-16 · **Emphasis wraps the links inside it.** `*[[Architeuthis dux]]*` showed its asterisks, because `inline` styled the
   words between links apart; and where a paragraph had two links in bold, everything between them went bold instead. The
   writer isn't at fault: it sets a name in italics, and the split writer's own linker then links
@@ -695,3 +704,20 @@ One line each, newest last. Why, not just what.
     used to flash, links or not. Now no prefix shows a mark (`holdMarks`, tested at every character).
   - **Seen on the way, left alone:** a peek's or an expanded paragraph's text streams in without the page's parser, so its
     half-written links and marks can show for a moment.
+- 2026-12-16 · **A live page that shows its writer's notes isn't kept for anyone else.** Its own reader still has it as it was
+  streamed; the next to ask gets it written again. `leftovers` moves to `lib/leftovers.js` and `usablePage` (now `wholePage`
+  and no leftovers) asks it.
+  - **Held to what it costs:** a wrong refusal costs the next reader a rewrite, so it names only what would look wrong to
+    anyone. Gone from the live check: the front-page phrases (only a page written ahead is given that brief) and "Keep
+    exploring" opening a paragraph (it reads as a way on), both still refused ahead of time (`seedLeftovers`). Narrowed: "::"
+    only between two things (`::before` and `::1` pass), marks only where a line begins ("a ^ b" passes), labels only opening
+    a paragraph (a panel may have a row called "Body"), nothing said in quotation marks, and Dorkhub's name is fine on a page
+    about Dorkhub. Asterisks around a link no longer count anywhere: the page draws them now (the entry above).
+  - **On November's kept answers:** refused, 4 of Sonnet's 102 whole one-pass pages and 17 of Haiku's 135 (7 of 38 on
+    production's own call), each read and each a real slip; none of the split writer's. Of the 8 it lets through and the
+    stricter bar refuses, two answer a brief live pages never get and six say "Keep exploring".
+  - **Worth it once readers' keys move to the split writer** (backlog, "Now" 3)? As a guard, yes, but with little left to do:
+    the split writer's head, plan and ways on are rebuilt line by line, and only its body could carry a note (none has). It is
+    already written, costs a page nothing to load, and pages written ahead need it anyway. Don't tune it further; move the keys.
+  - **Pages kept before this** stay until their 14 days are up; the prompt version isn't bumped for it, which would drop
+    every good page too.

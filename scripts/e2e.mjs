@@ -107,11 +107,11 @@ async function run(page, { mobile = false } = {}) {
   });
   /* below the composer, ways in: every card its own drawing leading into a planned topic, with only its kind and
      title, the first one peeking above the fold; one card plays at a time, never two even after a fling; a flytrap
-     that counts touches; an Enigma that never lights the key pressed; drawings that answer the pointer; and a map of
+     that counts touches; an Enigma whose lamp comes on; drawings that answer the pointer; and a map of
      the threads between the topics that says why, beside it, for the topic pointed at */
   await step(`${tag}: ways in below the composer`, async () => {
     await page.waitForSelector('#bentoB .wc'); await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(600);
-    const f = await page.evaluate(() => { const cards = [.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#ways .wc'))]; return { n: cards.length, hero: cards[0].classList.contains('wc-hero'), peek: Math.round(cards[0].getBoundingClientRect().top), vh: innerHeight, drawn: cards.filter(c => c.querySelector('.wc-art [role="img"][aria-label], .wc-art img[alt], .wc-art .tt, .wc-art .en')).length, links: cards.map(c => { const a = /** @type {HTMLAnchorElement} */ (c.querySelector('.wc-t a')); return [a.getAttribute('href'), a.dataset.way]; }), map: !!document.querySelector('#threadStage canvas'), chips: document.querySelectorAll('.door[data-seed]').length }; });
+    const f = await page.evaluate(() => { const cards = [.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#ways .wc'))]; return { n: cards.length, hero: cards[0].classList.contains('wc-hero'), peek: Math.round(cards[0].getBoundingClientRect().top), vh: innerHeight, drawn: cards.filter(c => c.querySelector('.wc-art [role="img"][aria-label], .wc-art img[alt], .wc-art .tt')).length, links: cards.map(c => { const a = /** @type {HTMLAnchorElement} */ (c.querySelector('.wc-t a')); return [a.getAttribute('href'), a.dataset.way]; }), map: !!document.querySelector('#threadStage canvas'), chips: document.querySelectorAll('.door[data-seed]').length }; });
     if (f.n !== 13 || !f.hero || f.peek >= f.vh || f.drawn !== f.n || !f.map || f.chips !== 4 || f.links.some(([h, t]) => !t || h !== `/${slugOf(t)}`)) throw new Error(`ways in: ${JSON.stringify(f)}`);
     /* a card says only its kind and title: no number, no hook */
     const words = await page.evaluate(() => ({ hooks: document.querySelectorAll('#ways .wc-h, #ways .wc-n').length, caps: [...document.querySelectorAll('#ways .wc:not(.wc-world)')].filter(c => c.querySelector('.wc-cap .wc-kind .kind') && c.querySelector('.wc-cap .wc-t a')).length }));
@@ -156,17 +156,11 @@ async function run(page, { mobile = false } = {}) {
     for (let i = 0; i < 3; i++) await ft.locator('.ft-btn').click();
     const five = await ftLit();
     if (one !== 'armed/1/' || two !== 'shut/2/SHUTS' || five !== 'digest/5/SHUTS DIGESTS') throw new Error(`the flytrap: ${one}, then ${two}, then ${five}`);
-    /* the Enigma: typing or tapping lights the lamp each letter becomes, steps the rotors, and never lights a key itself */
-    const en = page.locator('.wc[data-fx="enigma"]'); await en.scrollIntoViewIfNeeded();
-    await en.locator('.en-in input').fill('AAAAA');
-    const e1 = await en.evaluate(c => ({ out: c.querySelector('.en-cy')?.textContent, rotors: [.../** @type {NodeListOf<HTMLElement>} */ (c.querySelectorAll('.en-rw'))].map(s => s.dataset.at).join(''), lit: c.querySelector('.en-lamps i.on')?.textContent, n: c.querySelector('.en-n')?.textContent, of: c.querySelector('.en-of')?.textContent }));
-    if (e1.out !== 'BDZGO' || e1.rotors !== 'AAF' || e1.lit !== 'O' || e1.n !== '0' || e1.of !== '5') throw new Error(`the Enigma: ${JSON.stringify(e1)}`);
-    await en.locator('.en-in input').fill('WETTERVORHERSAGE');
-    const same = await en.evaluate(c => { const a = c.querySelector('.en-pl')?.textContent || '', b = c.querySelector('.en-cy')?.textContent || ''; return a.length === 16 && b.length === 16 ? [...a].filter((x, i) => x === b[i]).length : -1; });
-    if (same !== 0) throw new Error(`the Enigma lit a letter as itself: ${same}`);
-    await en.locator('.en-x').click(); await en.locator('.en-keys [data-k="W"]').click(); await en.locator('.en-keys [data-k="E"]').click();
-    const tapped = await en.evaluate(c => [c.querySelector('.en-pl')?.textContent, c.querySelector('.en-cy')?.textContent?.length, c.querySelector('.en-lamps i.on')?.textContent]);
-    if (tapped[0] !== 'WE' || tapped[1] !== 2 || !tapped[2] || tapped[2] === 'E') throw new Error(`the Enigma's keys: ${JSON.stringify(tapped)}`);
+    /* the Enigma is a cover: its lamp has come on over the dark picture and stays, in the shape this screen asks for, and
+       the whole card opens the page */
+    const en = page.locator('.wc[data-card="enigma-machine"]'); await en.evaluate(el => el.scrollIntoView({ block: 'center' })); await page.waitForTimeout(300);
+    const cover = await en.evaluate(c => { const [lit, dark] = c.querySelectorAll('img'), r = c.getBoundingClientRect(); return { lit: lit.naturalWidth > 0 && getComputedStyle(lit).visibility === 'visible' && lit.currentSrc.split('/').pop(), out: getComputedStyle(dark).opacity, top: getComputedStyle(lit).objectPosition, opens: document.elementFromPoint(r.x + r.width * .7, r.y + r.height * .8)?.getAttribute('href'), controls: c.querySelectorAll('button,input,canvas').length }; });
+    if (cover.lit !== `enigma-machine-${mobile ? 'square' : 'wide'}-lit.webp` || cover.out !== '0' || !/^50% 0(%|px)$/.test(cover.top) || cover.opens !== '/enigma-machine' || cover.controls) throw new Error(`the Enigma's cover: ${JSON.stringify(cover)}`);
     await en.screenshot({ path: `${shots}/${tag}-1c-enigma.png` });
     /* drawings answer the pointer: the black hole names the part pointed at; the magnet's filings turn toward it;
        the folded sheet opens and closes across the card */
@@ -182,11 +176,16 @@ async function run(page, { mobile = false } = {}) {
       await page.mouse.move(mb.x + mb.width * .8, mb.y + mb.height * .8, { steps: 6 }); await page.waitForTimeout(700); const after = await ink();
       if (before[0] < 1500 || before[1] === after[1]) throw new Error(`the magnet's filings: ${JSON.stringify({ before, after })}`);
       const mi = page.locator('.wc[data-card="origami"]'); await mi.evaluate(el => el.scrollIntoView({ block: 'center' })); await page.waitForTimeout(1600);
-      const face = () => mi.evaluate(c => c.querySelector('.vz-w .mi-f')?.getAttribute('d') || '');
+      const face = () => mi.evaluate(c => /** @type {HTMLElement} */ (c.querySelector('.fd-pull')).style.transform);
       const rest = await face(); const ob = /** @type {{ x: number, y: number, width: number, height: number }} */ (await mi.boundingBox());
       await page.mouse.move(ob.x + ob.width * .15, ob.y + ob.height * .6, { steps: 6 }); await page.waitForTimeout(700);
       if (!rest || (await face()) === rest) throw new Error('the fold did not answer the pointer');
-      await page.mouse.move(0, 0);
+      /* and by keyboard: its corner is a slider, which lets go as focus leaves */
+      await page.mouse.move(0, 0); await page.waitForTimeout(900); await mi.locator('.fd-pull').focus(); const held = await face();
+      await page.keyboard.press('Home'); await page.waitForTimeout(700); const shut = await mi.evaluate(c => c.querySelector('.fd-pull')?.getAttribute('aria-valuetext'));
+      if ((await face()) === held || shut !== '0% open') throw new Error(`the fold by keyboard: ${shut}`);
+      await page.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).blur()); await page.waitForTimeout(900);
+      if ((await face()) !== held) throw new Error('the fold did not settle back');
     }
     if (!mobile) {
       const stage = page.locator('#threadStage'); await stage.scrollIntoViewIfNeeded(); await page.waitForTimeout(1300);

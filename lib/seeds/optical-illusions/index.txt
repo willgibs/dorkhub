@@ -31,7 +31,7 @@ Look at the two lines of the [[Müller-Lyer illusion]], one capped with arrowhea
 
 Some illusions begin in the wiring of the retina itself. In the [[Hermann grid illusion]], first noticed in 1870 by Ludimar Hermann, ghostly gray smudges appear at the white intersections of a black grid and vanish when you look straight at them. The classic explanation is [[Lateral inhibition]]: retinal cells that are strongly lit suppress their neighbors, sharpening edges at the cost of distorting contrast. Later work has shown the story is more complicated, since the smudges depend on cortical processing and not just retinal circuits, but the principle holds: a trick that exaggerates edges is useful in nature and misleading on a grid.
 
-Other illusions exploit higher assumptions. The [[Müller-Lyer illusion]] is often read as a misapplied depth cue, since arrowheads resemble the corners of rooms and fins resemble the corners of buildings. Yet cross-cultural studies, including work by Marshall Segall, Donald Campbell and Melville Herskovits in the 1960s, found that people raised in environments with few right-angled structures were less susceptible, suggesting that the guess is partly learned. The brain's priors are not fixed; they are tuned by what it has seen.
+Other illusions exploit higher assumptions. The [[Müller-Lyer illusion]] is often read as a misapplied depth cue, since arrowheads resemble the corners of buildings and fins resemble the corners of rooms. Yet cross-cultural studies, including work by Marshall Segall, Donald Campbell and Melville Herskovits in the 1960s, found that people raised in environments with few right-angled structures were less susceptible, suggesting that the guess is partly learned. The brain's priors are not fixed; they are tuned by what it has seen.
 
 ::: compare Built-in | Learned
 Origin :: Retinal circuitry, shared by all | Experience of a particular environment
@@ -59,7 +59,7 @@ Mismatch :: A crafted image breaks the prior, and the illusion appears.
 ===
 - [[Ames room]] :: A single peephole turns a slanted room into a cube and people into giants. :: thing
 - [[The dress]] :: A 2015 photo split the internet over blue-black or white-gold. :: event
-- [[Penrose stairs]] :: A staircase that climbs forever, the loop behind Escher's endless waterfall. :: thing
+- [[Penrose stairs]] :: A staircase that climbs forever, the loop behind Escher's Ascending and Descending. :: thing
 - [[Mona Lisa]] :: Her smile fades when you stare at it, thanks to how peripheral vision reads shadow. :: work
 - [[Infinity]] :: Penrose's endless stairs are an impossible loop that hints at the unending. :: concept
 - [[Magnetic hill]] :: Roads where cars seem to roll uphill in neutral because the horizon lies. :: place

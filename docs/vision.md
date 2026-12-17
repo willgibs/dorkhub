@@ -47,10 +47,14 @@ cards and its tools; Your world is one step away, in the sidebar or at /world.
    with suggestions for anyone who would rather not type; below it, peeking above the fold,
    ways in: cards made by hand, each its own drawing leading into one topic (a black hole's
    disk as Luminet first drew one, the aurora's colours by height, a sheet in Miura's fold that
-   opens in one pull, a flytrap you can touch, an Enigma you can type into), and a map of the
+   opens in one pull, an Enigma in the dark as its lamp comes on), and a map of the
    threads between the topics that says why each leads to the next. While the front page is
    updated by hand, every card is designed on its own, and no two look alike. A reader finds
    their own world in the last card's place. No marketing (Will, 2026-10-15).
+   A card is a cover (Will, 2026-12-16): it stops you and leads you into its article. "The goal of
+   these visuals is to capture attention and get people into reading articles, not playing with
+   demos." So a gorgeous picture first, with a light touch here and there (the folded sheet that
+   follows the pointer is the measure), never a demo to work out.
    The drawing is the card (Will, 2026-10-16): it fills the card, with only the topic's kind and
    title; the visitor clicks in to find out what it shows. Short labels stay where the drawing
    would lose its meaning without them, and the rest answers the pointer. As you scroll, one

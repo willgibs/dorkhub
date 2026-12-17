@@ -20,11 +20,11 @@ on camera without fighting the app._
 
 1. **The hero**: "Learn about anything", whose last word steps through a few topics in their kinds' colours on a
    visit's first arrival only (a fresh browser context), then the composer with its glow.
-2. **The cards**, which peek in below the fold and each tell their story once, one at a time, as they come into
+2. **The cards**, covers that stop you and lead into an article, which peek in below the fold and each tell their story once, one at a time, as they come into
    view (a card plays when 60% of it has been on screen for 150 ms; wait for it to finish, 1–2.5 s). The strongest:
-   Black holes (the hero: the disk as Luminet drew it), Northern lights, Origami (pulls open; the pointer or a
-   thumb takes its corner), Venus flytraps (touch it: two touches within 20 s shut it, five digest), Enigma (type
-   into it), Magnets (filings follow the pointer), Pompeii (the town's plan: its quarters come out of the ash in the order they were dug, a third still buried),
+   Black holes (the hero: the disk as Luminet drew it), Northern lights, Origami (a sheet of real folded paper: pulls open; the pointer,
+   a thumb or the arrow keys take its corner, and each face is lit by its own angle), Enigma (a cover: the machine in the dark, and on its turn its lamp comes on
+   and stays), Venus flytraps (touch it: two touches within 20 s shut it, five digest), Magnets (filings follow the pointer), Pompeii (the town's plan: its quarters come out of the ash in the order they were dug, a third still buried),
    Fireworks (a night show, each colour a metal), Rubik's Cube, Lightning, Giant squid, Infinity, Atlantis.
    Pointing at a drawing reads out what it shows.
 3. **The map of threads** between topics, below the cards, and the footer: the wordmark set in round lamps, ink at
