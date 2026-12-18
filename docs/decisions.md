@@ -754,3 +754,10 @@ One line each, newest last. Why, not just what.
   fight quite as much with the actual Dorkhub hero UI"). So it is drawn in the muted ink, and a thread takes about
   4 s to draw and 4 s to read. It replaces the four suggestions, shuffle and the map of threads further down, which
   the preview he judged didn't have: the globe's dots are the ways in, and the same web twice was one too many.
+- 2026-12-18 · **The globe is quieter again** (Will, of the first build: "looking pretty good, but it still feels a bit
+  distracting compared to working as a more subtle, beautiful background"). Measured as the canvas's ink on the page
+  (opacity times distance of colour from the page's, averaged over a whole lit thread's cycle), the build he saw put on
+  9.4 (dark) and 3.4 (light) per mille; now about half that. Lines, dust, rim and dots are fainter, the dark theme's
+  boost went from 2.1 to 1.4, the lit thread is thinner and softer with a smaller head, the reason along it is in the
+  muted ink (still the brighter ink when you point at a topic or type), and a rest of 2.6 s follows each thread, so
+  the web is still between lights. Pointing or typing is untouched: that is when it should speak.

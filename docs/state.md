@@ -2,12 +2,13 @@
 
 _Rewrite this at the end of each session. Keep it under 40 lines._
 
-## Now (2026-12-17): the globe hero is built, waiting on Will's look
-- On `feat/hero-alternatives`, not merged: the globe behind the composer with a slow lit path, muted as Will asked
-  (`src/app/13-globe.js`; `docs/decisions.md`). The suggestions, shuffle and the map of threads are gone, to match
-  the preview he chose from: say so to him, and bring either back if he wants it. On the desk as `hero-globe`, rev 2.
-- Cost on an M3 Max: 12% of the main thread on a desktop (live: 7%), 18% on a 4x-slowed phone (live: 5%), 120 fps
-  held. Not tried on a real phone. The share picture for dorkhub.com still shows the box alone.
+## Now (2026-12-18): the globe hero is built and quieter, waiting on Will's look
+- On `feat/hero-alternatives`, not merged: the globe behind the composer with a slow lit path (`src/app/13-globe.js`;
+  `docs/decisions.md`). Will found the first build "still a bit distracting" as a background, so it is about half as
+  loud (decisions, 2026-12-18). The suggestions, shuffle and the map of threads are gone, to match the preview he
+  chose from: say so to him, and bring either back if he wants it. On the desk as `hero-globe`, rev 3.
+- Cost on an M3 Max, measured before the quieting (same drawing work): 12% of the main thread on a desktop (live:
+  7%), 18% on a 4x-slowed phone (live: 5%), 120 fps. Not tried on a real phone; the share picture is the box alone.
 
 ## Live since 2026-12-16: every card is a cover
 - **Live, with Will's yes to all thirteen pictures:** covers whose lights come on one at a time, from one function and 60

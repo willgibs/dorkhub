@@ -11,7 +11,7 @@ import { $, $$, esc, isDark, reducedMotion } from './02-util.js';
 
 const TAU = 6.283185307179586, TILT = -.42;
 /* a lit thread is drawn, held with its reason, then let fade to a trail; and a breath before the next (ms) */
-const GO = 4200, HOLD = 4200, FADE = 1400, REST = 1200;
+const GO = 4200, HOLD = 3600, FADE = 1600, REST = 2600;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const out = x => 1 - (1 - clamp(x)) ** 3;
 const smooth = x => { const s = clamp(x); return s * s * (3 - 2 * s); };
@@ -90,16 +90,16 @@ function globe(stage, data, read) {
   const specks = points => {
     const seen = points.map(v => project(v)).filter(p => p.z > -.35);
     for (let shade = 0; shade < 4; shade++) {
-      set(ink, .06 + .16 * ((shade + .5) / 4) ** 2); ctx.beginPath();
+      set(ink, .04 + .1 * ((shade + .5) / 4) ** 2); ctx.beginPath();
       seen.forEach(p => { if (Math.min(3, p.d * 4 | 0) === shade) ctx.rect(p.x - 1, p.y - 1, 2, 2); });
       ctx.fill();
     }
   };
   /* the globe's edge: a hairline and a little shade just inside it */
   const rim = () => {
-    set(ink, .08); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+    set(ink, .06); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
     const g = ctx.createRadialGradient(cx, cy, R * .72, cx, cy, R); g.addColorStop(0, 'transparent'); g.addColorStop(1, ink);
-    ctx.globalAlpha = .045 * gain; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+    ctx.globalAlpha = .032 * gain; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
   };
   /* a name reads outward from the box, unless that would run off the page */
   const flips = n => (n.x < core.x && n.x > 150) || n.x > W - 150;
@@ -168,11 +168,11 @@ function globe(stage, data, read) {
     if (motion && !paused) t += dt;
     const pts = run(leg), to = nodes[leg.to], going = out((t - GO - HOLD) / FADE), s = motion ? smooth(t / GO) : 1;
     const f = s * (pts.length - 1), i = Math.min(pts.length - 2, f | 0), head = { x: pts[i].x + (pts[i + 1].x - pts[i].x) * (f - i), y: pts[i].y + (pts[i + 1].y - pts[i].y) * (f - i) };
-    path([...pts.slice(0, i + 1), head], to.c, .6 - .42 * going, 1.4);
-    if (s < .995) { dot(head, 2.4, to.c, .8); dot(head, 9, to.c, .1); }
-    if (!narrow) { named(nodes[leg.from]); named(to); along(pts, leg.e.l, bright, motion ? .62 * out((t - GO + 900) / 900) * (1 - out((t - GO - HOLD) / 700)) : .62); }
-    nodes[leg.from].want = .42 * (1 - going);
-    if (s > .85) to.want = .72 * (1 - going);
+    path([...pts.slice(0, i + 1), head], to.c, .4 - .3 * going, 1.1);
+    if (s < .995) { dot(head, 1.9, to.c, .6); dot(head, 7, to.c, .06); }
+    if (!narrow) { named(nodes[leg.from]); named(to); along(pts, leg.e.l, ink, motion ? .85 * out((t - GO + 900) / 900) * (1 - out((t - GO - HOLD) / 700)) : .85); }
+    nodes[leg.from].want = .3 * (1 - going);
+    if (s > .85) to.want = .5 * (1 - going);
     if (motion && t > GO + HOLD + FADE) { trail = [leg, ...trail].slice(0, 3); recent = [...recent, leg.from].slice(-6); from = leg.to; leg = null; rest = REST; }
   }
 
@@ -191,9 +191,9 @@ function globe(stage, data, read) {
     B = held(yaw, pitch);
     taken.length = 0;
     rim();
-    grid.forEach(line => { const pts = line.map(v => project(v)); path(pts, ink, .022); path(pts.map((p, i) => ({ x: p.x, y: p.y, gap: p.z <= 0 || !i || pts[i - 1].z <= 0 })), ink, .045); });
+    grid.forEach(line => { const pts = line.map(v => project(v)); path(pts, ink, .016); path(pts.map((p, i) => ({ x: p.x, y: p.y, gap: p.z <= 0 || !i || pts[i - 1].z <= 0 })), ink, .032); });
     specks(dust);
-    edges.forEach(e => { e.pts = e.arc.map(v => project(v)); const d = e.pts[10].d; path(e.pts, ink, .03 + .24 * d * d * d); });
+    edges.forEach(e => { e.pts = e.arc.map(v => project(v)); const d = e.pts[10].d; path(e.pts, ink, .02 + .15 * d * d * d); });
     /* a topic's link sits on its dot; one behind the ball, or off the stage, is out of the pointer's reach */
     const edge = narrow ? 10 : 40;
     nodes.forEach((n, i) => {
@@ -211,14 +211,14 @@ function globe(stage, data, read) {
         path(e.pts, nodes[a ? e.b : e.a].c, .8, 1.4); if (ids.length === 1) along(e.pts, e.l, bright, .72);
       });
     } else {
-      trail.forEach((l, i) => path(run(l), nodes[l.to].c, .18 - i * .05));
+      trail.forEach((l, i) => path(run(l), nodes[l.to].c, .12 - i * .04));
       lightPath(dt, !!drag || near >= 0);
     }
     /* a dot for every topic: ink until it has attention or has been read */
     nodes.forEach((n, i) => {
-      const on = i === hover || hits.includes(i), lit = n.a > .3, r = 1.9 + 2.4 * n.d * n.d, a = .12 + .55 * n.d * n.d * n.d;
-      dot(n, on ? r + 1.6 : lit ? r + .8 : r, on || lit || n.read ? n.c : ink, on ? 1 : lit ? .75 : n.read ? Math.min(.8, a * 2) : a);
-      if (on || lit) dot(n, r + 7, n.c, on ? .16 : .09);
+      const on = i === hover || hits.includes(i), lit = n.a > .3, r = 1.5 + 1.7 * n.d * n.d, a = .09 + .34 * n.d * n.d * n.d;
+      dot(n, on ? r + 1.6 : lit ? r + .8 : r, on || lit || n.read ? n.c : ink, on ? 1 : lit ? .6 : n.read ? Math.min(.55, a * 1.8) : a);
+      if (on || lit) dot(n, r + 6, n.c, on ? .14 : .06);
     });
   }
   /* the web thins to nothing behind the box, its heading and the line under it */
@@ -260,7 +260,7 @@ function globe(stage, data, read) {
   };
   const wake = () => { if (!raf && alive) raf = requestAnimationFrame(frame); };
   const paint = () => {
-    const cs = getComputedStyle(stage); ink = cs.getPropertyValue('--mute').trim(); bright = cs.getPropertyValue('--ink').trim(); bg = getComputedStyle(document.body).backgroundColor; gain = isDark() ? 2.1 : 1.15; font = cs.fontFamily;
+    const cs = getComputedStyle(stage); ink = cs.getPropertyValue('--mute').trim(); bright = cs.getPropertyValue('--ink').trim(); bg = getComputedStyle(document.body).backgroundColor; gain = isDark() ? 1.4 : 1.02; font = cs.fontFamily;
     nodes.forEach(n => { n.c = getComputedStyle(n.el).getPropertyValue('--kc').trim() || ink; });
   };
   const size = () => {
