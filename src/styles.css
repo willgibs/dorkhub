@@ -20,7 +20,7 @@
   --d-stagger:40ms;--d-quick:150ms;--d-fast:250ms;--d-medium:350ms;--d-slow:400ms;--d-vslow:500ms;
   --ease-out:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.4,0,1,1);--ease-in-out:ease-in-out;--ease-pop:cubic-bezier(.34,1.36,.64,1);
   /* ambient tempos, each named once: they keep their own time, apart from the interface's */
-  --d-wash:600ms;--d-shimmer:2s;--d-picture:650ms;--d-reel:1s;--d-draw:750ms;--d-ping:1.3s;--d-lamp:1.1s;
+  --d-wash:600ms;--d-theme:560ms;--d-shimmer:2s;--d-picture:650ms;--d-reel:1s;--d-draw:750ms;--d-ping:1.3s;--d-lamp:1.1s;
   --dist-micro:4px;--dist-base:8px;--dist-medium:12px;--scale-l:.96;--scale-m:.97;--scale-s:.98;--scale-xs:.99;--blur-s:2px;--blur-m:3px;
   /* shape: a radius for each size of thing, from a key cap to the composer */
   --r-1:6px;--r-2:10px;--r-3:14px;--r-4:22px;--r-pill:999px;
@@ -388,7 +388,7 @@ body.at-start .side,body.at-world .side{display:none!important}
 .status-line.leaving{animation:fadeout var(--d-quick) var(--ease-out) both;pointer-events:none}
 @keyframes fadeout{to{opacity:0}}
 /* the wait for a page's first words, where they will be: a line of the body's own type tall, so the words land where it
-   stood; the orb that says the writer is at work, then a row of the composer's lamps, the next lit along the line for
+   stood; the orb that says the writer is at work, then a row of lamps, the next lit along the line for
    each topic the writer chooses to link, its kind's colour passing through it (setStatus in 05-render.js). When the
    words come, the orb goes and the row gives way to them along the line */
 .status-line.first{display:flex;align-items:center;gap:12px;height:1lh;margin:0 0 1.05em;font:inherit;animation:fade var(--d-slow) var(--ease-out) var(--d-slow) both}
@@ -640,11 +640,10 @@ mark.dq{background:var(--mark);color:inherit;border-radius:2px}
 /* the one note that pages can be wrong: once, at the bottom of the page, on the reading column (.article's width and
    padding), so the mark and the fine print read as the column's last line */
 .colfoot{max-width:calc(580px + 2 * clamp(20px,4vw,56px));margin:0 auto;padding:4px clamp(20px,4vw,56px) calc(40px + env(safe-area-inset-bottom,0px));font:400 12px/1.5 var(--f-ui);color:var(--faint)}
-/* a page ends as the front page does, on the mark and the fine print: the wordmark in lamps (03-lamps.js hands it over
-   as a picture), small and still. It is unlit, in faint ink, until the page is written; then it is lit in the colour of
-   the page's kind */
-.colfoot::before{content:"";display:block;width:184px;aspect-ratio:var(--wordmark-ar);margin:20px 0 16px;background:var(--ink);opacity:.3;-webkit-mask:var(--wordmark) 0 0/100% 100% no-repeat;mask:var(--wordmark) 0 0/100% 100% no-repeat;transition:background-color var(--d-wash) var(--ease-in-out),opacity var(--d-wash) var(--ease-in-out)}
-.column:has(.article[aria-busy="false"] .a-end .card)+.colfoot::before{background:var(--acc);opacity:1}
+/* a page ends as the front page does, on the mark and the fine print. The mark is faint until the page is written, then
+   takes the colour of the page's kind */
+.colfoot::before{content:"dorkhub";display:block;margin:20px 0 10px;font:900 19px/1 var(--f-dot);letter-spacing:-.02em;color:var(--faint);transition:color var(--d-wash) var(--ease-in-out)}
+.column:has(.article[aria-busy="false"] .a-end .card)+.colfoot::before{color:var(--acc)}
 .speaking{border-radius:var(--r-2);background:var(--mark);box-shadow:0 0 0 6px var(--mark)}
 /* ================= a state is a page (stateOf in 06-page-end.js) =================
    Not written yet, paused, out of free pages, failed: the head keeps its anatomy (the state named in small capitals,
@@ -818,6 +817,16 @@ dialog[open]::backdrop{animation:fade var(--d-fast) var(--ease-out)}
 ::view-transition-new(hero):only-child,::view-transition-new(plate):only-child{animation:vt-in var(--d-slow) var(--ease-out) both}
 
 
+/* the theme's change is one picture turning into another: the new one comes down over the old like daylight, behind one
+   soft edge, so the page never stands in the grey between the two. Nothing else moves: `still` holds every transition off
+   while the colours change */
+.still,.still *,.still *::before,.still *::after{transition:none!important}
+.theming :is(.top,.side){view-transition-name:none!important}
+.theming::view-transition{pointer-events:none}
+.theming::view-transition-old(root){animation:none;mix-blend-mode:normal}
+.theming::view-transition-new(root){-webkit-mask:linear-gradient(#000 40%,rgb(0 0 0/.9) 44%,rgb(0 0 0/.5) 50%,rgb(0 0 0/.1) 56%,transparent 60%) 0 0/100% 250% no-repeat;mask:linear-gradient(#000 40%,rgb(0 0 0/.9) 44%,rgb(0 0 0/.5) 50%,rgb(0 0 0/.1) 56%,transparent 60%) 0 0/100% 250% no-repeat;mix-blend-mode:normal;animation:daylight var(--d-theme) var(--ease-in-out) both}
+@keyframes daylight{from{-webkit-mask-position:0 100%;mask-position:0 100%}}
+
 /* ================= search or ask anything ================= */
 body.at-start .omni-btn{display:none}
 .omni{width:min(640px,calc(100vw - 24px));margin-top:12vh;padding:0;border:0;border-radius:var(--r-4);background:var(--surface);box-shadow:var(--sh-3)}
@@ -922,42 +931,47 @@ body.at-start .omni-btn{display:none}
 
 /* ================= the front page: one composer to start from, a globe of topics behind it ================= */
 /* the hero fills the first screen but for the top of the feed, which peeks in so there is clearly more below: a card's
-   name and the edge of its drawing, no more, so the composer has the screen to itself (Will, 2026-10-19) */
-.hero{--peek:116px;position:relative;width:100%;max-width:1320px;height:clamp(480px,calc(100svh - var(--top-h) - env(safe-area-inset-top,0px) - var(--peek)),920px);margin:0 auto;text-align:center;touch-action:pan-y;cursor:grab}
+   name and the edge of its drawing, no more, so the composer has the screen to itself (Will, 2026-10-19). It starts at
+   the very top, under the bar, which is clear until the page is scrolled */
+body.at-start:not(.scrolled) .top{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hero{--peek:116px;position:relative;width:100%;height:clamp(536px,calc(100svh - env(safe-area-inset-top,0px) - var(--peek)),1016px);margin-top:calc(-1 * var(--top-h));text-align:center;touch-action:pan-y;cursor:grab}
 .hero:active{cursor:grabbing}
-/* the box sits in the middle: the heading takes the room above it, the hook and status the room below. Only what can
-   be used takes the pointer, so the dots around the words stay in reach */
-.hero-core{position:absolute;inset:0;z-index:2;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);justify-items:center;padding:0 20px;pointer-events:none}
-.hero-core>*{width:min(580px,100%)}
+/* the box sits in the middle: the heading takes the room above it, what a page costs the room below. Only what can be
+   used takes the pointer, so the globe behind the words stays in reach */
+.hero-core{position:absolute;inset:var(--top-h) 0 0;z-index:2;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);justify-items:center;padding:0 20px;pointer-events:none}
+.hero-core>*{width:min(620px,100%)}
 .hero-core>.s-h{align-self:end}
-.hero-core>.composer{width:min(580px,100%);margin-top:22px;cursor:auto;pointer-events:auto}
-.hero-core .seed-err{min-height:0;margin:0 4px}
-.hero-under{align-self:start}
-.hero-cap{min-height:2.9em;margin-top:12px;padding:0 6px;font-size:14px;line-height:1.45;color:var(--mute);text-wrap:balance}
-.hero-cap a{margin-right:4px;font-weight:600;color:var(--kc);text-decoration:none;pointer-events:auto}
-.hero-foot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin-top:10px}
-.hero-foot>*{pointer-events:auto;cursor:auto}
-.hero-foot>.door{cursor:pointer}
-.hero-foot .status{justify-content:center;margin:0;text-shadow:0 0 4px var(--bg),0 0 8px var(--bg),0 0 12px var(--bg)}
-/* the globe (13-globe.js): drawn across the hero, and fading down into the cards */
+.hero-core>.composer{margin-top:30px;cursor:auto;pointer-events:auto}
+.hero-foot{align-self:start;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;margin-top:12px}
+.hero-foot>*{pointer-events:auto}
+/* one line, and all of it the way into keys */
+.hero-foot .status{display:block;max-width:none;min-height:32px;margin:0;padding:6px 12px;border:0;border-radius:var(--r-pill);background:none;font:400 13.5px/1.35 var(--f-ui);color:var(--mute);text-wrap:balance;cursor:pointer;transition:color var(--d-quick) var(--ease-out)}
+.hero-foot .status:hover{color:var(--ink)}
+.hero-foot .status .ic{width:15px;height:15px;margin-right:8px;color:var(--faint);vertical-align:-3px}
+.hero-foot .status u{text-underline-offset:3px;text-decoration-color:var(--line-2)}
+/* the globe (13-globe.js): its body under its threads, across the hero, and fading down into the cards */
 .globe,.globe-dots{position:absolute;inset:0;width:100%;height:100%}
-.globe{display:block;user-select:none;-webkit-user-select:none}
-@media (min-width:701px){ .globe{-webkit-mask-image:linear-gradient(#000 74%,transparent 99%);mask-image:linear-gradient(#000 74%,transparent 99%)} }
-.hero.intro .globe{animation:fade var(--d-vslow) var(--ease-out) .3s both}
-/* clipped, not hidden: a hidden box can still be scrolled, and a focused dot at its edge would slide them all off the
+.globe{display:block;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(#000 66%,transparent 98%);mask-image:linear-gradient(#000 66%,transparent 98%)}
+.globe-body{pointer-events:none}
+/* clipped, not hidden: a hidden box can still be scrolled, and a focused point at its edge would slide them all off the
    drawing */
 .globe-dots{overflow:clip;pointer-events:none}
-/* a topic is a 28px link centred on its dot; its name shows only when script gives it the attention */
+/* a topic is a 28px link centred on its point; its name shows only when script gives it the attention, with its line under
+   it: what ties it to the topic the light came from, or its hook */
 .globe-dot{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;color:var(--mute);text-decoration:none;pointer-events:auto;cursor:pointer}
-.globe-dot span{position:absolute;left:24px;top:6px;padding:0 3px;text-shadow:0 0 3px var(--bg),0 0 6px var(--bg),0 0 9px var(--bg);font:500 12px/16px var(--f-ui);white-space:nowrap;opacity:0;pointer-events:none}
-.globe-dot.flip span{left:auto;right:24px}
+.globe-dot span,.globe-why{font:500 13px/18px var(--f-ui);letter-spacing:-.003em;opacity:0;pointer-events:none;text-shadow:0 0 4px var(--bg),0 0 8px var(--bg),0 0 14px var(--bg)}
+.globe-dot span{position:absolute;left:28px;top:calc(5px + var(--dy,0px));white-space:nowrap}
+.globe-dot.flip span{left:auto;right:28px}
 .globe-dot.on{color:var(--ink)}
+.globe-dot.on span{color:var(--ink)}
 .globe-dot.shown span{pointer-events:auto}
 .globe-dot.back{pointer-events:none}
+.globe-why{position:absolute;left:14px;top:10px;width:max-content;max-width:196px;font-weight:400;color:var(--mute);text-align:left;text-wrap:balance}
+.globe-why.flip{left:auto;right:calc(100% + 14px);text-align:right}
 .hero.intro .rise{animation:risein var(--d-vslow) var(--ease-out) both;animation-delay:calc(var(--i,0) * var(--d-stagger))}
 @keyframes risein{from{opacity:0;transform:translateY(var(--dist-medium));filter:blur(var(--blur-m))}}
 /* the heading, set large, tight and plain */
-.s-h{font:600 clamp(32px,3.4vw,48px)/1.08 var(--f-ui);letter-spacing:-.032em;text-wrap:balance}
+.s-h{font:600 clamp(48px,4.3vw,62px)/1.04 var(--f-ui);letter-spacing:-.042em;text-wrap:balance}
 /* its last word: a few of the front page's topics in their kinds' colours, once, then "anything" */
 .lw{display:inline-block;white-space:nowrap;text-align:left;transition:width var(--d-medium) var(--ease-out)}
 .lw-w{display:inline-block}
@@ -966,10 +980,9 @@ body.at-start .omni-btn{display:none}
 .lw-w.in{animation:lwin var(--d-medium) var(--ease-out) both}
 @keyframes lwin{from{opacity:0;filter:blur(var(--blur-m));transform:translateY(.18em)}}
 .lw-m{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none}
-/* the composer: one raised surface with a glow riding its edge; what you type, then the tools that shape it, and a row of
-   lamps that says what the machine is doing */
-.composer{position:relative;z-index:5;width:100%;margin-top:30px;text-align:left}
-.cbox{--lit:.46;--cedge:color-mix(in srgb,var(--ink) 7%,transparent);position:relative;display:grid;gap:2px;padding:16px 12px 10px 20px;border-radius:var(--r-4);background:var(--surface);box-shadow:inset 0 0 0 1px var(--cedge),0 1px 2px rgba(16,17,20,.04),0 18px 44px -24px rgba(16,17,20,.3);transition:box-shadow var(--d-fast) var(--ease-out)}
+/* the composer: one raised surface, one line tall until what is typed needs more, with a glow riding its edge */
+.composer{position:relative;z-index:5;text-align:left}
+.cbox{--cedge:color-mix(in srgb,var(--ink) 9%,transparent);position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:4px;padding:9px 9px 9px 24px;border-radius:var(--cg-r,31px);background:var(--surface);box-shadow:inset 0 0 0 1px var(--cedge),0 1px 2px rgba(16,17,20,.04),0 18px 44px -24px rgba(16,17,20,.3);transition:box-shadow var(--d-fast) var(--ease-out)}
 .composer:focus-within .cbox{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent),0 1px 2px rgba(16,17,20,.05),0 22px 52px -24px rgba(16,17,20,.36)}
 .cbox>:not(.cglow):not(.cmirror){position:relative;z-index:4}
 /* the glow (after border-beam, https://libraries.dev/beam, MIT: see /licenses.txt). The eight kinds' colours stand still
@@ -982,7 +995,7 @@ body.at-start .omni-btn{display:none}
    ring at the edge and the band inside it are masks on layers that never move, so they stay sharp. The bloom is the
    bead clipped to the box and then blurred, by the compositor, as the original's was. Off screen it pauses
    (13-landing.js); with reduced motion it stands still, lit, at its resting strength */
-.cglow{--cg-r:var(--r-4);--cg-s:.7;--cg-hl:0 0 0;--cg-ha:.6;--cg-1:.7;--cg-2:.5;--cg-3:.25;--cg-sh:rgba(0,0,0,.08);--cg-cone:conic-gradient(transparent 30%,rgb(255 255 255 / .1) 36%,rgb(255 255 255 / .35) 44%,#fff 52%,#fff 80%,rgb(255 255 255 / .35) 86%,rgb(255 255 255 / .1) 92%,transparent 95%);position:absolute;inset:0;z-index:1;overflow:hidden;clip-path:inset(0 round var(--cg-r));container-type:size;pointer-events:none;animation:cg-on .6s ease both}
+.cglow{--cg-r:31px;--cg-s:.7;--cg-hl:0 0 0;--cg-ha:.6;--cg-1:.7;--cg-2:.5;--cg-3:.25;--cg-sh:rgba(0,0,0,.08);--cg-cone:conic-gradient(transparent 30%,rgb(255 255 255 / .1) 36%,rgb(255 255 255 / .35) 44%,#fff 52%,#fff 80%,rgb(255 255 255 / .35) 86%,rgb(255 255 255 / .1) 92%,transparent 95%);position:absolute;inset:0;z-index:1;overflow:hidden;clip-path:inset(0 round var(--cg-r));container-type:size;pointer-events:none;animation:cg-on .6s ease both}
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .cglow{--cg-hl:255 255 255;--cg-ha:1;--cg-1:.85;--cg-2:.75;--cg-3:.4;--cg-sh:rgba(255,255,255,.16)} }
 :root[data-theme="dark"] .cglow{--cg-hl:255 255 255;--cg-ha:1;--cg-1:.85;--cg-2:.75;--cg-3:.4;--cg-sh:rgba(255,255,255,.16)}
 .cbox.go .cglow{--cg-s:1.5}
@@ -990,8 +1003,8 @@ body.at-start .omni-btn{display:none}
 .cglow i{position:absolute}
 /* three layers, each as strong as the moment: the inner glow, the stroke, the bloom */
 .cg-in,.cg-edge,.cg-bloom{inset:0;transition:opacity var(--d-slow) var(--ease-out)}
-/* the inner glow: the colours, softer, and a faint shadow, within 28 px of the edge */
-.cg-in{--cg-band:linear-gradient(#fff,transparent 28px,transparent calc(100% - 28px),#fff),linear-gradient(to right,#fff,transparent 28px,transparent calc(100% - 28px),#fff);opacity:calc(var(--cg-2) * var(--cg-s));-webkit-mask:var(--cg-band);mask:var(--cg-band)}
+/* the inner glow: the colours, softer, and a faint shadow, within 18 px of the edge */
+.cg-in{--cg-band:linear-gradient(#fff,transparent 18px,transparent calc(100% - 18px),#fff),linear-gradient(to right,#fff,transparent 18px,transparent calc(100% - 18px),#fff);opacity:calc(var(--cg-2) * var(--cg-s));-webkit-mask:var(--cg-band);mask:var(--cg-band)}
 /* the stroke and the bloom: each a one-pixel ring at the edge */
 .cg-edge,.cg-bloom{border-radius:calc(var(--cg-r) - 1px);padding:1px;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
 .cg-edge{opacity:calc(var(--cg-1) * var(--cg-s))}
@@ -1017,95 +1030,79 @@ body.at-start .omni-btn{display:none}
 @keyframes cg-on{from{opacity:0}to{opacity:1}}
 .cglow:is(.off,.rest),.cglow:is(.off,.rest) i{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){ .cglow,.cglow i{animation:none} .cglow{--cg-s:.7!important} .cg-turn,.cg-hl,.cg-bead{transform:rotate(150deg)} .cg-fix{transform:rotate(-150deg)} }
-#seedIn{display:block;width:100%;min-height:calc(2lh + 6px);max-height:168px;margin:0;padding:2px 8px 4px 0;border:0;background:transparent;resize:none;font:400 17px/1.5 var(--f-ui);color:var(--ink);outline:none;overflow-y:auto;scrollbar-width:thin}
-#seedIn::placeholder{color:var(--faint);opacity:1}
-.cmirror{position:absolute;left:20px;top:18px;z-index:5;max-width:calc(100% - 40px);overflow:hidden;font:400 17px/1.5 var(--f-ui);color:var(--ink);white-space:nowrap;text-overflow:ellipsis;pointer-events:none}
-.ctools{display:flex;align-items:center;gap:6px;min-width:0;margin-left:-8px}
-/* the lamps: unlit at rest, faint dots; awake while the machine listens, coming on one after the next, and each key
-   it hears flashes the next lamp along (13-landing.js); all of them lit as the page is asked for, at once, so the view
-   that leaves carries them lit. Ink, or the colour of the topic's kind once that is known, and stronger for it */
-/* on a narrow phone the tool row is full: the lamps are the least needed thing in it, so they yield first, a whole lamp at
-   a time (one that no longer fits wraps out of sight), and then the voice's chip shrinks to an ellipsis. Voice, key and
-   send never shrink, so send stays inside the box */
-.clamps{display:inline-flex;flex-wrap:wrap;flex-shrink:1000;min-width:0;height:6px;overflow:hidden;gap:4px;margin-left:auto}
-/* the row's margins are empty items, so they go with the lamps; the first holds the first line, so even the first lamp
-   can wrap away */
-.clamps::before,.clamps::after{content:"";width:4px;height:6px}
-.ctools>.cvoice,.ckey,.send{flex:none}
-#seedChips{display:inline-flex;min-width:0}
-.cchip{min-width:0;max-width:100%}
-.cchip-t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.clamps i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.18;transform:scale(.58);transition:opacity var(--d-fast) var(--ease-out),transform var(--d-fast) var(--ease-out),background-color var(--d-fast) var(--ease-out)}
-.cbox[data-kind]{--lit:.9}
-.cbox[data-kind] .clamps i{background:var(--kc)}
-.cbox:focus-within .clamps i{opacity:var(--lit);transform:scale(.8);transition-delay:calc(var(--i) * var(--d-stagger))}
-.clamps i.hit{animation:lamphit var(--d-vslow) var(--ease-out)}
-@keyframes lamphit{0%,22%{opacity:1;transform:none}}
-.cbox.go .clamps i{opacity:1;transform:none;transition:none;animation:none}
-@media (prefers-reduced-motion:reduce){ .clamps i{transition-delay:0s!important} }
-.ctool,.ckey,.cchip,.send{display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;font:600 13px/1 var(--f-ui);transition:background-color var(--d-quick) var(--ease-out),color var(--d-quick) var(--ease-out),box-shadow var(--d-quick) var(--ease-out)}
-.ctool{width:34px;height:34px;border-radius:var(--r-pill);background:transparent;color:var(--mute);list-style:none}
+#seedIn{display:block;width:100%;height:44px;max-height:168px;margin:0;padding:8.5px 8px 8.5px 0;border:0;background:transparent;resize:none;font:400 18px/1.5 var(--f-ui);letter-spacing:-.008em;color:var(--ink);outline:none;overflow-y:auto;scrollbar-width:none}
+#seedIn::placeholder{color:var(--faint);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmirror{position:absolute;left:24px;top:17.5px;z-index:5;max-width:calc(100% - 48px);overflow:hidden;font:400 18px/1.5 var(--f-ui);letter-spacing:-.008em;color:var(--ink);white-space:nowrap;text-overflow:ellipsis;pointer-events:none}
+.ctool,.send{display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;font:600 13px/1 var(--f-ui);transition:background-color var(--d-quick) var(--ease-out),color var(--d-quick) var(--ease-out),box-shadow var(--d-quick) var(--ease-out)}
+/* the voice: an icon, and its name once it is one the reader chose */
+.ctool{gap:7px;min-width:44px;height:44px;padding:0 12px;border-radius:var(--r-pill);background:transparent;color:var(--mute);list-style:none}
+.ctool b{font:500 13.5px/1 var(--f-ui)}.ctool b:empty{display:none}
 .ctool::-webkit-details-marker{display:none}
 .ctool:hover,.cvoice[open]>.ctool{background:var(--sunken);color:var(--ink)}
 .cvoice{position:relative}
-.cvoice .pop{left:0;right:auto;text-align:left;animation:popin var(--d-fast) var(--ease-out) both;transform-origin:top left}
+.cvoice .pop{left:auto;right:0;text-align:left;animation:popin var(--d-fast) var(--ease-out) both;transform-origin:top right}
 @keyframes popin{from{opacity:0;transform:scale(var(--scale-m))}}
 /* a popover (the voice, More) shrinks back the way it grew, and takes no clicks while it goes */
 details.leaving>.pop,details.leaving>.more-pop{animation:popout var(--d-quick) var(--ease-out) both;pointer-events:none}
 @keyframes popout{to{opacity:0;transform:scale(var(--scale-m))}}
-.cchip{gap:6px;height:30px;padding:0 8px 0 11px;border-radius:var(--r-pill);background:var(--mark);color:var(--ink);animation:risein var(--d-fast) var(--ease-out) both}
-.cchip .ic{flex:none;width:14px;height:14px;color:var(--mute)}
-.cchip:hover .ic{color:var(--ink)}
-.ckey{gap:6px;height:36px;padding:0 11px 0 9px;border-radius:var(--r-pill);background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line-2)}
-.ckey .ic{width:16px;height:16px}
-.ckey b{font:600 12.5px/1 var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
-.ckey:hover{background:var(--sunken)}
 /* send is an arrow once there is something to read about, and a dice (Surprise me) until then: one slot, two icons, a blur-and-scale swap */
-.send{position:relative;display:inline-grid;width:36px;height:36px;border-radius:var(--r-pill);background:var(--ink);color:var(--base)}
+.send{position:relative;display:inline-grid;width:44px;height:44px;border-radius:var(--r-pill);background:var(--ink);color:var(--base)}
 .send:hover{background:color-mix(in srgb,var(--ink) 84%,var(--base))}
 .send .sw{grid-area:1/1;display:grid;place-items:center;transition:opacity var(--d-fast) var(--ease-in-out),filter var(--d-fast) var(--ease-in-out),transform var(--d-fast) var(--ease-in-out)}
-.send .ic{width:19px;height:19px;stroke-width:2}
+.send .ic{width:20px;height:20px;stroke-width:1.9}
 .send[data-mode="dice"] .sw[data-icon="go"],.send[data-mode="go"] .sw[data-icon="dice"]{opacity:0;filter:blur(var(--blur-s));transform:scale(.25)}
-.seed-err{min-height:1.4em;margin:8px 4px 0;font-size:13.5px;color:var(--acc);text-align:center}
+.seed-err{font-size:13.5px;color:var(--acc);text-align:center}
+.seed-err:not(:empty){margin-top:12px}
 /* the page you were last on, under the composer */
-.door{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 15px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--ink);font:500 14px/1 var(--f-ui);cursor:pointer;box-shadow:inset 0 0 0 1px var(--line-2);transition:box-shadow var(--d-quick) var(--ease-out),background-color var(--d-quick) var(--ease-out)}
+.door{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--ink);font:500 14px/1 var(--f-ui);cursor:pointer;box-shadow:inset 0 0 0 1px var(--line-2);transition:box-shadow var(--d-quick) var(--ease-out),background-color var(--d-quick) var(--ease-out)}
 .door-cont{max-width:100%;text-decoration:none}
 .dc-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dc-mark{display:inline-flex;flex:none;margin-left:-3px;color:var(--kc,var(--acc))}
 .dc-mark .ic{width:13px;height:13px;fill:currentColor;stroke:none}
 .door:hover{background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent),0 6px 16px -10px rgba(16,17,20,.3)}
-/* the footer: the fine print and the key to the eight colours, then the wordmark set in lamps across the page, as wide
-   as the cards above it. The board takes its shape from its grid (03-lamps.js), and its canvas reaches a little past
-   it, for a lamp at the edge that swells */
-.land-foot{max-width:1180px;margin:clamp(72px,9vw,128px) auto 0;padding:36px 28px 48px;border-top:1px solid var(--line)}
-.credit{max-width:62ch;font-size:12.5px;line-height:1.55;color:var(--faint)}
-.credit a{display:inline-block;margin:-6px 0;padding:6px 0;color:inherit}
-.lf-key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:clamp(30px,4.4vw,56px) 0 18px;font:var(--lbl);letter-spacing:var(--lbl-track);text-transform:uppercase;color:var(--faint)}
-.lf-key .lbl{margin-right:auto}
-/* where the kinds would not all fit beside the key's name, they run on under it */
-@media (max-width:1040px){ .lf-key .lbl{flex-basis:100%} }
-.lk{cursor:default;transition:opacity var(--d-quick) var(--ease-out)}
-.lk[data-kind]{color:var(--kc)}
-.lk b{margin-left:1px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
-.lf-key:has(.lk[data-kind]:hover) .lk:not(:hover),.lf-key:has(.lk[data-kind]:focus-visible) .lk:not(:focus-visible){opacity:.45}
-.lf-board{position:relative;aspect-ratio:var(--wordmark-ar);color:var(--ink)}
-.lamps{position:absolute;left:-4px;top:-4px;width:calc(100% + 8px);height:calc(100% + 8px)}
+/* the footer: an index of what else is ready to read, as wide as the cards above it, then the fine print on one line */
+.land-foot{max-width:1180px;margin:clamp(72px,8vw,112px) auto 0;padding:0 28px 40px}
+.lf-more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:24px;padding:28px 0 clamp(48px,5vw,72px);border-top:1px solid var(--line-2)}
+.lf-more h2{font:600 14px/28px var(--f-ui);letter-spacing:-.006em}
+.lf-more ul{columns:4;column-gap:24px;margin:0;padding:0;list-style:none}
+.lf-more li{break-inside:avoid}
+.lf-more a{display:inline-block;padding:4px 0;font:400 14px/20px var(--f-ui);letter-spacing:-.003em;color:var(--mute);text-decoration:underline transparent;text-underline-offset:4px;transition:color var(--d-quick) var(--ease-out),text-decoration-color var(--d-quick) var(--ease-out)}
+.lf-more a:hover,.lf-more a:focus-visible{color:var(--ink);text-decoration-color:var(--kc)}
+/* already read: a point in its kind's colour */
+.lf-more .read a{color:var(--ink)}
+.lf-more .read a::after{content:"";display:inline-block;width:5px;height:5px;margin-left:7px;border-radius:50%;background:var(--kc);vertical-align:2px}
+.lf-base{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);align-items:baseline;gap:24px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint)}
+.lf-fine{display:flex;justify-content:space-between;align-items:baseline;gap:24px}
+.lf-mark{font:900 19px/1 var(--f-dot);letter-spacing:-.02em;color:var(--ink)}
+.credit,.lf-cr{font:400 12.5px/1.6 var(--f-ui)}
+.credit{max-width:78ch;text-wrap:pretty}
+.lf-cr{margin:-6px 0;padding:6px 0;color:inherit;text-decoration-color:var(--line-2)}
+.lf-cr:hover{color:var(--ink)}
+@media (max-width:900px){ .lf-more{grid-template-columns:minmax(0,1fr);gap:8px} .lf-more ul{columns:3} .lf-base{grid-template-columns:minmax(0,1fr);gap:12px} }
 @media (max-width:560px){
   /* the hero is exactly one screen */
   .hero{--peek:120px}
   .hero-core{padding:0 14px}
+  .hero-core>.composer{margin-top:22px}
+  .hero-foot .status{padding-inline:0;font-size:13px}
+  .hero-foot .status .ic{width:14px;height:14px}
   /* on a phone the last word takes a line of its own, so the heading can stay large ("Learn about" is about 5.6em
      wide in Inter) and nothing beside the word moves as it changes */
-  .s-h{font-size:min(calc((100vw - 40px) / 6.4),44px)}
+  .s-h{font-size:min(calc((100vw - 40px) / 5.9),56px)}
   .lw{display:block;width:auto!important;text-align:center}
   .door-cont{max-width:58vw}
-  .cbox{padding:14px 10px 8px 16px}
-  .clamps::before,.clamps::after{width:0}
+  .cbox{gap:0;padding-left:20px}
   #seedIn,.cmirror{font-size:16px}
-  .cmirror{left:16px;top:16px}
-  /* the board keeps the cards' edges */
-  .land-foot{padding:28px 16px 36px}
-  .lf-key{gap:6px 16px;margin-bottom:14px}
+  #seedIn{padding-block:10px}
+  .cmirror{left:20px;top:19px}
+  /* its menu is as wide as the box */
+  .cbox>details.voice.cvoice{position:static}
+  .cvoice .pop{left:0;right:0;top:calc(100% + 8px);width:auto}
+  /* no room for its name beside what is typed: the voice's button takes the accent instead */
+  .ctool b{display:none}.ctool:has(b:not(:empty)){color:var(--acc)}
+  .land-foot{padding:0 16px 36px}
+  .lf-more ul{columns:2}
+  .lf-more a{padding:6px 0}
 }
 /* on the landing the top bar is the wordmark alone: keys and voice live in the composer. The theme switch is on every
    page (on a phone, in the menu) */

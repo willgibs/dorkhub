@@ -8,11 +8,11 @@ or *Lewis gun*. Keep a script under about 20 page loads a minute on the live sit
 
 **What, in the order a visitor meets it.**
 
-1. The hero. The heading's last word steps through a few topics on a first visit only; behind it the globe turns, and its
-   threads light one at a time.
+1. The hero. The heading's last word steps through a few topics on a first visit only; behind it the globe's light comes up,
+   and then a light runs one thread at a time. Move the pointer along it, type *volcanoes*, and change the theme.
 2. The covers, whose lights come on one at a time as you scroll. Strongest: Black holes, Northern lights, Diamonds, Octopuses,
    Stonehenge, Enigma machine, Lightning.
-3. The footer's board of lamps.
+3. The index at the foot: every other page that is ready to read.
 4. A page, such as `/black-holes`. Then `/origami` and `/magnets`, whose drawings follow the pointer.
 5. The moves: a card's picture and title travel into its page, and travel home on Back. The same for links and Your world.
 6. Your world, after reading six or more pages so it has a shape.

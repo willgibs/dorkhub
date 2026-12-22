@@ -1,17 +1,21 @@
 /* ================= the trial line: what reading costs right now ================= */
 import { TRIAL_PAGES } from 'dorkhub:build';
 import { LENSES } from './01-data.js';
-import { $, $$, auth, pagesLeft, save, shut, store, toast } from './02-util.js';
+import { $, $$, auth, esc, pagesLeft, save, shut, store, toast } from './02-util.js';
 import { curPage } from './04-pages.js';
 import { secFor } from './05-render.js';
 import { paintTools } from './06-page-end.js';
 import { sheet } from './08-sheets.js';
-import { voiceChipHTML } from './13-landing.js';
+import { ic } from './03-icons.js';
+import { voiceName } from './13-landing.js';
+import { modelName } from './15-keys.js';
 export function trialLine() {
-  if (auth.byok) return '';
+  /* one line under the composer: what a page costs, and the way to change that */
+  const say = words => `<button class="status" type="button" id="seedKey" data-act="keys">${ic('key')}<span>${words}</span></button>`;
+  if (auth.byok) return say(`Writing with ${esc(modelName(auth.byok.model))}`);
   const n = pagesLeft();
-  if (n > 0) return `<p class="status live" id="status">${n >= TRIAL_PAGES ? `Your first ${n} pages are on us.` : `${n} more free page${n === 1 ? '' : 's'} on this device.`} No account needed.</p>`;
-  return `<p class="status" id="status"><span>You’ve read your free pages. <button class="linkish" type="button" data-act="keys">Add your own key</button> to keep going.</span></p>`;
+  if (n > 0) return say(`${n >= TRIAL_PAGES ? `Your first ${n} pages are on us.` : `${n} more free page${n === 1 ? '' : 's'} on this device.`} No account needed.`);
+  return say('You’ve read your free pages. <u>Add your own key</u> to keep going.');
 }
 /* ================= voice menu: in the top bar while reading, in the composer on the front page ================= */
 export function renderVoice() {
@@ -21,7 +25,7 @@ export function renderVoice() {
 }
 export function setLens(lens) {
   store.settings.lens = lens; save(); renderVoice();
-  const chips = $('#seedChips'); if (chips) chips.innerHTML = voiceChipHTML();
+  const name = $('#seedVoice'); if (name) name.textContent = voiceName();
   const p = curPage(); const sec = p && secFor(p.id); if (sec) paintTools(p, sec);
 }
 

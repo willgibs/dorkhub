@@ -9,10 +9,9 @@ import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { cardCover, cover } from '../shared/covers.js';
 import { localGraph, nodeKeyOf } from '../shared/graph.js';
 
-import { KIND_LABEL, LENSES, kattr, kindOf } from './01-data.js';
-import { $, $$, auth, esc, isDark, pagesLeft, reducedMotion, store } from './02-util.js';
+import { LENSES, kattr, kindOf } from './01-data.js';
+import { $, $$, esc, isDark, reducedMotion, store } from './02-util.js';
 import { ic } from './03-icons.js';
-import { DEAL, lampBoard, rethemeLamps } from './03-lamps.js';
 import { CUR, curMove, inView, onMove, openTopic, pageOf, worldCount } from './04-pages.js';
 import { worldIndex } from './05-render.js';
 import { renderVoice, trialLine } from './09-start.js';
@@ -20,12 +19,12 @@ import { globeName, mountGlobe, rethemeGlobe, stopGlobe } from './13-globe.js';
 import { makeGraph, worldLabel } from './11-graph.js';
 import { MINI_POS, oneClickAway, worldGraph } from './11-world.js';
 import { tipAttrs } from './14-map-tips.js';
-import { modelName, renderKeyBtn } from './15-keys.js';
+import { renderKeyBtn } from './15-keys.js';
 import { FIRST } from './16-router.js';
 export let DOORS;
 /* Surprise me opens a page written ahead of time, so it's free and instant */
 export function surprise() {
-  /* the composer's lamps all come on: a page is asked for */
+  /* the composer's glow comes up: a page is asked for */
   $('#seedBox')?.classList.add('go');
   openTopic(DOORS[Math.floor(Math.random() * DOORS.length)].t, { via: 'start' });
 }
@@ -67,12 +66,15 @@ export function plateSlotHTML(p) {
   return `<div class="a-plate pl-${f.c}" data-plate="${esc(f.t)}"><div class="wc wc-plate wc-${f.c}" data-card="${slugOfCard(f.t)}"${kattr(f.k)}></div></div>`;
 }
 /* a move runs both ways: Back from a card's page lands on its card, its title on the card's title (16-router.js) */
-function cardOf(t) { const el = $(`#ways .wc[data-card="${slugOfCard(t)}"]`); return el ? { plate: el, hero: $('.wc-t a', el) } : null; }
+function cardOf(t) {
+  const el = $(`#ways .wc[data-card="${slugOfCard(t)}"]`); if (el) return { plate: el, hero: $('.wc-t a', el) };
+  const name = $$('.lf-more a').find(a => topicKey(a.dataset.way) === topicKey(t)); return name ? { hero: name } : null;
+}
 /* ---------- a move runs both ways from the front page's other ways in ----------
    A page opened from the composer, the globe or the world card keeps that on the entry it left (04-pages.js go), so
    Back lands its title there: in the composer, on what was typed, which stays to change and send again; on the topic's
    name on the globe or on the reader's map. Forward makes the same move out. Any other page, its card (16-router.js). */
-const FROM = [['#seedBox', 'seed'], ['.globe-dots, .hero-cap', 'globe'], ['.wc-world', 'world']];
+const FROM = [['#seedBox', 'seed'], ['.globe-dots', 'globe'], ['.wc-world', 'world']];
 /** @param {HTMLElement} el */
 export const homeAt = el => { const f = el.isConnected && FROM.find(([s]) => el.closest(s)); return f ? { k: f[1] } : null; };
 let AT = null;
@@ -126,7 +128,7 @@ function renderFront() {
   nearPics();
   /* the globe, and what lies below the fold, wait on arriving at the top for the heading and the composer to be shown;
      coming back to a place further down, everything is there first */
-  const after = () => { if (!A.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); mountFoot(); if (mine) mountWorldCard(); startFx(); };
+  const after = () => { if (!A.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); if (mine) mountWorldCard(); startFx(); };
   if (FIRST && !(history.state && history.state.y)) requestAnimationFrame(() => setTimeout(after)); else after();
 }
 /* a reader's world, in the last slot: the neighbourhood of the last page read, edge to edge, and how far it reaches */
@@ -194,9 +196,8 @@ function stage(waiting) {
   S.stop = () => { clearTimeout(S.busy); clearTimeout(S.fling); clearTimeout(S.wait); clearTimeout(go); cancelAnimationFrame(S.raf); S.io.disconnect(); removeEventListener('scroll', onScroll); removeEventListener('resize', soon); $$('#ways .playing').forEach(el => el.classList.remove('playing')); };
 }
 function stopStage() { if (STAGE) { STAGE.stop(); STAGE = null; } }
-export const voiceChipHTML = () => store.settings.lens === 'encyclopedic' ? '' : `<button class="cchip" type="button" data-act="voice-clear"${tipAttrs('Back to the encyclopedic voice')}><span class="cchip-t">${esc(LENSES[store.settings.lens][0])}</span>${ic('x')}</button>`;
-/* the key pill: free pages left, or the model a reader's own key writes with */
-export const seedKeyHTML = () => auth.byok ? `${ic('key')}<b>${esc(modelName(auth.byok.model).replace(/^Claude /, ''))}</b>` : `${ic('key')}<b>${pagesLeft()}</b>`;
+/* the voice's button names the voice once it is one the reader chose */
+export const voiceName = () => (store.settings.lens === 'encyclopedic' ? '' : LENSES[store.settings.lens][0]);
 /* send doubles as Surprise me: a dice while the box is empty, an arrow once there is something to read about */
 function syncSend() {
   const b = $('#seedGo'), i = $('#seedIn'); if (!b || !i) return;
@@ -207,21 +208,6 @@ function syncSend() {
   if (go) { b.dataset.key = '↵'; } else delete b.dataset.key;
 }
 function growSeed() { const i = $('#seedIn'); if (!i) return; i.style.height = 'auto'; i.style.height = `${Math.min(i.scrollHeight, 168)}px`; }
-/* ================= the composer: a glow on its edge, and a row of lamps =================
-   The glow (.cglow) is the stylesheet's: a cone of light turning over the eight colours, brighter while the field has
-   focus and brighter still as a page is asked for (.cbox.go). It moves only on the compositor, and pauses while the
-   composer is off screen (watchGlow). The row of lamps says what the machine is doing: unlit at rest, awake while it
-   listens, all lit as the page is asked for; the stylesheet does all three. Here, each key it hears flashes the next
-   lamp along, and the lamps take a kind's colour only once the kind of what is typed is known: a topic of the front
-   page's, or one this reader has read. */
-const LAMPS = 5;
-let SEED_KINDS = null;
-function heard() {
-  const box = $('#seedBox'), i = $('#seedIn'); if (!box || !i) return;
-  const l = $$('.clamps i', box)[i.value.length % LAMPS]; if (l) { l.classList.remove('hit'); void l.offsetWidth; l.classList.add('hit'); }
-  seedKind(box, i);
-}
-function seedKind(box, i) { const key = topicKey(i.value), k = SEED_KINDS.get(key) || kindOf((worldIndex().read.get(key) || {}).kind); if (k) box.dataset.kind = k; else delete box.dataset.kind; }
 /* what you typed becomes the page title: a copy of it takes the title's place in the page transition */
 export function seedMirror(v) {
   const box = $('#seedBox'), i = $('#seedIn'); if (!box || !i) return null;
@@ -244,15 +230,11 @@ function livingWord() {
   const fit = t => { m.textContent = t; return m.getBoundingClientRect().width; };
   const steps = [...LIVING.slice(1).map(([t, title]) => [t, livingKind(title)]), ['anything', '']];
   slot.style.width = `${fit(w.textContent)}px`;
-  /* the composer's lamps take each word's colour with it, while nothing is typed: this is where such a word goes */
-  const lamps = k => { const box = $('#seedBox'); if (!box || $('#seedIn').value) return; if (kindOf(k)) box.dataset.kind = kindOf(k); else delete box.dataset.kind; };
-  lamps(livingKind(LIVING[0][1]));
   /* each word holds long enough to read, steps out softly, and the line glides to the next word's width */
   steps.forEach(([t, k], i) => {
     const at = 1100 + i * 1300;
     LW_T.push(setTimeout(() => { w.classList.remove('in'); w.classList.add('out'); }, at));
     LW_T.push(setTimeout(() => {
-      lamps(k);
       w.textContent = t; if (k) w.setAttribute('data-kind', kindOf(k) || k); else w.removeAttribute('data-kind');
       slot.style.width = `${fit(t)}px`; w.classList.remove('out'); void w.offsetWidth; w.classList.add('in');
       if (i === steps.length - 1) LW_T.push(setTimeout(() => { slot.style.width = ''; slot.removeAttribute('data-live'); }, 600));
@@ -270,22 +252,14 @@ export function viewStart() {
   <h1 class="s-h rise" style="--i:0" id="startH" tabindex="-1">Learn about <span class="sr">anything</span>${livingHTML(intro)}</h1>
   <form class="composer rise" style="--i:1" id="seedForm" autocomplete="off">
     <div class="cbox" id="seedBox">
-      <textarea id="seedIn" rows="1" maxlength="160" aria-labelledby="startH" placeholder="A topic, question, or idea…" enterkeyhint="go"></textarea>
-      <div class="ctools">
-        <details class="voice cvoice"><summary class="ctool"${tipAttrs('Voice')}>${ic('voice')}</summary><div class="pop voice-pop"></div></details>
-        <span id="seedChips">${voiceChipHTML()}</span>
-        <span class="clamps" aria-hidden="true">${Array.from({ length: LAMPS }, (_, n) => `<i style="--i:${n}"></i>`).join('')}</span>
-        <button class="ckey" type="button" id="seedKey" data-act="keys">${seedKeyHTML()}</button>
-        <button class="send" type="button" id="seedGo" data-mode="dice" data-act="surprise"${tipAttrs('Surprise me')}><span class="sw" data-icon="dice">${ic('dice')}</span><span class="sw" data-icon="go">${ic('send')}</span></button>
-      </div>
+      <textarea id="seedIn" rows="1" maxlength="160" aria-labelledby="startH" placeholder="${innerWidth < 360 ? 'Ask anything…' : 'A topic, question, or idea…'}" enterkeyhint="go"></textarea>
+      <details class="voice cvoice"><summary class="ctool"${tipAttrs('Voice')}>${ic('voice')}<b id="seedVoice">${esc(voiceName())}</b></summary><div class="pop voice-pop"></div></details>
+      <button class="send" type="button" id="seedGo" data-mode="dice" data-act="surprise"${tipAttrs('Surprise me')}><span class="sw" data-icon="dice">${ic('dice')}</span><span class="sw" data-icon="go">${ic('send')}</span></button>
       <span class="cglow" aria-hidden="true"><i class="cg-in"><i class="cg-turn"><i class="cg-fix"></i></i></i><i class="cg-edge"><i class="cg-turn"><i class="cg-fix"></i></i><i class="cg-hl"></i></i><i class="cg-bloom"><i class="cg-blur"><i class="cg-bead"></i></i></i></span>
     </div>
     <p class="seed-err" id="seedErr" aria-live="polite"></p>
   </form>
-  <div class="hero-under">
-    <p class="hero-cap" aria-live="polite"></p>
-    <div class="hero-foot rise" style="--i:2">${cont ? contHTML(cont) : ''}<div id="statusSlot">${trialLine()}</div></div>
-  </div>
+  <div class="hero-foot rise" style="--i:2">${cont ? contHTML(cont) : ''}<div id="statusSlot">${trialLine()}</div></div>
   </div>
   <canvas class="globe" aria-hidden="true"></canvas>
   <div class="globe-dots" role="group" aria-label="Topics and their threads"></div>
@@ -293,32 +267,18 @@ export function viewStart() {
 ${frontShellHTML()}
 ${footHTML()}`;
 }
-/* ================= the footer: the fine print, the key to the eight colours, and the wordmark set in lamps =================
-   The page ends on Dorkhub's mark, a board of lamps across its width (03-lamps.js). It is ink, and earns its colour:
-   one lamp for each page this reader has read, in that page's kind, scattered; colour otherwise only passes through
-   it, as it arrives and under the pointer. The key above it names the kinds, most read first, each with its count
-   once there is one (a kind not read yet is unlit, like a lamp); pointing at one calls out its lamps, the reader's
-   own once there are any, else the lamps that hold that kind, which is how a new reader learns the colours. */
-let FOOT = null, FOOT_READ = null;
+/* ================= the footer: every other page that is ready to read, and the fine print =================
+   The cards show a third of what is written ahead of time; the rest close the front page as an index, in order, each a
+   way in as free and instant as a card. One already read keeps a point in its kind's colour. */
+const filed = t => t.replace(/^(The|A) /, '');
 function footHTML() {
-  const mix = {}; for (const p of worldIndex().read.values()) { const k = kindOf(p.kind) || 'concept'; mix[k] = (mix[k] || 0) + 1; }
-  const mine = Object.keys(mix).length > 0; FOOT_READ = mine ? { ...mix } : null; if (!mine) for (const k of DEAL) mix[k] = 1;
-  const kinds = mine ? [...DEAL].sort((a, b) => (mix[b] || 0) - (mix[a] || 0)) : DEAL;
+  const cards = new Set(CARDS.map(c => c.t)), read = worldIndex().read; if (worldCount() > 0) cards.delete(CARDS[CARDS.length - 1].t);
+  const rest = DOORS.filter(d => !cards.has(d.t)).sort((a, b) => filed(a.t).localeCompare(filed(b.t)));
+  const item = d => `<li${read.has(topicKey(d.t)) ? ' class="read"' : ''}${kattr(d.k)}><a href="${esc(routeOf({ title: d.t, lens: 'encyclopedic', q: asksQuestion(d.t), ctx: '', bridge: null }))}" data-way="${esc(d.t)}" data-fk="${esc(d.k)}" data-h="${esc(d.h)}">${esc(d.t)}</a></li>`;
   return `<footer class="land-foot">
-  <p class="credit">Every page is written by AI for its topic, and pages can contain mistakes, so check anything you plan to repeat. Your world stays in this browser, and nothing you read is tracked. <a href="/licenses.txt">Credits</a></p>
-  <p class="lf-key" id="footKey"><span class="lbl">${mine ? 'What you read' : 'Eight kinds of topic'}</span>${kinds.map(k => `<span class="lk" data-lk="${k}"${mix[k] ? ` data-kind="${k}" tabindex="0" role="button" aria-label="${KIND_LABEL[k]}${mine ? `, ${mix[k]} ${mix[k] === 1 ? 'page' : 'pages'} read` : ''}"` : ''}>${KIND_LABEL[k]}${mine && mix[k] ? ` <b>${mix[k]}</b>` : ''}</span>`).join('')}</p>
-  <div class="lf-board" id="footBoard" role="img" aria-label="dorkhub"></div>
+  <nav class="lf-more" aria-labelledby="footH"><h2 id="footH">More to read</h2><ul>${rest.map(item).join('')}</ul></nav>
+  <div class="lf-base"><span class="lf-mark" aria-hidden="true">dorkhub</span><div class="lf-fine"><p class="credit">Every page is written by AI and can contain mistakes, so check anything you plan to repeat. Your world stays in this browser, and nothing you read is tracked.</p><a class="lf-cr" href="/licenses.txt">Credits</a></div></div>
 </footer>`;
-}
-function mountFoot() {
-  const host = $('#footBoard'), key = $('#footKey'); if (!host || !key) return;
-  if (FOOT) FOOT.destroy();
-  FOOT = lampBoard(host, { read: FOOT_READ, arrive: true });
-  key.addEventListener('pointerover', e => { const k = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-kind]')); if (FOOT) FOOT.only(k ? k.dataset.lk : ''); });
-  key.addEventListener('pointerleave', () => { if (FOOT) FOOT.only(''); });
-  /* by keyboard, a kind in focus is called out as pointing at it does, and let go when focus leaves it */
-  key.addEventListener('focusin', e => { const k = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-kind]')); if (FOOT && k) FOOT.only(k.dataset.lk); });
-  key.addEventListener('focusout', () => { if (FOOT) FOOT.only(''); });
 }
 /* the composer's glow turns only while someone can see it: off screen, its layers hold where they are */
 let GLOW_IO = null, GLOW_T = 0;
@@ -340,18 +300,16 @@ export function startLanding(popped = false) {
   /* back from a page asked for here, what was typed is in the composer again (homeEnd); a fresh visit to the same
      entry (the wordmark, say) starts empty */
   AT = (history.state && history.state.at) || null; const i = $('#seedIn');
-  if (popped && AT && AT.k === 'seed' && i) { i.value = AT.t; growSeed(); syncSend(); seedKind($('#seedBox'), i); }
+  if (popped && AT && AT.k === 'seed' && i) { i.value = AT.t; growSeed(); syncSend(); }
   watchGlow(); livingWord(); renderVoice(); renderKeyBtn(); syncSend(); renderFront(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
-/* the theme changed: the globe and the world card redraw in its colours (the magnet's filings follow it themselves),
-   and so does every board of lamps on screen */
-export function rethemeLanding() { rethemeGlobe(); if (WORLDCARD) WORLDCARD.retheme(); rethemeLamps(); }
-export function stopLanding() { stopLiving(); clearTimeout(GLOW_T); if (GLOW_IO) { GLOW_IO.disconnect(); GLOW_IO = null; } stopStage(); stopGlobe(); if (WORLDCARD) WORLDCARD.destroy(); WORLDCARD = null; if (FOOT) { FOOT.destroy(); FOOT = null; } }
+/* the theme changed: the globe and the world card redraw in its colours (the magnet's filings follow it themselves) */
+export function rethemeLanding() { rethemeGlobe(); if (WORLDCARD) WORLDCARD.retheme(); }
+export function stopLanding() { stopLiving(); clearTimeout(GLOW_T); if (GLOW_IO) { GLOW_IO.disconnect(); GLOW_IO = null; } stopStage(); stopGlobe(); if (WORLDCARD) WORLDCARD.destroy(); WORLDCARD = null; }
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {
 DOORS = [...FRONT, ...EARLIER];
-SEED_KINDS = new Map(DOORS.map(d => [topicKey(d.t), kindOf(d.k)]));
-document.addEventListener('input', e => { if (/** @type {HTMLElement} */ (e.target).id !== 'seedIn') return; growSeed(); syncSend(); heard(); const err = $('#seedErr'); if (err && err.textContent) err.textContent = ''; });
+document.addEventListener('input', e => { if (/** @type {HTMLElement} */ (e.target).id !== 'seedIn') return; growSeed(); syncSend(); const err = $('#seedErr'); if (err && err.textContent) err.textContent = ''; });
 /* Enter starts reading, Shift+Enter breaks the line, and a word mid-composition (an IME) is left alone */
 document.addEventListener('keydown', e => { if (/** @type {HTMLElement} */ (e.target).id === 'seedIn' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#seedForm')?.requestSubmit(); } });
 }

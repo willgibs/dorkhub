@@ -1,33 +1,34 @@
 /* ================= the globe behind the composer =================
    Will (2026-12-17): the box in the middle, and the connected topics a quiet visual behind it that fills the hero and
-   fades down into the cards. The front page's topics are dots on a globe that turns slowly, their threads arcs over it.
-   Now and then a light runs one thread, then another from where it arrived, and says why the two belong together.
-   It is all drawn on a canvas in the muted ink, so it never competes with the box: a kind's colour arrives only on the
-   lit thread, or with attention. Every topic is still a link, an unseen anchor on its dot, named only while it has
-   attention. */
+   fades down into the cards. A dark world under one light (13-globe-body.js), which turns slowly. The front page's
+   topics are points on it, their threads arcs over it. Now and then a light runs one thread and lands, and where it
+   lands the topic is named, with what ties it to the one it left. Then on, from there. One thread at a time, well clear of
+   the box, and the words always in one place and one form: a name, and a line under it. Every topic is a link, an unseen
+   anchor on its point; with attention it is named the same way, with its hook for the line. */
 import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { kattr } from './01-data.js';
 import { $, $$, esc, isDark, reducedMotion } from './02-util.js';
+import { globeBody } from './13-globe-body.js';
 
-const TAU = 6.283185307179586, TILT = -.42;
-/* a lit thread is drawn, held with its reason, then let fade to a trail; and a breath before the next (ms) */
-const GO = 4200, HOLD = 3600, FADE = 1600, REST = 2600;
+const TAU = 6.283185307179586, TILT = -.42, PLACES = 41;
+/* a thread's light runs, is held with its words, and lets go; then a breath before the next (ms) */
+const RUN = 2400, HOLD = 4600, FADE = 1100, REST = 1500, TURN = .000024;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const out = x => 1 - (1 - clamp(x)) ** 3;
 const smooth = x => { const s = clamp(x); return s * s * (3 - 2 * s); };
+const out = x => 1 - (1 - clamp(x)) ** 3;
 const wayAttrs = n => `href="${esc(routeOf({ title: n.t, lens: 'encyclopedic', q: asksQuestion(n.t), ctx: '', bridge: null }))}" data-way="${esc(n.t)}" data-fk="${esc(n.k)}" data-h="${esc(n.h)}"`;
 
 /* ---------- a ball: x runs right, y down, z towards you ---------- */
 const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return v.map(x => x / l); };
 /* v turned about the axis k */
 const turned = (v, k, th) => { const c = Math.cos(th), s = Math.sin(th), d = dot3(k, v) * (1 - c), x = cross(k, v); return [v[0] * c + x[0] * s + k[0] * d, v[1] * c + x[1] * s + k[1] * d, v[2] * c + x[2] * s + k[2] * d]; };
 /* how the ball is held: where its three axes point, turned about the upright and then tipped */
 const held = (yaw, pitch) => [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(v => turned(turned(v, [0, 1, 0], yaw), [1, 0, 0], pitch));
 const see = (B, v) => [B[0][0] * v[0] + B[1][0] * v[1] + B[2][0] * v[2], B[0][1] * v[0] + B[1][1] * v[1] + B[2][1] * v[2], B[0][2] * v[0] + B[1][2] * v[1] + B[2][2] * v[2]];
-/* the i-th of n points spread evenly between two heights, and the point at a latitude and longitude */
+/* the i-th of n points spread evenly between two heights */
 const fib = (n, i, lo = -1, hi = 1) => { const y = lo + (i + .5) * (hi - lo) / n, r = Math.sqrt(1 - y * y); return [Math.cos(i * 2.39996) * r, y, Math.sin(i * 2.39996) * r]; };
-const ball = (lat, lon) => [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
 
 /* each topic's spot: swapped in pairs for as long as that draws tied topics nearer to each other */
 function seat(tied, spots) {
@@ -38,240 +39,252 @@ function seat(tied, spots) {
   }
   return at.map(i => spots[i]);
 }
+/* the shortest way over the ball between two places, lifted off it in the middle, the further the higher */
+function arcOf(a, b) {
+  const span = Math.acos(clamp(dot3(a, b), -1, 1)), lift = .012 + .055 * span;
+  return Array.from({ length: PLACES }, (_, i) => { const s = i / (PLACES - 1), v = unit(a.map((p, k) => (p * Math.sin((1 - s) * span) + b[k] * Math.sin(s * span)))); return v.map(p => p * (1 + Math.sin(s * Math.PI) * lift)); });
+}
 
-/* where the globe was left, so a page's title can come home to the dot it left from */
-let LEFT = null, LIVE = null;
+/* where the globe was left, so a page's title can come home to the point it left from */
+let LEFT = null, LIVE = null, RISEN = false;
 
 /** @param {HTMLElement | null} stage the front page's hero @param {{ topics: { t: string, k: string, h: string }[], threads: { a: string, b: string, l: string }[] }} front @param {Set<string>} read topics read, by key */
-export function mountGlobe(stage, front, read) {
-  stopGlobe(); if (!stage) return;
-  let gone = false; LIVE = { stop: () => { gone = true; } };
-  /* it writes on a canvas, so it waits for the font; once that is here it is drawn at once, so a title on its way home
-     has its dot to land on */
-  const start = () => { if (!gone) LIVE = globe(stage, front, read); };
-  if (document.fonts.status === 'loaded') start(); else document.fonts.ready.then(start);
-}
+export function mountGlobe(stage, front, read) { stopGlobe(); if (stage) LIVE = globe(stage, front, read); }
 export function stopGlobe() { if (LIVE) LIVE.stop(); LIVE = null; }
-export function rethemeGlobe() { if (LIVE && LIVE.retheme) LIVE.retheme(); }
+export function rethemeGlobe() { if (LIVE) LIVE.retheme(); }
 /** the name on the globe that a page's title travels to or from (16-router.js) @param {string} title */
-export const globeName = title => (LIVE && LIVE.name ? LIVE.name(title) : null);
+export const globeName = title => (LIVE ? LIVE.name(title) : null);
 
 function globe(stage, data, read) {
-  const canvas = /** @type {HTMLCanvasElement} */ ($('.globe', stage)), ctx = canvas.getContext('2d'), host = $('.globe-dots', stage), cap = $('.hero-cap', stage), box = /** @type {HTMLTextAreaElement} */ ($('#seedIn'));
-  const nodes = data.topics.map(f => ({ t: f.t, k: f.k, h: f.h, read: read.has(topicKey(f.t)), x: 0, y: 0, d: 0, a: 0, want: 0, was: 0, back: false, flip: false, el: null, tag: null, c: '' }));
+  const canvas = /** @type {HTMLCanvasElement} */ ($('.globe', stage)), ctx = canvas.getContext('2d'), host = $('.globe-dots', stage), box = /** @type {HTMLTextAreaElement} */ ($('#seedIn'));
+  const body = globeBody(stage);
+  const nodes = data.topics.map(f => ({ t: f.t, k: f.k, h: f.h, read: read.has(topicKey(f.t)), x: 0, y: 0, z: 0, a: 0, want: 0, was: 0, back: false, flip: false, side: null, dy: 0, w: 0, at: 0, el: null, tag: null, c: '' }));
   const at = new Map(nodes.map((n, i) => [n.t, i]));
-  const edges = data.threads.filter(e => at.has(e.a) && at.has(e.b)).map(e => ({ a: at.get(e.a), b: at.get(e.b), l: e.l, arc: [], pts: [] }));
+  const edges = data.threads.filter(e => at.has(e.a) && at.has(e.b)).map(e => ({ a: at.get(e.a), b: at.get(e.b), l: e.l, arc: [] }));
   const touching = i => edges.filter(e => e.a === i || e.b === i);
   const home = seat(nodes.map((_, i) => touching(i).map(e => (e.a === i ? e.b : e.a))), nodes.map((_, i) => fib(nodes.length, i, -.93, .25)));
-  /* each thread is an arc over the surface, lifted a little in the middle */
-  edges.forEach(e => { e.arc = Array.from({ length: 21 }, (_, i) => { const s = i / 20, v = home[e.a].map((p, k) => p * (1 - s) + home[e.b][k] * s), l = (1 + Math.sin(s * Math.PI) * .07) / (Math.hypot(v[0], v[1], v[2]) || 1); return v.map(p => p * l); }); });
-  const dust = Array.from({ length: 520 }, (_, i) => fib(520, i));
-  const grid = [...Array.from({ length: 12 }, (_, m) => Array.from({ length: 37 }, (_, i) => ball((i / 36 - .5) * Math.PI, m * Math.PI / 6))), ...[-2, -1, 0, 1, 2].map(l => Array.from({ length: 73 }, (_, i) => ball(l * Math.PI / 6, i / 72 * TAU)))];
-  host.innerHTML = nodes.map((n, i) => `<a class="globe-dot" ${wayAttrs(n)}${kattr(n.k)} tabindex="${i ? -1 : 0}"><span>${esc(n.t)}</span></a>`).join('');
+  edges.forEach(e => { e.arc = arcOf(home[e.a], home[e.b]); });
+  body?.threads(new Float32Array(edges.flatMap(e => e.arc.flatMap((v, i) => [...v, i / (PLACES - 1)]))), PLACES);
+  host.innerHTML = nodes.map((n, i) => `<a class="globe-dot" ${wayAttrs(n)}${kattr(n.k)} aria-label="${esc(n.t)}: ${esc(n.h)}" tabindex="${i ? -1 : 0}"><span>${esc(n.t)}</span></a>`).join('') + '<p class="globe-why" aria-hidden="true"></p>';
   $$('.globe-dot', host).forEach((el, i) => { nodes[i].el = el; nodes[i].tag = el.firstChild; });
+  const why = $('.globe-why', host), line = { of: -1, text: '', a: 0, was: 0, want: 0, w: 0, h: 0 };
 
   const motion = !reducedMotion();
-  let W = 0, H = 0, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, R = 0, cx = 0, cy = 0;
-  let ink = '', bright = '', bg = '', font = '', gain = 1;
+  let W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, R = 0, cx = 0, cy = 0;
+  let ink = '', tint = [1, 1, 1], dark = true;
   let { yaw, pitch } = LEFT || { yaw: .6, pitch: TILT }, spin = 0, B = held(yaw, pitch), drag = null;
   let hover = -1, seek = -1, near = -1, hits = [], mouse = null, kept = -1, keptTill = 0;
-  let alive = true, seen = true, raf = 0, last = 0;
+  let alive = true, seen = true, raf = 0, last = 0, beat = 0, sunX = -.42, come = motion && !RISEN && stage.classList.contains('intro') ? 0 : 1; RISEN = true;
 
-  const project = (v, basis = B) => { const p = see(basis, v); return { x: cx + p[0] * R, y: cy + p[1] * R, z: p[2], d: clamp((p[2] + 1) / 2) }; };
+  const project = (v, basis = B) => { const p = see(basis, v); return { x: cx + p[0] * R, y: cy + p[1] * R, z: p[2], r: Math.hypot(p[0], p[1]) }; };
   /* how far out of the box's clearing a point is: under 1 is inside it */
   const q = p => Math.hypot((p.x - core.x) / core.rx, (p.y - core.y) / core.ry);
+  /* behind the ball, where it can't be seen */
+  const hidden = p => p.z < 0 && p.r < 1;
 
   /* ---------- the pen ---------- */
-  const set = (c, a, w) => { ctx.globalAlpha = clamp(c === ink ? a * gain : a); ctx.strokeStyle = ctx.fillStyle = c; ctx.lineWidth = w || 1; };
-  const path = (pts, c, a, w) => { set(c, a, w); ctx.beginPath(); pts.forEach((p, i) => (i && !p.gap ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke(); };
+  const set = (c, a, w) => { ctx.globalAlpha = clamp(a); ctx.strokeStyle = ctx.fillStyle = c; ctx.lineWidth = w || 1; };
   const dot = (p, r, c, a) => { set(c, a); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill(); };
-  /* the dust on its surface, fainter the further round it is: a few passes, not hundreds of dots drawn one by one */
-  const specks = points => {
-    const seen = points.map(v => project(v)).filter(p => p.z > -.35);
-    for (let shade = 0; shade < 4; shade++) {
-      set(ink, .04 + .1 * ((shade + .5) / 4) ** 2); ctx.beginPath();
-      seen.forEach(p => { if (Math.min(3, p.d * 4 | 0) === shade) ctx.rect(p.x - 1, p.y - 1, 2, 2); });
-      ctx.fill();
+  /* a stretch of a thread, from one place along it to another, as strong at each as `a` says */
+  const stretch = (pts, from, to, c, a, w) => {
+    const n = pts.length - 1, spot = s => { const f = clamp(s) * n, i = Math.min(n - 1, f | 0), k = f - i, p = pts[i], o = pts[i + 1]; return { x: p.x + (o.x - p.x) * k, y: p.y + (o.y - p.y) * k, z: p.z, r: p.r }; };
+    ctx.lineCap = 'butt';
+    for (let s = from; s < to - .0001; s += 1 / n) {
+      const p = spot(s), o = spot(Math.min(to, s + 1 / n)); if (hidden(p) || hidden(o)) continue;
+      set(c, a(s), w); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(o.x, o.y); ctx.stroke();
     }
-  };
-  /* the globe's edge: a hairline and a little shade just inside it */
-  const rim = () => {
-    set(ink, .06); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
-    const g = ctx.createRadialGradient(cx, cy, R * .72, cx, cy, R); g.addColorStop(0, 'transparent'); g.addColorStop(1, ink);
-    ctx.globalAlpha = .032 * gain; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
-  };
-  /* a name reads outward from the box, unless that would run off the page */
-  const flips = n => (n.x < core.x && n.x > 150) || n.x > W - 150;
-  /* what words already cover, so that no others are written over them */
-  const taken = [];
-  const named = n => { ctx.font = `500 12px ${font}`; const w = ctx.measureText(n.t).width + 8, x = flips(n) ? n.x - 8 - w : n.x + 8; taken.push([x, n.y - 9, x + w, n.y + 9]); };
-  /* why two topics belong together: written along their line, always upright, at its middle or a little to either
-     side, above it or below; a line too short or too steep for that has the words set level beside its middle, away
-     from the box. Never over other words or the box: with nowhere clear, they are left unsaid */
-  const clear = spots => !spots.some(([x, y]) => x < 8 || x > W - 8 || y < 8 || taken.some(o => x > o[0] - 4 && x < o[2] + 4 && y > o[1] - 6 && y < o[3] + 6) || q({ x, y }) < 1.22);
-  const write = (text, c, a, x, y, turn, rise, align) => {
-    ctx.save(); ctx.globalAlpha = clamp(a); ctx.translate(x, y); ctx.rotate(turn); ctx.textAlign = align; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = bg; ctx.strokeText(text, 0, rise); ctx.fillStyle = c; ctx.fillText(text, 0, rise); ctx.restore();
-  };
-  /* the points words would cover: nine along them */
-  const row = (x, y, w, turn, rise) => Array.from({ length: 9 }, (_, i) => { const u = x + (i / 8 - .5) * w * Math.cos(turn) - rise * Math.sin(turn), v = y + (i / 8 - .5) * w * Math.sin(turn) + rise * Math.cos(turn); return [u, v]; });
-  const cover = spots => spots.forEach(([x, y]) => taken.push([x - 7, y - 7, x + 7, y + 7]));
-  const along = (pts, text, c, a) => {
-    if (a <= 0) return;
-    ctx.font = `450 12px ${font}`; const w = ctx.measureText(text).width, end = pts[pts.length - 1], long = w < Math.hypot(end.x - pts[0].x, end.y - pts[0].y) - 12;
-    const tries = long ? [[.5, -7], [.68, -7], [.32, -7], [.5, 15], [.68, 15], [.32, 15]] : [];
-    for (const [where, rise] of tries) {
-      const m = Math.round((pts.length - 1) * where), here = pts[m], p = pts[m - 1], n = pts[m + 1]; let turn = Math.atan2(n.y - p.y, n.x - p.x);
-      if (turn > Math.PI / 2) turn -= Math.PI; if (turn < -Math.PI / 2) turn += Math.PI;
-      const spots = row(here.x, here.y, w, turn, rise - 4);
-      if (Math.abs(turn) > .9 || !clear(spots)) continue;
-      cover(spots); write(text, c, a, here.x, here.y, turn, rise, 'center');
-      return;
-    }
-    /* level: on the far side from the box first, then between the line and the box */
-    const away = pts[pts.length >> 1].x > core.x ? 1 : -1;
-    for (const side of [away, -away]) for (const where of [.5, .65, .35]) {
-      const by = pts[Math.round((pts.length - 1) * where)], x = by.x + side * 14, spots = row(x + side * w / 2, by.y, w, 0, 0);
-      if (!clear(spots)) continue;
-      cover(spots); write(text, c, a, x, by.y, 0, 4, side > 0 ? 'left' : 'right');
-      return;
-    }
+    return spot(to);
   };
 
-  /* ---------- the lit path: one thread, then another from where it arrived ---------- */
-  let leg = null, trail = [], recent = [], t = 0, rest = 1800, from = -1;
-  /* a phone's box takes most of its width, so an end may sit closer to it, and to the screen's edges */
-  const inSight = (i, basis) => { const p = project(home[i], basis); return p.z > (narrow ? 0 : .08) && p.x > (narrow ? 16 : 40) && p.x < W - (narrow ? 16 : 40) && p.y > 24 && p.y < H * (narrow ? .93 : .8) && q(p) > (narrow ? 1 : 1.15); };
-  /* merely turned your way and on the screen: the far end may run behind the box, where its line fades out */
-  const faces = (i, basis) => { const p = project(home[i], basis); return p.z > .05 && p.x > 8 && p.x < W - 8 && p.y > 16 && p.y < H * .93; };
-  function next() {
-    /* a thread is worth lighting if its ends will still face you when it has been read: both clear of the box, or,
-       where a narrow screen has no such pair, the one it starts from */
-    const soon = held(yaw + (motion ? .35 : 0), pitch), stays = (i, seen) => seen(i, B) && seen(i, soon);
-    const ways = (i, seen) => touching(i).map(e => ({ e, to: e.a === i ? e.b : e.a })).filter(o => !recent.includes(o.to) && stays(o.to, seen));
-    for (const far of [inSight, faces]) {
-      const starts = nodes.map((_, i) => i).filter(i => stays(i, inSight) && ways(i, far).length);
-      if (!starts.length) continue;
-      if (!starts.includes(from)) from = starts[(Math.random() * starts.length) | 0];
-      const open = ways(from, far), o = open[(Math.random() * open.length) | 0];
-      return { e: o.e, from, to: o.to };
+  /* ---------- words ---------- */
+  /* a name reads outward, away from the box, where there is room for it and its line; else inward */
+  const ROOM = 226;
+  const flips = p => (p.x < core.x ? p.x > ROOM : p.x > W - ROOM);
+  /* inside the box's own ground: the heading, the composer and the line under it, and `m` around them */
+  const inBox = (p, m) => Math.abs(p.x - core.x) < core.rx + m && Math.abs(p.y - core.y) < core.ry + m;
+  /* the words a point has, `w` by `h`, stand where nothing runs through them: beside it, lifted over it or set under it,
+     outward or in; whichever is off the page, on the box or crossed by a lit thread counts against it */
+  const DROP = [0, -1, 1];
+  function place(i, threads, w, h, basis = B) {
+    const p = project(home[i], basis), first = flips(p), lines = threads.flatMap(e => e.arc.map(v => project(v, basis)).filter(o => !hidden(o))); let best = null;
+    for (const left of [first, !first]) for (const d of DROP) {
+      const dy = d < 0 ? 4 - h : d > 0 ? 12 : 0, x0 = left ? p.x - 14 - w : p.x + 14, y0 = p.y - 9 + dy, x1 = x0 + w, y1 = y0 + h;
+      let bad = (left === first ? 0 : 1.5) + (d ? .5 : 0) + lines.filter(o => o.x > x0 - 3 && o.x < x1 + 3 && o.y > y0 - 2 && o.y < y1 + 2).length * 2;
+      if (x0 < 8 || x1 > W - 8 || y0 < 60) bad += 900;
+      if (x1 > core.x - core.rx - 12 && x0 < core.x + core.rx + 12 && y1 > core.y - core.ry - 8 && y0 < core.y + core.ry + 8) bad += 900;
+      if (!best || bad < best.bad) best = { bad, left, dy };
     }
-    recent = []; return null;
+    const n = nodes[i]; n.side = best.left; if (n.dy !== best.dy) { n.dy = best.dy; n.el.style.setProperty('--dy', `${n.dy}px`); }
+    return best.bad;
   }
-  const run = l => (l.e.a === l.from ? l.e.pts : [...l.e.pts].reverse());
+  const nameW = i => (nodes[i].w = nodes[i].tag.offsetWidth);
+  /* a name of its own, or a name with a line under it */
+  const placeName = (i, threads, basis) => place(i, threads, nameW(i), 18, basis);
+  const placeSaid = (i, text, threads, basis) => { say(i, text, 0); return place(i, threads, Math.max(nameW(i), line.w), 18 + line.h, basis); };
+
+  /* ---------- the lit path: one thread, then another from where it arrived ---------- */
+  let leg = null, recent = [], t = 0, rest = motion ? 900 : 0, from = -1;
+  function next() {
+    /* worth lighting: both ends face you now and will once its words have been read, the line is long enough to watch,
+       and it runs clear of the box */
+    const both = [B, held(yaw + (motion ? TURN * (RUN + HOLD) : 0), pitch)];
+    const good = o => both.every(b => {
+      const pts = o.e.arc.map(v => project(v, b)), a = pts[0], z = pts[PLACES - 1];
+      return [a, z].every(p => p.z > .02 && p.y > 76 && p.y < H * (narrow ? .92 : .86) && p.x > 10 && p.x < W - 10) && Math.hypot(a.x - z.x, a.y - z.y) > (narrow ? 60 : 110) && !pts.some(p => inBox(p, 14));
+    });
+    const lit = edges.filter(e => good({ e })), ways = lit.flatMap(e => [{ e, from: e.a, to: e.b }, { e, from: e.b, to: e.a }]).filter(o => !recent.includes(o.to));
+    const on = ways.filter(o => o.from === from), pool = (on.length ? on : ways).sort(() => Math.random() - .5);
+    /* and its words have somewhere to stand, now and then */
+    for (const o of pool) { if (placeSaid(o.to, o.e.l, [o.e], both[1]) < 9 && placeSaid(o.to, o.e.l, [o.e]) < 9) { o.named = placeName(o.from, [o.e]) < 9; return o; } }
+    recent = recent.slice(1); return null;
+  }
+  const run = o => { const pts = o.e.arc.map(v => project(v)); return o.e.a === o.from ? pts : pts.reverse(); };
   function lightPath(dt, paused) {
     if (!leg) {
-      if (motion && rest > 0) { if (!paused) rest -= dt; return; }
-      leg = next(); if (!leg) { rest = 900; return; }
-      t = motion ? 0 : GO;
+      if (rest > 0) { if (!paused) rest -= dt; return; }
+      leg = come < .98 ? null : next(); if (!leg) { rest = 500; return; }
+      t = motion ? 0 : RUN + 900;
     }
     if (motion && !paused) t += dt;
-    const pts = run(leg), to = nodes[leg.to], going = out((t - GO - HOLD) / FADE), s = motion ? smooth(t / GO) : 1;
-    const f = s * (pts.length - 1), i = Math.min(pts.length - 2, f | 0), head = { x: pts[i].x + (pts[i + 1].x - pts[i].x) * (f - i), y: pts[i].y + (pts[i + 1].y - pts[i].y) * (f - i) };
-    path([...pts.slice(0, i + 1), head], to.c, .4 - .3 * going, 1.1);
-    if (s < .995) { dot(head, 1.9, to.c, .6); dot(head, 7, to.c, .06); }
-    if (!narrow) { named(nodes[leg.from]); named(to); along(pts, leg.e.l, ink, motion ? .85 * out((t - GO + 900) / 900) * (1 - out((t - GO - HOLD) / 700)) : .85); }
-    nodes[leg.from].want = .3 * (1 - going);
-    if (s > .85) to.want = .5 * (1 - going);
-    if (motion && t > GO + HOLD + FADE) { trail = [leg, ...trail].slice(0, 3); recent = [...recent, leg.from].slice(-6); from = leg.to; leg = null; rest = REST; }
+    const pts = run(leg), to = nodes[leg.to], s = smooth(t / RUN), gone = smooth((t - RUN - HOLD) / FADE), stay = 1 - gone;
+    /* it runs with a tail behind it, and once it has landed the whole of the line settles to an even light */
+    const settled = smooth((t - RUN * .8) / 900), head = stretch(pts, 0, s, to.c, x => (.16 + .84 * clamp(1 - (s - x) / .42) ** 2 * (1 - settled) + .4 * settled) * stay, 1.4);
+    if (s < 1) { dot(head, 2.1, to.c, 1); dot(head, 6, to.c, .14); }
+    /* a ring goes out from where it lands, once */
+    const ring = (t - RUN * .94) / 1100; if (motion && ring > 0 && ring < 1) { set(to.c, .5 * (1 - ring) ** 2, 1); ctx.beginPath(); ctx.arc(to.x, to.y, 4 + 15 * out(ring), 0, TAU); ctx.stroke(); }
+    nodes[leg.from].want = leg.named ? .72 * stay * smooth(t / 500) : 0;
+    if (s > .9) { to.want = stay; say(leg.to, leg.e.l, stay); }
+    if (motion && t > RUN + HOLD + FADE) { recent = [...recent, leg.from].slice(-5); from = leg.to; leg = null; rest = REST; }
   }
+  const say = (i, text, a) => { if (line.of !== i || line.text !== text) { line.of = i; line.text = text; why.textContent = text; line.a = 0; line.w = why.offsetWidth; line.h = why.offsetHeight; } line.want = a; };
+
+  /* how the ball is held to show a topic: to one side of the box, or over it on a phone */
+  const shows = i => { const g = home[i]; if (sideOf.i !== i) sideOf = { i, s: narrow ? 0 : nodes[i].x < core.x ? -.74 : .74 }; return { yaw: Math.atan2(-g[0], g[2]) + sideOf.s, pitch: Math.atan2(g[1], Math.hypot(g[0], g[2])) + (narrow ? .86 : .62) }; };
+  let sideOf = { i: -1, s: 0 };
+  /* a topic has the reader's attention: its words, and the names it is tied to, find their places once, for where the
+     ball will come to rest */
+  const attend = () => {
+    const i = hover >= 0 ? hover : hits.length ? hits[0] : -1; if (i < 0) return;
+    const to = i === seek || hits.length ? shows(i) : null, basis = to ? held(to.yaw, to.pitch) : B, mine = touching(i);
+    if (hover < 0 && hits.length > 1) { hits.forEach(j => placeName(j, edges.filter(e => hits.includes(e.a) && hits.includes(e.b)), basis)); return; }
+    placeSaid(i, nodes[i].h, mine, basis); mine.forEach(e => placeName(e.a === i ? e.b : e.a, mine, basis));
+  };
+  /* takes what is drawn so far away behind something, softly: solid out to `solid`, nothing at its edge */
+  const fade = ([x, y, rx, ry], much, solid) => {
+    ctx.save(); ctx.globalAlpha = much; ctx.globalCompositeOperation = 'destination-out'; ctx.translate(x, y); ctx.scale(rx, ry);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#000'); g.addColorStop(solid, 'rgba(0,0,0,.92)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+  };
+  /* where the words are, for the points to thin behind them */
+  /** @returns {{ words: [number, number, number, number], said: number }} */
+  const quiet = () => {
+    const n = nodes[line.of]; if (!n || !line.a) return { words: [0, 0, 1, 1], said: 0 };
+    const w = Math.max(line.w, n.w) / 2, p = project(home[line.of]);
+    return { words: [p.x + (n.flip ? -1 : 1) * (14 + w), p.y + n.dy + line.h / 2, w + 22, 20 + line.h / 2], said: line.a };
+  };
 
   function draw(dt) {
     const found = hits.length ? hits[0] : seek, goal = home[found];
     if (goal) {
-      /* bring it up above the box, where it can be seen */
-      const k = motion ? .08 : 1, turn = Math.atan2(-goal[0], goal[2]) - yaw;
-      yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * k; pitch += (Math.atan2(goal[1], Math.hypot(goal[0], goal[2])) + .86 - pitch) * k;
+      /* bring it up above the box, a little to the side it is already on, where it and its words can be seen */
+      const k = motion ? .08 : 1, to = shows(found), turn = to.yaw - yaw;
+      yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * k; pitch += (to.pitch - pitch) * k;
     } else if (!drag && motion && performance.now() > keptTill) {
-      /* it holds still as the pointer closes on a dot, so that one can be caught (and, above, while a title is on its
-         way out of a dot or home to it) */
-      if (hover < 0 && near < 0) { yaw += dt * .000035 + spin; pitch += (TILT - pitch) * .01; }
+      /* it holds still as the pointer closes on a point, so that one can be caught (and, above, while a title is on its
+         way out of a point or home to it) */
+      if (hover < 0 && near < 0) { yaw += dt * TURN + spin; pitch += (TILT - pitch) * .01; }
       spin *= .93;
     }
     B = held(yaw, pitch);
-    taken.length = 0;
-    rim();
-    grid.forEach(line => { const pts = line.map(v => project(v)); path(pts, ink, .016); path(pts.map((p, i) => ({ x: p.x, y: p.y, gap: p.z <= 0 || !i || pts[i - 1].z <= 0 })), ink, .032); });
-    specks(dust);
-    edges.forEach(e => { e.pts = e.arc.map(v => project(v)); const d = e.pts[10].d; path(e.pts, ink, .02 + .15 * d * d * d); });
-    /* a topic's link sits on its dot; one behind the ball, or off the stage, is out of the pointer's reach */
-    const edge = narrow ? 10 : 40;
+    if (come < 1) come = Math.min(1, come + dt / 1500);
+    /* the light leans the way the pointer is */
+    sunX += ((mouse && motion ? clamp(mouse.x / W * 2 - 1, -1, 1) * .8 : -.42) - sunX) * Math.min(1, dt / 700);
+    const sun = unit([sunX, -1, -.12]);
+    body?.draw({ turn: B.flat(), ball: [cx, cy, R], sun, ink: tint, room: [W, H], calm: [core.x, core.y, core.rx, core.ry], ...quiet(), dpr: D, gain: dark ? 1 : .82, paper: dark ? 0 : 1, come: smooth(come) });
+    /* a topic's link sits on its point; one behind the ball, or off the stage, is out of the pointer's reach */
+    const edge = narrow ? 10 : 24; beat++;
     nodes.forEach((n, i) => {
-      const p = project(home[i]); n.x = p.x; n.y = p.y; n.d = p.d;
-      n.back = p.z < -.05 || p.x < edge || p.x > W - edge || p.y < 16 || p.y > (narrow ? H - 14 : H * .9);
-      n.el.style.transform = `translate(${clamp(n.x, 0, W).toFixed(1)}px,${clamp(n.y, 0, H).toFixed(1)}px)`;
+      Object.assign(n, project(home[i]));
+      n.back = n.z < .02 || n.x < edge || n.x > W - edge || n.y < 60 || n.y > (narrow ? H - 14 : H * .9);
+      /* its link keeps up while it is named or the pointer is close; the rest, which nobody sees, catch up now and then */
+      if (n.a || n.want || n.at < beat || (mouse && Math.hypot(n.x - mouse.x, n.y - mouse.y) < 120)) { n.at = beat + 12; n.el.style.transform = `translate(${clamp(n.x, 0, W).toFixed(1)}px,${clamp(n.y, 0, H).toFixed(1)}px)`; }
     });
-    /* what you are on, or typing, has the stage to itself: its threads light, each with why */
+    line.want = 0;
+    /* what you are on, or typing, has the stage to itself: its threads light, and its hook is its line */
     const ids = hover >= 0 ? [hover] : hits;
     if (ids.length) {
-      const shown = new Set(hover >= 0 ? [hover, ...touching(hover).flatMap(e => [e.a, e.b])] : hits);
-      shown.forEach(i => named(nodes[i]));
+      if (ids.length === 1) say(ids[0], nodes[ids[0]].h, 1);
       edges.forEach(e => {
         const a = ids.includes(e.a), b = ids.includes(e.b); if (ids.length === 1 ? !(a || b) : !(a && b)) return;
-        path(e.pts, nodes[a ? e.b : e.a].c, .8, 1.4); if (ids.length === 1) along(e.pts, e.l, bright, .72);
+        stretch(e.arc.map(v => project(v)), 0, 1, nodes[a ? e.b : e.a].c, () => .62, 1.2);
       });
-    } else {
-      trail.forEach((l, i) => path(run(l), nodes[l.to].c, .12 - i * .04));
-      lightPath(dt, !!drag || near >= 0);
-    }
-    /* a dot for every topic: ink until it has attention or has been read */
+    } else lightPath(dt, !!drag || near >= 0);
+    /* no thread runs through the words */
+    const { words, said } = quiet(); if (said) fade(words, said, .72);
+    /* a point for every topic: ink until it has attention or has been read */
     nodes.forEach((n, i) => {
-      const on = i === hover || hits.includes(i), lit = n.a > .3, r = 1.5 + 1.7 * n.d * n.d, a = .09 + .34 * n.d * n.d * n.d;
-      dot(n, on ? r + 1.6 : lit ? r + .8 : r, on || lit || n.read ? n.c : ink, on ? 1 : lit ? .6 : n.read ? Math.min(.55, a * 1.8) : a);
-      if (on || lit) dot(n, r + 6, n.c, on ? .14 : .06);
+      if (n.z < 0) return;
+      const on = i === hover || hits.includes(i), lit = n.a > .3, rise = smooth((come - .55) / .45), a = (.3 + .5 * n.z) * clamp((q(n) - .8) / .5) * rise;
+      dot(n, (on ? 3.4 : lit ? 2.8 : 1.5 + .8 * n.z), on || lit || n.read ? n.c : ink, on || lit ? rise : a);
+      if (on) dot(n, 9, n.c, .16);
     });
   }
-  /* the web thins to nothing behind the box, its heading and the line under it */
-  const clearAway = () => {
-    ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-out'; ctx.translate(core.x, core.y); ctx.scale(core.rx * 1.38, core.ry * 1.42);
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#000'); g.addColorStop(.64, 'rgba(0,0,0,.92)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
-  };
   /* names: only for what has attention, what sits under the pointer, and the two ends of the lit thread */
   const names = (now, dt) => {
-    let closest = -1, best = 56;
+    let closest = -1, best = 44;
     if (mouse) nodes.forEach((n, i) => { const d = Math.hypot(n.x - mouse.x, n.y - mouse.y); if (!n.back && d < best) { best = d; closest = i; } });
     near = closest;
-    const tied = hover >= 0 ? new Set(touching(hover).flatMap(e => [e.a, e.b])) : null;
+    const one = hover >= 0 ? hover : hits.length === 1 ? hits[0] : -1, tied = one >= 0 ? new Set(touching(one).flatMap(e => [e.a, e.b])) : null, ease = motion ? Math.min(1, dt / 170) : 1;
     nodes.forEach((n, i) => {
       const held = i === kept && now < keptTill, on = held || i === hover || hits.includes(i), with_ = !on && tied?.has(i);
-      let w = on ? 1 : with_ ? .72 : i === near ? .8 : n.want;
-      if (!on && !with_) w *= clamp((q(n) - .95) / .3);
+      let w = on ? 1 : with_ ? .72 : i === near ? .9 : n.want;
+      if (!on) w *= clamp((q(n) - .95) / .2);
       if (n.back && !on) w = 0;
-      n.a += (w - n.a) * (motion ? Math.min(1, dt / 160) : 1);
-      const a = n.a < .02 ? 0 : n.a;
-      if (a !== n.was && (a === 0 || Math.abs(a - n.was) > .015)) { n.was = a; n.tag.style.opacity = a.toFixed(2); }
-      const flip = flips(n);
+      n.a += (w - n.a) * ease;
+      const a = n.a < .02 ? 0 : n.a > .985 ? 1 : n.a;
+      if (a !== n.was && (a === 0 || a === 1 || Math.abs(a - n.was) > .015)) { n.was = a; n.tag.style.opacity = a.toFixed(2); }
+      if (!a && !w && !n.want) n.side = null;
+      const flip = n.side ?? flips(n);
       if (flip !== n.flip) n.el.classList.toggle('flip', (n.flip = flip));
-      /* a dot nobody can see (behind the ball, or cleared away from the box) isn't there for the pointer either */
-      n.el.classList.toggle('on', on); n.el.classList.toggle('shown', a > .4); n.el.classList.toggle('back', n.back || (!on && !with_ && q(n) < 1));
+      /* a point nobody can see (behind the ball, or cleared away from the box) isn't there for the pointer either */
+      n.el.classList.toggle('on', on || (n.want > .8 && i === line.of)); n.el.classList.toggle('shown', a > .4); n.el.classList.toggle('back', n.back || (!on && !with_ && q(n) < 1));
     });
+    /* the line under the name that has one */
+    const n = nodes[line.of]; if (!n) return;
+    line.a += (line.want - line.a) * ease; const a = line.a < .02 ? 0 : line.a > .985 ? 1 : line.a;
+    why.style.transform = `translate(${n.x.toFixed(1)}px,${(n.y + n.dy).toFixed(1)}px)`; why.classList.toggle('flip', n.flip);
+    if (a !== line.was) { line.was = a; why.style.opacity = a.toFixed(2); }
   };
 
+  const picture = dt => { ctx.clearRect(0, 0, W, H); nodes.forEach(n => { n.want = 0; }); draw(dt); fade([core.x, core.y, core.rx * 1.12, core.ry * 1.2], 1, .78); names(performance.now(), dt); };
   const frame = now => {
     raf = 0; if (!alive) return;
     /* left alone it moves slowly enough for thirty frames a second, which spares the battery; under a hand, sixty */
-    const tended = drag || hover >= 0 || near >= 0 || seek >= 0 || hits.length;
+    const tended = drag || mouse || seek >= 0 || hits.length || come < 1 || (leg && t < RUN + 1200);
     if (last && now - last < (tended ? 15 : 32)) { raf = requestAnimationFrame(frame); return; }
     const dt = Math.min(64, last ? now - last : 16); last = now;
-    ctx.clearRect(0, 0, W, H); nodes.forEach(n => { n.want = 0; });
-    draw(dt); ctx.globalAlpha = 1; clearAway(); names(now, dt);
+    picture(dt);
     if (motion && seen && !document.hidden) raf = requestAnimationFrame(frame); else last = 0;
   };
   const wake = () => { if (!raf && alive) raf = requestAnimationFrame(frame); };
   const paint = () => {
-    const cs = getComputedStyle(stage); ink = cs.getPropertyValue('--mute').trim(); bright = cs.getPropertyValue('--ink').trim(); bg = getComputedStyle(document.body).backgroundColor; gain = isDark() ? 1.4 : 1.02; font = cs.fontFamily;
+    const cs = getComputedStyle(stage); ink = cs.getPropertyValue('--ink').trim(); dark = isDark();
+    tint = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16) / 255);
     nodes.forEach(n => { n.c = getComputedStyle(n.el).getPropertyValue('--kc').trim() || ink; });
   };
   const size = () => {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
-    const s = stage.getBoundingClientRect(), head = $('h1', stage).getBoundingClientRect(), form = $('.composer', stage).getBoundingClientRect(), under = $('.hero-under', stage).getBoundingClientRect();
+    const s = stage.getBoundingClientRect(), head = $('h1', stage).getBoundingClientRect(), form = $('.composer', stage).getBoundingClientRect(), under = $('.hero-foot', stage).getBoundingClientRect();
     const top = head.top - s.top, foot = Math.max(under.bottom, form.bottom) - s.top;
     core = { x: form.left - s.left + form.width / 2, y: (top + foot) / 2, rx: form.width / 2, ry: (foot - top) / 2 };
     if (w !== W || h !== H) {
-      W = w; H = h; narrow = w < 700; const d = Math.min(2, devicePixelRatio || 1);
-      canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-      /* a world bigger than the screen on a wide page: its top rises behind the box */
-      R = narrow ? W * .8 : Math.min(W * .47, H * .86); cx = core.x; cy = (narrow ? 20 : H * .07) + R; leg = null;
+      W = w; H = h; narrow = w < 700; D = Math.min(2, devicePixelRatio || 1);
+      canvas.width = w * D; canvas.height = h * D; ctx.setTransform(D, 0, 0, D, 0, 0); body?.size(w, h, D);
+      /* a world wider than the box by as much again: its crown rises over the heading, and its foot is under the cards. On
+         an upright screen it is wider than the page, a horizon */
+      R = Math.max(Math.min(W * .46, H * .8), H * .5); cx = core.x; cy = H * .15 + R; leg = null;
+      /* a new size clears both canvases, so the picture is drawn at once, not a frame later */
+      if (last || !raf) picture(0);
     }
     wake();
   };
@@ -279,23 +292,17 @@ function globe(stage, data, read) {
   /* ---------- attention ---------- */
   const off = [];
   const listen = (el, ev, fn) => { el.addEventListener(ev, fn); off.push(() => el.removeEventListener(ev, fn)); };
-  /* the hook under the box stays a moment once the pointer has left its dot: long enough to get to its link */
-  let lapse = 0;
-  const told = i => { clearTimeout(lapse); const n = nodes[i]; cap.innerHTML = n ? `<a ${wayAttrs(n)}${kattr(n.k)}>${esc(n.t)}</a> ${esc(n.h)}` : ''; };
-  const quiet = () => told(hits.length === 1 ? hits[0] : -1);
-  const linger = () => { clearTimeout(lapse); lapse = setTimeout(quiet, 2600); };
   const which = e => { const a = e.target.closest('.globe-dot'); return a ? at.get(a.dataset.way) : -1; };
   let touch = false, tapped = -1;
-  const over = e => { const i = which(e); if (i < 0) return; hover = i; if (e.type === 'focusin' && e.target.matches(':focus-visible')) seek = i; told(i); wake(); };
-  const away = e => { if (which(e) >= 0 && !touch) { hover = seek = -1; linger(); wake(); } };
+  const over = e => { const i = which(e); if (i < 0) return; hover = i; if (e.type === 'focusin' && e.target.matches(':focus-visible')) seek = i; attend(); wake(); };
+  const away = e => { if (which(e) >= 0 && !touch) { hover = seek = -1; wake(); } };
   listen(host, 'pointerover', over); listen(host, 'focusin', over); listen(host, 'pointerout', away); listen(host, 'focusout', away);
-  listen(cap, 'pointerenter', () => clearTimeout(lapse)); listen(cap, 'focusin', () => clearTimeout(lapse)); listen(cap, 'pointerleave', linger);
   listen(host, 'pointerdown', e => { touch = e.pointerType === 'touch'; });
-  /* a finger has no hover: the first tap names a dot, the second opens it */
+  /* a finger has no hover: the first tap names a topic, the second opens it */
   listen(host, 'click', e => {
     const i = which(e); if (i < 0) return;
-    if (touch && tapped !== i) { e.preventDefault(); e.stopPropagation(); tapped = i; hover = i; told(i); wake(); return; }
-    /* opening: nothing moves from here, so the title leaves from where the dot was clicked, and comes home to it */
+    if (touch && tapped !== i) { e.preventDefault(); e.stopPropagation(); tapped = i; hover = i; attend(); wake(); return; }
+    /* opening: nothing moves from here, so the title leaves from where the point was clicked, and comes home to it */
     kept = i; keptTill = performance.now() + 2500;
   });
   listen(host, 'keydown', e => {
@@ -306,7 +313,7 @@ function globe(stage, data, read) {
   });
   /* a drag turns the globe */
   const drop = () => { drag = null; };
-  listen(stage, 'pointerdown', e => { if (e.target !== canvas) return; if (tapped >= 0) { tapped = -1; hover = -1; quiet(); } drag = e; spin = 0; wake(); });
+  listen(stage, 'pointerdown', e => { if (e.target !== canvas) return; if (tapped >= 0) { tapped = -1; hover = -1; } drag = e; spin = 0; wake(); });
   listen(stage, 'pointermove', e => {
     if (drag) { const dx = e.clientX - drag.clientX, dy = e.clientY - drag.clientY; drag = e; yaw += dx / R; pitch = clamp(pitch - dy / R, -1.1, .6); spin = dx / R; leg = null; rest = REST; wake(); }
     if (e.pointerType === 'touch') return; const s = stage.getBoundingClientRect(); mouse = { x: e.clientX - s.left, y: e.clientY - s.top }; kept = -1; wake();
@@ -315,17 +322,17 @@ function globe(stage, data, read) {
   listen(window, 'pointerup', drop); listen(window, 'pointercancel', drop);
   listen(box, 'input', () => {
     const typed = topicKey(box.value); hits = typed.length < 3 ? [] : nodes.map((n, i) => [topicKey(n.t), i]).filter(([k]) => k.includes(typed) || typed.includes(k)).map(([, i]) => i);
-    hover = seek = -1; quiet(); wake();
+    hover = seek = -1; attend(); wake();
   });
   listen(document, 'visibilitychange', wake);
   const ro = new ResizeObserver(size); ro.observe(stage); ro.observe($('.composer', stage));
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }); io.observe(stage);
   paint(); size();
-  if (W) { cancelAnimationFrame(raf); frame(performance.now()); }
 
   return {
-    stop() { alive = false; LEFT = { yaw, pitch }; clearTimeout(lapse); cancelAnimationFrame(raf); off.forEach(f => f()); ro.disconnect(); io.disconnect(); },
-    retheme() { paint(); wake(); },
+    stop() { alive = false; LEFT = { yaw, pitch }; cancelAnimationFrame(raf); off.forEach(f => f()); ro.disconnect(); io.disconnect(); },
+    /* at once, so the theme's change finds it already in its new ink */
+    retheme() { paint(); picture(0); wake(); },
     name(title) {
       const i = nodes.findIndex(n => topicKey(n.t) === topicKey(title)); if (i < 0) return null;
       kept = i; keptTill = performance.now() + 2500; const n = nodes[i]; n.a = n.was = 1; n.tag.style.opacity = '1'; n.el.classList.add('shown');

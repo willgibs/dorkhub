@@ -7,7 +7,7 @@
 import { clip, plain } from '../shared/article.js';
 import { addStep, pageId, parseRoute, topicKey } from '../shared/world.js';
 import { LENSES } from './01-data.js';
-import { $, $$, AUTH_KEY, WORLD_KEY, changed, esc, isLeaving, leave, readAuth, save, settle, shut, stay, store, takeIn, toast, write } from './02-util.js';
+import { $, $$, AUTH_KEY, WORLD_KEY, atOnce, changed, esc, isLeaving, leave, readAuth, save, settle, shut, stay, store, takeIn, toast, write } from './02-util.js';
 import { orbHTML, rethemeOrbs } from './03-orbs.js';
 import { ACTIVE, CUR, HERO, OPENED, PLATE, STEP, canVT, cleanTitle, curMove, curPage, curTrail, ensurePage, go, inView, nameFor, openTopic, pageInput, pageOf, prepMove, setCUR, startTransition, setSTEP, trailPages } from './04-pages.js';
 import { nodeKeyOf } from '../shared/graph.js';
@@ -15,7 +15,7 @@ import { backfillLinks, chamberHTML, fill, generate, paint, rethemePics, secFor,
 import { doubtPage, stateBodyHTML, stateOf, toggleSave } from './06-page-end.js';
 import { PF, closePMenu, hc, hcard, hideCard, hideSel, keepsSheet, lastTouch, openPMenu, pm, showCard, syncTopTitle, tapPara, updateProg } from './07-reading.js';
 import { exportTrail, fileSlug, recapTrail, saveFile, sheet, sheetTrail, trailSheet } from './08-sheets.js';
-import { renderVoice, setLens } from './09-start.js';
+import { renderVoice } from './09-start.js';
 import { IDXKIND, applySide, bridgeSheet, landSheet, listen, makeBridge, narrow, openIndexEntry, recall, renderIndex, renderIndexList, renderQuiz, renderSide, setIDXKIND, setIDXSORT, setSIDE, stopListening, toggleSide } from './10-tools.js';
 import { MINI, WORLD, leaveWorld, showWorld } from './11-world.js';
 import { closeMenu, omni, openOmni, openPage, renderThemeBtn, renderWorldBtn, setFab, syncFab } from './12-chrome.js';
@@ -228,7 +228,7 @@ document.addEventListener('click', e => {
   const pc = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-peek-close]')); if (pc) { const p = curPage(); const x = p && (p.peeks || []).find(y => y.key === pc.dataset.peekClose); if (x) leave(pc.closest('.xp'), () => { x.open = false; changed(p); paint(p); }); return; }
   const pd = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-peek-dig]')); if (pd) { const p = curPage(); const x = p && (p.peeks || []).find(y => y.target === pd.dataset.peekDig); openTopic(pd.dataset.peekDig, { via: 'peek', hint: x && x.text ? { gloss: clip(plain(x.text), 120), kind: '' } : null }); return; }
   /* a card's title travels; from the globe, the name on its dot */
-  const wy = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('a[data-way]')); if (wy) { if (!plainClick(e)) return; e.preventDefault(); openTopic(wy.dataset.way, { via: 'start', src: wy.closest('.globe-dots') ? $('span', wy) : wy.closest('.wc-t, .hero-cap') ? wy : null, plate: wy.closest('.wc[data-card]'), hint: { kind: wy.dataset.fk || '', gloss: wy.dataset.h || '' } }); return; }
+  const wy = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('a[data-way]')); if (wy) { if (!plainClick(e)) return; e.preventDefault(); openTopic(wy.dataset.way, { via: 'start', src: wy.closest('.globe-dots') ? $('span', wy) : wy.closest('.wc-t, .lf-more') ? wy : null, plate: wy.closest('.wc[data-card]'), hint: { kind: wy.dataset.fk || '', gloss: wy.dataset.h || '' } }); return; }
   /* any other address of ours opens here, without a reload */
   const a = /** @type {HTMLAnchorElement} */ (/** @type {HTMLElement} */ (e.target).closest('a[href^="/"]'));
   if (a && plainClick(e) && !a.hasAttribute('download') && !a.target && parseRoute(new URL(a.href).pathname).view !== 'none') {
@@ -242,7 +242,6 @@ document.addEventListener('click', e => {
   const md = /** @type {HTMLDetailsElement} */ (act.closest('details.more')); if (md) { if (md.contains(document.activeElement)) /** @type {HTMLElement} */ (md.firstElementChild).focus({ preventScroll: true }); shut(md); }
   const p = curPage();
   if (x === 'surprise') surprise();
-  else if (x === 'voice-clear') { setLens('encyclopedic'); $('#seedIn')?.focus({ preventScroll: true }); }
   else if (x === 'stop' && p) { const c = ACTIVE.get(p.id); if (c) c.abort(); }
   else if (x === 'write-page') writeGuarded();
   else if (x === 'retry' && p && p.status !== 'digging') generate(p);
@@ -309,7 +308,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'a') { e.preventDefault(); sec && $('.ask input', sec)?.focus(); }
   else if (k === 'm') toggleSide();
 });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerenderTheme);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { atOnce(); rerenderTheme(); });
 new MutationObserver(rerenderTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 wasNarrow = narrow(); sheetW = innerWidth;
 addEventListener('resize', () => { clearTimeout(sizeT); sizeT = Number(setTimeout(() => { hideSel(); if (!(keepsSheet() && innerWidth === sheetW)) hideCard(); sheetW = innerWidth; closePMenu(); if (narrow() !== wasNarrow) { wasNarrow = narrow(); renderSide(); } }, 150)); });

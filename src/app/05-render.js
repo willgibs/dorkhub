@@ -545,9 +545,8 @@ function dropPic(node) {
    Between a click and the first words the writer plans the page: its head a line at a time, and beside it the 10 to 14
    topics it will link, sent together once the head is whole, then a pause while the body's own call begins (lib/split.js;
    medians straight to Anthropic, 2026-11-18: the deck at 1.0 s, the plan near 1.8 s, the first words at 2.6 s). Where
-   the first line will be, the wait is the orb that says the writer is at work, and a row of the composer's lamps,
-   unlit; each planned topic lights the next along the line, in its kind's colour, which passes through it and leaves it
-   ink, as the wordmark's lamps do. When the words come, the row gives way to them along the same line. What is
+   the first line will be, the wait is the orb that says the writer is at work, and a row of lamps, unlit;
+   each planned topic lights the next along the line, in its kind's colour, which passes through it and leaves it ink. When the words come, the row gives way to them along the same line. What is
    happening is said in words to a screen reader. A page that arrives whole has no wait. */
 const LAMP_PITCH = 10;
 /** @param {any} el the wait @param {string} text @param {string} orb @param {string[]} plan the planned topics' kinds @param {() => number} room its row's width */
