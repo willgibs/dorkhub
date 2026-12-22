@@ -48,5 +48,7 @@ test('every address a page can have serves the page, says noindex, and catches n
   for (const p of ['/black-holes', '/world', '/connect/tulip-mania/radiocarbon-dating', `/${encodeURIComponent('ブラックホール')}`, '/trail/black-holes/supernovas']) assert.ok(served(p) && /noindex/.test(header(p, 'X-Robots-Tag')), p);
   for (const p of ['/', '/api', '/fonts', '/a/b', '/robots.txt', '/wp-login.php', '/connect/a']) assert.ok(!served(p), p);
   assert.equal(header('/', 'X-Robots-Tag'), ''); assert.match(header('/api/write', 'X-Robots-Tag'), /noindex/);
-  for (const f of ['/assets/app-x.js', '/fonts/x.woff2']) assert.match(header(f, 'Cache-Control'), /immutable/, f);
+  assert.match(header('/fonts/x.woff2', 'Cache-Control'), /immutable/);
+  /* kept a year and checked daily: a file a browser found missing between two deployments is asked for again */
+  assert.match(header('/assets/app-x.js', 'Cache-Control'), /max-age=86400, stale-while-revalidate=31536000/);
 });

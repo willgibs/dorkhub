@@ -53,14 +53,15 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
 
 ## The page in the browser
 
-- **Everything a reader has is in their browser**, in one saved record (`dorkhub:world:v1`). Tabs merge what each has read, and
-  a rewrite keeps the old page until the new one is whole. There is no server copy: a bug here loses someone's world for good.
+- **Everything a reader has is in their browser**, in one saved record (`dorkhub:world:v1`). Each tab saves all of
+  it, so a tab takes in what the others saved before it writes (`takeIn`): the whole copy of a page wins, then the one changed
+  last, which is what `changed(p)` stamps. A rewrite keeps the old page until the new one is whole. There is no server copy: a bug here loses someone's world for good.
 - **The page shows nothing until its script has run** (`blocking="render"`), so theme and view are right in the first frame.
 - **The security policy allows our own origin only**, with no inline scripts or handlers. Pictures are proxied for that reason,
   and so nobody's visit reaches Wikimedia.
 - **A page written ahead of time carries its own text** as data in its HTML, so it opens without asking a function for it.
-- **Files in `/assets` are named by their content and kept for good.** A page left open over a deployment may ask for a drawing
-  that is gone; it reads on without it.
+- **Files in `/assets` are named by their content.** Browsers keep them, checking once a day, so one found missing during a
+  deployment heals. A page left open over a deployment may ask for a drawing that is gone; it reads on without it.
 - Motion lengths live in `src/styles.css`. Scripts wait for the motion to end rather than keep a copy of its length.
 
 ## Deploying

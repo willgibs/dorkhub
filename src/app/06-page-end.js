@@ -3,7 +3,7 @@ import { capFirst, cardsOf, clip, keyOf, panelLines, plain } from '../shared/art
 import { routeOf, topicKey } from '../shared/world.js';
 import { LENSES, kattr, kindOf } from './01-data.js';
 import { PROVIDERS, findModel, modelsFor, pageCost } from '../shared/models.js';
-import { $, $$, auth, errText, esc, fitWord, leftHTML, pagesLeft, reducedMotion, relTime, save, store, toast, tokenMs, write, writeJSON } from './02-util.js';
+import { $, $$, auth, changed, errText, esc, fitWord, leftHTML, pagesLeft, reducedMotion, relTime, store, toast, tokenMs, write, writeJSON } from './02-util.js';
 import { ic } from './03-icons.js';
 import { waitHTML } from './03-orbs.js';
 import { REV, ctxInput, curPage, pageOf, parsed } from './04-pages.js';
@@ -215,7 +215,7 @@ export function paintTools(p, sec) {
 /* Save: one star. Saved pages keep their text in this browser and gather in Your world. */
 export function toggleSave(p) {
   if (!p || p.status === 'empty') return;
-  p.saved = p.saved ? 0 : Date.now(); save(); touchWorld();
+  p.saved = p.saved ? 0 : Date.now(); changed(p); touchWorld();
   const sec = secFor(p.id); if (sec) paintTools(p, sec);
   const btn = sec && $('.tool.save', sec); if (btn && p.saved && !reducedMotion()) { btn.classList.remove('is-popping'); void btn.offsetWidth; btn.classList.add('is-popping'); }
   syncFab(); toast(p.saved ? 'Saved to Your world.' : 'Removed from saved.');
@@ -253,7 +253,7 @@ export async function doubtPage(p = curPage()) {
     const list = (Array.isArray(out) ? out : []).filter(d => d && d.quote).slice(0, 5).map(d => ({ quote: String(d.quote).trim().replace(/^["“]|["”]$/g, ''), note: String(d.note || ''), rating: ['solid', 'check', 'shaky'].includes(d.rating) ? d.rating : 'check' }));
     p.doubts = list.length ? list : 'Nothing specific enough to flag. Still: check before you quote.';
   } catch (e) { p.doubts = errText(e?.code); }
-  save(); paint(p);
+  changed(p); paint(p);
 }
 
 /* ================= peeks & paragraph expansions: small, on demand, kept with the page ================= */
@@ -264,7 +264,7 @@ async function streamSmall(p, holder, task, input) {
     const { text } = await write(task, input, { onText: ({ text }) => { holder.text = text; if (!q) { q = true; requestAnimationFrame(() => { q = false; paint(p, true); }); } } });
     holder.text = text.trim(); holder.status = 'done';
   } catch (e) { holder.text = errText(e?.code); holder.status = 'error'; }
-  save(); paint(p);
+  changed(p); paint(p);
 }
 export function peek(p, target, label, i) {
   if (!p) return;

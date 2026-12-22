@@ -124,9 +124,10 @@ function renderFront() {
   B.innerHTML = later.map(c => wayHTML(c)).join('') + (mine ? worldCardHTML(last) : '');
   for (const on of ['pointerover', 'focusin']) $('#ways').addEventListener(on, warm);
   nearPics();
-  /* the globe, and what lies below the fold, wait on arriving for the heading and the composer to be shown */
+  /* the globe, and what lies below the fold, wait on arriving at the top for the heading and the composer to be shown;
+     coming back to a place further down, everything is there first */
   const after = () => { if (!A.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); mountFoot(); if (mine) mountWorldCard(); startFx(); };
-  if (FIRST) requestAnimationFrame(() => setTimeout(after)); else after();
+  if (FIRST && !(history.state && history.state.y)) requestAnimationFrame(() => setTimeout(after)); else after();
 }
 /* a reader's world, in the last slot: the neighbourhood of the last page read, edge to edge, and how far it reaches */
 function worldCardHTML(slot) {

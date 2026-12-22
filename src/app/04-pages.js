@@ -3,7 +3,8 @@ import { capFirst, cardsOf, clip, hookOf, keyOf, parseArticle, plain, titleIsLoc
 import { addStep, asksQuestion, pageId, routeOf, topicKey } from '../shared/world.js';
 import { nodeKeyOf } from '../shared/graph.js';
 import { LENSES } from './01-data.js';
-import { reducedMotion, save, store } from './02-util.js';
+import { KEPT, become, reducedMotion, save, store } from './02-util.js';
+import { touchWorld } from './05-render.js';
 import { homeAt } from './13-landing.js';
 import { route } from './16-router.js';
 export let CUR = '';                    // the page on screen
@@ -144,4 +145,8 @@ export function trailPages(t = curTrail()) {
 export function worldCount() { const s = new Set(); for (const p of Object.values(store.pages)) if (p.status === 'done' || p.status === 'partial') s.add(nodeKeyOf(p)); return s.size; }
 
 /* written from other modules */
-export function setCUR(v) { return (CUR = v); }
+export function setCUR(v) {
+  const was = CUR; CUR = v; if (was === v || ACTIVE.has(was) || !KEPT.has(was)) return;
+  /* another tab wrote the page just left again: the newer one is there from now on */
+  become(store.pages[was], KEPT.get(was)); KEPT.delete(was); touchWorld();
+}
