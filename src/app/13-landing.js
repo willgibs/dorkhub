@@ -1,15 +1,14 @@
 /* ================= the front page: one composer to start from, and ways in below it =================
    Its job is to get a visitor into their first page. The suggestions under the composer and the cards
    below it lead into the front page's topics, chosen and drawn by hand (lib/front.js; the build puts the
-   list in FRONT and the cards in /front.json). Each opens a page written ahead of time, or its placeholder
-   until it is. Surprise me, and the doors a paused or used-up page offers, open only those, and the pages
+   topics in FRONT, the cards in CARDS). Each opens a page written ahead of time. Surprise me, and the doors a paused or used-up page offers, open only those, and the pages
    written before them (EARLIER): free and instant. */
-import { EARLIER, FRONT } from 'dorkhub:build';
+import { CARDS, EARLIER, FRONT, THREADS } from 'dorkhub:build';
 import { capFirst, clip } from '../shared/article.js';
 import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
-import { cover } from '../shared/covers.js';
+import { cardCover, cover } from '../shared/covers.js';
 import { localGraph, nodeKeyOf } from '../shared/graph.js';
-import { BAR, FOLD, barField, filings, foldHand, foldLight, foldView } from '../shared/plates.js';
+
 import { KIND_LABEL, LENSES, kattr, kindOf } from './01-data.js';
 import { $, $$, afterMotion, auth, esc, isDark, pagesLeft, reducedMotion, store } from './02-util.js';
 import { ic } from './03-icons.js';
@@ -21,7 +20,6 @@ import { makeGraph, worldLabel } from './11-graph.js';
 import { MINI_POS, oneClickAway, worldGraph } from './11-world.js';
 import { tipAttrs } from './14-map-tips.js';
 import { modelName, renderKeyBtn } from './15-keys.js';
-import { VIEW } from './16-router.js';
 export let DOORS;
 /* Surprise me opens a page that isn't on screen: written ahead of time, so it's free and instant */
 export function surprise() {
@@ -31,7 +29,7 @@ export function surprise() {
   $('#seedBox')?.classList.add('go');
   openTopic((pool[Math.floor(Math.random() * pool.length)] || DOORS[0]).t, { via: 'start' });
 }
-export const doorHTML = d => `<button class="door" type="button" data-seed="${esc(d.t)}" data-tip="${esc(d.h)}">${esc(d.t)}</button>`;
+const doorHTML = d => `<button class="door" type="button" data-seed="${esc(d.t)}" data-tip="${esc(d.h)}">${esc(d.t)}</button>`;
 /* the page you were last on leads the suggestions, with a mark of its own: it reopens where you left off, and
    shuffling leaves it be */
 const contHTML = p => `<a class="door door-cont" href="${esc(routeOf(p.req))}" data-goto="${esc(p.id)}"${kattr(p.kind)} data-tip="Continue where you left off"><span class="dc-mark" aria-hidden="true">${ic('play')}</span><span class="sr">Continue </span><span class="dc-t">${esc(clip(p.title, 34))}</span></a>`;
@@ -56,15 +54,7 @@ export function shufflePresets() {
    title, which links to the page (Will, 2026-10-16: the pictures are the point, and a visitor clicks in to find out
    what they show). Between the two groups of cards, a map of every planned topic and the threads that tie
    them, labelled when you point at one. A reader's own world takes the last slot. */
-let FRONTD = null, FRONTP = null, PLATESP = null, THREADMAP = null, WORLDCARD = null; const THREAD_POS = new Map();
-/* the cards' look comes with them, and the drawings' with theirs: no other page loads either sheet */
-const sheet = name => new Promise(done => { const id = `${name}Css`; if ($(`#${id}`)) { done(); return; } const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = `/${name}.css`; l.onload = l.onerror = () => done(); document.head.appendChild(l); });
-function loadFront() {
-  FRONTP = FRONTP || Promise.all([fetch('/front.json').then(r => (r.ok ? r.json() : null)), sheet('front')]).then(([j]) => (FRONTD = j && Array.isArray(j.cards) ? j : { cards: [], threads: [] }), () => { FRONTP = null; return null; });
-  return FRONTP;
-}
-/* the drawings five topics' pages open with (lib/front.js PLATES) */
-const loadPlates = () => (PLATESP = PLATESP || Promise.all([fetch('/plates.json').then(r => (r.ok ? r.json() : null)), sheet('front'), sheet('plates')]).then(([j]) => (j && j.cards) || [], () => { PLATESP = null; return []; }));
+let THREADMAP = null, WORLDCARD = null; const THREAD_POS = new Map();
 const slugOfCard = t => topicKey(t).replace(/[^a-z0-9]+/g, '-');
 /* a card's light comes on once a visit, on its turn (see stage); without motion every card shows lit */
 const PLAYED = new Set();
@@ -74,7 +64,7 @@ function wayHTML(c) {
   const slug = slugOfCard(c.t); const go = `href="${esc(href)}" data-way="${esc(c.t)}" data-fk="${esc(c.k)}" data-h="${esc(c.hook)}"`;
   /* the whole card opens its page; the arrow in its corner says so */
   return `<article class="wc wc-${c.size}${c.tab ? ` wc-tab-${c.tab}` : ''} wc-night${motionOK() && !PLAYED.has(slug) ? ' armed' : ''}" data-card="${slug}"${kattr(c.k)}>
-  <div class="wc-art">${holdPics(c.art)}</div>
+  <div class="wc-art">${holdPics(cardCover(slug, c.size, c.tab, esc(c.alt)))}</div>
   <div class="wc-cap"><p class="wc-kind"><span class="kind"${kattr(c.k)}>${esc(capFirst(c.k))}</span></p><h2 class="wc-t"><a ${go}>${esc(c.t)}</a></h2></div>
   <span class="wc-open" aria-hidden="true">${ic('arrow')}</span>
 </article>`;
@@ -87,16 +77,14 @@ function wayHTML(c) {
    their own, with no plate. */
 const plateFor = p => { if (!p || p.req.bridge || p.req.q) return null; const k = topicKey(p.req.title); return FRONT.find(f => (f.a || f.c) && topicKey(f.t) === k) || null; };
 const plateCover = f => cover(slugOfCard(f.t), 'wide', esc(f.a), { now: true });
-const platePiece = (c, play) => `<div class="wc wc-plate wc-${c.size}${play ? ' armed' : ' seen'}" data-card="${slugOfCard(c.t)}"${kattr(c.k)}${c.fx ? ` data-fx="${c.fx}"` : ''}><div class="wc-art">${c.art}</div></div>`;
+
 /* the plate's place in the head: a cover wide across the column, a drawing at its own shape on a mat */
 export function plateSlotHTML(p) {
   const f = plateFor(p); if (!f) return '';
   if (f.a) return `<div class="a-plate pl-big night"><div class="a-cov">${plateCover(f)}</div></div>`;
-  return `<div class="a-plate pl-${f.c}" data-plate="${esc(f.t)}"><div class="wc wc-plate wc-${f.c}" aria-hidden="true"></div></div>`;
+  return `<div class="a-plate pl-${f.c}" data-plate="${esc(f.t)}"><div class="wc wc-plate wc-${f.c}" data-card="${slugOfCard(f.t)}"${kattr(f.k)}></div></div>`;
 }
-/* a move runs both ways: Back from a card's page lands on its card, its title on the card's title (16-router.js),
-   once the front page's cards are made (startLanding makes them first, so this settles after) */
-export const frontShown = () => loadFront().then(() => {});
+/* a move runs both ways: Back from a card's page lands on its card, its title on the card's title (16-router.js) */
 function cardOf(t) { const el = $(`#ways .wc[data-card="${slugOfCard(t)}"]`); return el ? { plate: el, hero: $('.wc-t a', el) } : null; }
 /* ---------- a move runs both ways from the front page's other ways in ----------
    A page opened from the composer, a suggestion, the map of threads (a name on it, or the panel beside it) or the world
@@ -122,18 +110,11 @@ export function homeEnd(p, title, land) {
   }
   return cardOf(title);
 }
-export function stopPlate() { FX_STOP.splice(0).forEach(f => f()); }
+let PLATE_STOP = null;
+export function stopPlate() { if (PLATE_STOP) PLATE_STOP(); PLATE_STOP = null; }
 export function mountPlate(p) {
   const slot = $('.a-plate[data-plate]'); if (!slot || slot.dataset.mounted) return; slot.dataset.mounted = '1';
-  loadPlates().then(cards => {
-    const c = cards.find(x => x.t === slot.dataset.plate);
-    if (CUR !== p.id || !slot.isConnected) return; if (!c) { slot.remove(); return; }
-    const slug = slugOfCard(c.t), play = motionOK() && !PLAYED.has(slug);
-    slot.innerHTML = platePiece(c, play); const el = $('.wc', slot);
-    if (c.fx === 'origami') origamiFx(el); else if (c.fx === 'magnets') magnetsFx(el);
-    if ($('[data-read]', el)) readoutFx(el);
-    if (play) setTimeout(() => { if (!el.isConnected) return; el.classList.add('seen'); PLAYED.add(slug); beatFx(el); }, 450);
-  });
+  import('./13-plates.js').then(({ drawPlate }) => { if (CUR === p.id && slot.isConnected) PLATE_STOP = drawPlate($('.wc', slot), slot.dataset.plate, { dark: isDark, still: reducedMotion }); }, () => slot.remove());
 }
 /* pointed at, a card asks for the picture its page opens with, so the cover that travels there lands on itself */
 const WARM = new Set();
@@ -159,9 +140,8 @@ function nearPics() {
   const io = NEAR = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); showPics(e.target); } }), { rootMargin: '75% 0px' }); cards.forEach(el => io.observe(el));
 }
 function renderFront() {
-  const A = $('#bentoA'), B = $('#bentoB'); if (!A || !B || !FRONTD) return;
-  if (!FRONTD.cards.length) { $('#ways').hidden = true; return; }
-  const cards = FRONTD.cards; const cut = cards.findIndex(c => c.t === 'Fireworks'); const split = cut > 0 ? cut : Math.ceil(cards.length / 2);
+  const A = $('#bentoA'), B = $('#bentoB'); if (!A || !B) return;
+  const cards = CARDS; const cut = cards.findIndex(c => c.t === 'Fireworks'); const split = cut > 0 ? cut : Math.ceil(cards.length / 2);
   /* a reader's world takes the last card's place, at its size */
   const mine = worldCount() > 0; const last = cards[cards.length - 1]; const later = cards.slice(split).filter(c => !(mine && c === last));
   A.innerHTML = cards.slice(0, split).map(c => wayHTML(c)).join('');
@@ -172,18 +152,18 @@ function renderFront() {
 /* the map of threads: every planned topic, and why each one leads to the next */
 function renderThreads() {
   const el = $('#threads'); if (!el) return;
-  el.innerHTML = `<div class="th-side"><h2 class="th-h">Pull a thread</h2><div class="th-body"><p class="th-p">Every topic here is tied to others. Point at one to see why.</p><p class="th-stats"><b>${FRONT.length}</b> topics · <b>${FRONTD.threads.length}</b> threads</p></div></div><div class="th-stage" id="threadStage"></div>`;
+  el.innerHTML = `<div class="th-side"><h2 class="th-h">Pull a thread</h2><div class="th-body"><p class="th-p">Every topic here is tied to others. Point at one to see why.</p><p class="th-stats"><b>${FRONT.length}</b> topics · <b>${THREADS.length}</b> threads</p></div></div><div class="th-stage" id="threadStage"></div>`;
   /* the topic you point at, and every thread it has, beside the map (it stays until you point at another) */
   const body = $('.th-body', el);
   const panel = n => {
     if (!n || body.dataset.at === n.key) return; body.dataset.at = n.key;
-    const mine = FRONTD.threads.filter(t => t.a === n.title || t.b === n.title);
+    const mine = THREADS.filter(t => t.a === n.title || t.b === n.title);
     const href = routeOf({ title: n.title, lens: 'encyclopedic', q: asksQuestion(n.title), ctx: '', bridge: null });
     body.innerHTML = `<p class="th-k"><span class="kind"${kattr(n.kind)}>${esc(capFirst(n.kind))}</span><span>${mine.length} thread${mine.length === 1 ? '' : 's'}</span></p><h3 class="th-t">${esc(n.title)}</h3><p class="th-p">${esc(n.hook)}</p><ul class="th-list">${mine.map(t => `<li><b>${esc(t.a === n.title ? t.b : t.a)}</b><span>${esc(t.l)}</span></li>`).join('')}</ul><a class="wc-go" href="${esc(href)}" data-way="${esc(n.title)}" data-fk="${esc(n.kind)}" data-h="${esc(n.hook)}">Open the page ${ic('right')}</a>`;
   }; THPANEL = panel;
   const nodes = FRONT.map(f => ({ key: topicKey(f.t), pid: '', title: f.t, kind: f.k, read: true, saved: 0, first: 0, last: 0, hook: f.h, count: 0, deg: 0, cur: false, x: 0, y: 0, vx: 0, vy: 0, fx: null, fy: null }));
   const at = new Map(nodes.map((n, i) => [n.title, i])); const edges = [];
-  for (const th of FRONTD.threads) { const a = at.get(th.a), b = at.get(th.b); if (a == null || b == null) continue; edges.push({ a, b, move: false, unread: false, len: 96, label: th.l }); nodes[a].deg++; nodes[b].deg++; }
+  for (const th of THREADS) { const a = at.get(th.a), b = at.get(th.b); if (a == null || b == null) continue; edges.push({ a, b, move: false, unread: false, len: 96, label: th.l }); nodes[a].deg++; nodes[b].deg++; }
   if (THREADMAP) THREADMAP.destroy();
   /* the map traces in on its turn among the cards, once a visit */
   const hold = motionOK() && !PLAYED.has('threads'); el.classList.toggle('armed', hold); el.dataset.beat = '1300';
@@ -212,21 +192,16 @@ function mountWorldCard() {
    rest wait, dark, and go in reading order: a screenful reached in one fling lights left to right, top to bottom,
    each a moment after the one before it, so a reader scrolling steadily passes none still dark. The map of threads
    takes its turn too, a whole one. Without motion every card simply shows lit. */
-let STAGE = null; const FX_STOP = [];
+let STAGE = null;
 function startFx() {
-  stopStage(); FX_STOP.splice(0).forEach(f => f());
+  stopStage();
   const cards = $$('#ways .wc');
   if (!motionOK()) { cards.forEach(el => el.classList.add('seen')); if (THREADMAP) THREADMAP.play(); return; }
   cards.forEach(el => { if (!el.classList.contains('armed')) el.classList.add('seen'); });
   const map = $('#threads.armed');
   stage([...cards.filter(el => el.classList.contains('armed')), ...(map ? [map] : [])]);
 }
-/* what a card does as its story starts, beyond what its stylesheet plays */
-const FX_PLAY = new WeakMap();
-function beatFx(el) {
-  const n = $('[data-fx="odometer"]', el); if (n && !n.dataset.done) odometer(n);
-  const play = FX_PLAY.get(el); if (play) play();
-}
+
 /* the stage: the cards still waiting, started one at a time. A card counts as in view once 45% of it (or of the
    screen, for one taller than the screen) shows, and is ready once it has stayed in view for a moment, so one a
    fling only carries past never starts; a scroll faster than about 2 px/ms is a fling, and nothing starts until it
@@ -267,172 +242,6 @@ function stage(waiting) {
   S.stop = () => { clearTimeout(S.busy); clearTimeout(S.fling); clearTimeout(S.wait); clearTimeout(go); cancelAnimationFrame(S.raf); S.io.disconnect(); removeEventListener('scroll', onScroll); removeEventListener('resize', soon); $$('#ways .playing').forEach(el => el.classList.remove('playing')); };
 }
 function stopStage() { if (STAGE) { STAGE.stop(); STAGE = null; } }
-/* a drawing answers the pointer: whatever part carries a reading (data-read) is named in a small label beside the
-   pointer. The card's link lies over the drawing, so the parts are found by position rather than by events of their
-   own; touch has no pointer to follow, so the drawings say what they must without it */
-function readoutFx(card) {
-  if (card.dataset.reads) return; card.dataset.reads = '1';
-  const out = document.createElement('p'); out.className = 'wc-read'; out.setAttribute('aria-hidden', 'true'); card.appendChild(out);
-  let on = null;
-  const show = (hit, x, y) => {
-    if (hit !== on) { if (on) on.classList.remove('on'); on = hit; if (on) { on.classList.add('on'); out.textContent = on.dataset.read; } card.classList.toggle('reading', !!on); }
-    if (!on) return;
-    const r = card.getBoundingClientRect(), w = out.offsetWidth, h = out.offsetHeight;
-    const left = Math.min(Math.max(8, x - r.left + 14), r.width - w - 8), top = y - r.top + 18 + h > r.height - 8 ? y - r.top - h - 12 : y - r.top + 18;
-    out.style.transform = `translate(${Math.round(left)}px,${Math.round(top)}px)`;
-  };
-  card.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; show(/** @type {HTMLElement[]} */ (document.elementsFromPoint(e.clientX, e.clientY)).find(el => el.dataset && el.dataset.read && card.contains(el)) || null, e.clientX, e.clientY); });
-  card.addEventListener('pointerleave', () => show(null, 0, 0));
-}
-/* Origami: the sheet moves as Miura's fold does, in one motion. Waiting its turn, it lies folded to a packet; on its
-   turn it pulls open to rest; after that the pointer, or a thumb dragged across the card, takes its free corner along
-   the way that corner goes, from packet to open sheet, and the whole sheet follows; let go, it settles back to rest.
-   With the keyboard its corner is a slider: the arrows pull, and moving on lets go. Drawn on a canvas: the light on
-   its four kinds of face is worked out for the fold as it stands (foldLight) and laid on every face of that kind */
-function origamiFx(card) {
-  const cv = $('.fd-cv', card), slide = $('.fd-pull', card); if (!cv || !slide || cv.dataset.wired) return; cv.dataset.wired = '1';
-  const ctx = cv.getContext('2d'), N = 20, lit = document.createElement('canvas'), low = document.createElement('canvas'); lit.width = N * 4; lit.height = N; const sx = low.getContext('2d'), lx = lit.getContext('2d'), px = lx.createImageData(N * 4, N);
-  let th = card.classList.contains('armed') && !card.classList.contains('seen') ? FOLD.shut : FOLD.rest, aim = th, raf = 0, tween = null, drag = null, from = null, dragged = 0;
-  let v = /** @type {'w' | 'n'} */ ('w'), k = 1, ox = 0, oy = 0, d = 1, way = [], dark = false, ink = '', table = '';
-  const size = () => {
-    const r = card.getBoundingClientRect(), st = getComputedStyle(card); if (!r.width) return; dark = isDark(); ink = st.getPropertyValue('--ink'); table = st.getPropertyValue('--fd-table');
-    v = $('.vz-n', card).getClientRects().length ? 'n' : 'w'; way = []; const C = FOLD.cams[v];
-    d = Math.min(3, devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); low.width = Math.ceil(r.width); low.height = Math.ceil(r.height);
-    k = Math.min(r.width / C.W, r.height / C.H); ox = (r.width - C.W * k) / 2; oy = (r.height - C.H * k) / 2; draw();
-  };
-  const trace = (c, pts, close) => { pts.forEach(([x, y], i) => { if (i) c.lineTo(x, y); else c.moveTo(x, y); }); if (close) c.closePath(); };
-  const draw = () => {
-    const faces = foldView(th, v), light = foldLight(th, N), C = FOLD.cams[v];
-    /* paper takes the window's light and the room's: by day a bright room, at night a lamp and little else */
-    const sun = dark ? [1, .95, .86] : [.78, .765, .74], back = [1, .95, .87], room = dark ? [.07, .075, .1] : [.42, .43, .46], tone = [0, 1, 2].map(c => e => 255 * Math.sqrt(Math.min(1, (light[e] + light[e + 1] * back[c]) * sun[c] + (light[e + 2] * .6 + .4) * room[c])));
-    const mean = [0, 1, 2, 3].map(() => [0, 0, 0]);
-    for (let o = 0; o < 4; o++) for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) { const e = (o * N * N + b * N + a) * 3, q = (b * N * 4 + o * N + a) * 4; for (let c = 0; c < 3; c++) { const t = tone[c](e); px.data[q + c] = t; mean[o][c] += t / N / N; } px.data[q + 3] = 255; }
-    lx.putImageData(px, 0, 0);
-    /* its shadow on the table, every face's, sharp near the paper and soft further off: cast from well off the canvas, and
-       at fewer points than the paper, since it is soft */
-    sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, low.width, low.height); sx.setTransform(k, 0, 0, k, ox - 4000, oy); sx.shadowOffsetX = 4000; sx.beginPath();
-    /* all wound one way, so where two overlap they add up instead of cancelling out */
-    for (const { shade: [A, B, E, F] } of faces) trace(sx, (B[0] - A[0]) * (F[1] - A[1]) > (B[1] - A[1]) * (F[0] - A[0]) ? [A, B, E, F] : [F, E, B, A], true);
-    for (const [blur, shade] of dark ? [[3, 'rgba(0,0,0,.6)'], [14, 'rgba(0,0,0,.6)']] : [[2, 'rgba(58,64,88,.2)'], [12, 'rgba(58,64,88,.26)']]) { sx.shadowColor = String(shade); sx.shadowBlur = Number(blur) * k; sx.fill(); }
-    const base = () => ctx.setTransform(d * k, 0, 0, d * k, d * ox, d * oy);
-    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, low.width, low.height); ctx.drawImage(low, 0, 0); base(); ctx.lineJoin = ctx.lineCap = 'round';
-    /* a crease is a little round, so along a ridge some of it always faces the window */
-    const crease = `rgb(${[0, 1, 2].map(c => Math.round(255 * Math.sqrt(Math.min(1, FOLD.light[2] * 1.3 * sun[c] + room[c]))))})`;
-    for (const { o, q } of faces) {
-      /* the face in its own tone first, a hair wider, so no table shows between two faces; then its light */
-      ctx.fillStyle = ctx.strokeStyle = `rgb(${mean[o].map(Math.round)})`; ctx.lineWidth = .7; ctx.beginPath(); trace(ctx, q, true); ctx.fill(); ctx.stroke();
-      const n = N - 1, [A, B, E, D] = q; ctx.transform((B[0] - A[0]) / n, (B[1] - A[1]) / n, (D[0] - A[0]) / n, (D[1] - A[1]) / n, A[0], A[1]); ctx.drawImage(lit, o * N + .5, .5, n, n, 0, 0, n, n); base();
-      if (!(o & 1)) { ctx.strokeStyle = crease; ctx.lineWidth = .9; ctx.beginPath(); trace(ctx, [D, E]); ctx.stroke(); }
-    }
-    /* its free corner */
-    const [x, y] = foldHand(th, v); ctx.beginPath(); ctx.arc(x, y, 6 / k, 0, 7); ctx.fillStyle = table; ctx.fill(); ctx.lineWidth = 1.3 / k; ctx.strokeStyle = ink; ctx.stroke();
-    slide.style.transform = `translate(${ox + x * k}px,${oy + y * k}px)`;
-  };
-  const loop = now => {
-    raf = 0;
-    if (tween) { const t = Math.min(1, (now - tween.t0) / tween.ms), e = 1 - Math.pow(1 - t, 3); th = tween.from + (tween.to - tween.from) * e; if (t >= 1) { tween = null; aim = th; } }
-    else th += (aim - th) * .16;
-    draw(); if (tween || Math.abs(aim - th) > .002) raf = requestAnimationFrame(loop);
-  };
-  const go = () => { if (!raf) raf = requestAnimationFrame(loop); };
-  size();
-  FX_PLAY.set(card, () => { tween = { from: th, to: FOLD.rest, t0: performance.now(), ms: 1400 }; go(); });
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(size) : null; if (ro) ro.observe(card);
-  const mo = new MutationObserver(size); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  const mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener('change', size);
-  FX_STOP.push(() => { if (ro) ro.disconnect(); mo.disconnect(); mq.removeEventListener('change', size); if (raf) cancelAnimationFrame(raf); raf = 0; });
-  /* the corner goes to the point of its way nearest the pointer: its way, as the corner's place at some fifty openings */
-  const STEPS = 48;
-  const pull = e => {
-    const r = card.getBoundingClientRect(), qx = (e.clientX - r.left - ox) / k, qy = (e.clientY - r.top - oy) / k; let at = 0, near = Infinity;
-    if (!way.length) way = Array.from({ length: STEPS + 1 }, (_, i) => foldHand(FOLD.shut + (FOLD.open - FOLD.shut) * i / STEPS, v));
-    for (let i = 0; i < STEPS; i++) {
-      const [ax, ay] = way[i], dx = way[i + 1][0] - ax, dy = way[i + 1][1] - ay, t = Math.min(1, Math.max(0, ((qx - ax) * dx + (qy - ay) * dy) / (dx * dx + dy * dy || 1))), n = Math.hypot(qx - ax - dx * t, qy - ay - dy * t);
-      if (n < near) { near = n; at = (i + t) / STEPS; }
-    }
-    tween = null; aim = FOLD.shut + (FOLD.open - FOLD.shut) * at; go();
-  };
-  const rest = () => { if (tween) return; aim = FOLD.rest; go(); };
-  card.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { drag = e.pointerId; from = [e.clientX, e.clientY]; } });
-  card.addEventListener('pointermove', e => {
-    if (!card.classList.contains('seen') || reducedMotion() || (e.pointerType !== 'mouse' && e.pointerId !== drag)) return;
-    /* a thumb that only taps opens the page; one that travels pulls the sheet */
-    if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 8) return;
-    if (from) { from = null; dragged = 1; }
-    pull(e);
-  });
-  card.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') rest(); });
-  for (const up of ['pointerup', 'pointercancel']) card.addEventListener(up, e => { if (e.pointerId !== drag) return; drag = from = null; rest(); });
-  /* letting go after a pull is not a tap on the card */
-  card.addEventListener('click', e => { if (!dragged) return; dragged = 0; e.preventDefault(); e.stopPropagation(); }, true);
-  card.addEventListener('pointerdown', () => { dragged = 0; }, true);
-  /* the keyboard's way to pull: how far open, in hundredths. Without motion the sheet is simply there */
-  const span = FOLD.open - FOLD.shut, say = () => { slide.value = String(Math.round((aim - FOLD.shut) / span * 100)); slide.setAttribute('aria-valuetext', `${slide.value}% open`); };
-  const to = a => { tween = null; aim = a; say(); if (reducedMotion()) { th = aim; draw(); } else go(); };
-  aim = FOLD.rest; say(); aim = th;
-  slide.addEventListener('input', () => to(FOLD.shut + span * Number(slide.value) / 100));
-  slide.addEventListener('blur', () => to(FOLD.rest));
-}
-/* Magnets: about 1,800 filings on a canvas, each turned along the field where it lies (src/shared/plates.js). Waiting
-   its turn they lie scattered; on its turn they swing into line, rippling out from the bar; the pointer, or a thumb
-   dragged across the card, is a pole they turn toward, and when it leaves they settle back. Drawn in the theme's ink,
-   again when the theme changes */
-function magnetsFx(card) {
-  const cv = $('.mg-cv', card); if (!cv || cv.dataset.wired) return; cv.dataset.wired = '1';
-  const ctx = cv.getContext('2d'), F = filings(), rand = F.map((_, i) => ((i * 7919) % 360) / 360 * Math.PI);
-  const ang = new Float32Array(F.length), aim = new Float32Array(F.length);
-  let W = 0, H = 0, s = 1, ox = 0, oy = 0, raf = 0, pole = null, pull = 0, play = 0, ink = '';
-  const along = p => F.forEach((q, i) => { const [bx, by] = barField(q.x, q.y, p); aim[i] = Math.atan2(by, bx) + q.jit; });
-  const size = () => { const r = card.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); s = Math.max(W / BAR.W, H / BAR.H); ox = (W - BAR.W * s) / 2; oy = (H - BAR.H * s) / 2; ctx.setTransform(d, 0, 0, d, 0, 0); ink = getComputedStyle(card).getPropertyValue('--ink').trim() || '#18181B'; };
-  const draw = () => {
-    ctx.clearRect(0, 0, W, H); ctx.strokeStyle = ink; ctx.lineCap = 'round';
-    /* fainter and finer away from the bar, where the field is weak */
-    for (const a of [0, 1, 2]) for (const heavy of [false, true]) {
-      ctx.globalAlpha = [.3, .5, .72][a] + (heavy ? .1 : 0); ctx.lineWidth = heavy ? 1.45 : 1.05; ctx.beginPath();
-      F.forEach((q, i) => { if (q.a !== a || (q.w > 1.2) !== heavy) return; const c = Math.cos(ang[i]) * q.len / 2 * s, n = Math.sin(ang[i]) * q.len / 2 * s, x = ox + q.x * s, y = oy + q.y * s; ctx.moveTo(x - c, y - n); ctx.lineTo(x + c, y + n); });
-      ctx.stroke();
-    }
-  };
-  /* a filing has no ends to tell apart: it turns the short way to its line */
-  const near = (a, b) => { let d = (b - a) % Math.PI; if (d > Math.PI / 2) d -= Math.PI; if (d < -Math.PI / 2) d += Math.PI; return d; };
-  const loop = now => {
-    raf = 0; let moving = false;
-    if (play) { const t = now - play; F.forEach((q, i) => { const delay = Math.hypot(q.x - BAR.cx, (q.y - BAR.cy) * 1.4) / 260 * 650, k = Math.min(1, Math.max(0, (t - delay) / 520)); const e = 1 - Math.pow(1 - k, 3); ang[i] = rand[i] + near(rand[i], aim[i]) * e; }); if (t > 1300) { play = 0; } moving = true; }
-    else { F.forEach((q, i) => { const d = near(ang[i], aim[i]); if (Math.abs(d) > .002) { ang[i] += d * .22; moving = true; } }); }
-    draw(); if (moving) raf = requestAnimationFrame(loop);
-  };
-  const go = () => { if (!raf) raf = requestAnimationFrame(loop); };
-  size(); along(null);
-  const waiting = card.classList.contains('armed') && !card.classList.contains('seen');
-  F.forEach((_, i) => { ang[i] = waiting ? rand[i] : aim[i]; }); draw();
-  FX_PLAY.set(card, () => { play = performance.now(); go(); });
-  /* the pointer is a pole, and so is a thumb once it has travelled across the card (one that only taps opens the page) */
-  let drag = null, from = null, dragged = 0;
-  const away = () => { if (!pole) return; pole = null; along(null); go(); };
-  card.addEventListener('pointerdown', e => { dragged = 0; if (e.pointerType !== 'mouse') { drag = e.pointerId; from = [e.clientX, e.clientY]; } }, true);
-  card.addEventListener('pointermove', e => {
-    if (!card.classList.contains('seen') || play || (e.pointerType !== 'mouse' && (e.pointerId !== drag || (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 8)))) return;
-    if (from) { from = null; dragged = 1; }
-    const r = card.getBoundingClientRect(); pole = [(e.clientX - r.left - ox) / s, (e.clientY - r.top - oy) / s, 2.6]; along(pole); go();
-  });
-  card.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') away(); });
-  for (const up of ['pointerup', 'pointercancel']) card.addEventListener(up, e => { if (e.pointerId !== drag) return; drag = from = null; away(); });
-  /* letting go after a drag is not a tap on the card */
-  card.addEventListener('click', e => { if (!dragged) return; dragged = 0; e.preventDefault(); e.stopPropagation(); }, true);
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { size(); draw(); }) : null; if (ro) ro.observe(card);
-  const mo = new MutationObserver(() => { size(); draw(); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  const mq = matchMedia('(prefers-color-scheme: dark)'), re = () => { size(); draw(); }; mq.addEventListener('change', re);
-  FX_STOP.push(() => { if (raf) cancelAnimationFrame(raf); if (ro) ro.disconnect(); mo.disconnect(); mq.removeEventListener('change', re); });
-}
-/* the cube's number rolls in, digit by digit, like a slot machine settling from the left. The reels are for the eye
-   and hidden from screen readers, which read the number once, whole, from hidden text (a paragraph's aria-label is
-   ignored, and digits in boxes of their own are read one by one) */
-function odometer(el) {
-  el.dataset.done = '1'; const text = el.textContent; let k = 0;
-  const reels = [...text].map(ch => (/\d/.test(ch) ? `<span class="od" style="--d:${ch};--k:${k++}"><span>0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></span>` : esc(ch) + (ch === ',' ? '<wbr>' : ''))).join('');
-  el.innerHTML = `<span class="sr">${esc(text)}</span><span aria-hidden="true">${reels}</span>`;
-  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('rolled')));
-}
 export const voiceChipHTML = () => store.settings.lens === 'encyclopedic' ? '' : `<button class="cchip" type="button" data-act="voice-clear"${tipAttrs('Back to the encyclopedic voice')}><span class="cchip-t">${esc(LENSES[store.settings.lens][0])}</span>${ic('x')}</button>`;
 /* the key pill: free pages left, or the model a reader's own key writes with */
 export const seedKeyHTML = () => auth.byok ? `${ic('key')}<b>${esc(modelName(auth.byok.model).replace(/^Claude /, ''))}</b>` : `${ic('key')}<b>${pagesLeft()}</b>`;
@@ -578,11 +387,11 @@ export function startLanding(popped = false) {
      entry (the wordmark, say) starts empty */
   AT = (history.state && history.state.at) || null; const i = $('#seedIn');
   if (popped && AT && AT.k === 'seed' && i) { i.value = AT.t; growSeed(); syncSend(); seedKind($('#seedBox'), i); }
-  watchGlow(); livingWord(); renderVoice(); renderKeyBtn(); syncSend(); mountFoot(); loadFront().then(() => { if (VIEW === 'home') renderFront(); }); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
+  watchGlow(); livingWord(); renderVoice(); renderKeyBtn(); syncSend(); mountFoot(); renderFront(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
 /* the theme changed: the front page's two maps redraw in its colours (the magnet's filings follow it themselves), and
    so does every board of lamps on screen */
 export function rethemeLanding() { for (const m of [THREADMAP, WORLDCARD]) if (m) m.retheme(); rethemeLamps(); }
-export function stopLanding() { stopLiving(); clearTimeout(GLOW_T); if (GLOW_IO) { GLOW_IO.disconnect(); GLOW_IO = null; } stopStage(); FX_STOP.splice(0).forEach(f => f()); for (const m of [THREADMAP, WORLDCARD]) if (m) m.destroy(); THREADMAP = WORLDCARD = null; if (FOOT) { FOOT.destroy(); FOOT = null; } }
+export function stopLanding() { stopLiving(); clearTimeout(GLOW_T); if (GLOW_IO) { GLOW_IO.disconnect(); GLOW_IO = null; } stopStage(); for (const m of [THREADMAP, WORLDCARD]) if (m) m.destroy(); THREADMAP = WORLDCARD = null; if (FOOT) { FOOT.destroy(); FOOT = null; } }
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {

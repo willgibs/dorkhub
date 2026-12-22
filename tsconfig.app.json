@@ -9,6 +9,7 @@
     "checkJs": true,
     "noEmit": true,
     "strict": false,
+    "noUnusedLocals": true,
     "skipLibCheck": true
   },
   "include": ["src/app/**/*.js", "src/app/**/*.d.ts"]

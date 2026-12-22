@@ -14,6 +14,7 @@ import { CUR, curPage, curTrail, go, pageOf, setCUR, trailPages } from './04-pag
 import { chamberHTML, setHTML, worldIndex } from './05-render.js';
 import { settleFan } from './06-page-end.js';
 import { updateProg } from './07-reading.js';
+import { sheetTrail } from './08-sheets.js';
 import { renderWorldBtn } from './12-chrome.js';
 import { DOORS } from './13-landing.js';
 import { tipAttrs } from './14-map-tips.js';
@@ -29,9 +30,9 @@ async function shareLink(path, title) {
 }
 function shareHere() { const p = VIEW === 'page' && curPage(); if (p) shareLink(routeOf(p.req), p.title); else if (VIEW === 'trail' && TRAIL) shareLink(trailRouteOf(TRAIL.steps), TRAIL.title); }
 const trailTitle = names => names.length > 1 ? `From ${names[0]} to ${names[names.length - 1]}` : names[0];
-/* how you got here: the trail you're on, up to the page you're on */
-function shareTrail(t = curTrail()) {
-  const ps = trailPages(t); const i = ps.findIndex(p => p.id === CUR); const at = i < 0 ? ps : ps.slice(0, i + 1);
+/* how you got here: the trail you're on, up to the page you're on; an older trail whole */
+function shareTrail(t = sheetTrail()) {
+  const ps = trailPages(t); const i = t === curTrail() ? ps.findIndex(p => p.id === CUR) : -1; const at = i < 0 ? ps : ps.slice(0, i + 1);
   if (at.length) shareLink(trailRouteOf(at.map(p => p.req)), trailTitle(at.map(p => p.title)));
 }
 

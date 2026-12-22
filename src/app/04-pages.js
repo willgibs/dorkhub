@@ -3,7 +3,7 @@ import { capFirst, cardsOf, clip, hookOf, keyOf, parseArticle, plain, titleIsLoc
 import { addStep, asksQuestion, pageId, routeOf, topicKey } from '../shared/world.js';
 import { nodeKeyOf } from '../shared/graph.js';
 import { LENSES } from './01-data.js';
-import { $$, reducedMotion, save, store } from './02-util.js';
+import { reducedMotion, save, store } from './02-util.js';
 import { homeAt } from './13-landing.js';
 import { route } from './16-router.js';
 export let CUR = '';                    // the page on screen
@@ -78,7 +78,7 @@ export const onMove = (m, when, fn) => { m[when].push(fn); };
 /** @param {Move} m @param {'update' | 'finish'} when */
 function due(m, when) { for (const fn of m[when].splice(0)) { try { fn(); } catch (e) { /* the rest still run */ } } }
 /** @param {Move | null} m */
-export function endMove(m) {
+function endMove(m) {
   if (!m) return; if (PREP === m) PREP = null;
   for (const [el, name] of m.els.splice(0)) if (OWNER.get(el) === m && el.style.viewTransitionName === name) { el.style.viewTransitionName = ''; OWNER.delete(el); }
   due(m, 'update'); due(m, 'finish');

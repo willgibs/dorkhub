@@ -1,15 +1,16 @@
 /* ================= the sidebar: Your world beside the page, your index, your trails, deep time ================= */
 import { KINDS, clip, keyOf, panelLines, plain, timeOf } from '../shared/article.js';
-import { addStep, routeOf, topicKey } from '../shared/world.js';
+import { routeOf, topicKey } from '../shared/world.js';
 import { nodeKeyOf } from '../shared/graph.js';
 import { KIND_LABEL, kattr, kindOf } from './01-data.js';
 import { $, $$, esc, reducedMotion, relTime, save, store, toast, writeError, writeJSON } from './02-util.js';
 import { waitHTML } from './03-orbs.js';
-import { CUR, cleanTitle, ctxInput, curPage, curTrail, go, openTopic, pageOf, parsed, shownTitle, trailPages } from './04-pages.js';
+import { CUR, cleanTitle, ctxInput, curPage, curTrail, openTopic, pageOf, parsed, shownTitle, trailPages } from './04-pages.js';
 import { buildIndex, secFor, worldIndex } from './05-render.js';
 import { paintTools, toolStateHTML } from './06-page-end.js';
 import { openSheet, setSheetCtl, sheet, sheetCtl } from './08-sheets.js';
 import { renderMini, sleepMini } from './11-world.js';
+import { openPage } from './12-chrome.js';
 import { VIEW } from './16-router.js';
 export let SIDE = 'world', IDXQ = '', IDXSORT = 'az', IDXKIND = '';
 export const narrow = () => matchMedia('(max-width: 900px)').matches;
@@ -61,7 +62,7 @@ export function renderIndexList() {
 }
 export function openIndexEntry(key) {
   const e = buildIndex().find(x => x.key === key); if (!e) return;
-  if (e.page) { if (e.page.id !== CUR) { addStep(store.trails, e.page.id, { from: CUR || null, via: 'index' }); save(); go(routeOf(e.page.req)); } return; }
+  if (e.page) { if (e.page.id !== CUR) openPage(e.page, 'index'); return; }
   openTopic(e.name, { via: 'index' });
 }
 
@@ -171,7 +172,7 @@ function landHTML(p) {
      title (a question, say) would run it to three lines */
   return `<p><span class="land-hint">Closer rings are closer relatives. </span>Pick anything to open a page on it.</p>
 <figure class="land"><svg viewBox="-24 -8 ${Wd + 48} ${Ht + 16}" role="img" aria-label="Radial map of topics around ${esc(p.title)}">${svg}</svg></figure>
-<ol class="land-list">${p.land.map((o, i) => `<li><a href="${esc(routeOf({ title: o.name, lens: store.settings.lens }))}" data-land="${i}"${kattr(o.kind)}><b><i class="kdot3" aria-hidden="true"></i>${esc(o.name)}</b>${o.kind ? `<span class="kind">${esc(o.kind)}</span>` : ''}<span class="ll-r">${esc(o.relation)}</span><span class="lbl ll-b">${o.bearing}, ${['', 'next door', 'nearby', 'far'][o.distance]}</span></a></li>`).join('')}</ol>`;
+<ol class="land-list">${p.land.map((o, i) => `<li><a href="${esc(routeOf({ title: o.name, lens: store.settings.lens }))}" data-land="${i}"${kattr(o.kind)}><b><i class="kdot3" aria-hidden="true"></i>${esc(o.name)}</b><span class="ll-r">${esc(o.relation)}</span><span class="lbl ll-b">${o.bearing}, ${['', 'next door', 'nearby', 'far'][o.distance]}</span></a></li>`).join('')}</ol>`;
 }
 
 /* ================= listen: free narration with the browser's own voice ================= */

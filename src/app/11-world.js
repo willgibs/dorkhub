@@ -27,7 +27,7 @@ export let MINI = null; export const MINI_POS = new Map();
 export function sleepMini() { if (MINI) MINI.sleep(); }
 export function renderMini(grow = []) {
   const pane = $('#worldPane'); if (!pane) return;
-  if (!pane.dataset.built) { pane.innerHTML = `<div class="mini"><div class="mini-stage" id="miniStage"></div><div class="mini-stats" id="miniStats"></div><a class="mini-open" href="/world" data-world="1">Open Your world ${ic('right')}</a></div>`; pane.dataset.built = '1'; MINI = null; }
+  if (!pane.dataset.built) { pane.innerHTML = `<div class="mini"><div class="mini-stage" id="miniStage"></div><div class="mini-stats" id="miniStats"></div><a class="mini-open" href="/world">Open Your world ${ic('right')}</a></div>`; pane.dataset.built = '1'; MINI = null; }
   const p = curPage(); const full = worldGraph();
   const center = p && (p.status === 'done' || p.status === 'partial') ? nodeKeyOf(p) : '';
   const start = center || (full.nodes.find(n => n.read) || {}).key || '';

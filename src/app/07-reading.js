@@ -64,7 +64,7 @@ function prefetch(req) {
   if (PF.busy || PF.view >= 12 || PF.times.length >= 30) return;
   PF.busy = true; PF.view++; PF.times.push(now); PF.got.set(id, null);
   write('page', req, { cachedOnly: true })
-    .then(r => { PF.got.set(id, r.none ? false : { text: r.text, seeded: r.seeded }); }, () => { PF.got.delete(id); })
+    .then(r => { PF.got.set(id, r.none ? false : { text: r.text }); }, () => { PF.got.delete(id); })
     .finally(() => { PF.busy = false; });
 }
 const reqFor = (title, extra = {}) => ({ title: cleanTitle(title), lens: store.settings.lens, q: asksQuestion(title), ctx: '', bridge: null, ...extra });
@@ -228,10 +228,9 @@ function checkSel() {
   digSel.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + scrollX}px`;
   digSel.style.top = `${r.top + scrollY - 50}px`;
 }
-export let selT = 0;
+let selT = 0;
 
 /* written from other modules */
-export function setSelT(v) { return (selT = v); }
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {

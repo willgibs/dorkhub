@@ -4,8 +4,8 @@
    chosen inside a page, the same pair for a connecting page) is the same page, and the server may
    serve the one written before. Similar but different topics ("whale", "blue whale") are simply
    different pages: nothing here tries to be clever about meaning. Shared by the browser and the
-   server; the build strips the import and the exports and inlines it after article.js. */
-import { capFirst, isQuestion, keyOf, parseArticle } from './article.js';
+   server. */
+import { capFirst, isQuestion, keyOf } from './article.js';
 
 /* A topic's key: keyOf (case, accents, punctuation, a leading "the"), or, for scripts keyOf can't
    read, the text itself lowercased, so a page in Greek or Japanese still has a key. */
@@ -32,7 +32,7 @@ export function pageId({ title = '', lens = 'encyclopedic', q = false, ctx = '',
    a name chosen inside a page (?in=) and a question the address alone can't show (?q=1) ride in the
    query; a connecting page lives at /connect/a/b. Names the site itself uses get a trailing hyphen,
    which no topic's own address ever has. */
-const RESERVED = ['world', 'connect', 'trail', 'share', 'covers', 'api', 'fonts', 'index', 'about', 'pro', 'privacy', 'terms', 'help', 'settings', 'new', 'search', 'saved', 'trails', 'keys', 'licenses', '404'];
+const RESERVED = ['world', 'connect', 'trail', 'share', 'covers', 'assets', 'api', 'fonts', 'index', 'about', 'pro', 'privacy', 'terms', 'help', 'settings', 'new', 'search', 'saved', 'trails', 'keys', 'licenses', '404'];
 /** @param {unknown} t */
 export function slugOf(t) { const k = topicKey(t).replace(/ /g, '-'); return RESERVED.includes(k) ? `${k}-` : k; }
 /** @param {string} s */
@@ -123,52 +123,19 @@ export function addStep(trails, pid, { at = Date.now(), from = null, via = '', i
   return t;
 }
 
-/* ---------- moving in: rabbit holes from the old store become pages and trails ----------
-   Pure, so it can be tested: a page read in two rabbit holes becomes one page (its newest text,
-   its earliest first visit), a "mind-blown" becomes saved, each rabbit hole becomes a trail, and
-   every old address maps to its page. Anything that can't be read is skipped, never fatal. */
-/** @param {any} old @param {string} [lens] */
-export function migrateHoles(old, lens = 'encyclopedic') {
-  /** @type {Record<string, any>} */ const pages = {}; /** @type {Trail[]} */ const trails = [];
-  /** @type {Record<string, Record<string, string>>} */ const legacy = {}; let current = '', currentAt = 0;
-  const warrens = Array.isArray(old && old.warrens) ? old.warrens : [];
-  for (const w of warrens) {
-    try {
-      if (!w || !w.nodes || !Array.isArray(w.order)) continue;
-      const seen = w.seenAt || w.updated || w.created || 0;
-      /** @type {Record<string, string>} */ const map = {}; legacy[String(w.id)] = map;
-      /** @type {Step[]} */ const steps = [];
-      /** @param {any} n */
-      const reqOf = n => {
-        const f = n.from || {}; const nl = n.wlens || n.lens || lens; const parent = n.parent ? w.nodes[n.parent] : null;
-        if (f.bridge) { const other = w.nodes[f.bridge]; const b = other ? other.title : f.bridgeTitle; if (parent && b) return { title: n.title, lens: nl, q: false, ctx: '', bridge: [parent.title, b] }; }
-        const q = !!f.question || (!n.depth && isQuestion(String(n.title || '')));
-        return { title: q && f.question ? f.question : n.title, lens: nl, q, ctx: '', bridge: null };
-      };
-      for (const nid of w.order) {
-        try {
-          const n = w.nodes[nid]; if (!n || !n.title) continue;
-          const req = reqOf(n); const pid = pageId(req); map[nid] = pid;
-          const text = typeof n.text === 'string' ? n.text : '';
-          const status = n.status === 'digging' ? (text ? 'partial' : 'empty') : n.status;
-          if (!text || (status !== 'done' && status !== 'partial')) continue;
-          const at = n.created || seen; const A = parseArticle(text, false);
-          const p = { id: pid, title: String(n.title).slice(0, 120), req, text, status, deck: n.deck || A.deck || '', kind: A.kind || (n.seed && n.seed.kind) || '', hint: n.seed || null, first: at, last: Math.max(at, seen), saved: n.reaction === 'wow' ? at : 0, wlens: n.wlens || n.lens || lens, seeded: !!n.seeded, pic: n.pic === undefined ? undefined : n.pic, land: n.land || null, doubts: Array.isArray(n.doubts) ? n.doubts : null, reveals: n.reveals || null };
-          const ex = pages[pid];
-          if (!ex) pages[pid] = p;
-          else { const newer = p.last > ex.last ? p : ex; const older = newer === p ? ex : p; pages[pid] = { ...older, ...newer, first: Math.min(ex.first, p.first), saved: ex.saved || p.saved }; }
-          /** @type {string | null} */ const parent = n.parent ? map[String(n.parent)] || null : null; const f = n.from || {};
-          /** @type {Step} */ const step = [pid, at, parent, f.bridge ? 'connect' : f.question ? 'question' : f.cont ? 'card' : n.parent ? 'link' : 'start'];
-          steps.push(step);
-          if (nid === w.current && seen > currentAt) { current = pid; currentAt = seen; }
-        } catch { /* one unreadable page never stops the rest */ }
-      }
-      if (steps.length) trails.push({ id: String(w.id), steps: steps.slice(-MAX_STEPS) });
-    } catch { /* nor does one unreadable rabbit hole */ }
+/** Takes another tab's trails into these, in place: the same trail becomes one with the steps of both, in the order they
+    were taken. @param {Trail[]} ours @param {Trail[]} theirs */
+export function mergeTrails(ours, theirs) {
+  for (const t of theirs) {
+    if (!t || !t.id || !Array.isArray(t.steps) || !t.steps.length) continue;
+    const mine = ours.find(o => o.id === t.id); if (!mine) { ours.push(t); continue; }
+    const all = [...mine.steps, ...t.steps].sort((a, b) => a[1] - b[1]);
+    /* a page still on screen has its time moved on, so the same step can come twice */
+    const steps = all.filter((s, i) => !i || s[0] !== all[i - 1][0]).slice(-MAX_STEPS);
+    Object.assign(mine, { ...t, ...mine, steps });
   }
-  const lastAt = (/** @type {Trail} */ t) => t.steps[t.steps.length - 1][1];
-  trails.sort((a, b) => lastAt(b) - lastAt(a));
-  return { pages, trails: trails.slice(0, MAX_TRAILS), legacy, current };
+  const last = (/** @type {Trail} */ t) => t.steps[t.steps.length - 1][1];
+  ours.sort((a, b) => last(b) - last(a)); if (ours.length > MAX_TRAILS) ours.length = MAX_TRAILS;
 }
 
 /* ---------- room in the browser: the texts to drop first ----------

@@ -10,9 +10,9 @@
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-/* what is never deployed: the records, Markdown at the root, the tests, CI, and the scripts that only check or
-   measure. Everything else builds, including this file, vercel.json and the build itself. */
-const NOT_DEPLOYED = [/^docs\//, /^[^/]+\.md$/, /^tests\//, /^\.github\//, /^scripts\/(e2e|eval|prove|contact)\.mjs$/, /^scripts\/eval\//];
+/* what is never deployed: the records, Markdown at the root, the tests, CI, and every script but the build and this one.
+   Everything else builds. */
+const NOT_DEPLOYED = [/^docs\//, /^[^/]+\.md$/, /^tests\//, /^\.github\//, /^\.claude\//, /^scripts\/(?!build\.mjs$|skip-build\.mjs$)/];
 
 /** @param {string} path */
 export const deployed = path => !NOT_DEPLOYED.some(re => re.test(path));

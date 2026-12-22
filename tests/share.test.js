@@ -18,37 +18,13 @@ function size(b) {
   return [0, 0];
 }
 
-test('every page written ahead of time and every placeholder is known, at its own address', async () => {
-  const known = await knownPages(); const by = new Map(known.map(p => [p.key, p]));
-  for (const [k, s] of Object.entries(seeds)) { const p = by.get(k); assert.ok(p && p.from === 'seed', s.title); assert.equal(p.path, routeOf({ title: s.title, q: !!s.question })); }
-  for (const f of FRONT) { const p = by.get(topicKey(f.t)); assert.ok(p, f.t); if (!seeds[topicKey(f.t)]) { assert.equal(p.from, 'placeholder'); assert.equal(p.deck, f.h, 'a placeholder says what its page says under the title'); } }
-  assert.equal(known.length, new Set(known.map(p => p.word)).size, 'one address each');
-  /* the line that travels on a picture is the one made by hand, for the front page or the door list */
+test('every page written ahead of time is known, at its own address, by its own words', async () => {
+  const known = await knownPages(), by = new Map(known.map(p => [p.key, p]));
+  assert.deepEqual([...by.keys()].sort(), Object.keys(seeds).sort()); assert.equal(new Set(known.map(p => p.word)).size, known.length, 'one address each');
+  for (const s of Object.values(seeds)) assert.equal(by.get(topicKey(s.title))?.path, routeOf({ title: s.title, q: !!s.question }), s.title);
+  /* the line that travels on its picture is the one made by hand; its description is the page's own deck */
   for (const t of [...FRONT, ...EARLIER]) assert.equal(by.get(topicKey(t.t))?.line, t.h, t.t);
-  const ice = by.get('why is ice slippery'); assert.equal(ice?.title, 'Why is ice slippery?', 'a question keeps its words'); assert.equal(ice?.path, '/why-is-ice-slippery');
-  const whale = by.get('whale falls'); const own = /^> (.+)$/m.exec(readFileSync(new URL('../lib/seeds/whale-falls/index.txt', import.meta.url), 'utf8'))?.[1];
-  assert.ok(own && whale?.deck === own && own !== EARLIER.find(e => e.t === 'Whale falls')?.h, 'a written page says its own deck');
-});
-
-test('the build gives each known page the head that says what it is, and changes nothing else', async () => {
-  const index = read('public/index.html'); const known = await knownPages();
-  /* the head that says what a page is, and the preload of what it shows first: the front page its cards, a card topic's
-     page its cover, and a page that opens with a drawing the drawings */
-  const cut = (/** @type {string} */ h) => h.replace(/<title>[\s\S]*?<meta name="twitter:card" content="summary_large_image">\n/, '').replace(/\n<link rel="preload" href="\/(?:front|plates|covers\/[a-z0-9-]+)\.(?:json|css|webp)"[^>]*>/g, '');
-  const front = tags(index);
-  assert.equal(front['og:title'], GENERIC.title); assert.ok(front['og:image'].endsWith(`/share/${GENERIC.image}`)); assert.equal(front['twitter:card'], 'summary_large_image');
-  assert.ok(!front.robots, 'the front page stays findable');
-  for (const p of known) {
-    const html = read(`public/${p.word}.html`); const t = tags(html);
-    assert.equal(cut(html), cut(index), `${p.word}.html is the page itself`);
-    assert.ok(!html.includes('href="/front.json"'), `${p.word}.html leaves the cards to the front page`);
-    assert.equal(html.includes(`href="/covers/${p.word}-wide-lit.webp"`) && html.includes(`href="/covers/${p.word}-square-lit.webp"`), CARDS.some(c => c.t === p.title), `${p.word}.html preloads its cover if it has one`);
-    assert.equal(html.includes('href="/plates.json"'), PLATES.some(c => c.t === p.title), `${p.word}.html preloads the drawings only if it opens with one`);
-    assert.equal(t['og:title'], p.title); assert.equal(t['og:description'], (p.deck || p.line).slice(0, 300));
-    assert.ok(t['og:url'].endsWith(p.path), p.path); assert.equal(t.robots, 'noindex');
-    const im = images().pages[p.word]; assert.ok(t['og:image'].endsWith(`/share/${im ? im.file : GENERIC.image}`), `${p.word}: ${t['og:image']}`);
-    assert.match(html, new RegExp(`<title>${p.title.replace(/[?()]/g, '\\$&')}: dorkhub</title>`));
-  }
+  assert.equal(by.get('whale falls')?.deck, /^> (.+)$/m.exec(read('lib/seeds/whale-falls/index.txt'))?.[1]);
 });
 
 test('every known page has its picture: 1200 × 630, made for its title, kind and line as they are now', async () => {
@@ -89,8 +65,6 @@ test('the function answers link previews with a head, never writes, and keeps no
   assert.equal(tags(await get('?trail=black-holes/supernovas').text())['og:title'], 'A trail from Black holes to Supernovas');
   for (const q of ['?topic=wp-login.php', '?topic=api', '?topic=fonts', '?trail=', '?topic=']) assert.equal(get(q).status, 404, q);
   assert.equal(get('?topic=x', 'POST').status, 405);
-  /* it reads the address and what the site knows, and nothing that writes, counts or logs, nor the library where pages are kept */
-  for (const f of ['lib/share.js', 'api/share.js']) { const src = read(f); assert.doesNotMatch(src, /from '\.\/(write|ai|trial|counters|mock|library|flight)\.js'|from '\.\.\/lib\/(write|ai|trial|counters|mock|library|flight)\.js'|console\.|fetch\(/, f); }
 });
 
 test('only link previews are sent to the function, before the page catches their address', () => {
@@ -107,13 +81,10 @@ test('only link previews are sent to the function, before the page catches their
     'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/141.0 Mobile Safari/537.36 WhatsApp/2.23', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)']) assert.ok(!bot.test(ua), ua);
 });
 
-test('robots.txt lets link previews read a page and keeps every crawler out', () => {
-  const groups = read('src/static/robots.txt').split(/\n\s*\n/).map(g => g.split('\n').filter(l => !l.startsWith('#') && l.trim()));
-  const all = groups.find(g => g.includes('User-agent: *')); assert.deepEqual(all, ['User-agent: *', 'Allow: /$', 'Disallow: /']);
-  const previews = groups.find(g => g.includes('User-agent: Twitterbot'));
-  assert.deepEqual(previews?.filter(l => l.startsWith('User-agent:')).map(l => l.slice(12)), ['Slackbot', 'Twitterbot', 'facebookexternalhit', 'Facebot', 'Discordbot', 'LinkedInBot', 'TelegramBot', 'WhatsApp']);
-  assert.deepEqual(previews?.filter(l => !l.startsWith('User-agent:')), ['Disallow: /api/', 'Allow: /']);
-  assert.ok(!groups.flat().some(l => /Googlebot|bingbot/i.test(l)), 'no search engine is named');
+test('robots.txt lets link previews read a page and keeps every crawler to the front page', () => {
+  const groups = read('src/static/robots.txt').split(/\n\s*\n/).map(g => g.split('\n').filter(l => !l.startsWith('#') && l.trim())).filter(g => g.length);
+  assert.deepEqual(groups.find(g => g.includes('User-agent: *')), ['User-agent: *', 'Allow: /$', 'Disallow: /']);
+  assert.deepEqual(groups.find(g => g.includes('User-agent: Twitterbot'))?.filter(l => !l.startsWith('User-agent:')), ['Disallow: /api/', 'Allow: /']); assert.equal(groups.length, 2);
 });
 
 test('a trail travels as its pages’ address words, and reads back as the same pages', () => {

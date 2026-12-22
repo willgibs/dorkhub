@@ -127,7 +127,7 @@ export function stateOf(p) {
   const key = KEY_FIX.includes(code);
   return { code, label: STATE_LABEL[code] || 'Didn’t come through', deck: p.error || errText(code), readings: key ? keyReadings() : trial, acts: key ? [{ act: 'keys', label: 'Open Keys', ink: true }, { act: 'retry', label: 'Try again' }] : [{ act: 'retry', label: 'Try again', ink: true }] };
 }
-export const actsHTML = acts => `<div class="st-a">${acts.map(a => a.href ? `<a class="btn${a.ink ? ' glow' : ' ghost'}" href="${esc(a.href)}">${esc(a.label)}</a>` : `<button class="btn${a.ink ? ' glow' : ' ghost'}" type="button" data-act="${a.act}">${esc(a.label)}</button>`).join('')}</div>`;
+const actsHTML = acts => `<div class="st-a">${acts.map(a => a.href ? `<a class="btn${a.ink ? ' glow' : ' ghost'}" href="${esc(a.href)}">${esc(a.label)}</a>` : `<button class="btn${a.ink ? ' glow' : ' ghost'}" type="button" data-act="${a.act}">${esc(a.label)}</button>`).join('')}</div>`;
 /* ================= a quick tool that didn't come through =================
    Peek, expand, skeptic mode, around this, the quiz and the recap each say so in their own place, as a state does: the
    state named in small capitals, one sentence of what is true, readings of what the app knows (in a sheet, which has the
@@ -222,6 +222,8 @@ export function toggleSave(p) {
 }
 export function paintDoubt(p, sec) {
   const el = $('.a-doubt', sec); if (!el) return;
+  /* the last reading's marks go before this one's are made */
+  if (!Array.isArray(p.doubts)) for (const m of $$('mark.dq', sec)) { const at = m.parentNode; m.replaceWith(...m.childNodes); at.normalize(); }
   if (!p.doubts) { setHTML(el, ''); return; }
   /* skeptic mode is one of the page's sections, as the end's are: its name on a rule, then its readings, each claim
      rated where a reading's name goes */

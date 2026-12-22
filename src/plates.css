@@ -1,7 +1,5 @@
 /* ================= the drawings five pages open with =================
-   Origami, Magnets, Rubik's Cube, Giant squid and Infinity had cards on the front page until its cards became covers
-   (2026-12-16); their drawings stay as their pages' plates (lib/front.js PLATES). Only those pages load this, with
-   /front.css and /plates.json. */
+   Origami, Magnets, Rubik's Cube, Giant squid and Infinity: src/shared/drawings.js, moved by src/app/13-plates.js. */
 /* what the pointer is on, said beside it: a drawing's parts carry their readings (data-read) */
 .wc-read{position:absolute;left:0;top:0;z-index:5;max-width:min(280px,80%);padding:5px 9px;border-radius:7px;background:var(--surface);box-shadow:0 0 0 1px var(--line-2),0 6px 18px -8px rgba(0,0,0,.35);font:500 11.5px/1.35 var(--f-ui);color:var(--ink);font-variant-numeric:tabular-nums;pointer-events:none;opacity:0;transition:opacity var(--d-quick) var(--ease-out)}
 .wc.reading .wc-read{opacity:1}
@@ -27,7 +25,7 @@
 @keyframes vzpop{from{opacity:0;transform:scale(.4)}}
 @keyframes vzrise{from{transform:scaleY(0)}}
 .w1{--w:.1s}.w2{--w:.2s}.w3{--w:.3s}.w4{--w:.4s}.w5{--w:.5s}.w6{--w:.6s}.w7{--w:.7s}.w8{--w:.8s}
-.w9{--w:.9s}.w10{--w:1s}.w11{--w:1.1s}.w12{--w:1.2s}.w13{--w:1.3s}.w14{--w:1.4s}.w15{--w:1.5s}.w16{--w:1.6s}
+.w9{--w:.9s}.w10{--w:1s}.w11{--w:1.1s}.w12{--w:1.2s}.w13{--w:1.3s}.w14{--w:1.4s}
 
 /* Origami: a sheet of white paper in Miura's fold on a table, lit from the upper left by one window: paper on paper by
    day, a lit sheet on a dark table at night, where the light lies round it. The page draws the sheet on a canvas, each
@@ -57,6 +55,7 @@
 .vz :is(.rb-w,.rb-g,.rb-r){stroke-width:1.8;stroke-linejoin:round}
 .vz .rb-w{fill:#F3F2EE;stroke:#F3F2EE}.vz .rb-g{fill:#16A050;stroke:#16A050}.vz .rb-r{fill:#C42B22;stroke:#C42B22}
 .vz .rb-q{transition:transform .95s var(--ease-out)}
+.wc.armed:not(.seen) .rb-q{transform:translate(var(--x),var(--y))}
 .vz .rb-edge{transition-delay:.1s}.vz .rb-corner{transition-delay:.2s}
 .rb-n{position:absolute;left:18px;bottom:32px;z-index:1;font:650 17px/1.15 var(--f-ui);letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink)}
 .rb-cap{position:absolute;left:18px;bottom:15px;z-index:1;font:500 11.5px/1 var(--f-ui);color:var(--faint)}

@@ -11,11 +11,11 @@ import { lift } from './11-graph.js';
 
 export function showTip(S, i, actions) {
   if (i < 0) { hideTip(S); return; }
-  const { g, adj, tip, describe, open, panel, mini, still, cw, ch } = S;
+  const { g, adj, tip, open, panel, mini, still, cw, ch } = S;
   S.tipAt = i; if (panel) { panel(g.nodes[i], actions); return; }
   const n = g.nodes[i]; const [x, y] = toScreen(S, n); const near = adj[i].map(j => g.nodes[j]).filter(m => m.read).map(m => m.title);
   const lead = n.read && pageOf(n.pid)?.deck ? plain(pageOf(n.pid).deck) : n.hook || '';
-  const status = describe ? describe(n) : n.read ? `Read ${relTime(n.last)}${n.saved ? ' · saved' : ''}` : n.count === 1 ? 'On one of your pages' : `On ${n.count} of your pages`;
+  const status = n.read ? `Read ${relTime(n.last)}${n.saved ? ' · saved' : ''}` : n.count === 1 ? 'On one of your pages' : `On ${n.count} of your pages`;
   const links = near.length ? `${n.read ? 'Links to' : 'Linked from'} ${near.slice(0, 2).map(t => `<b>${esc(clip(t, 26))}</b>`).join(' and ')}${near.length > 2 ? ` and ${near.length - 2} more` : ''}` : '';
   tip.innerHTML = `<p class="gt-k lbl"><span class="kind"${kattr(n.kind)}>${esc(n.kind || 'topic')}</span><span>${esc(status)}</span></p><p class="gt-t">${esc(n.title)}</p>${lead ? `<p class="gt-h">${esc(clip(lead, 140))}</p>` : ''}${links ? `<p class="gt-l">${links}</p>` : ''}${actions ? `<div class="gt-a"><button class="btn glow" type="button" data-gv="open">${n.read && !open ? 'Go there' : 'Open page'}</button>${mini || still ? '' : '<button class="btn ghost" type="button" data-gv="focus">Focus</button>'}</div>` : ''}`;
   tip.dataset.kind = kg(n); stay(tip); tip.hidden = false; tip.classList.toggle('act', !!actions);
