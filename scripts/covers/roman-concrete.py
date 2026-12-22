@@ -108,18 +108,19 @@ def overlay(c, cam, L, color, k):
 
 def scene(c):
     if '@' in c.state: c.state, kv = c.state.split('@'); c.lit = c.state == 'lit'; c.opts = {**c.opts, **dict(x.split('=') for x in kv.split(':'))}        # lit@ev=1:h=2, to try several settings in one turn
-    el, az = c.opt('el', 31.8) * D2R, c.opt('az', -32.1) * D2R; D = np.array([math.cos(el) * math.sin(az), math.cos(el) * math.cos(az), -math.sin(el)])                   # a low winter sun: the light lands 2 x el from the crown
+    el, az = c.opt('el', 39.) * D2R, c.opt('az', -30.) * D2R; D = np.array([math.cos(el) * math.sin(az), math.cos(el) * math.cos(az), -math.sin(el)])                   # a low winter sun: the light lands 2 x el from the crown
     conc = concrete(c); dome(c, conc); zr = math.sqrt(R * R - RO * RO); zt = zr + 1.4
     lathe(c, 'rim', [(RO + .02, zr - .02), (RO - .06, zr + .05), (RO - .06, zr + .3), (RO + .05, zr + .34), (RO + .05, zt), (RO + .5, zt + .1), (R * .6, zt - 1.), (R * 1.3, 2.), (R * 1.3, 0)], conc)
     m, n, b = c.material('wall', Base_Color='#4a4138', Roughness=.8); lathe(c, 'cornice', [(R + .1, .25), (R - .25, .2), (R - .75, .05), (R - .8, -.18), (R - .62, -.3), (R - .6, -.55), (R - .3, -.62), (R - .25, -.95), (R - .1, -1.), (R - .1, -1.4)], m); attic(c, m); lathe(c, 'lower', [(R - .1, -8.95), (R + .3, -9.), (R + .3, -R)], m, 96); lathe(c, 'floor', [(R, -R), (.01, -R)], m, 96)
     # the camera, on the floor at eye height
     if not c.lit: c.light('POINT', (0, 0, zr - 7.), c.opt('dfill', 800.), '#8fb0ee', size=1.5)          # skylight just inside the opening, raking the rings nearest it
-    p = 2 * el; hit = R * np.array([math.sin(p) * math.sin(az), math.sin(p) * math.cos(az), math.cos(p)]); loc = np.array([c.opt('cx', 7.6), c.opt('cy', -11.8), 1.6 - R])
-    lens = c.opt('lens', c.pick(tall=43., wide=32., square=34.)); f = lens / 36; ox, oy = c.opt('ox', c.pick(tall=.6, wide=.7, square=.555)), c.opt('oy', c.pick(tall=.295, wide=.27, square=.315)); run = c.opt('run', c.pick(tall=241., wide=207., square=225.)) * D2R
+    lands = lambda e, a: R * np.array([math.sin(2 * e) * math.sin(a), math.sin(2 * e) * math.cos(a), math.cos(2 * e)]); hit = lands(el, az); ref = lands(31.8 * D2R, -32.1 * D2R)          # the frame is set by a fixed point, so moving the sun moves only the light
+    loc = np.array([c.opt('cx', 7.6), c.opt('cy', -11.8), 1.6 - R])
+    lens = c.opt('lens', c.pick(tall=43., wide=28., square=31.)); f = lens / 36; ox, oy = c.opt('ox', c.pick(tall=.6, wide=.7, square=.56)), c.opt('oy', c.pick(tall=.295, wide=.26, square=.3)); run = c.opt('run', c.pick(tall=241., wide=198., square=231.)) * D2R
     unit = lambda v: v / np.linalg.norm(v); ray = lambda x, y: unit(np.array([(x - .5) / f, (.5 - y) / c.aspect / f, -1.])); frame = lambda o, q: np.stack([o, unit(q - (q @ o) * o), np.cross(o, unit(q - (q @ o) * o))], 1)
-    o_c = ray(ox, oy); p_c = ray(ox + .2 * math.cos(run), oy - .2 * math.sin(run) * c.aspect); M = frame(unit(np.array([0, 0, zr]) - loc), unit(hit - loc)) @ frame(o_c, p_c).T
+    o_c = ray(ox, oy); p_c = ray(ox + .2 * math.cos(run), oy - .2 * math.sin(run) * c.aspect); M = frame(unit(np.array([0, 0, zr]) - loc), unit(ref - loc)) @ frame(o_c, p_c).T
     cam = c.camera(tuple(loc), tuple(loc + [0, 1, 1]), lens=lens, clip=.05); cam.matrix_world = Matrix([[*M[i], loc[i]] for i in range(3)] + [[0, 0, 0, 1]]); c.update(); v = M.T @ (hit - loc); print('COVER lands at', round(.5 + f * v[0] / -v[2], 2), round(.5 - f * v[1] / -v[2] * c.aspect, 2), flush=True)
     sky = ('#a8c8ff', c.opt('sky', 5.)) if c.lit else ('#31425f', c.opt('dsky', .6)); c.sky(*sky); c.light('AREA', (0, 0, zt - .1), c.opt('skyw', 450. if c.lit else 160.), '#a9c4ff', at=(0, 0, -20), size=2 * RO)
-    c.light('SUN', tuple(-D * 100), c.opt('sun', 85.), '#ffdcaa', angle=.53, lit_only=True); c.light('AREA', tuple(hit * .965), c.opt('bounce', 1500.), '#ffcb92', at=(0, 0, -6), size=7., lit_only=True); c.light('POINT', tuple(hit * .87), c.opt('glow', 2200.), '#ffc387', size=2.2, lit_only=True)
+    c.light('SUN', tuple(-D * 100), c.opt('sun', 55.), '#ffdcaa', angle=.53, lit_only=True); c.light('AREA', tuple(hit * .965), c.opt('bounce', 2400.), '#ffcb92', at=(0, 0, -6), size=7., lit_only=True); c.light('POINT', tuple(hit * .87), c.opt('glow', 2600.), '#ffc387', size=2.2, lit_only=True)
     if c.lit: overlay(c, cam, shaft(c, cam, D, zt), '#ffd097', c.opt('beam', .15))
     c.scene.cycles.diffuse_bounces = 3; c.scene.cycles.samples = min(c.scene.cycles.samples, 448); c.scene.cycles.adaptive_threshold = .02; c.finish.update(exposure=c.opt('ev', -.45 if c.lit else 0.), bloom=c.opt('bloom', .25), over=1.5, vignette=.35, sat=c.opt('sat', 1.))
