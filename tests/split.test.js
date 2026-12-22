@@ -1,11 +1,11 @@
-/* The split writer (lib/split.js): a page in four calls, streamed as one page's text in reading order. */
+/* The split writer (lib/split.js): a page in its several calls, streamed as one page's text in reading order. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cardsOf, parseArticle } from '../src/shared/article.js';
 import { linkedNames } from '../lib/linker.js';
 import { HEAD_STOP, PLAN_STOP, pageInput } from '../lib/prompts.js';
 import { client, pageBody } from './helpers.js';
-import { agreedTopics, bodyOf, frameOfLines, headSoFar, moreTail, pageFromParts, planOfLines, plannedTopics, splitPage, tailSoFar, waysOfLines, waysRequest } from '../lib/split.js';
+import { agreedTopics, bodyOf, frameOfLines, headSoFar, moreTail, namesOfLines, ownTopic, pageFromParts, planOfLines, plannedTopics, splitPage, tailSoFar, waysOfLines, waysRequest } from '../lib/split.js';
 
 const input = pageInput({ title: 'Magnets', lens: 'encyclopedic' });
 /* the head and the plan as their calls write them: the page's own head lines */
@@ -19,7 +19,7 @@ const ways = { next: [{ topic: 'Compass', hook: 'the needle that made the sea le
 /* the ways on as their call writes them: the page's own end lines */
 const waysText = '===\n- [[Compass]] :: the needle that made the sea legible :: thing\n- [[Aurora]] :: what a magnetic planet does with sunlight :: phenomenon\n???\nWhy does heat destroy a magnet?\nCan a magnet have only one pole?\nHow strong is the strongest magnet?\n&&&\n[[Lodestone]] :: a rock that finds north\n[[Curie temperature]] :: the heat at which order melts';
 /** which call a prompt is @param {string} all */
-const callOf = all => (all.includes('write its head') ? 'head' : all.includes('choose the topics it links') ? 'plan' : all.includes('write the body of one page') ? 'body' : 'ways');
+const callOf = all => (all.includes('write its head') ? 'head' : all.includes('choose the topics it links') ? 'plan' : all.includes('List the ten names closest') ? 'names' : all.includes('write the body of one page') ? 'body' : 'ways');
 
 /** A model that answers each call in small pieces, as a writer streams, and notes each call: what it asked, and how many
     calls were still streaming when it began. @param {Record<string, any>} answers @param {any[]} seen */
@@ -32,7 +32,7 @@ const writer = (answers, seen) => {
     async doStream(o) {
       const all = JSON.stringify(o.prompt); const which = callOf(all);
       seen.push({ which, format: o.responseFormat?.type || 'text', max: o.maxOutputTokens, stop: o.stopSequences, open, prompt: all });
-      const a = answers[which]; if (a instanceof Error) throw a;
+      const given = answers[which], a = Array.isArray(given) ? given[seen.filter(s => s.which === which).length - 1] : given; if (a instanceof Error) throw a;
       const text = typeof a === 'string' ? a : typeof a.text === 'string' ? a.text : JSON.stringify(a);
       const finish = a.finish || 'stop'; let i = 0; open++;
       return { stream: new ReadableStream({ pull(c) {
@@ -48,29 +48,30 @@ const writer = (answers, seen) => {
   };
 };
 /** @param {Record<string, any>} answers */
-async function write(answers) {
+async function write(answers, page = input) {
   /** @type {any[]} */ const seen = []; /** @type {unknown[]} */ const errors = []; /** @type {string[]} */ const chunks = [];
-  const r = splitPage({ model: /** @type {any} */ (writer(answers, seen)), input, maxTokens: 3000, onError: ({ error }) => { errors.push(error); } });
+  const r = splitPage({ model: /** @type {any} */ (writer(answers, seen)), input: page, maxTokens: 3000, onError: ({ error }) => { errors.push(error); } });
   for await (const c of r.textStream) chunks.push(c);
   return { text: chunks.join(''), chunks, seen, errors, reason: await r.finishReason, usage: await r.totalUsage };
 }
-const all = { head: headText, plan: planText, body, ways: waysText };
+const all = { head: headText, plan: planText, names: 'Magnet :: same\nMagnetism :: own', body, ways: waysText };
 /** @param {any[]} seen */
-const order = seen => [seen.slice(0, 6).map(s => s.which).sort(), ...seen.slice(6).map(s => s.which)];
+const order = seen => [seen.slice(0, 7).map(s => s.which).sort(), ...seen.slice(7).map(s => s.which)];
+const first = ['head', 'names', ...Array(5).fill('plan')];
 
 test('a page in four calls reads as the page one pass would have written', async () => {
   const w = await write({ ...all, body: `# Magnets\n> Invisible hands that move iron.\n\n${body}` });
   assert.deepEqual({ ...frameOfLines(headText), links: planOfLines(planText) }, frame, 'the head and plan lines read back as the frame');
   assert.deepEqual(waysOfLines(waysText), ways, 'the end lines read back as the ways on');
   assert.equal(w.text, pageFromParts(input, frame, body, ways), 'the joined page, the title and deck the body repeated left out');
-  assert.deepEqual(order(w.seen), [['head', ...Array(5).fill('plan')], 'body', 'ways'], 'the head and the plan, asked for five times over, then the body, then the end lines');
+  assert.deepEqual(order(w.seen), [first, 'body', 'ways'], "the head, the plan, asked for five times over, and the topic's other names, then the body, then the end lines");
   assert.ok(w.seen.every(s => s.format === 'text'), 'all as text');
-  assert.equal(Math.max(...w.seen.slice(0, 6).map(s => s.open)), 5, 'the head and the plans are written at once');
-  assert.equal(w.seen[6].open, 0, 'the body once all are done');
+  assert.equal(Math.max(...w.seen.slice(0, 7).map(s => s.open)), 6, 'the first seven are written at once');
+  assert.equal(w.seen[7].open, 0, 'the body once all are done');
   assert.deepEqual([w.seen.find(s => s.which === 'head').stop, w.seen.find(s => s.which === 'plan').stop], [HEAD_STOP, PLAN_STOP], 'each stops where the next part would begin');
-  assert.equal(w.seen[6].max, 3000, "the body may use the page's whole limit");
+  assert.equal(w.seen[7].max, 3000, "the body may use the page's whole limit");
   assert.equal(w.reason, 'stop');
-  assert.deepEqual([w.usage.inputTokens, w.usage.outputTokens, w.usage.inputTokenDetails.cacheReadTokens], [800, 80, 320], 'what all eight used');
+  assert.deepEqual([w.usage.inputTokens, w.usage.outputTokens, w.usage.inputTokenDetails.cacheReadTokens], [900, 90, 360], 'what all nine used');
   const A = parseArticle(w.text, false);
   assert.deepEqual([A.title, A.kind, A.keyFacts.length, A.bodyDone, cardsOf(A).map(c => c.target), A.questions.length], ['Magnets', 'thing', 3, true, ['Compass', 'Aurora'], 3]);
   assert.ok(!Object.keys(A.gloss).includes('magnets') || A.gloss.magnets.gloss === '', 'the page never plans itself');
@@ -78,13 +79,13 @@ test('a page in four calls reads as the page one pass would have written', async
   let sofar = '';
   for (const c of w.chunks) { sofar += c; if (!sofar.includes('\n---\n')) assert.ok(sofar.endsWith('\n'), `a head line went out unfinished: ${JSON.stringify(sofar.slice(-40))}`); }
   assert.ok(w.chunks.some(c => c.endsWith('Poles :: never one alone\n+++\n')), 'the last fact goes out with the head, before the plan');
-  assert.ok(w.seen[7].prompt.includes('links: Lodestone; Curie temperature'), 'the ways on hear which topics the body links');
+  assert.ok(w.seen[8].prompt.includes('links: Lodestone; Curie temperature'), 'the ways on hear which topics the body links');
 });
 
 test('a body cut off at the limit ends there', async () => {
   const cut = await write({ ...all, body: { text: body.slice(0, 120), finish: 'length' } });
   assert.equal(cut.reason, 'length');
-  assert.deepEqual(order(cut.seen), [['head', ...Array(5).fill('plan')], 'body'], 'no ways on for a body that did not finish');
+  assert.deepEqual(order(cut.seen), [first, 'body'], 'no ways on for a body that did not finish');
   assert.ok(cut.text.endsWith(body.slice(0, 120)));
   assert.equal(bodyOf('```\n# T\n> d\n\nText.\n```'), 'Text.');
 });
@@ -99,6 +100,10 @@ test('a failing call is handed on as a failing stream is, and nothing half-built
   assert.equal(late.reason, 'error');
   assert.ok(late.text.endsWith(body.split('\n').at(-1) || ''), 'the body stays as it was written');
   assert.equal(late.errors.length, 1);
+  const busy = new Error('too many at once'); const short = await write({ ...all, plan: [busy, planText, busy, planText, planText] });
+  assert.deepEqual([short.text, short.reason, short.errors.length], [pageFromParts(input, frame, body, ways), 'stop', 0], 'a plan asked for five times can do without some of them');
+  const nameless = await write({ ...all, names: new Error('overloaded') });
+  assert.deepEqual([nameless.text, nameless.reason, nameless.errors.length], [pageFromParts(input, frame, body, ways), 'stop', 0], 'a page can do without its other names');
 });
 
 /* through the endpoint, as production's own writer and a reader's key each reach it */
@@ -106,10 +111,10 @@ test("Dorkhub's own writer writes a page in four calls and keeps it; a reader's 
   /** @type {any[]} */ const seen = []; const via = (/** @type {string} */ v, answers = all) => ({ id: 'anthropic/claude-haiku-5.5', model: writer(answers, seen), byok: v === 'reader' ? 'anthropic' : null, via: v });
   const whole = { ...all, plan: `${planText}\n${['Lorentz force', 'Ferrite', 'Domain wall', 'Magnetar'].map(t => `[[${t}]] :: thing`).join('\n')}`, body: `${body}\n\n${'The pull reaches further than it looks. '.repeat(60)}`, ways: waysText.replace('???', '- [[Gauss]] :: the unit and the man :: person\n- [[Railgun]] :: metal thrown by a field :: thing\n- [[Maglev]] :: a train that never touches its track :: thing\n???') };
   const c = client({ writer: via('anthropic', whole) }), first = await c.call(pageBody('Magnets'));
-  assert.ok(first.text.startsWith(headText) && first.text.endsWith('melts\n'), JSON.stringify(first.text.slice(-80))); assert.equal(first.tail, null); assert.equal(seen.length, 8);
-  assert.deepEqual([c.logs.at(-1).split, c.logs.at(-1).end, c.logs.at(-1).in], [true, 'ok', 800]);
-  assert.equal((await c.call(pageBody('Magnets'))).headers.get('x-dh-cache'), 'hit'); assert.equal(seen.length, 8, 'kept for the next reader');
-  await client({ writer: via('reader') }).call(pageBody('Magnets')); assert.equal(seen.length, 9, 'a reader\'s key pays for one call');
+  assert.ok(first.text.startsWith(headText) && first.text.endsWith('melts\n'), JSON.stringify(first.text.slice(-80))); assert.equal(first.tail, null); assert.equal(seen.length, 9);
+  assert.deepEqual([c.logs.at(-1).split, c.logs.at(-1).end, c.logs.at(-1).in], [true, 'ok', 900]);
+  assert.equal((await c.call(pageBody('Magnets'))).headers.get('x-dh-cache'), 'hit'); assert.equal(seen.length, 9, 'kept for the next reader');
+  await client({ writer: via('reader') }).call(pageBody('Magnets')); assert.equal(seen.length, 10, 'a reader\'s key pays for one call');
   /* it fails before its first word: the page costs the reader nothing */
   const f = client({ writer: via('anthropic', /** @type {any} */ ({ ...all, head: new Error('overloaded') })), env: { DH_TRIAL_PAGES: '1' } });
   assert.ok((await f.call(pageBody('Magnets'))).status >= 500); await new Promise(r => setTimeout(r, 10));
@@ -138,9 +143,9 @@ test('to Anthropic: every call asks for plain text, the head and the plan stop b
   const r = splitPage({ model: createAnthropic({ apiKey: 'sk-ant-test', fetch })('claude-haiku-5-5'), input, maxTokens: 3000, providerOptions: writerSettings('anthropic/claude-haiku-5.5').options });
   let text = ''; for await (const c of r.textStream) text += c;
   assert.equal(text, pageFromParts(input, frame, body, ways));
-  assert.deepEqual(sent.map(b => [b.output_config?.format?.type ?? 'text', b.thinking?.type, b.messages[0].content[0].cache_control?.type]), Array(8).fill(['text', 'disabled', 'ephemeral']));
-  assert.deepEqual(Object.fromEntries(sent.map(b => [b.which, b.stop_sequences])), { head: HEAD_STOP, plan: PLAN_STOP, body: undefined, ways: undefined }, 'only the head and the plan have a place to stop');
-  assert.deepEqual([(await r.totalUsage).inputTokenDetails.cacheReadTokens, await r.finishReason], [320, 'stop']);
+  assert.deepEqual(sent.map(b => [b.output_config?.format?.type ?? 'text', b.thinking?.type, b.messages[0].content[0].cache_control?.type]), Array(9).fill(['text', 'disabled', 'ephemeral']));
+  assert.deepEqual(Object.fromEntries(sent.map(b => [b.which, b.stop_sequences])), { head: HEAD_STOP, plan: PLAN_STOP, names: undefined, body: undefined, ways: undefined }, 'only the head and the plan have a place to stop');
+  assert.deepEqual([(await r.totalUsage).inputTokenDetails.cacheReadTokens, await r.finishReason], [360, 'stop']);
 });
 
 /* the names are from three live lists for Guillotine (2026-12-22): a fast writer invents, but rarely the same thing twice */
@@ -153,6 +158,33 @@ test('a planned topic is one that most of the lists name, or two when those are 
   assert.deepEqual(names([l('Anything')]), ['Anything'], 'one list alone is taken as it is');
   const ten = [...'ABCDEFGHIJ'].map(x => `Topic ${x}`), five = (/** @type {string[]} */ most) => [l(...most, 'Octave Chevalier'), l(...most, 'Octave Chevalier'), l(...most), l(), l()];
   assert.deepEqual([names(five(ten)), names(five(ten.slice(0, 9)))], [ten, [...ten.slice(0, 9), 'Octave Chevalier']], 'two of five only fill a short plan');
+});
+/* the slips are from live pages (2026-12-22): a third of them linked themselves under another name */
+test('a page never links itself under another name, in its plan, its text or its ways on', async () => {
+  const shrimp = { ...all,
+    head: headText.replace('# Magnets :: thing', '# Pistol shrimp :: creature'),
+    names: 'Snapping shrimp :: same\n- **Alpheid shrimp** :: same\nMantis shrimp :: own',
+    plan: '# Pistol shrimp :: creature\n+++\n[[Snapping shrimp]] :: creature\n[[Cavitation]] :: phenomenon\n[[Mantis shrimp]] :: creature',
+    body: 'The pistol shrimp, or [[snapping shrimp|Snapping shrimp]], stuns with [[Cavitation]]. An [[Alpheid shrimp]] is no [[Mantis shrimp]], though a snapping shrimp is as quick.',
+    ways: waysText.replace('[[Compass]]', '[[Snapping shrimp]]') };
+  const w = await write(shrimp, pageInput({ title: 'Pistol shrimp' })); const linked = [...w.text.matchAll(/\[\[([^\]]+)\]\]/g)].map(m => m[1]);
+  assert.equal(w.reason, 'stop');
+  assert.ok(!linked.some(t => /snapping|alpheid/i.test(t)), linked.join(', '));
+  assert.ok(w.text.includes('The pistol shrimp, or snapping shrimp, stuns with [[Cavitation]]. An Alpheid shrimp is no [[Mantis shrimp]], though a snapping shrimp is as quick.'), 'its words stay, only the link goes');
+  assert.ok(w.text.includes('\n===\n- [[Aurora]]'), 'and the rest of the ways on');
+  const seven = { next: ['Snapping shrimp', ...'ABCDEFG'].map(topic => ({ topic, hook: 'h', kind: '' })) };
+  assert.deepEqual([...tailSoFar(seven, true, ownTopic('Pistol shrimp', ['Snapping shrimp'])).matchAll(/\[\[(.+?)\]\]/g)].map(m => m[1]), [...'ABCDEF'], 'six are shown, whichever one was itself');
+  /* a question or a connecting page has no other name to ask for */
+  assert.ok(!(await write(all, pageInput({ title: 'Why do magnets attract?' }))).seen.some(s => s.which === 'names'));
+});
+test('another name is only what the writer calls the very same thing, never a topic with an article of its own', () => {
+  assert.deepEqual(namesOfLines('Here they are:\n1. Killer whale :: same\n- Orcinus orca :: **same**\n1918 flu :: same\nDolphin :: own\nBlackfish\n:: same\n北极光 :: same'), ['Killer whale', 'Orcinus orca', '1918 flu']);
+  const own = (/** @type {string} */ title, /** @type {string[]} */ names, /** @type {string[]} */ topics) => topics.filter(ownTopic(title, names));
+  assert.deepEqual(own('Mary Celeste', ['Marie Celeste'], ['Marie Celeste (ship)', 'The Mary Celeste', 'Celeste']), ['Marie Celeste (ship)', 'The Mary Celeste'], 'with a qualifier or without');
+  assert.deepEqual(own('Istanbul', ['Constantinople', 'Stamboul'], ['Constantinople', 'Stamboul']), ['Stamboul'], 'both listed, so two topics');
+  assert.deepEqual(own('Water bear', ['Tardigrade'], ['Tardigrade']), ['Tardigrade'], 'one listed, the other its nickname');
+  assert.deepEqual(own('Mercury (planet)', ['Mercury', 'Planet Mercury'], ['Mercury (mythology)', 'Mercury', 'Planet Mercury']), ['Mercury', 'Planet Mercury'], 'another sense is another topic');
+  assert.deepEqual(own('Magnets', [], ['Magnet', 'Electromagnet']), ['Magnet']);
 });
 test('a planned topic the writer left plain is linked at its first mention, as it streams, never in a heading, a longer name or the page\'s own title', async () => {
   const { linkMentions, mentionLinker } = await import('../lib/linker.js');

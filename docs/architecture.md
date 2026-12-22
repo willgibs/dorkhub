@@ -15,7 +15,7 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
 | how a page's text is read | `src/shared/article.js` |
 | what makes two pages the same page, and addresses | `src/shared/world.js` |
 | the front page's topics, cards and threads | `lib/front.js`, by hand, each claim with its source |
-| what the composer suggests | `lib/topics/`: `curious.txt` by hand, `topics.txt` from Wikipedia (CC BY-SA); searched by `src/shared/suggest.js`, in the browser only |
+| what the composer suggests | `lib/topics/`: `curious.txt` by hand, `topics.txt` from Wikipedia (CC BY-SA); searched by `src/shared/suggest.js` in the browser, and read by `lib/topics.js` to tell two topics apart |
 | the reading page | `src/app/04-pages.js` (moves), `05-render.js` (painting), `06-page-end.js` |
 | Your world and every map | `src/shared/graph.js`, `src/app/11-*.js` |
 
@@ -45,6 +45,11 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
   asked for five times at once, and a topic stays if most of the lists name it, or two do and the plan is short (`agreedTopics`). Keeping any name that `lib/topics` has let in
   the bland and the beside-the-point ("Mass shooting" on Guillotine). Letting it think
   works as well but the first words take 7 s instead of 2.4; a body that never sees the plan links three to five topics, not ten.
+- **A page never links itself.** While the plan is written the writer also names the ten names nearest the topic, each marked "same"
+  or "own" (`ownTopic`): "Snapping shrimp" is Pistol shrimp again. Asked only for other names, it lists neighbours too. Two topics that
+  each have a line in `lib/topics` are never one thing, whatever it says ("Constantinople" on Istanbul).
+- **A page starts with seven calls at once**, and the account has a limit on calls in flight, which the live site and local tests share. A page
+  can lose the other names and all but one of its plans to it, not its head or body. Test in batches of three or four pages.
 - **Each call is shown its lines.** Asked for headings in words alone, Haiku left them out of 23 of 24 live pages.
 - **Nothing shown may change.** The parser holds back a half-written link, row or label until it can't turn into something else,
   and reads the slips real writers make: a missing marker, a copied label, a title without its `#`. The recorded pages in
