@@ -115,8 +115,9 @@ const journeys = {
     await page.goto(`${base}/tide-pools`); if (await page.locator('.guard [data-act="write-page"]').count()) await page.locator('.guard [data-act="write-page"]').click(); await done(page); await page.waitForTimeout(600);
     const [next] = await Promise.all([context.waitForEvent('page'), page.evaluate(() => { open('/pompeii'); })]); await done(next, 'Pompeii'); await next.waitForTimeout(600);
     const steps = await page.evaluate(() => JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').trails.map((/** @type {any} */ t) => t.steps.map((/** @type {any} */ s) => s[3]).join()).join(' | ')); need(steps === 'start,link', `trails: ${steps}`);
-    await next.keyboard.press('g'); await next.waitForSelector('#wpStage canvas'); await page.keyboard.press('s'); await page.waitForTimeout(600); await next.waitForTimeout(3000);
-    need(await next.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').pos).length) > 2, 'the places on the map were lost');
+    await next.keyboard.press('g'); await next.waitForSelector('#wpStage canvas'); await page.keyboard.press('s');
+    /* they are kept once the map comes to rest, 160 frames on: 3 s at sixty a second, 9 at twenty-five */
+    await next.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').pos || {}).length > 2, null, { timeout: 20000 }).catch(() => need(false, 'the places on the map were lost'));
     await page.goto(base); await page.locator('[data-card="enigma-machine"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); const top = () => page.locator('[data-card="enigma-machine"]').evaluate(e => Math.round(e.getBoundingClientRect().top)), at = await top();
     await page.reload(); await page.waitForSelector('#ways .wc'); await page.waitForTimeout(800); need(Math.abs(await top() - at) < 5, `the card was at ${at}, now ${await top()}`);
   },
