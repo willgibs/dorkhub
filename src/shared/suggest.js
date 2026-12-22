@@ -64,10 +64,11 @@ const stem = (/** @type {string} */ key) => key.replace(/ies$/, 'y').replace(/(s
 
 /**
  * @param {string} typed @param {Shelf[]} shelves the ones that matter most first @param {number} [n] how many to offer
- * @returns {Suggestion[]}
+ * @returns {{ list: Suggestion[], said: Suggestion | undefined }} what to offer, and the topic already typed in full: that is no
+ *   suggestion, unless its page is there to open
  */
 export function suggest(typed, shelves, n = 6) {
-  const q = keyOf(typed); if (!q) return [];
+  const q = keyOf(typed); if (!q) return { list: [], said: undefined };
   const meant = SHORT[q], words = q.split(' '), found = /** @type {Map<string, { x: Known, score: number }>} */ (new Map());
   const add = (/** @type {Shelf} */ s, /** @type {number} */ i, /** @type {number} */ before, /** @type {number} */ how) => {
     const x = s.get(i), key = keyAt(s, i), id = stem(key);
@@ -100,8 +101,9 @@ export function suggest(typed, shelves, n = 6) {
       if (s.size > 1000) before += s.size;
     }
   }
-  const all = [...found.values()].sort((a, b) => b.score - a.score).map(f => f.x), out = all.slice(0, n);
+  const some = [...found.values()].sort((a, b) => b.score - a.score).map(f => f.x), said = some.find(x => keyOf(x.t) === q), all = some.filter(x => x !== said || x.ready || x.read), out = all.slice(0, n);
   /* where there is a question or a rabbit hole of ours to offer, one is always among them */
   if (!out.some(x => x.own)) { const own = all.find(x => x.own); if (own && out.length === n) out[n - 1] = own; }
-  return out.map(x => { const m = /^(.+?) \(([^()]+)\)$/.exec(x.t); return { ...x, t: m ? m[1] : x.t, s: m ? m[2] : '' }; });
+  const whole = (/** @type {Known} */ x) => { const m = /^(.+?) \(([^()]+)\)$/.exec(x.t); return { ...x, t: m ? m[1] : x.t, s: m ? m[2] : '' }; };
+  return { list: out.map(whole), said: said && whole(said) };
 }

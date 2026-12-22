@@ -51,9 +51,8 @@ const rowHTML = (x, i, typed) => `<li class="sg" role="option" id="sg${i}" data-
 export function offer() {
   const i = box(), ul = list(); if (!i || !ul) return; const typed = i.value.trim().replace(/\s+/g, ' ');
   if (!typed) SHUT = false; else wantTopics(offer);
-  const most = innerHeight < 640 ? 4 : 6, all = !typed || SHUT || typed.length > 60 || i.value.includes('\n') || document.activeElement !== i ? [] : offers(typed, most + 1);
-  /* what it already says in full is no suggestion, unless its page is there to open */
-  SAID = all.find(x => full(x).toLowerCase() === typed.toLowerCase()); LIST = all.filter(x => x !== SAID || x.ready || x.read).slice(0, most);
+  const none = !typed || SHUT || typed.length > 60 || i.value.includes('\n') || document.activeElement !== i;
+  ({ list: LIST, said: SAID } = none ? { list: [], said: undefined } : offers(typed, innerHeight < 640 ? 4 : 6));
   if (LIST.length) ul.innerHTML = LIST.map((x, n) => rowHTML(x, n, typed)).join('');
   AT = -1; show(); pick(-1);
 }

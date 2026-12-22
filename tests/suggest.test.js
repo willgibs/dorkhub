@@ -11,7 +11,7 @@ import { topicKey } from '../src/shared/world.js';
 const lines = (/** @type {string} */ f) => readFileSync(new URL(`../lib/topics/${f}`, import.meta.url), 'utf8').split('\n').filter(l => l && l[0] !== '#');
 const files = Object.fromEntries(topicFiles().map(f => [f.name, f])), ready = shelfOf(DOORS.map(d => ({ t: d.t, k: d.k, ready: true })));
 const shelves = [ready, shelfFrom(files.own.text, { own: true }), shelfFrom(files.first.text), shelfFrom(files.rest.text)];
-const said = (/** @type {string} */ typed, n = 6) => suggest(typed, shelves, n).map(x => x.t);
+const said = (/** @type {string} */ typed, n = 6) => suggest(typed, shelves, n).list.map(x => x.t);
 
 test('every topic has a kind and a name, and ours are there once each', () => {
   const ours = lines('curious.txt'), theirs = lines('topics.txt'); assert.ok(ours.length > 450 && theirs.length > 40000);
@@ -36,10 +36,14 @@ test('it finds surnames, short names, accents and slips of the hand', () => {
   assert.equal(said('ai')[0], 'Artificial intelligence'); assert.ok(said('dinosor').includes('Dinosaur')); assert.ok(said('deja vu').some(t => /déjà vu/.test(t)));
 });
 test('one of several of a name says which, and a question of ours is among them where there is one', () => {
-  const m = suggest('mercury', shelves); assert.deepEqual(m.slice(0, 2).map(x => [x.t, x.s]).sort(), [['Mercury', 'element'], ['Mercury', 'planet']]);
+  const m = suggest('mercury', shelves).list; assert.deepEqual(m.slice(0, 2).map(x => [x.t, x.s]).sort(), [['Mercury', 'element'], ['Mercury', 'planet']]);
   assert.ok(m.some(x => x.own && /Mercury\?$/.test(x.t))); assert.ok(said('why').every(t => t.startsWith('Why')));
+});
+test('what is typed in full is known, but offered only if its page is there to open', () => {
+  const { list, said: it } = suggest('Black', shelves); assert.equal(it?.t, 'Black'); assert.ok(!list.some(x => x.t === 'Black') && list.length === 6 && list.some(x => x.own));
+  const v = suggest('volcanoes', shelves); assert.equal(v.said?.t, 'Volcanoes'); assert.equal(v.list[0].t, 'Volcanoes');
 });
 test('nothing typed, or nothing like it, offers nothing', () => { assert.deepEqual(said(''), []); assert.deepEqual(said('  ?'), []); assert.deepEqual(said('zzzzqx'), []); });
 test('what the reader has read is offered as read, once', () => {
-  const mine = suggest('volc', [shelfOf([{ t: 'Volcanoes', k: 'phenomenon', read: true }]), ...shelves]); assert.equal(mine.filter(x => x.t === 'Volcanoes').length, 1); assert.ok(mine[0].read);
+  const mine = suggest('volc', [shelfOf([{ t: 'Volcanoes', k: 'phenomenon', read: true }]), ...shelves]).list; assert.equal(mine.filter(x => x.t === 'Volcanoes').length, 1); assert.ok(mine[0].read);
 });
