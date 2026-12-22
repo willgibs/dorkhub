@@ -13,7 +13,7 @@
     "api/write.js": {
       "maxDuration": 120,
       "supportsCancellation": true,
-      "includeFiles": "lib/seeds/**"
+      "includeFiles": "lib/{seeds/**,topics/topics.txt}"
     },
     "api/picture.js": {
       "maxDuration": 10
