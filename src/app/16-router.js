@@ -26,6 +26,8 @@ export let VIEW = '', FIRST = true;
 /* pages that wait for the reader's word before they are written: id -> 'checking', 'ask' or 'cleared' */
 export const GUARD = new Map();
 export let BOOT;
+/* the page this address was served with, when it was written ahead of time (scripts/build.mjs) @type {{ id: string, text: string } | null} */
+let HERE = null;
 function setView(v) {
   if (VIEW === 'world' && v !== 'world') leaveWorld();
   if (VIEW === 'home' && v !== 'home') stopLanding();
@@ -128,19 +130,22 @@ function showPage(input) {
   /* what to show: the page you have, one already written, or (for an address from outside) a choice */
   if (ACTIVE.has(p.id)) return;
   if (p.text && p.status !== 'empty') return;
+  if (HERE?.id === p.id) { arrive(p, HERE.text); return; }
   const pf = PF.got.get(p.id); if (pf) { letIn(p); fill(p, pf.text); return; }
   if (p.status === 'error') return;
   if ((p.status === 'done' || p.status === 'partial') && !p.text) { guard(p, 'cleared'); return; }
   if (OPENED.has(p.id) || known || (FIRST && fromHere())) { letIn(p); if (!OPENED.has(p.id)) { addStep(store.trails, p.id, { from: null, via: FIRST && fromHere() ? 'link' : 'start' }); OPENED.add(p.id); } generate(p); return; }
   p.guarded = true; guard(p, 'ask');
 }
+/* a page reached from outside that is already written: it joins the trail and opens */
+function arrive(p, text) { letIn(p); if (!OPENED.has(p.id)) { addStep(store.trails, p.id, walked(p)); OPENED.add(p.id); } fill(p, text); }
 /* the page no longer waits for the reader's word */
 function letIn(p) { GUARD.delete(p.id); delete p.guarded; }
 /* A page arrived at from outside Dorkhub: free if it is already written, otherwise written only
    when the reader asks, so a shared link or a crawler never spends anything by itself. */
 async function guard(p, why) {
   GUARD.set(p.id, 'checking'); paint(p);
-  try { const r = await write('page', pageInput(p), { cachedOnly: true }); if (CUR !== p.id || !GUARD.has(p.id)) return; if (!r.none && r.text) { letIn(p); addStep(store.trails, p.id, walked(p)); OPENED.add(p.id); fill(p, r.text); return; } }
+  try { const r = await write('page', pageInput(p), { cachedOnly: true }); if (CUR !== p.id || !GUARD.has(p.id)) return; if (!r.none && r.text) { arrive(p, r.text); return; } }
   catch (e) { /* offer the button anyway */ }
   if (CUR !== p.id || !GUARD.has(p.id)) return;
   GUARD.set(p.id, why); paint(p);
@@ -173,6 +178,7 @@ let wasNarrow, sheetW = 0, sizeT = 0;
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {
 BOOT = Date.now();
+const here = $('#here'), at = parseRoute(location.pathname); if (here && at.view === 'page') HERE = { id: pageId(at.input), text: JSON.parse(here.textContent) };
 /* back and forward make the same move as a click, from every view, the other way when it is Back, unless the browser has
    already animated it (a swipe) */
 addEventListener('popstate', e => { POP = true; if (canVT() && !e.hasUAVisualTransition) travel(); else route(); });

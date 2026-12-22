@@ -17,11 +17,11 @@ const tags = html => Object.fromEntries([...html.matchAll(/<meta (?:property|nam
 before(() => buildSite(out, { VERCEL_ENV: 'production', VERCEL_PROJECT_PRODUCTION_URL: 'dorkhub.com' }));
 
 test('each known page is the same page under a head of its own', async () => {
-  const same = (/** @type {string} */ h) => h.slice(h.indexOf('<body')), index = read('index.html'), front = tags(index);
+  const here = /<script type="application\/json" id="here">(.*)<\/script>\n/, same = (/** @type {string} */ h) => h.slice(h.indexOf('<body')).replace(here, ''), index = read('index.html'), front = tags(index);
   assert.equal(front['og:title'], GENERIC.title); assert.ok(front['og:image'].endsWith(`/share/${GENERIC.image}`) && !front.robots, 'the front page stays findable');
   for (const p of await knownPages()) {
     const html = read(`${p.word}.html`), t = tags(html), im = images().pages[p.word];
-    assert.equal(same(html), same(index), p.word); assert.ok(html.includes(`<title>${p.title.replace(/'/g, '&#39;')}: dorkhub</title>`) || html.includes(`<title>${p.title}: dorkhub</title>`), p.title);
+    assert.equal(same(html), same(index), p.word); assert.equal(JSON.parse(here.exec(html)?.[1] || '""'), p.text, `${p.title} brings its own text`); assert.ok(html.includes(`<title>${p.title.replace(/'/g, '&#39;')}: dorkhub</title>`) || html.includes(`<title>${p.title}: dorkhub</title>`), p.title);
     assert.deepEqual([t['og:title'], t.robots, t['og:url'].endsWith(p.path), t['og:image'].endsWith(`/share/${im ? im.file : GENERIC.image}`)], [p.title, 'noindex', true, true], p.title);
     assert.equal(html.includes(`/covers/${p.word}-wide-lit.webp`), CARDS.some(c => c.t === p.title), `${p.title} fetches its cover first, if it has one`);
   }
@@ -32,7 +32,7 @@ test('all a page asks for ships with it, and nothing runs or loads from anywhere
   const asked = [...html.matchAll(/(?:src|href)="(\/[^"]*\.[a-z0-9]+)"/g), ...css.matchAll(/url\("?(\/[^)"]+)/g)].map(m => m[1]); assert.ok(asked.length > 5);
   for (const f of asked) assert.ok(existsSync(join(out, f)), f);
   assert.match(html, /http-equiv="Content-Security-Policy" content="default-src 'self';/);
-  assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)|\son[a-z]+=|(?:src|href)="(?:https?:)?\/\//, 'the policy would block it');
+  assert.doesNotMatch(html, /<script(?![^>]*\ssrc=|[^>]*application\/json)|\son[a-z]+=|(?:src|href)="(?:https?:)?\/\//, 'the policy would block it');
 });
 
 test('a first visit loads less than 125 KB of script and style, compressed', () => {

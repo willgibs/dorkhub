@@ -49,10 +49,12 @@ export async function buildSite(out, env = process.env) {
   const site = siteOf(env);
   const head = src('head.html').trimEnd(), body = src('body.html').trimEnd();
   const link = (/** @type {string} */ rel, /** @type {string} */ href, more = '') => `<link rel="${rel}" href="${href}"${more}>`;
-  const pageHTML = (/** @type {import('../lib/share.js').Meta} */ meta, first = '') => [
+  const pageHTML = (/** @type {import('../lib/share.js').Meta} */ meta, first = '', text = '') => [
     head.replace('<!--meta-->', () => metaTags(meta, site)), ...shared.map(f => link('modulepreload', f)), link('stylesheet', css),
     /* the page shows nothing until its script has run, so the reader's theme and view are there from the first frame */
-    `<script type="module" src="${js}" blocking="render"></script>${first}`, '</head>', body, '</body>', '</html>', '',
+    `<script type="module" src="${js}" blocking="render"></script>${first}`, '</head>', body,
+    /* a known page brings its own text, as data, so it opens without asking the server for it (16-router.js) */
+    ...(text ? [`<script type="application/json" id="here">${JSON.stringify(text).replace(/</g, '\\u003c')}</script>`] : []), '</body>', '</html>', '',
   ].join('\n');
   writeFileSync(join(out, 'index.html'), pageHTML(frontMeta()));
   /* every page written ahead of time has its own copy of the page at its address (cleanUrls serves black-holes.html at
@@ -61,7 +63,7 @@ export async function buildSite(out, env = process.env) {
   const known = await knownPages(), pics = images().pages;
   for (const p of known) {
     if (!/^[a-z0-9-]+$/.test(p.word) || existsSync(join(out, `${p.word}.html`))) throw new Error(`a known page can't take the address ${p.path}`);
-    writeFileSync(join(out, `${p.word}.html`), pageHTML(pageMeta(p), CARDS.some(c => c.t === p.title) ? cover(p.word, 'wide', 'min-width:761px') + cover(p.word, 'square', 'max-width:760px') : ''));
+    writeFileSync(join(out, `${p.word}.html`), pageHTML(pageMeta(p), CARDS.some(c => c.t === p.title) ? cover(p.word, 'wide', 'min-width:761px') + cover(p.word, 'square', 'max-width:760px') : '', p.text));
   }
   /* a link shows the front page's picture until its page has one of its own, made for the words it shows */
   const stale = known.filter(p => { const im = pics[p.word]; return !im || im.title !== p.title || im.kind !== p.kind || im.line !== p.line; }).map(p => p.title);

@@ -20,6 +20,7 @@ import { makeGraph, worldLabel } from './11-graph.js';
 import { MINI_POS, oneClickAway, worldGraph } from './11-world.js';
 import { tipAttrs } from './14-map-tips.js';
 import { modelName, renderKeyBtn } from './15-keys.js';
+import { FIRST } from './16-router.js';
 export let DOORS;
 /* Surprise me opens a page that isn't on screen: written ahead of time, so it's free and instant */
 export function surprise() {
@@ -147,7 +148,10 @@ function renderFront() {
   A.innerHTML = cards.slice(0, split).map(c => wayHTML(c)).join('');
   B.innerHTML = later.map(c => wayHTML(c)).join('') + (mine ? worldCardHTML(last) : '');
   for (const on of ['pointerover', 'focusin']) $('#ways').addEventListener(on, warm);
-  renderThreads(); if (mine) mountWorldCard(); nearPics(); startFx();
+  nearPics();
+  /* the maps and the footer's board are drawn below the fold, so on arriving they wait for the first screen to be shown */
+  const below = () => { if (!A.isConnected) return; mountFoot(); renderThreads(); if (mine) mountWorldCard(); startFx(); };
+  if (FIRST) requestAnimationFrame(() => setTimeout(below)); else below();
 }
 /* the map of threads: every planned topic, and why each one leads to the next */
 function renderThreads() {
@@ -387,7 +391,7 @@ export function startLanding(popped = false) {
      entry (the wordmark, say) starts empty */
   AT = (history.state && history.state.at) || null; const i = $('#seedIn');
   if (popped && AT && AT.k === 'seed' && i) { i.value = AT.t; growSeed(); syncSend(); seedKind($('#seedBox'), i); }
-  watchGlow(); livingWord(); renderVoice(); renderKeyBtn(); syncSend(); mountFoot(); renderFront(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
+  watchGlow(); livingWord(); renderVoice(); renderKeyBtn(); syncSend(); renderFront(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
 /* the theme changed: the front page's two maps redraw in its colours (the magnet's filings follow it themselves), and
    so does every board of lamps on screen */
 export function rethemeLanding() { for (const m of [THREADMAP, WORLDCARD]) if (m) m.retheme(); rethemeLamps(); }
