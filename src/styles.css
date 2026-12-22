@@ -988,14 +988,16 @@ body.at-start:not(.scrolled) .top{background:none;-webkit-backdrop-filter:none;b
 /* the light on it comes from the globe behind (13-globe.js shine): whatever is lit there, a topic the heading names, a light
    on its road, the one you point at or type, lights the edge nearest to it, in its colour. Two layers that never
    move, a hairline at the edge and a softer band inside it (the box's own surface, blurred, laid over the middle), and in
-   each a pool of light that only slides and fades, so it costs the page nothing to draw. As a page is asked for the whole edge lights */
-.cglow{position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:inherit;pointer-events:none}
+   each a pool of light that glides round the edge, its colour turning as it goes. As a page is asked for the whole edge lights */
+@property --glow{syntax:'<color>';inherits:true;initial-value:transparent}
+.cglow{--glow:var(--kc,transparent);transition:--glow .9s var(--ease-in-out);position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:inherit;pointer-events:none}
 .cglow>i{position:absolute;inset:0;border-radius:inherit;transition:background-color var(--d-medium) var(--ease-out)}
 .cg-edge{padding:1px;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
 .cg-in{opacity:.36}
 .cg-in::after{content:"";position:absolute;inset:7px;border-radius:24px;background:var(--surface);filter:blur(7px)}
-.cglow b{position:absolute;left:-380px;top:-130px;width:760px;height:260px;opacity:0;background:radial-gradient(closest-side,var(--kc),color-mix(in srgb,var(--kc) 55%,transparent) 34%,color-mix(in srgb,var(--kc) 14%,transparent) 68%,transparent)}
-.cbox.go .cg-edge{background:var(--kc,var(--ink))}
+.cglow b{position:absolute;left:-380px;top:-130px;width:760px;height:260px;opacity:0;background:radial-gradient(closest-side,var(--glow),color-mix(in srgb,var(--glow) 55%,transparent) 34%,color-mix(in srgb,var(--glow) 14%,transparent) 68%,transparent)}
+.cbox.go .cg-edge{background:var(--glow)}
+.cbox.go .cglow:not([data-kind]){--glow:var(--ink)}
 #seedIn{display:block;width:100%;height:44px;max-height:168px;margin:0;padding:8.5px 8px 8.5px 0;border:0;background:transparent;resize:none;font:400 18px/1.5 var(--f-ui);letter-spacing:-.008em;color:var(--ink);outline:none;overflow-y:auto;scrollbar-width:none}
 #seedIn::placeholder{color:var(--faint);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmirror{position:absolute;left:24px;top:17.5px;z-index:5;max-width:calc(100% - 48px);overflow:hidden;font:400 18px/1.5 var(--f-ui);letter-spacing:-.008em;color:var(--ink);white-space:nowrap;text-overflow:ellipsis;pointer-events:none}

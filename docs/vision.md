@@ -74,7 +74,8 @@ Behind it is a world at night: its lights gather around the topics and run along
 where the words are. It is connected knowledge as a visual, never a rival to the box: ink, but for what is lit, turning slowly,
 fading down into the cards that peek in below. As the heading names a topic, its lights come up there. Then one at a time a light
 runs from topic to topic, and where it lands, the topic is named with what ties the two. The composer has no glow of its own: the
-edge nearest to whatever is lit takes its colour, so heading, globe and box always say one thing.
+edge nearest to whatever is lit takes its colour, so heading, globe and box always say one thing. It is one light: it glides
+round the edge to where it is wanted, never out in one place and on in another.
 Words on it are always whole and legible, in that one form, clear of the box and of every line; faint labels scattered along the
 threads were "can't say I love this".
 

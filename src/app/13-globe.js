@@ -305,20 +305,50 @@ function globe(stage, data, read) {
     if (a !== line.was) { line.was = a; why.style.opacity = a.toFixed(2); }
   };
 
-  /* the composer stands in the light of whatever is lit: the edge nearest to it takes its colour. One light at a time, so
-     one goes out before the next comes up. A topic the heading names lights it even from out of view */
-  const lamp = $('.cglow', stage), pools = $$('b', lamp), cast = { of: -1, a: 0, k: 1, x: 0, y: 0, was: '' };
+  /* ---------- the composer stands in the light of whatever is lit ----------
+     The edge nearest to it takes its colour. It is one light, and it never goes out to come on somewhere else (Will,
+     2026-12-22: "a bit more fluid"): it glides round the edge to where it is wanted next, its colour turning on the way,
+     and waits there, lower, between one road and the next. The heading's four topics take it once round, one way */
+  const lamp = $('.cglow', stage), pools = $$('b', lamp), cast = { of: -1, s: 0, v: 0, goal: 0, from: 0, all: 0, a: 0, k: 1, was: '' };
+  /* the edge as one line, clockwise from where the top leaves its left corner: four sides and four quarter turns */
+  const edgeOf = () => { const w = rim.r - rim.l, h = rim.b - rim.t, r = Math.min(31, w / 2, h / 2), q = r * Math.PI / 2, a = w - 2 * r, b = h - 2 * r; return { w, h, r, q, a, b, all: 2 * (a + b) + 4 * q }; };
+  /* how far along it the nearest place to a point is */
+  const nearest = ({ w, h, r, q, a, b }, x, y) => {
+    const dx = x - clamp(x, r, w - r), dy = y - clamp(y, r, h - r), R2 = a + q, B = R2 + b + q, L = B + a + q;
+    if (!dx) return dy < 0 || (!dy && y < h / 2) ? x - r : B + w - r - x;
+    if (!dy) return dx > 0 ? R2 + y - r : L + h - r - y;
+    return dx > 0 ? (dy < 0 ? a + r * Math.atan2(dx, -dy) : R2 + b + r * Math.atan2(dy, dx)) : dy > 0 ? B + a + r * Math.atan2(-dx, dy) : L + b + r * Math.atan2(-dy, -dx);
+  };
+  const placeOn = ({ w, h, r, q, a, b, all }, s) => {
+    s = ((s % all) + all) % all; const turn = (cx, cy, from) => { const th = from + s / r; return [cx + r * Math.sin(th), cy - r * Math.cos(th)]; }, H = Math.PI / 2;
+    if (s < a) return [r + s, 0]; s -= a; if (s < q) return turn(w - r, r, 0); s -= q; if (s < b) return [w, r + s]; s -= b; if (s < q) return turn(w - r, h - r, H); s -= q;
+    if (s < a) return [w - r - s, h]; s -= a; if (s < q) return turn(r, h - r, 2 * H); s -= q; if (s < b) return [0, h - r - s]; s -= b; return turn(r, r, 3 * H);
+  };
   const shine = dt => {
     const one = heat && lit.length === 1 ? lit[0] : TOLD ? at.get(TOLD) : -1, typing = box.value.trim() && !hits.length && hover < 0;
-    const of = typing ? -1 : one >= 0 ? one : leg ? leg.to : -1, want = of < 0 ? 0 : one >= 0 ? 1 : glow.spark[3], same = of === cast.of;
-    cast.a += ((same ? want : 0) - cast.a) * (motion ? Math.min(1, dt / (same && want > cast.a ? 170 : 110)) : 1);
-    if (!same && of >= 0 && cast.a < .05) { cast.a = motion ? 0 : want; cast.of = of; lamp.dataset.kind = nodes[of].el.dataset.kind; }
-    if (of >= 0 && of === cast.of) {
-      const p = one >= 0 ? nodes[one] : { x: cx + glow.spark[0] * R, y: cy + glow.spark[1] * R }, x = clamp(p.x, rim.l + 14, rim.r - 14), y = clamp(p.y, rim.t, rim.b);
+    const of = typing ? -1 : one >= 0 ? one : leg ? leg.to : -1, e = edgeOf(), wrap = d => ((d % e.all) + e.all) % e.all;
+    /* the box grows as a question does: the light keeps its share of the way round */
+    if (cast.all && cast.all !== e.all) for (const k of ['s', 'goal', 'from']) cast[k] *= e.all / cast.all; cast.all = e.all;
+    let want = typing ? 0 : cast.of < 0 ? 0 : .34;
+    if (of >= 0) {
+      const p = one >= 0 ? nodes[one] : { x: cx + glow.spark[0] * R, y: cy + glow.spark[1] * R }, x = p.x - rim.l, y = p.y - rim.t, to = nearest(e, x, y);
+      if (of !== cast.of) {
+        /* the shorter way round, but for the heading's topics always on, the way it was going */
+        let d = wrap(to - cast.s); if (d > e.all * (TOLD && one >= 0 ? .85 : .5)) d -= e.all;
+        if (cast.of < 0) { cast.s = cast.goal = to; cast.v = 0; } else cast.goal = cast.s + d;
+        cast.of = of; lamp.dataset.kind = nodes[of].el.dataset.kind;
+      } else { let d = wrap(to - cast.from); if (d > e.all / 2) d -= e.all; cast.goal += d; }
+      cast.from = to;
       /* the nearer, the stronger */
-      cast.x = x - rim.l; cast.y = y - rim.t; cast.k = 1 - .45 * clamp(Math.hypot(p.x - x, p.y - y) / 520);
+      const [ex, ey] = placeOn(e, to); want = Math.max(want, 1 - .45 * clamp(Math.hypot(x - ex, y - ey) / 520));
     }
-    const a = cast.a < .02 ? 0 : cast.a * cast.k, now = a ? `translate(${cast.x.toFixed(0)}px,${cast.y.toFixed(0)}px)|${a.toFixed(2)}` : '';
+    if (motion) {
+      /* it leaves and arrives softly: a spring with no bounce, a slow one for the heading, a quick one under a hand */
+      const w = (one >= 0 && !naming && !TOLD ? 6 : 2.7), s = dt / 1000, off = cast.s - cast.goal, step = (cast.v + w * off) * s, fall = Math.exp(-w * s);
+      cast.s = cast.goal + (off + step) * fall; cast.v = (cast.v - w * step) * fall;
+      cast.a += (want - cast.a) * Math.min(1, dt / (typing ? 140 : 320));
+    } else { cast.s = cast.goal; cast.a = want; }
+    const a = cast.a < .015 ? 0 : cast.a, [x, y] = placeOn(e, cast.s), now = a ? `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)|${a.toFixed(2)}` : '';
     if (now === cast.was) return; cast.was = now; const [move, much] = now.split('|');
     pools.forEach(b => { if (now) b.style.transform = move; b.style.opacity = now ? much : '0'; });
   };
@@ -327,7 +357,7 @@ function globe(stage, data, read) {
   const frame = now => {
     raf = 0; if (!alive) return;
     /* left alone it moves slowly enough for thirty frames a second, which spares the battery; under a hand, sixty */
-    const tended = drag || mouse || seek >= 0 || hits.length || come < 1 || (leg && t < RUN + 1200);
+    const tended = drag || mouse || seek >= 0 || hits.length || come < 1 || (leg && t < RUN + 1200) || TOLD || Math.abs(cast.v) > 12;
     if (last && now - last < (tended ? 15 : 32)) { raf = requestAnimationFrame(frame); return; }
     const dt = Math.min(64, last ? now - last : 16); last = now;
     picture(dt);
