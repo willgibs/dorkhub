@@ -4,8 +4,8 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
 
 ## Now
 
-- **The hero.** A globe of the front page's topics behind the composer, with a slow lit path (branch
-  `feat/hero-alternatives`). It is on the review desk as `hero-globe`, waiting for Will's answer.
+- **The hero.** A globe of the front page's topics behind the composer, with a slow lit path. It is on the review desk as
+  `hero-globe`, waiting for Will's answer.
 
 ## Next
 

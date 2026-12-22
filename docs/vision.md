@@ -64,13 +64,14 @@ nothing is happening, apart from the composer's glow, which rests when nobody is
 
 ## The front page
 
-The composer has the first screen to itself, under "Learn about anything", whose last word steps once through a few topics on
-a first visit. The cards peek in below. (The hero is being redesigned now: see the roadmap.)
+The composer stands in the middle of the first screen, under "Learn about anything", whose last word steps once through a few
+topics on a first visit. Behind it a globe of the front page's topics turns quietly and fades down into the cards, which peek in
+below. It is connected knowledge as a visual behind the box, never a rival to it: muted ink, a name only where there is
+attention, one thread at a time lighting slowly with the reason its two topics belong together.
 
 A card is a cover. "The goal of these visuals is to capture attention and get people into reading articles, not playing with
 demos." A gorgeous picture in the dark, one light that comes on as its turn comes, a kind and a title. Each opens a page that
-is free and there at once. Topics are chosen for what their covers can show. Below them, a map of the threads between topics
-says why each leads to the next, and a reader's own world takes the last card's place.
+is free and there at once. Topics are chosen for what their covers can show. A reader's own world takes the last card's place.
 
 ## A page
 

@@ -48,6 +48,12 @@ const journeys = {
     need(new URL(page.url()).pathname === '/octopuses' && await page.locator('.a-plate img').first().isVisible() && await page.locator('.keyfacts > *').count() === 3, 'its cover and key facts');
     await page.goBack(); await page.waitForSelector('#ways'); await page.waitForFunction(y => Math.abs(scrollY - y) < 5, was); need(writes() === 0, 'nothing was written');
   },
+  'the globe: a topic typed or walked to is named on it, opens from it, and comes home to it': async page => {
+    await page.goto(base); const named = page.locator('.globe-dots a.on, .globe-dots a:focus').first();
+    await page.fill('#seedIn', 'Volcanoes'); await page.locator('.hero-cap', { hasText: /\w{3}/ }).waitFor(); await page.fill('#seedIn', '');
+    await page.locator('.globe-dots a[tabindex="0"]').first().focus(); await page.keyboard.press('ArrowRight'); const to = String(await named.getAttribute('data-way'));
+    await page.keyboard.press('Enter'); await done(page, to); await page.goBack(); await page.waitForSelector('.globe'); await page.locator(`.globe-dots a[data-way="${to}"]`).waitFor({ state: 'attached' });
+  },
   'a page streams in: nothing moves once shown, and it is there at once the next time': async (page, { writes }) => {
     await page.goto(base);
     /* every frame: each block of the body stands where it first stood, and says what it said, and more */
