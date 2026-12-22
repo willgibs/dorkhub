@@ -198,9 +198,12 @@ export function errText(code) {
     default: return 'The connection dropped partway through. Try again.';
   }
 }
+/* changes the page's colours with no transition running: the page's own slow wash (a new accent) would leave the old
+   theme's paper behind the new theme's ink for as long as it lasts */
+export function atOnce(change = () => {}) { const el = document.documentElement; el.classList.add('still'); change(); void getComputedStyle(document.body).backgroundColor; el.classList.remove('still'); }
 /* the theme follows the device unless the reader picked one */
 export function applyTheme() {
-  const t = store.settings.theme; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  const t = store.settings.theme; atOnce(() => { if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; });
   /* the browser's own bar takes the theme the reader picked, not only the device's */
   $$('meta[name="theme-color"]').forEach(m => { const own = /dark/.test(m.getAttribute('media') || '') ? 'dark' : 'light'; m.setAttribute('content', THEME_BAR[t === 'light' || t === 'dark' ? t : own]); });
 }

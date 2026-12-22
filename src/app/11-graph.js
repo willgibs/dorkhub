@@ -6,7 +6,7 @@
    parts that work on it: the camera (11-graph-camera.js), the painting (11-graph-paint.js), the pointer
    (11-graph-input.js), the card (11-graph-card.js), Replay (11-graph-replay.js) and the picture
    (11-graph-picture.js). This file holds the data, the loop and the map's life. */
-import { boundsOf, createSim, isHot, tick } from '../shared/graph.js';
+import { createSim, isHot, tick } from '../shared/graph.js';
 import { reducedMotion, save, store } from './02-util.js';
 import { curMove, onMove, prepMove } from './04-pages.js';
 import { afterFlight, frameView, flyTo, isShown, kg, moveCamera, resize, setFocus } from './11-graph-camera.js';
@@ -19,21 +19,17 @@ import { startReplay, stepReplay, stopReplay } from './11-graph-replay.js';
 
 /**
  * A graph view on a host element. mini: the small map beside a page (no wheel zoom, no tools).
- * still: a map inside a scrolling page (the front page): it never pans, zooms or drags, so a finger
+ * still: a map inside a scrolling page (the front page's card): it never pans, zooms or drags, so a finger
  * scrolls the page over it; a topic is opened by a click, or on a phone by a tap on its card.
- * open replaces what opening a topic does; panel, given, takes the
- * card's place entirely (the front page's map shows a pointed-at topic beside the map, not over it).
- * hold: its first trace waits for play() (the front page's map takes its turn among the cards).
- * label names the map and its counts for a screen reader (the canvas is its one tab stop); speak, what a
- * keyboard move to a topic announces.
- * @param {HTMLElement} host @param {{ mini?: boolean, still?: boolean, hold?: boolean, positions?: Record<string, [number, number]> | Map<string, [number, number]>, open?: (n: any, src: HTMLElement | null) => void, panel?: (n: any, actions: boolean) => void, label?: (g: { nodes: any[], edges: any[] }) => string, speak?: (n: any) => string }} [o]
+ * label names the map and its counts for a screen reader (the canvas is its one tab stop).
+ * @param {HTMLElement} host @param {{ mini?: boolean, still?: boolean, positions?: Record<string, [number, number]> | Map<string, [number, number]>, label?: (g: { nodes: any[], edges: any[] }) => string }} [o]
  */
-export function makeGraph(host, { mini = false, still = false, hold = false, positions = null, open = null, panel = null, label = g => worldLabel(g), speak = null } = {}) {
+export function makeGraph(host, { mini = false, still = false, positions = null, label = g => worldLabel(g) } = {}) {
   const cv = document.createElement('canvas'); cv.className = 'gv-canvas'; host.appendChild(cv);
   const tip = document.createElement('div'); tip.className = 'gv-tip'; tip.hidden = true; host.appendChild(tip);
   const S = {
-    host, cv, tip, ctx: cv.getContext('2d'), mini, still, open, panel, label, speak,
-    cw: 0, ch: 0, DPR: 1, raf: 0, visible: typeof IntersectionObserver !== 'function', alive: true, held: hold,
+    host, cv, tip, ctx: cv.getContext('2d'), mini, still, label,
+    cw: 0, ch: 0, DPR: 1, raf: 0, visible: typeof IntersectionObserver !== 'function', alive: true,
     /** @type {{ nodes: any[], edges: any[] }} */ g: { nodes: [], edges: [] }, sim: null, adj: [],
     cam: { x: 0, y: 0, k: 1 }, camTo: null,
     hover: -1, sel: -1, kb: -1, keyFocus: false, drag: null, focusSet: null, focusKey: '', replay: null,
@@ -71,8 +67,6 @@ export function makeGraph(host, { mini = false, still = false, hold = false, pos
     find(q) { const s = q.trim().toLowerCase(); if (!s) return -1; const i = S.g.nodes.findIndex(n => n.title.toLowerCase().startsWith(s)); return i >= 0 ? i : S.g.nodes.findIndex(n => n.title.toLowerCase().includes(s)); },
     select(i) { S.sel = i; S.hover = -1; if (i >= 0) { const n = S.g.nodes[i]; flyTo(S, { x: n.x, y: n.y, k: Math.max(S.cam.k, 1.4) }); afterFlight(S, () => { if (S.sel === i) showTip(S, i, true); }); } else hideTip(S); wake(S); },
     sleep() { if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0; keepPositions(S); },
-    /* a map held back (the front page's, waiting its turn among the cards) traces in when asked */
-    play() { S.held = false; wake(S); },
     destroy() { S.alive = false; if (S.raf) cancelAnimationFrame(S.raf); if (ro) ro.disconnect(); if (io) io.disconnect(); removeEventListener('pagehide', onHide); keepPositions(S); cv.remove(); tip.remove(); },
   };
 }
@@ -127,7 +121,7 @@ function setData(S, next, { center = '', grow = [], fit = true } = {}) {
   const g = S.g = next; const adj = S.adj = g.nodes.map(() => []); for (const e of g.edges) { adj[e.a].push(e.b); adj[e.b].push(e.a); }
   S.hover = -1; S.sel = -1; S.kb = -1; S.cv.setAttribute('aria-label', S.label(g)); if (S.focusKey) setFocus(S, S.focusKey, false);
   /* a first layout settles off screen, so the world opens already shaped */
-  if (fresh > g.nodes.length / 2) { tick(S.sim, S.still ? 320 : 100); if (S.still && !S.mini) { spreadIslands(S); S.sim.alpha = 0; } }
+  if (fresh > g.nodes.length / 2) tick(S.sim, S.still ? 320 : 100);
   if (reducedMotion()) { let n = 0; while (isHot(S.sim) && n++ < 600) { tick(S.sim); S.dirty = true; } }
   const now = performance.now(); S.born.clear(); S.tD = S.nD = null;
   if (!reducedMotion()) grow.forEach((k, j) => {
@@ -138,18 +132,6 @@ function setData(S, next, { center = '', grow = [], fit = true } = {}) {
   S.lastCenter = center;
   if (fit && !S.userMoved) frameView(S, center, !old.size || reducedMotion() || S.cw <= 1);
   wake(S);
-}
-/* a still map of separate islands (pages that don't link to each other) settles into a round
-   clump; spread the islands sideways, each kept whole, until they fill the frame's shape */
-function spreadIslands(S) {
-  const { g, adj, cw, ch } = S;
-  const comp = g.nodes.map(() => -1); let c = 0;
-  for (let i = 0; i < g.nodes.length; i++) { if (comp[i] >= 0) continue; const st = [i]; comp[i] = c; while (st.length) { const j = st.pop(); for (const k of adj[j]) if (comp[k] < 0) { comp[k] = c; st.push(k); } } c++; }
-  if (c < 3 || !cw || !ch) return;
-  const cx = new Array(c).fill(0), cnt = new Array(c).fill(0); g.nodes.forEach((n, i) => { cx[comp[i]] += n.x; cnt[comp[i]]++; });
-  const b = boundsOf(g.nodes); const have = (b.x1 - b.x0) / Math.max(1, b.y1 - b.y0);
-  const sx = Math.min(2.4, Math.max(1, (cw / ch) / Math.max(.2, have)));
-  g.nodes.forEach((n, i) => { n.x += (cx[comp[i]] / cnt[comp[i]]) * (sx - 1); });
 }
 /* ---------- the loop: runs only while something moves ---------- */
 export function wake(S) { if (!S.raf && S.alive) S.raf = requestAnimationFrame(now => frame(S, now)); }

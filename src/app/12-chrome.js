@@ -6,7 +6,7 @@ import { addStep, routeOf } from '../shared/world.js';
 import { LENSES, kattr } from './01-data.js';
 import { $, $$, afterMotion, applyTheme, auth, esc, leave, pagesLeft, reducedMotion, relTime, save, settle, stay, store } from './02-util.js';
 import { ic } from './03-icons.js';
-import { CUR, curPage, go, openTopic, parsed, worldCount } from './04-pages.js';
+import { CUR, canVT, curPage, go, openTopic, parsed, quiet, worldCount } from './04-pages.js';
 import { toWorld } from './16-router.js';
 import { WV, worldIndex } from './05-render.js';
 import { toggleSave } from './06-page-end.js';
@@ -154,8 +154,11 @@ export function renderThemeBtn() {
 function cycleTheme() {
   const order = ['system', 'light', 'dark']; store.settings.theme = order[(order.indexOf(themeNow()) + 1) % order.length];
   if (store.settings.theme === 'system') delete store.settings.theme;
-  save(true); applyTheme(); renderThemeBtn();
+  save(true); const turn = () => { applyTheme(); renderThemeBtn(); }; if (!canVT()) { turn(); return; }
+  const el = document.documentElement; el.classList.add('theming'); const t = quiet(document.startViewTransition(turn)); THEMING = t; t.finished.catch(() => {}).then(() => { if (THEMING === t) el.classList.remove('theming'); });
 }
+/** the theme's change under way: a second click takes over from the first */
+let THEMING = /** @type {ViewTransition | null} */ (null);
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {

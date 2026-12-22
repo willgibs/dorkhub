@@ -48,6 +48,15 @@ const journeys = {
     need(new URL(page.url()).pathname === '/octopuses' && await page.locator('.a-plate img').first().isVisible() && await page.locator('.keyfacts > *').count() === 3, 'its cover and key facts');
     await page.goBack(); await page.waitForSelector('#ways'); await page.waitForFunction(y => Math.abs(scrollY - y) < 5, was); need(writes() === 0, 'nothing was written');
   },
+  'the globe: a topic typed or walked to is named on it, opens from it, and comes home to it': async page => {
+    await page.goto(base);
+    await page.fill('#seedIn', 'Volcanoes'); await page.locator('.globe-dots a.on[data-way="Volcanoes"]').waitFor({ state: 'attached' }); await page.locator('.globe-why', { hasText: 'magma' }).waitFor(); await page.fill('#seedIn', '');
+    /* the theme changes at once, paper and ink together */
+    const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor), before = await paper(); await page.locator('#themeBtn').click(); await page.locator('#themeBtn').click();
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); const after = await paper(); need(after !== before, 'the paper stayed'); await page.waitForTimeout(700); need(await paper() === after && !await page.evaluate(() => document.documentElement.className), 'the theme changed in steps');
+    await page.locator('.globe-dots a[tabindex="0"]').first().focus(); await page.keyboard.press('ArrowRight'); const to = await page.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).dataset.way || '');
+    await page.keyboard.press('Enter'); await done(page, to); await page.goBack(); await page.waitForSelector('.globe'); await page.locator(`.globe-dots a[data-way="${to}"]`).waitFor({ state: 'attached' });
+  },
   'a page streams in: nothing moves once shown, and it is there at once the next time': async (page, { writes }) => {
     await page.goto(base);
     /* every frame: each block of the body stands where it first stood, and says what it said, and more */
@@ -106,8 +115,9 @@ const journeys = {
     await page.goto(`${base}/tide-pools`); if (await page.locator('.guard [data-act="write-page"]').count()) await page.locator('.guard [data-act="write-page"]').click(); await done(page); await page.waitForTimeout(600);
     const [next] = await Promise.all([context.waitForEvent('page'), page.evaluate(() => { open('/pompeii'); })]); await done(next, 'Pompeii'); await next.waitForTimeout(600);
     const steps = await page.evaluate(() => JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').trails.map((/** @type {any} */ t) => t.steps.map((/** @type {any} */ s) => s[3]).join()).join(' | ')); need(steps === 'start,link', `trails: ${steps}`);
-    await next.keyboard.press('g'); await next.waitForSelector('#wpStage canvas'); await page.keyboard.press('s'); await page.waitForTimeout(600); await next.waitForTimeout(3000);
-    need(await next.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').pos).length) > 2, 'the places on the map were lost');
+    await next.keyboard.press('g'); await next.waitForSelector('#wpStage canvas'); await page.keyboard.press('s');
+    /* they are kept once the map comes to rest, 160 frames on: 3 s at sixty a second, 9 at twenty-five */
+    await next.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').pos || {}).length > 2, null, { timeout: 20000 }).catch(() => need(false, 'the places on the map were lost'));
     await page.goto(base); await page.locator('[data-card="enigma-machine"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); const top = () => page.locator('[data-card="enigma-machine"]').evaluate(e => Math.round(e.getBoundingClientRect().top)), at = await top();
     await page.reload(); await page.waitForSelector('#ways .wc'); await page.waitForTimeout(800); need(Math.abs(await top() - at) < 5, `the card was at ${at}, now ${await top()}`);
   },

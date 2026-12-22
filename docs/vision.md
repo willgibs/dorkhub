@@ -54,23 +54,33 @@ things, mysteries. A colour says what something is, on a link's underline, a pag
 and never all of them everywhere.
 
 **The spectrum is ours, not a flag's.** Where all eight show together they are separate points, scattered, never a sweep or a
-band. The wordmark is ink at rest and earns its colour: in the footer one lamp lights for each page you have read.
+band. The wordmark is always ink.
 
 **Motion says what changed and where it came from.** What you click travels to where it goes, and travels home on Back:
 "people are going back and forth often, so we should not expect tunneling only." What opens also closes. Nothing loops while
-nothing is happening, apart from the composer's glow, which rests when nobody is near it. Reduced motion turns all of it off.
+nothing is happening, apart from the composer's glow, which rests when nobody is near it. Reduced motion turns all of it off. The theme
+changes as one picture, daylight coming down over the page behind one soft edge.
 
 **Streaming never surprises.** Nothing appears above where the reader already is, and nothing shown changes.
 
 ## The front page
 
-The composer has the first screen to itself, under "Learn about anything", whose last word steps once through a few topics on
-a first visit. The cards peek in below. (The hero is being redesigned now: see the roadmap.)
+The composer stands in the middle of the first screen, under "Learn about anything", whose last word steps once through a few
+topics on a first visit. It is one line tall until what is typed needs more, and one line under it says what reading costs and
+opens keys. Nothing else stands there: Will hated the gap a hook once left between the two.
+
+Behind it is a dark world of fine points under one light, its edge bright at the crown, its face dark where the words are. It is
+connected knowledge as a visual, never a rival to the box: ink only, turning slowly, fading down into the cards that peek in
+below. One thread at a time a light runs from topic to topic, and where it lands, the topic is named with what ties the two.
+Words on it are always whole and legible, in that one form, clear of the box and of every line; faint labels scattered along the
+threads were "can't say I love this".
+
+The page ends as a tool does, not a toy: an index of every other page that is ready to read, then the fine print. The wordmark
+drawn across it in lamps "feels a bit junior and playful, not for a sleek modern tool".
 
 A card is a cover. "The goal of these visuals is to capture attention and get people into reading articles, not playing with
 demos." A gorgeous picture in the dark, one light that comes on as its turn comes, a kind and a title. Each opens a page that
-is free and there at once. Topics are chosen for what their covers can show. Below them, a map of the threads between topics
-says why each leads to the next, and a reader's own world takes the last card's place.
+is free and there at once. Topics are chosen for what their covers can show. A reader's own world takes the last card's place.
 
 ## A page
 

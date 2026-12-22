@@ -9,7 +9,6 @@ import { KEY_FIX } from './06-page-end.js';
 import { openSheet, sheet } from './08-sheets.js';
 import { trialLine } from './09-start.js';
 import { setDigits } from './12-chrome.js';
-import { seedKeyHTML } from './13-landing.js';
 const cents = x => (x < 0.01 ? `${(x * 100).toFixed(1).replace(/\.0$/, '')}¢` : `${Math.round(x * 100)}¢`);
 export const modelName = id => (findModel(id) || { name: id }).name;
 function keyLabel() {
@@ -20,12 +19,11 @@ function keyLabel() {
 let KCOUNT = -1;
 export function renderKeyBtn() {
   const k = auth.byok; const n = pagesLeft(); const label = keyLabel(); const state = k ? 'key' : n > 0 ? 'trial' : 'out';
-  /* the top bar's key while reading, and the composer's key pill on the landing */
+  const slot = $('#statusSlot'); if (slot) slot.innerHTML = trialLine();
+  /* the top bar's key while reading, and the line under the composer on the front page */
   for (const b of [$('#keyBtn'), $('#seedKey')]) { if (!b) continue; b.dataset.state = state; b.dataset.tip = label; b.setAttribute('aria-label', `Keys. ${label}`); }
   const kb = $('#keyBtn .tb-c');
   if (kb) { const v = k ? '' : String(n); if (v !== kb.textContent.replace(/\s+/g, '')) { if (v && KCOUNT >= 0 && n < KCOUNT && !reducedMotion()) setDigits(kb, v); else kb.textContent = v; } KCOUNT = k ? -1 : n; }
-  const sk = $('#seedKey'); if (sk) sk.innerHTML = seedKeyHTML();
-  const slot = $('#statusSlot'); if (slot) slot.innerHTML = trialLine();
 }
 function nowHTML() {
   const k = auth.byok;
