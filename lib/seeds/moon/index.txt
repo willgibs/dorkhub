@@ -1,4 +1,4 @@
-# The Moon :: place
+# Moon :: place
 > Twelve people have walked on it, and their footprints are probably still crisp.
 !!!
 Distance :: about 384,000 km on average

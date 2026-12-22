@@ -1,4 +1,4 @@
-# The Antikythera mechanism :: thing
+# Antikythera mechanism :: thing
 > A corroded bronze lump from a Roman-era shipwreck turned out to be a hand-cranked computer of the heavens, a thousand years ahead of its time.
 !!!
 Key facts :: Date :: about 2nd–1st century BCE

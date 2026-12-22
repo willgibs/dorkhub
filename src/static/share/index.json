@@ -4,10 +4,10 @@
   "carrington-event": {
    "file": "carrington-event.jpg",
    "from": "picture",
-   "title": "The Carrington Event",
+   "title": "Carrington Event",
    "kind": "event",
    "line": "The 1859 solar storm that set telegraph offices sparking.",
-   "alt": "The Carrington Event: The 1859 solar storm that set telegraph offices sparking. The picture: Drawing of sunspots by Richard Carrington (1826-1875), the English astronomer",
+   "alt": "Carrington Event: The 1859 solar storm that set telegraph offices sparking. The picture: Drawing of sunspots by Richard Carrington (1826-1875), the English astronomer",
    "credit": "Richard Christopher Carrington · Public domain"
   },
   "tardigrades": {
@@ -31,19 +31,19 @@
   "antikythera-mechanism": {
    "file": "antikythera-mechanism.jpg",
    "from": "picture",
-   "title": "The Antikythera mechanism",
+   "title": "Antikythera mechanism",
    "kind": "thing",
    "line": "A 2,000-year-old Greek computer, found in a shipwreck.",
-   "alt": "The Antikythera mechanism: A 2,000-year-old Greek computer, found in a shipwreck. The picture: Main w:en:Antikythera mechanism fragment (fragment A)",
+   "alt": "Antikythera mechanism: A 2,000-year-old Greek computer, found in a shipwreck. The picture: Main Antikythera mechanism fragment (fragment A)",
    "credit": "Logg Tandy · CC BY 4.0"
   },
   "voynich-manuscript": {
    "file": "voynich-manuscript.jpg",
    "from": "picture",
-   "title": "The Voynich manuscript",
+   "title": "Voynich manuscript",
    "kind": "mystery",
    "line": "A 600-year-old book that nobody can read.",
-   "alt": "The Voynich manuscript: A 600-year-old book that nobody can read. The picture: A page from the mysterious Voynich manuscript, which is undeciphered to this day",
+   "alt": "Voynich manuscript: A 600-year-old book that nobody can read. The picture: A page from the mysterious Voynich manuscript, which is undeciphered to this day",
    "credit": "Wikimedia Commons · Public domain"
   },
   "umami": {
@@ -67,10 +67,10 @@
   "great-emu-war": {
    "file": "great-emu-war.png",
    "from": "type",
-   "title": "The Great Emu War",
+   "title": "Great Emu War",
    "kind": "event",
    "line": "In 1932 Australia sent machine guns after emus. The emus won.",
-   "alt": "The Great Emu War: In 1932 Australia sent machine guns after emus. The emus won."
+   "alt": "Great Emu War: In 1932 Australia sent machine guns after emus. The emus won."
   },
   "kessler-syndrome": {
    "file": "kessler-syndrome.jpg",
@@ -389,10 +389,10 @@
   "big-bang": {
    "file": "big-bang.png",
    "from": "type",
-   "title": "The Big Bang",
+   "title": "Big Bang",
    "kind": "event",
    "line": "Part of the static on an old untuned television was its afterglow.",
-   "alt": "The Big Bang: Part of the static on an old untuned television was its afterglow."
+   "alt": "Big Bang: Part of the static on an old untuned television was its afterglow."
   },
   "neutron-stars": {
    "file": "neutron-stars.jpg",
@@ -422,10 +422,10 @@
   "sun": {
    "file": "sun.jpg",
    "from": "picture",
-   "title": "The Sun",
+   "title": "Sun",
    "kind": "place",
    "line": "Today’s sunlight began in its core many thousands of years ago.",
-   "alt": "The Sun: Today’s sunlight began in its core many thousands of years ago. The picture: The Sun photographed on the 8th of May, 2019 in white light (true color)",
+   "alt": "Sun: Today’s sunlight began in its core many thousands of years ago. The picture: The Sun photographed on the 8th of May, 2019 in white light (true color)",
    "credit": "Matúš Motlo · CC BY-SA 4.0"
   },
   "solar-eclipses": {
@@ -440,10 +440,10 @@
   "thera-eruption": {
    "file": "thera-eruption.jpg",
    "from": "picture",
-   "title": "The Thera eruption",
+   "title": "Thera eruption",
    "kind": "event",
    "line": "It buried a Bronze Age town in ash. No bodies have been found there.",
-   "alt": "The Thera eruption: It buried a Bronze Age town in ash. No bodies have been found there. The picture: Santorini island, Greece - EOS photo NASA, public domain",
+   "alt": "Thera eruption: It buried a Bronze Age town in ash. No bodies have been found there. The picture: Santorini island, Greece - EOS photo NASA, public domain",
    "credit": "NASA · Public domain"
   },
   "earthquakes": {
@@ -474,10 +474,10 @@
   "mariana-trench": {
    "file": "mariana-trench.png",
    "from": "type",
-   "title": "The Mariana Trench",
+   "title": "Mariana Trench",
    "kind": "place",
    "line": "Everest would fit inside it, with about two kilometres of water to spare.",
-   "alt": "The Mariana Trench: Everest would fit inside it, with about two kilometres of water to spare."
+   "alt": "Mariana Trench: Everest would fit inside it, with about two kilometres of water to spare."
   },
   "hydrothermal-vents": {
    "file": "hydrothermal-vents.jpg",
@@ -518,10 +518,10 @@
   "rosetta-stone": {
    "file": "rosetta-stone.jpg",
    "from": "picture",
-   "title": "The Rosetta Stone",
+   "title": "Rosetta Stone",
    "kind": "thing",
    "line": "One decree in three scripts, and the way back into a lost one.",
-   "alt": "The Rosetta Stone: One decree in three scripts, and the way back into a lost one. The picture: The Rosetta Stone in the British Museum",
+   "alt": "Rosetta Stone: One decree in three scripts, and the way back into a lost one. The picture: The Rosetta Stone in the British Museum",
    "credit": "Hans Hillewaert · CC BY-SA 4.0"
   },
   "alan-turing": {
@@ -545,10 +545,10 @@
   "pyramids-of-giza": {
    "file": "pyramids-of-giza.jpg",
    "from": "picture",
-   "title": "The pyramids of Giza",
+   "title": "Pyramids of Giza",
    "kind": "place",
    "line": "The Great Pyramid was the tallest thing people had built for over 3,700 years.",
-   "alt": "The pyramids of Giza: The Great Pyramid was the tallest thing people had built for over 3,700 years. The picture: Pyramids of the Giza Necropolis",
+   "alt": "Pyramids of Giza: The Great Pyramid was the tallest thing people had built for over 3,700 years. The picture: Pyramids of the Giza Necropolis",
    "credit": "KennyOMG · CC BY-SA 4.0"
   },
   "tutankhamun": {
@@ -607,10 +607,10 @@
   "placebo-effect": {
    "file": "placebo-effect.jpg",
    "from": "picture",
-   "title": "The placebo effect",
+   "title": "Placebo effect",
    "kind": "phenomenon",
    "line": "It can work even when people are told the pill is fake.",
-   "alt": "The placebo effect: It can work even when people are told the pill is fake. The picture: Placebos are typically inert tablets, such as sugar pills",
+   "alt": "Placebo effect: It can work even when people are told the pill is fake. The picture: Placebos are typically inert tablets, such as sugar pills",
    "credit": "NIH · Public domain"
   },
   "slime-moulds": {
@@ -650,10 +650,10 @@
   "golden-ratio": {
    "file": "golden-ratio.png",
    "from": "type",
-   "title": "The golden ratio",
+   "title": "Golden ratio",
    "kind": "concept",
    "line": "Many sunflowers pack their seeds by it. The Parthenon was probably not built to it.",
-   "alt": "The golden ratio: Many sunflowers pack their seeds by it. The Parthenon was probably not built to it."
+   "alt": "Golden ratio: Many sunflowers pack their seeds by it. The Parthenon was probably not built to it."
   },
   "mobius-strips": {
    "file": "mobius-strips.jpg",
@@ -667,10 +667,10 @@
   "moon": {
    "file": "moon.jpg",
    "from": "picture",
-   "title": "The Moon",
+   "title": "Moon",
    "kind": "place",
    "line": "It drifts almost 4 cm further from us every year.",
-   "alt": "The Moon: It drifts almost 4 cm further from us every year. The picture: Full Moon photograph taken 10-22-2010 from Madison, Alabama, USA",
+   "alt": "Moon: It drifts almost 4 cm further from us every year. The picture: Full Moon photograph taken 10-22-2010 from Madison, Alabama, USA",
    "credit": "Gregory H. Revera · CC BY-SA 3.0"
   },
   "mars": {
@@ -685,10 +685,10 @@
   "voyager-probes": {
    "file": "voyager-probes.jpg",
    "from": "picture",
-   "title": "The Voyager probes",
+   "title": "Voyager probes",
    "kind": "thing",
    "line": "Each carries a golden record: greetings in 55 languages, whale song, Chuck Berry.",
-   "alt": "The Voyager probes: Each carries a golden record: greetings in 55 languages, whale song, Chuck Berry. The picture: A poster of the planets and moons visited during the Voyager program",
+   "alt": "Voyager probes: Each carries a golden record: greetings in 55 languages, whale song, Chuck Berry. The picture: A poster of the planets and moons visited during the Voyager program",
    "credit": "Don Davis · Public domain"
   }
  },

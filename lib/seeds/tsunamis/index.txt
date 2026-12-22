@@ -9,7 +9,7 @@ Name :: Japanese for "harbour wave"
 [[Subduction zone]] :: place
 [[Wave shoaling]] :: phenomenon
 [[1958 Lituya Bay megatsunami]] :: event
-[[The Thera eruption]] :: event
+[[Thera eruption]] :: event
 [[Storegga Slide]] :: event
 [[2004 Indian Ocean tsunami]] :: event
 [[Tilly Smith]] :: person
@@ -34,7 +34,7 @@ Near land the front of the wave slows while the water behind is still coming on 
 
 ## What sets them off
 
-Most begin with [[earthquakes|Earthquakes]] at a [[subduction zone|Subduction zone]], where the overriding plate springs upward and lifts the sea above it. Landslides and volcanoes can do it too. During [[the Thera eruption|The Thera eruption]] waves struck the coast of Crete, and about 8,200 years ago the [[Storegga Slide]], a collapse of the seabed off Norway, sent water far up the shores of Scotland. In the narrow confines of an Alaskan inlet, the [[1958 Lituya Bay megatsunami]] stripped forest to a height of 524 metres after a mass of rock fell into the water.
+Most begin with [[earthquakes|Earthquakes]] at a [[subduction zone|Subduction zone]], where the overriding plate springs upward and lifts the sea above it. Landslides and volcanoes can do it too. During [[the Thera eruption|Thera eruption]] waves struck the coast of Crete, and about 8,200 years ago the [[Storegga Slide]], a collapse of the seabed off Norway, sent water far up the shores of Scotland. In the narrow confines of an Alaskan inlet, the [[1958 Lituya Bay megatsunami]] stripped forest to a height of 524 metres after a mass of rock fell into the water.
 
 ^ At Lituya Bay a father and son rode the wave in their fishing boat and lived.
 
@@ -60,7 +60,7 @@ Could an asteroid strike raise a tsunami across an ocean?
 [[Subduction zone]] :: Where one plate dives and the other springs back
 [[Wave shoaling]] :: How shallow water turns a low swell into a wall
 [[1958 Lituya Bay megatsunami]] :: A splash that reached higher than most skyscrapers
-[[The Thera eruption]] :: A Bronze Age blast that sent the sea ashore
+[[Thera eruption]] :: A Bronze Age blast that sent the sea ashore
 [[Storegga Slide]] :: A seabed collapse that drowned Stone Age shores
 [[2004 Indian Ocean tsunami]] :: One rupture that struck coasts an ocean apart
 [[Tilly Smith]] :: A geography lesson remembered at exactly the right moment

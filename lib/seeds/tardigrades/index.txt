@@ -17,7 +17,7 @@ Species :: about 1,500 described
 [[Absolute zero]] :: concept
 [[Antarctica]] :: place
 [[Beresheet]] :: event
-[[The Moon]] :: place
+[[Moon]] :: place
 ---
 Soak a clump of roof [[moss|Moss]], squeeze it into a dish and look through a low-powered microscope, and you may find a plump, translucent animal clambering through the debris on eight stubby legs. Each leg ends in claws or sticky pads, and the last pair points backwards to grip. The creature has a mouth armed with two needles for piercing plant cells or small prey, a muscular pharynx that pumps in the contents, a gut and a brain, but no heart or lungs. The German pastor Johann Goeze called it the little water bear in 1773, and the Italian naturalist [[Lazzaro Spallanzani]] later gave the group a name meaning slow stepper.
 
@@ -43,7 +43,7 @@ The space result came in 2007, when a team led by Ingemar Jönsson flew dried ta
 
 ## Long sleeps and a lunar cargo
 
-Freezing while wet is a different trick from drying, and tardigrades can manage that too. Japanese scientists thawed a moss sample collected in [[Antarctica]] in 1983 and held at minus 20 degrees Celsius for more than 30 years. Two animals revived, and one went on to lay eggs that hatched. In April 2019 the Israeli lander [[Beresheet]] crashed on [[the Moon|The Moon]] carrying thousands of dried tardigrades, packed there by the Arch Mission Foundation. They could not become active without liquid water, and later firing experiments suggest the impact was probably too violent for them to survive.
+Freezing while wet is a different trick from drying, and tardigrades can manage that too. Japanese scientists thawed a moss sample collected in [[Antarctica]] in 1983 and held at minus 20 degrees Celsius for more than 30 years. Two animals revived, and one went on to lay eggs that hatched. In April 2019 the Israeli lander [[Beresheet]] crashed on [[the Moon|Moon]] carrying thousands of dried tardigrades, packed there by the Arch Mission Foundation. They could not become active without liquid water, and later firing experiments suggest the impact was probably too violent for them to survive.
 
 ===
 - [[Bdelloid rotifer]] :: Tiny animals that dry out too, long thought never to have sex :: creature
@@ -69,4 +69,4 @@ Can the Dsup protein protect human cells from radiation?
 [[Absolute zero]] :: The floor of temperature, approached but never reached
 [[Antarctica]] :: Ice and bare rock where small life waits out winter
 [[Beresheet]] :: A privately funded lander that almost touched down safely
-[[The Moon]] :: Airless ground where footprints and debris linger for ages
+[[Moon]] :: Airless ground where footprints and debris linger for ages

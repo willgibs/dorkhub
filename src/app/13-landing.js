@@ -273,10 +273,9 @@ ${footHTML()}`;
 /* ================= the footer: every other page that is ready to read, and the fine print =================
    The cards show a third of what is written ahead of time; the rest close the front page as an index, in order, each a
    way in as free and instant as a card. One already read keeps a point in its kind's colour. */
-const filed = t => t.replace(/^(The|A) /, '');
 function footHTML() {
   const cards = new Set(CARDS.map(c => c.t)), read = worldIndex().read; if (worldCount() > 0) cards.delete(CARDS[CARDS.length - 1].t);
-  const rest = DOORS.filter(d => !cards.has(d.t)).sort((a, b) => filed(a.t).localeCompare(filed(b.t)));
+  const rest = DOORS.filter(d => !cards.has(d.t)).sort((a, b) => a.t.localeCompare(b.t));
   const item = d => `<li${read.has(topicKey(d.t)) ? ' class="read"' : ''}${kattr(d.k)}><a href="${esc(routeOf({ title: d.t, lens: 'encyclopedic', q: asksQuestion(d.t), ctx: '', bridge: null }))}" data-way="${esc(d.t)}" data-fk="${esc(d.k)}" data-h="${esc(d.h)}">${esc(d.t)}</a></li>`;
   return `<footer class="land-foot">
   <nav class="lf-more" aria-labelledby="footH"><h2 id="footH">More to read</h2><ul>${rest.map(item).join('')}</ul></nav>

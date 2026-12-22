@@ -1,4 +1,4 @@
-# The placebo effect :: phenomenon
+# Placebo effect :: phenomenon
 > A pill with nothing in it can ease real pain, sometimes even when the label says so.
 !!!
 Latin meaning :: "I shall please"
