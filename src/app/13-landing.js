@@ -21,6 +21,7 @@ import { makeGraph, worldLabel } from './11-graph.js';
 import { MINI_POS, oneClickAway, worldGraph } from './11-world.js';
 import { tipAttrs } from './14-map-tips.js';
 import { modelName, renderKeyBtn } from './15-keys.js';
+import { FIRST } from './16-router.js';
 export let DOORS;
 /* Surprise me opens a page written ahead of time, so it's free and instant */
 export function surprise() {
@@ -122,7 +123,10 @@ function renderFront() {
   A.innerHTML = cards.slice(0, split).map(c => wayHTML(c)).join('');
   B.innerHTML = later.map(c => wayHTML(c)).join('') + (mine ? worldCardHTML(last) : '');
   for (const on of ['pointerover', 'focusin']) $('#ways').addEventListener(on, warm);
-  if (mine) mountWorldCard(); nearPics(); startFx();
+  nearPics();
+  /* the globe, and what lies below the fold, wait on arriving for the heading and the composer to be shown */
+  const after = () => { if (!A.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); mountFoot(); if (mine) mountWorldCard(); startFx(); };
+  if (FIRST) requestAnimationFrame(() => setTimeout(after)); else after();
 }
 /* a reader's world, in the last slot: the neighbourhood of the last page read, edge to edge, and how far it reaches */
 function worldCardHTML(slot) {
@@ -336,8 +340,7 @@ export function startLanding(popped = false) {
      entry (the wordmark, say) starts empty */
   AT = (history.state && history.state.at) || null; const i = $('#seedIn');
   if (popped && AT && AT.k === 'seed' && i) { i.value = AT.t; growSeed(); syncSend(); seedKind($('#seedBox'), i); }
-  watchGlow(); livingWord(); renderVoice(); renderKeyBtn(); syncSend(); mountFoot(); renderFront();
-  mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
+  watchGlow(); livingWord(); renderVoice(); renderKeyBtn(); syncSend(); renderFront(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
 /* the theme changed: the globe and the world card redraw in its colours (the magnet's filings follow it themselves),
    and so does every board of lamps on screen */
 export function rethemeLanding() { rethemeGlobe(); if (WORLDCARD) WORLDCARD.retheme(); rethemeLamps(); }

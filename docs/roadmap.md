@@ -17,7 +17,10 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
 4. **More engaging pages.** Half the words and a sixth of the rules in the page prompt, against today's, in blind pairs for Will.
    (The shorter prompt is `lean` in `git show 8b17f1c:lib/prompts.js`.)
 5. **Real output for the quick tools.** Quiz, recap and expand were designed against the mock's; look at them against real ones.
-6. **Lighter painting.** The page is parsed and compared again on every frame while text arrives; only its last block changes.
+6. **The first screen in the HTML.** On a slow phone the heading or title shows at about 0.75 s, once the script has run. Written
+   into the page at build time it could show at about 0.35 s. It needs a page of its own for every other address, so the front
+   page never flashes there, and the reader's theme known before anything is drawn.
+7. **Lighter painting.** The page is parsed and compared again on every frame while text arrives; only its last block changes.
 
 ## Waiting on Will
 

@@ -58,6 +58,7 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
 - **The page shows nothing until its script has run** (`blocking="render"`), so theme and view are right in the first frame.
 - **The security policy allows our own origin only**, with no inline scripts or handlers. Pictures are proxied for that reason,
   and so nobody's visit reaches Wikimedia.
+- **A page written ahead of time carries its own text** as data in its HTML, so it opens without asking a function for it.
 - **Files in `/assets` are named by their content and kept for good.** A page left open over a deployment may ask for a drawing
   that is gone; it reads on without it.
 - Motion lengths live in `src/styles.css`. Scripts wait for the motion to end rather than keep a copy of its length.
