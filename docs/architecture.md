@@ -41,6 +41,10 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
 - **Two ways to write one format.** Haiku 5.5 writes Dorkhub's live pages. In one pass it breaks the format about half the time
   and links almost nothing; with one job at a time it writes well, so it gets four: the head and the link plan at once, the body,
   then the ways on. Readers' keys, the mock and the pages written ahead use one pass.
+- **A planned topic is one the writer names twice.** Haiku makes some names up, and the body then states them as fact. So the plan is
+  asked for three times at once, and a topic stays if two lists name it or `lib/topics` has it (`agreedTopics`). Letting it think
+  works as well but the first words take 7 s instead of 2.4; a body that never sees the plan links three to five topics, not ten.
+- **Each call is shown its lines.** Asked for headings in words alone, Haiku left them out of 23 of 24 live pages.
 - **Nothing shown may change.** The parser holds back a half-written link, row or label until it can't turn into something else,
   and reads the slips real writers make: a missing marker, a copied label, a title without its `#`. The recorded pages in
   `lib/recorded.js` are real output, and they stream through the tests a few characters at a time.

@@ -17,8 +17,8 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
 
 1. **Cut the wait for the first words.** They come about 2.7 s after a click on dorkhub.com; the link plan is what the body waits
    for. Try the body on the head alone, with the plan given only to the linker, and check the links hold up before the timing.
-2. **Read the link plans that went wrong**: near-duplicates, topics that don't belong, one wrong name, on about a quarter of the
-   last 44 judged. Change the prompt only for something that recurs across different kinds of page.
+2. **Pages that link to themselves under another name** (Pistol shrimp to "Snapping shrimp"), about a third of live pages. Telling the
+   writer not to made no difference on 24 pages. It would take knowing which names are one subject.
 3. **Readers' own keys on the four-call writer.** They still get the single pass, whose pages can stop early.
 4. **More engaging pages.** Half the words and a sixth of the rules in the page prompt, against today's, in blind pairs for Will.
    (The shorter prompt is `lean` in `git show 8b17f1c:lib/prompts.js`.)

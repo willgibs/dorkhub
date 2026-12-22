@@ -5,7 +5,7 @@ import { cardsOf, parseArticle } from '../src/shared/article.js';
 import { linkedNames } from '../lib/linker.js';
 import { HEAD_STOP, PLAN_STOP, pageInput } from '../lib/prompts.js';
 import { client, pageBody } from './helpers.js';
-import { bodyOf, frameOfLines, headSoFar, moreTail, pageFromParts, planOfLines, plannedTopics, splitPage, tailSoFar, waysOfLines, waysRequest } from '../lib/split.js';
+import { agreedTopics, bodyOf, frameOfLines, headSoFar, moreTail, pageFromParts, planOfLines, plannedTopics, splitPage, tailSoFar, waysOfLines, waysRequest } from '../lib/split.js';
 
 const input = pageInput({ title: 'Magnets', lens: 'encyclopedic' });
 /* the head and the plan as their calls write them: the page's own head lines */
@@ -56,21 +56,21 @@ async function write(answers) {
 }
 const all = { head: headText, plan: planText, body, ways: waysText };
 /** @param {any[]} seen */
-const order = seen => [seen.slice(0, 2).map(s => s.which).sort(), ...seen.slice(2).map(s => s.which)];
+const order = seen => [seen.slice(0, 4).map(s => s.which).sort(), ...seen.slice(4).map(s => s.which)];
 
 test('a page in four calls reads as the page one pass would have written', async () => {
   const w = await write({ ...all, body: `# Magnets\n> Invisible hands that move iron.\n\n${body}` });
   assert.deepEqual({ ...frameOfLines(headText), links: planOfLines(planText) }, frame, 'the head and plan lines read back as the frame');
   assert.deepEqual(waysOfLines(waysText), ways, 'the end lines read back as the ways on');
   assert.equal(w.text, pageFromParts(input, frame, body, ways), 'the joined page, the title and deck the body repeated left out');
-  assert.deepEqual(order(w.seen), [['head', 'plan'], 'body', 'ways'], 'the head and the plan, then the body, then the end lines');
+  assert.deepEqual(order(w.seen), [['head', 'plan', 'plan', 'plan'], 'body', 'ways'], 'the head and the plan, asked for three times over, then the body, then the end lines');
   assert.ok(w.seen.every(s => s.format === 'text'), 'all as text');
-  assert.equal(Math.max(w.seen[0].open, w.seen[1].open), 1, 'the head and the plan are written at once');
-  assert.equal(w.seen[2].open, 0, 'the body once both are done');
+  assert.equal(Math.max(...w.seen.slice(0, 4).map(s => s.open)), 3, 'the head and the plans are written at once');
+  assert.equal(w.seen[4].open, 0, 'the body once all are done');
   assert.deepEqual([w.seen.find(s => s.which === 'head').stop, w.seen.find(s => s.which === 'plan').stop], [HEAD_STOP, PLAN_STOP], 'each stops where the next part would begin');
-  assert.equal(w.seen[2].max, 3000, "the body may use the page's whole limit");
+  assert.equal(w.seen[4].max, 3000, "the body may use the page's whole limit");
   assert.equal(w.reason, 'stop');
-  assert.deepEqual([w.usage.inputTokens, w.usage.outputTokens, w.usage.inputTokenDetails.cacheReadTokens], [400, 40, 160], 'what all four used');
+  assert.deepEqual([w.usage.inputTokens, w.usage.outputTokens, w.usage.inputTokenDetails.cacheReadTokens], [600, 60, 240], 'what all six used');
   const A = parseArticle(w.text, false);
   assert.deepEqual([A.title, A.kind, A.keyFacts.length, A.bodyDone, cardsOf(A).map(c => c.target), A.questions.length], ['Magnets', 'thing', 3, true, ['Compass', 'Aurora'], 3]);
   assert.ok(!Object.keys(A.gloss).includes('magnets') || A.gloss.magnets.gloss === '', 'the page never plans itself');
@@ -78,13 +78,13 @@ test('a page in four calls reads as the page one pass would have written', async
   let sofar = '';
   for (const c of w.chunks) { sofar += c; if (!sofar.includes('\n---\n')) assert.ok(sofar.endsWith('\n'), `a head line went out unfinished: ${JSON.stringify(sofar.slice(-40))}`); }
   assert.ok(w.chunks.some(c => c.endsWith('Poles :: never one alone\n+++\n')), 'the last fact goes out with the head, before the plan');
-  assert.ok(w.seen[3].prompt.includes('links: Lodestone; Curie temperature'), 'the ways on hear which topics the body links');
+  assert.ok(w.seen[5].prompt.includes('links: Lodestone; Curie temperature'), 'the ways on hear which topics the body links');
 });
 
 test('a body cut off at the limit ends there', async () => {
   const cut = await write({ ...all, body: { text: body.slice(0, 120), finish: 'length' } });
   assert.equal(cut.reason, 'length');
-  assert.deepEqual(order(cut.seen), [['head', 'plan'], 'body'], 'no ways on for a body that did not finish');
+  assert.deepEqual(order(cut.seen), [['head', 'plan', 'plan', 'plan'], 'body'], 'no ways on for a body that did not finish');
   assert.ok(cut.text.endsWith(body.slice(0, 120)));
   assert.equal(bodyOf('```\n# T\n> d\n\nText.\n```'), 'Text.');
 });
@@ -106,10 +106,10 @@ test("Dorkhub's own writer writes a page in four calls and keeps it; a reader's 
   /** @type {any[]} */ const seen = []; const via = (/** @type {string} */ v, answers = all) => ({ id: 'anthropic/claude-haiku-5.5', model: writer(answers, seen), byok: v === 'reader' ? 'anthropic' : null, via: v });
   const whole = { ...all, plan: `${planText}\n${['Lorentz force', 'Ferrite', 'Domain wall', 'Magnetar'].map(t => `[[${t}]] :: thing`).join('\n')}`, body: `${body}\n\n${'The pull reaches further than it looks. '.repeat(60)}`, ways: waysText.replace('???', '- [[Gauss]] :: the unit and the man :: person\n- [[Railgun]] :: metal thrown by a field :: thing\n- [[Maglev]] :: a train that never touches its track :: thing\n???') };
   const c = client({ writer: via('anthropic', whole) }), first = await c.call(pageBody('Magnets'));
-  assert.ok(first.text.startsWith(headText) && first.text.endsWith('melts\n'), JSON.stringify(first.text.slice(-80))); assert.equal(first.tail, null); assert.equal(seen.length, 4);
-  assert.deepEqual([c.logs.at(-1).split, c.logs.at(-1).end, c.logs.at(-1).in], [true, 'ok', 400]);
-  assert.equal((await c.call(pageBody('Magnets'))).headers.get('x-dh-cache'), 'hit'); assert.equal(seen.length, 4, 'kept for the next reader');
-  await client({ writer: via('reader') }).call(pageBody('Magnets')); assert.equal(seen.length, 5, 'a reader\'s key pays for one call');
+  assert.ok(first.text.startsWith(headText) && first.text.endsWith('melts\n'), JSON.stringify(first.text.slice(-80))); assert.equal(first.tail, null); assert.equal(seen.length, 6);
+  assert.deepEqual([c.logs.at(-1).split, c.logs.at(-1).end, c.logs.at(-1).in], [true, 'ok', 600]);
+  assert.equal((await c.call(pageBody('Magnets'))).headers.get('x-dh-cache'), 'hit'); assert.equal(seen.length, 6, 'kept for the next reader');
+  await client({ writer: via('reader') }).call(pageBody('Magnets')); assert.equal(seen.length, 7, 'a reader\'s key pays for one call');
   /* it fails before its first word: the page costs the reader nothing */
   const f = client({ writer: via('anthropic', /** @type {any} */ ({ ...all, head: new Error('overloaded') })), env: { DH_TRIAL_PAGES: '1' } });
   assert.ok((await f.call(pageBody('Magnets'))).status >= 500); await new Promise(r => setTimeout(r, 10));
@@ -138,9 +138,24 @@ test('to Anthropic: every call asks for plain text, the head and the plan stop b
   const r = splitPage({ model: createAnthropic({ apiKey: 'sk-ant-test', fetch })('claude-haiku-5-5'), input, maxTokens: 3000, providerOptions: writerSettings('anthropic/claude-haiku-5.5').options });
   let text = ''; for await (const c of r.textStream) text += c;
   assert.equal(text, pageFromParts(input, frame, body, ways));
-  assert.deepEqual(sent.map(b => [b.output_config?.format?.type ?? 'text', b.thinking?.type, b.messages[0].content[0].cache_control?.type]), Array(4).fill(['text', 'disabled', 'ephemeral']));
+  assert.deepEqual(sent.map(b => [b.output_config?.format?.type ?? 'text', b.thinking?.type, b.messages[0].content[0].cache_control?.type]), Array(6).fill(['text', 'disabled', 'ephemeral']));
   assert.deepEqual(Object.fromEntries(sent.map(b => [b.which, b.stop_sequences])), { head: HEAD_STOP, plan: PLAN_STOP, body: undefined, ways: undefined }, 'only the head and the plan have a place to stop');
-  assert.deepEqual([(await r.totalUsage).inputTokenDetails.cacheReadTokens, await r.finishReason], [160, 'stop']);
+  assert.deepEqual([(await r.totalUsage).inputTokenDetails.cacheReadTokens, await r.finishReason], [240, 'stop']);
+});
+
+/* the names are from three live lists for Guillotine (2026-12-22): a fast writer invents, but rarely the same thing twice */
+test('a planned topic is one that two of the lists name, or one our own list knows', () => {
+  const l = (/** @type {string[]} */ ...names) => names.map(topic => ({ topic, kind: 'thing' })), known = (/** @type {string} */ n) => ['halifax gibbet', 'zipper'].includes(n.toLowerCase());
+  const names = (/** @type {any[]} */ lists) => agreedTopics(lists, known).map(x => x.topic);
+  assert.deepEqual(names([l("Doctor Crow's wine-barrel and ice", 'Death mask', 'Reign of Terror'), l('Reign of Terror', 'Bernard Hammer'), l('The Reign of Terror', 'Death masks', 'Halifax Gibbet')]), ['Reign of Terror', 'Death mask', 'Halifax Gibbet'], 'the most agreed on first');
+  assert.deepEqual(names([l('Zipper (Kiss album)'), l('Zipper'), l('Slider (zipper)')]), ['Zipper'], 'worded as our list has it');
+  assert.deepEqual(names([l('Mercury (planet)'), l('Mercury (god)'), l('Mercury (planet)')]), ['Mercury (planet)'], 'or as most lists do');
+  assert.deepEqual(names([l('Invented thing', 'Invented thing'), l(), l()]), [], 'twice in one list is once');
+  assert.deepEqual(names([l('Anything')]), ['Anything'], 'one list alone is taken as it is');
+});
+test('the server knows our own topics by name', async () => {
+  const { knownTopic } = await import('../lib/topics.js');
+  assert.deepEqual(['Albert Einstein', 'albert einstein', 'Oakum of the Shining Roses'].map(knownTopic), [true, true, false]);
 });
 
 test('a planned topic the writer left plain is linked at its first mention, as it streams, never in a heading, a longer name or the page\'s own title', async () => {
