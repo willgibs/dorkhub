@@ -42,7 +42,8 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
   and links almost nothing; with one job at a time it writes well, so it gets four: the head and the link plan at once, the body,
   then the ways on. Readers' keys, the mock and the pages written ahead use one pass.
 - **A planned topic is one the writer names twice.** Haiku makes some names up, and the body then states them as fact. So the plan is
-  asked for three times at once, and a topic stays if two lists name it or `lib/topics` has it (`agreedTopics`). Letting it think
+  asked for five times at once, and a topic stays if most of the lists name it, or two do and the plan is short (`agreedTopics`). Keeping any name that `lib/topics` has let in
+  the bland and the beside-the-point ("Mass shooting" on Guillotine). Letting it think
   works as well but the first words take 7 s instead of 2.4; a body that never sees the plan links three to five topics, not ten.
 - **Each call is shown its lines.** Asked for headings in words alone, Haiku left them out of 23 of 24 live pages.
 - **Nothing shown may change.** The parser holds back a half-written link, row or label until it can't turn into something else,
