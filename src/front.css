@@ -1,7 +1,4 @@
-/* ================= the front page's cards and map =================
-   The front page loads this (with /front.json, both from lib/front.js and this file via the build), and so do the five
-   pages that open with a drawing (src/plates.css): no other page carries the cards' look. Tokens, kind colours, a
-   cover's own rules and the motion scale come from styles.css. */
+/* ================= the front page's cards and map, and the frame a page's drawing sits in ================= */
 /* ways in: hand-made cards in a bento; a map of threads between the two groups. The rows follow the columns, so every
    card keeps its shape on a narrower screen and no cover loses its light: six columns down to 960, four below */
 .ways{max-width:1180px;margin:0 auto;padding:0 28px}

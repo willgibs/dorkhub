@@ -20,17 +20,14 @@ test('parses every part of a finished page', async () => {
   assert.equal(A.title, 'Tardigrades');
   assert.ok(KINDS.includes(A.kind), `the title line names the page's kind, not "${A.kind}"`);
   assert.match(A.deck, /stand-in page/);
-  assert.equal(A.bridge, '');
   assert.ok(A.panels.length >= 1 && A.panels.length <= 2);
   assert.ok(A.panels.every(p => p.done && p.rows.length && p.at >= 1));
   assert.equal(Object.keys(A.gloss).length >= 10, true);
   assert.equal(A.blocks.filter(b => b.t === 'h').length, 3);
   assert.ok(A.notes.length >= 2);
-  assert.equal(A.next, null);
   const cards = cardsOf(A);
   assert.equal(cards.length, 6);
   assert.ok(cards.every(c => c.kind && c.teaser && c.target), 'every card has a topic, a hook and a kind');
-  assert.ok(A.tunnels.every(t => t.dir === ''), 'cards carry no direction');
   assert.equal(A.questions.length, 3);
   assert.equal(A.bodyDone, true);
 });
@@ -90,17 +87,11 @@ test("the sections after the body are known by their lines' shape when their mar
   assert.deepEqual(page('Both of them\n', true).blocks.map(b => b.s).slice(1), ['Both of them']);
 });
 
-/* A page arrives in two shapes: v3 (kind on the title line, six cards) and, from older browsers'
-   history and the fixtures below, v2 (a bridge, one next page, three branches with directions). */
-test('older pages still give six cards at most, their next page first', () => {
-  const A = parseArticle(FIXTURES[0].text, false);
-  assert.match(A.bridge, /the page before/);
-  assert.deepEqual(cardsOf(A).map(c => c.target), ['Bren gun', 'Campion', 'Gizzard stone']);
-  assert.equal(cardsOf(A)[0].teaser, 'The gun that replaced it, and why the army wanted a lighter one.');
-  assert.equal(cardsOf(A)[2].kind, 'mechanism');
+test('a page gives six cards at most, and never offers itself', () => {
+  assert.deepEqual(cardsOf(parseArticle(FIXTURES[0].text, false)).map(c => [c.target, c.teaser, c.kind])[2], ['Gizzard stone', 'Why emus swallow pebbles', 'mechanism']);
   const many = parseArticle(`# T\n---\nP.\n===\n${Array.from({ length: 9 }, (_, i) => `- [[Topic ${i}]] :: hook ${i} :: thing`).join('\n')}\n- [[T]] :: the page itself :: thing\n`, false);
   assert.equal(cardsOf(many).length, 6);
-  assert.ok(!cardsOf(parseArticle('# T\n---\nP.\n===\n- [[T]] :: itself :: thing\n', false)).length, 'a page never offers itself');
+  assert.ok(!cardsOf(parseArticle('# T\n---\nP.\n===\n- [[T]] :: itself :: thing\n', false)).length);
 });
 
 test('streaming text never shows a half-written link or bold run', () => {
@@ -132,15 +123,13 @@ test('a copied "Key facts" label is never a fact, and the facts after it stay in
   assert.deepEqual(parseArticle('# B :: thing\n!!!\nKey facts :: Ma', true).keyFacts, [], 'a line still being written waits');
 });
 
-/* Every page carries a line of key facts right under its deck (v3.1); only a page written ahead of time can end with sources */
-test('the line of key facts and the sources: read in place, never ending the plan or the body', () => {
-  const page = '# Pompeii :: place\n> A town buried and kept.\n!!!\nWhere :: Near Naples, Italy\nBuried :: AD 79, by Vesuvius\nUnearthed :: Since 1748\nA fourth :: never shown\n+++\n[[Vesuvius]] :: place\n---\nThe town under [[Vesuvius]].\n\nMore.\n===\n- [[Herculaneum]] :: Its neighbour, kept in mud :: place\n???\nWhy did Pompeii stay buried?\n@@@\n- Wikipedia: Pompeii :: https://en.wikipedia.org/wiki/Pompeii\nhttps://example.org/not-a-link-list\n';
+test('the line of key facts: read in place, never ending the plan or the body', () => {
+  const page = '# Pompeii :: place\n> A town buried and kept.\n!!!\nWhere :: Near Naples, Italy\nBuried :: AD 79, by Vesuvius\nUnearthed :: Since 1748\nA fourth :: never shown\n+++\n[[Vesuvius]] :: place\n---\nThe town under [[Vesuvius]].\n\nMore.\n===\n- [[Herculaneum]] :: Its neighbour, kept in mud :: place\n???\nWhy did Pompeii stay buried?\n';
   const A = parseArticle(page, false);
   assert.deepEqual(A.keyFacts, [{ label: 'Where', value: 'Near Naples, Italy' }, { label: 'Buried', value: 'AD 79, by Vesuvius' }, { label: 'Unearthed', value: 'Since 1748' }], 'three at most, in order');
   assert.equal(A.gloss[keyOf('Vesuvius')].kind, 'place', 'the link plan after them is still read');
   assert.equal(A.blocks.filter(b => b.t === 'p').length, 2, 'they never become body text');
   assert.equal(A.questions.length, 1);
-  assert.deepEqual(A.sources, [{ label: 'Wikipedia: Pompeii', url: 'https://en.wikipedia.org/wiki/Pompeii' }, { label: '', url: 'https://example.org/not-a-link-list' }]);
   const S = parseArticle('# Pompeii :: place\n> A town buried and kept.\n!!!\nWhere :: Near Naples, Italy\nBuried :: AD 7', true);
   assert.deepEqual(S.keyFacts.map(f => f.label), ['Where'], 'a fact still being written waits for its newline');
   assert.equal(S.blocks.length, 0, 'and nothing reaches the body');
@@ -151,12 +140,7 @@ test('a clicked topic keeps its title; questions and connecting pages choose the
   assert.equal(titleIsLocked({ title: 'Lewis gun' }), true);
   assert.equal(titleIsLocked({ title: 'Why is ice slippery?', q: true }), false);
   assert.equal(titleIsLocked({ title: 'A and B', bridge: ['A', 'B'] }), false);
-  /* older requests carried a depth and a "from" */
-  assert.equal(titleIsLocked({ title: 'Lewis gun', depth: 1, from: { kind: 'passage' } }), true);
-  assert.equal(titleIsLocked({ title: 'Lewis gun', depth: 1, from: { text: 'clicked' } }), true);
-  assert.equal(titleIsLocked({ title: 'Why is ice slippery?', depth: 0, from: null }), false);
-  assert.equal(titleIsLocked({ title: 'Ice', depth: 2, from: { kind: 'question', question: 'Why?' } }), false);
-  assert.equal(titleIsLocked({ title: 'A and B', depth: 2, from: { bridge: 'abc' } }), false);
+  assert.equal(titleIsLocked({ title: 'Why is ice slippery?' }), false, 'a question is one without being told');
 });
 
 test('links point at the planned topic, whichever way round the writer wrote them', () => {
@@ -177,7 +161,6 @@ test('recorded pages from real writers parse completely', () => {
   for (const r of RECORDED) {
     const A = parseArticle(r.text, false);
     assert.ok(A.title && A.deck && KINDS.includes(A.kind), `${r.title}: a title, its kind and a deck`);
-    assert.ok(!A.bridge && !A.next && !/^(~|>>>)/m.test(r.text), `${r.title}: no bridge and no single next page`);
     assert.doesNotMatch(A.deck, /^\W*deck\b/i, r.title);
     assert.ok(A.blocks.filter(b => b.t === 'p').length >= 3, r.title);
     const cards = cardsOf(A);
@@ -187,9 +170,8 @@ test('recorded pages from real writers parse completely', () => {
     assert.ok(A.notes.length >= 1, r.title);
     for (const b of A.blocks) assert.doesNotMatch(b.s, /::|^\[\[[^\]]+\]\]\s*$/, `${r.title}: a line from the plan or timeline reached the body`);
     const p1 = A.blocks.findIndex(b => b.t === 'p') + 1;
-    assert.ok(A.panels.length <= 2 && A.panels.every(p => p.done && p.rows.length && (p.v1 ? p.at === p1 : p.at >= p1)), `${r.title}: panels sit below the first paragraph`);
-    if (!/\n---\n/.test(r.text) || /^(@ drift|%%%)/m.test(r.text)) continue;
-    assert.ok(/\n&&&\n/.test(r.text) && Object.values(A.gloss).filter(g => g.gloss).length >= 8, `${r.title}: pages end with hooks for the planned links`);
+    assert.ok(A.panels.length <= 2 && A.panels.every(p => p.done && p.rows.length && p.at >= p1), `${r.title}: panels sit below the first paragraph`);
+    if (/\n&&&\n/.test(r.text)) assert.ok(Object.values(A.gloss).filter(g => g.gloss).length >= 8, `${r.title}: hooks for the planned links`);
   }
 });
 
@@ -209,7 +191,7 @@ test('streaming never shows something that later changes or disappears', () => {
       for (const b of A.blocks) assert.doesNotMatch(b.s, /^:::|\s::\s|^\[\[[^\]]+\]\]\s*::/, `${at}: a line from the plan, a panel or the hooks flashed into the body`);
       for (const b of A.blocks) assert.doesNotMatch(plain(b.s), /\[\[|\]\]/, `${at}: link brackets showed`);
       assert.ok(A.panels.length <= 2, `${at}: more than two panels`);
-      A.panels.filter(p => !p.v1).forEach((p, i, a) => { if (i) assert.ok(p.after > a[i - 1].after, `${at}: two panels in a row`); });
+      A.panels.forEach((p, i, a) => { if (i) assert.ok(p.after > a[i - 1].after, `${at}: two panels in a row`); });
       if (A.blocks.length) assert.equal(A.wait, false, `${at}: still waiting with words on the page`);
       /* a link's colour is right the moment it appears: planned topics arrive with their kind */
       for (const k of linkKeys(A)) if (final.gloss[k] && A.gloss[k]) assert.equal(A.gloss[k].kind, final.gloss[k].kind, `${at}: the kind of ${k} changed`);
@@ -320,15 +302,6 @@ test('kinds arrive with the plan, hooks at the end, and both feed hover cards', 
   /* without the hooks, the blocks, notes and panels are exactly the same */
   const bare = parseArticle(page.slice(0, page.indexOf('&&&')), false);
   assert.deepEqual([bare.blocks, bare.notes, bare.panels], [A.blocks, A.notes, A.panels]);
-});
-
-test('v1 pages: head facts and timelines become panels below the first paragraph', () => {
-  const v1 = '# Ice\n> Deck.\n~ Bridge.\n@ drift 0\n: Melting point = 0 °C\n: Friction = about 0.03\n%%%\n1850s :: Faraday describes a film\n1939 :: Bowden and Hughes\n+++\n[[Regelation]] :: Ice refreezes :: phenomenon\n---\nIce is slippery. [[Regelation]] helps.\n\nMore.\n';
-  const A = parseArticle(v1, false);
-  assert.deepEqual(A.panels.map(p => [p.type, p.at, p.v1, p.rows.length]), [['facts', 1, true, 2], ['timeline', 1, true, 2]]);
-  assert.equal(A.gloss[keyOf('Regelation')].gloss, 'Ice refreezes'); assert.equal(A.gloss[keyOf('Regelation')].kind, 'phenomenon');
-  assert.equal(parseArticle(v1.slice(0, v1.indexOf('More')), true).panels.length, 2, 'they appear once the first paragraph is finished');
-  assert.equal(parseArticle(v1.slice(0, v1.indexOf('helps')), true).panels.length, 0);
 });
 
 /* A page's reveal passes over the lines that show nothing while they stream in (05-render.js), so a page that arrives

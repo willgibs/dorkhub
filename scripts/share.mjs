@@ -9,7 +9,6 @@
 //   node scripts/share.mjs "Black holes" …      those pages' pictures again
 // Needs Chromium (npx playwright install chromium) and, for the lead pictures, the network (Wikipedia, with the
 // generic User-Agent lib/picture.js sends).
-import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { extname, join } from 'node:path';
@@ -18,11 +17,12 @@ import { CARDS, PLATES } from '../lib/front.js';
 import { handlePicture, lookup } from '../lib/picture.js';
 import { GENERIC, images, knownPages } from '../lib/share.js';
 import { topicKey } from '../src/shared/world.js';
+import { buildSite } from './build.mjs';
 
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require('playwright')); } catch { console.error('Playwright is missing: run npm install, then npx playwright install chromium'); process.exit(1); }
 const root = fileURLToPath(new URL('..', import.meta.url));
-const pub = join(root, 'public'), dir = join(root, 'src', 'static', 'share');
+const pub = join(root, 'node_modules', '.cache', 'dorkhub-share'), dir = join(root, 'src', 'static', 'share');
 const args = process.argv.slice(2); const all = args.includes('--all'); const asked = new Set(args.filter(a => !a.startsWith('--')).map(topicKey));
 
 /* Pages whose lead picture shouldn't travel on a link: the Great Emu War's is a dead emu (it is kept off the dice for
@@ -84,9 +84,8 @@ const front = all || asked.has(topicKey('dorkhub')) || !have.generic || !existsS
 if (!due.length && !front) { console.log('Every known page has its picture. (--all makes them all again.)'); process.exit(0); }
 
 /* the built page, as the site serves it */
-const b = spawnSync(process.execPath, [join(root, 'scripts', 'build.mjs')], { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, DH_SITE: 'https://dorkhub.com' } });
-if (b.status !== 0) process.exit(1);
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain', '.webp': 'image/webp' };
+await buildSite(pub);
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain', '.webp': 'image/webp' };
 const base = 'https://dorkhub.test';
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: 'light' });
@@ -164,7 +163,7 @@ for (const p of due) {
 if (front) {
   await open();
   await page.evaluate(() => {
-    document.querySelectorAll('.top-r,.presets,.seed-err,.prog,#status').forEach(e => e.remove());
+    document.querySelectorAll('.top-r,.presets,.seed-err,.prog,#status').forEach(e => { /** @type {HTMLElement} */ (e).style.visibility = 'hidden'; });
     const h = /** @type {HTMLElement} */ (document.querySelector('.hero')); [...h.parentNode.children].forEach(e => { if (e !== h) e.remove(); });
     /** @type {HTMLElement} */ (document.querySelector('.ckey')).style.visibility = 'hidden';
     const r = h.getBoundingClientRect(); h.style.transform = `translateY(${Math.round((630 - r.height) / 2 - r.top + 14)}px) scale(1.18)`;

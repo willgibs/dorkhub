@@ -1,9 +1,8 @@
-// Hand-written pages in the v2 format, each built around one way a writer can bend it. The parser
+// Hand-written pages, each built around one way a writer can bend it. The parser
 // tests stream every one of them, a few characters at a time, alongside the recorded pages.
 
-const HEAD = (/** @type {string} */ title) => `# ${title}
+const HEAD = (/** @type {string} */ title) => `# ${title} :: thing
 > A deck that makes the reader want to keep going.
-~ You came here from the page before, and this is the moment it connects to.
 +++
 [[Lewis gun]] :: thing
 [[Western Australian wheatbelt]] :: place
@@ -11,12 +10,10 @@ const HEAD = (/** @type {string} */ title) => `# ${title}
 [[Bren gun]] :: thing
 ---
 `;
-const TAIL = `>>>
-[[Bren gun]] :: The gun that replaced it, and why the army wanted a lighter one.
-===
-- [[Bren gun]] :: The Czech design Britain adopted in 1935 :: deeper :: thing
-- [[Campion]] :: A wheatbelt town that asked for soldiers :: sideways :: place
-- [[Gizzard stone]] :: Why emus swallow pebbles :: wild :: mechanism
+const TAIL = `===
+- [[Bren gun]] :: The Czech design Britain adopted in 1935 :: thing
+- [[Campion]] :: A wheatbelt town that asked for soldiers :: place
+- [[Gizzard stone]] :: Why emus swallow pebbles :: mechanism
 ???
 Why did the emus scatter?
 How heavy was a Lewis gun?

@@ -5,6 +5,10 @@ declare module 'dorkhub:build' {
   /** the front page's topics: title, kind, hook, what its cover shows if it has a card (a), and the size of the drawing
       its page opens with, if it has one (c) */
   export const FRONT: { t: string, k: string, h: string, a?: string, c?: string }[];
+  /** the front page's cards, in their order: title, kind, size, its size on a tablet, the cover's alt text, hook */
+  export const CARDS: { t: string, k: string, size: string, tab?: string, alt: string, hook: string }[];
+  /** the threads between topics: a pair, and why one leads to the other */
+  export const THREADS: { a: string, b: string, l: string }[];
   /** the pages written before the front page's topics */
   export const EARLIER: { t: string, k: string, h: string }[];
 }

@@ -3,7 +3,7 @@ import { capFirst, cardsOf, clip, keyOf, panelLines, plain } from '../shared/art
 import { routeOf, topicKey } from '../shared/world.js';
 import { LENSES, kattr, kindOf } from './01-data.js';
 import { PROVIDERS, findModel, modelsFor, pageCost } from '../shared/models.js';
-import { $, $$, auth, errText, esc, fitWord, leftHTML, pagesLeft, reducedMotion, relTime, save, store, toast, tokenMs, write, writeJSON } from './02-util.js';
+import { $, $$, auth, changed, errText, esc, fitWord, leftHTML, pagesLeft, reducedMotion, relTime, store, toast, tokenMs, write, writeJSON } from './02-util.js';
 import { ic } from './03-icons.js';
 import { waitHTML } from './03-orbs.js';
 import { REV, ctxInput, curPage, pageOf, parsed } from './04-pages.js';
@@ -127,7 +127,7 @@ export function stateOf(p) {
   const key = KEY_FIX.includes(code);
   return { code, label: STATE_LABEL[code] || 'Didn’t come through', deck: p.error || errText(code), readings: key ? keyReadings() : trial, acts: key ? [{ act: 'keys', label: 'Open Keys', ink: true }, { act: 'retry', label: 'Try again' }] : [{ act: 'retry', label: 'Try again', ink: true }] };
 }
-export const actsHTML = acts => `<div class="st-a">${acts.map(a => a.href ? `<a class="btn${a.ink ? ' glow' : ' ghost'}" href="${esc(a.href)}">${esc(a.label)}</a>` : `<button class="btn${a.ink ? ' glow' : ' ghost'}" type="button" data-act="${a.act}">${esc(a.label)}</button>`).join('')}</div>`;
+const actsHTML = acts => `<div class="st-a">${acts.map(a => a.href ? `<a class="btn${a.ink ? ' glow' : ' ghost'}" href="${esc(a.href)}">${esc(a.label)}</a>` : `<button class="btn${a.ink ? ' glow' : ' ghost'}" type="button" data-act="${a.act}">${esc(a.label)}</button>`).join('')}</div>`;
 /* ================= a quick tool that didn't come through =================
    Peek, expand, skeptic mode, around this, the quiz and the recap each say so in their own place, as a state does: the
    state named in small capitals, one sentence of what is true, readings of what the app knows (in a sheet, which has the
@@ -215,13 +215,15 @@ export function paintTools(p, sec) {
 /* Save: one star. Saved pages keep their text in this browser and gather in Your world. */
 export function toggleSave(p) {
   if (!p || p.status === 'empty') return;
-  p.saved = p.saved ? 0 : Date.now(); save(); touchWorld();
+  p.saved = p.saved ? 0 : Date.now(); changed(p); touchWorld();
   const sec = secFor(p.id); if (sec) paintTools(p, sec);
   const btn = sec && $('.tool.save', sec); if (btn && p.saved && !reducedMotion()) { btn.classList.remove('is-popping'); void btn.offsetWidth; btn.classList.add('is-popping'); }
   syncFab(); toast(p.saved ? 'Saved to Your world.' : 'Removed from saved.');
 }
 export function paintDoubt(p, sec) {
   const el = $('.a-doubt', sec); if (!el) return;
+  /* the last reading's marks go before this one's are made */
+  if (!Array.isArray(p.doubts)) for (const m of $$('mark.dq', sec)) { const at = m.parentNode; m.replaceWith(...m.childNodes); at.normalize(); }
   if (!p.doubts) { setHTML(el, ''); return; }
   /* skeptic mode is one of the page's sections, as the end's are: its name on a rule, then its readings, each claim
      rated where a reading's name goes */
@@ -251,7 +253,7 @@ export async function doubtPage(p = curPage()) {
     const list = (Array.isArray(out) ? out : []).filter(d => d && d.quote).slice(0, 5).map(d => ({ quote: String(d.quote).trim().replace(/^["“]|["”]$/g, ''), note: String(d.note || ''), rating: ['solid', 'check', 'shaky'].includes(d.rating) ? d.rating : 'check' }));
     p.doubts = list.length ? list : 'Nothing specific enough to flag. Still: check before you quote.';
   } catch (e) { p.doubts = errText(e?.code); }
-  save(); paint(p);
+  changed(p); paint(p);
 }
 
 /* ================= peeks & paragraph expansions: small, on demand, kept with the page ================= */
@@ -262,7 +264,7 @@ async function streamSmall(p, holder, task, input) {
     const { text } = await write(task, input, { onText: ({ text }) => { holder.text = text; if (!q) { q = true; requestAnimationFrame(() => { q = false; paint(p, true); }); } } });
     holder.text = text.trim(); holder.status = 'done';
   } catch (e) { holder.text = errText(e?.code); holder.status = 'error'; }
-  save(); paint(p);
+  changed(p); paint(p);
 }
 export function peek(p, target, label, i) {
   if (!p) return;

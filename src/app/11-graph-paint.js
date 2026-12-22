@@ -11,7 +11,7 @@ import { isShown, kg, radius } from './11-graph-camera.js';
 export const easeOut = t => 1 - Math.pow(1 - t, 3);
 const easePop = t => { const c1 = 1.70158 * 1.2, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 export const clamp01 = v => Math.max(0, Math.min(1, v));
-export const easeInOut = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeInOut = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 /* Math.PI * 2, as a literal: a module works nothing out when it loads */
 const TAU = 6.283185307179586;
 export const TRACE = 420, SPREAD = 520;   // a link traces in over TRACE ms; the farthest starts SPREAD ms after the nearest
@@ -51,7 +51,7 @@ function reticle(c, x, y, r, u) { ring(c, x, y, r); c.beginPath(); for (let q = 
 /* where a name goes off its topic: the first corner (up and right first) whose box stays on the map and clear of the
    names already placed, or null. Its leader runs from the dot (sx, sy) out to (mx, my) and along to ex; the text starts
    at tx, its middle on my. */
-export function spotOf(w, fs, cx, cy, r, dirs, placed, u, W, H, reach = 1) {
+function spotOf(w, fs, cx, cy, r, dirs, placed, u, W, H, reach = 1) {
   const lead = 6 * u * reach, tick = 5 * u, pad = 3 * u;
   for (const [dx, dy] of dirs) {
     const sx = cx + dx * (r + 1.5 * u) * .7071, sy = cy + dy * (r + 1.5 * u) * .7071;
@@ -73,9 +73,9 @@ export function tag(S, c, text, w, fs, cx, cy, r, dirs, placed, u, fa, strong, W
   return o;
 }
 /* a topic's name as the map writes it, and its size */
-export const nameOf = (S, n) => clip(n.title || n.key, S.mini ? 22 : 30).toUpperCase();
-export const nameSize = S => (S.mini || S.cw < 520 ? 10 : 10.5);
-export const nameFont = fs => `600 ${fs}px Inter, system-ui, sans-serif`;
+const nameOf = (S, n) => clip(n.title || n.key, S.mini ? 22 : 30).toUpperCase();
+const nameSize = S => (S.mini || S.cw < 520 ? 10 : 10.5);
+const nameFont = fs => `600 ${fs}px Inter, system-ui, sans-serif`;
 /* a name's words alone, on a small canvas of their own over the map, painted as tag paints them, at the same place to
    the device pixel: the element a name travels as (11-graph.js lift) */
 export function nameStand(S, o) {

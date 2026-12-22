@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cardsOf, parseArticle } from '../src/shared/article.js';
-import { HEAD_STOP, PLAN_STOP, bodyOf, frameOfLines, headSoFar, linkedNames, moreTail, pageFromParts, pageInput, planOfLines, plannedTopics, tailSoFar, waysOfLines, waysParts } from '../lib/prompts.js';
-import { splitPage } from '../lib/split.js';
+import { linkedNames } from '../lib/linker.js';
+import { HEAD_STOP, PLAN_STOP, pageInput } from '../lib/prompts.js';
+import { client, pageBody } from './helpers.js';
+import { bodyOf, frameOfLines, headSoFar, moreTail, pageFromParts, planOfLines, plannedTopics, splitPage, tailSoFar, waysOfLines, waysRequest } from '../lib/split.js';
 
 const input = pageInput({ title: 'Magnets', lens: 'encyclopedic' });
 /* the head and the plan as their calls write them: the page's own head lines */
@@ -99,6 +101,24 @@ test('a failing call is handed on as a failing stream is, and nothing half-built
   assert.equal(late.errors.length, 1);
 });
 
+/* through the endpoint, as production's own writer and a reader's key each reach it */
+test("Dorkhub's own writer writes a page in four calls and keeps it; a reader's key writes it in one", async () => {
+  /** @type {any[]} */ const seen = []; const via = (/** @type {string} */ v, answers = all) => ({ id: 'anthropic/claude-haiku-5.5', model: writer(answers, seen), byok: v === 'reader' ? 'anthropic' : null, via: v });
+  const whole = { ...all, plan: `${planText}\n${['Lorentz force', 'Ferrite', 'Domain wall', 'Magnetar'].map(t => `[[${t}]] :: thing`).join('\n')}`, body: `${body}\n\n${'The pull reaches further than it looks. '.repeat(60)}`, ways: waysText.replace('???', '- [[Gauss]] :: the unit and the man :: person\n- [[Railgun]] :: metal thrown by a field :: thing\n- [[Maglev]] :: a train that never touches its track :: thing\n???') };
+  const c = client({ writer: via('anthropic', whole) }), first = await c.call(pageBody('Magnets'));
+  assert.ok(first.text.startsWith(headText) && first.text.endsWith('melts\n'), JSON.stringify(first.text.slice(-80))); assert.equal(first.tail, null); assert.equal(seen.length, 4);
+  assert.deepEqual([c.logs.at(-1).split, c.logs.at(-1).end, c.logs.at(-1).in], [true, 'ok', 400]);
+  assert.equal((await c.call(pageBody('Magnets'))).headers.get('x-dh-cache'), 'hit'); assert.equal(seen.length, 4, 'kept for the next reader');
+  await client({ writer: via('reader') }).call(pageBody('Magnets')); assert.equal(seen.length, 5, 'a reader\'s key pays for one call');
+  /* it fails before its first word: the page costs the reader nothing */
+  const f = client({ writer: via('anthropic', /** @type {any} */ ({ ...all, head: new Error('overloaded') })), env: { DH_TRIAL_PAGES: '1' } });
+  assert.ok((await f.call(pageBody('Magnets'))).status >= 500); await new Promise(r => setTimeout(r, 10));
+  assert.ok((await f.call(pageBody('Magnets'))).status >= 500, 'still not 402: the page was given back');
+  /* it fails after: what was written stays, and the reader is told */
+  const half = await client({ writer: via('anthropic', /** @type {any} */ ({ ...all, body: new Error('overloaded') })) }).call(pageBody('Magnets'));
+  assert.ok(half.text.startsWith('# Magnets :: thing') && half.tail.error, JSON.stringify(half.tail));
+});
+
 /* to Anthropic, as production sends it (no network: a fetch that answers in server-sent events) */
 const sse = (/** @type {string} */ text) => {
   const ev = (/** @type {string} */ t, /** @type {object} */ d) => `event: ${t}\ndata: ${JSON.stringify({ type: t, ...d })}\n\n`;
@@ -124,7 +144,7 @@ test('to Anthropic: every call asks for plain text, the head and the plan stop b
 });
 
 test('a planned topic the writer left plain is linked at its first mention, as it streams, never in a heading, a longer name or the page\'s own title', async () => {
-  const { linkMentions, mentionLinker } = await import('../lib/prompts.js');
+  const { linkMentions, mentionLinker } = await import('../lib/linker.js');
   const topics = ['Low Earth orbit', 'Lodestone', 'Iridium 33 and Cosmos 2251 collision', 'Orbit'];
   const text = '## Low Earth orbit crowds\nA lodestone hangs in low Earth orbit. The Iridium 33 and Cosmos 2251 collision left low Earth orbit worse. An orbit decays.\n\nThe [[Orbit|orbit]] again, and a lodestone again.';
   const once = linkMentions(topics, text);
@@ -151,7 +171,7 @@ test('a planned topic the writer left plain is linked at its first mention, as i
 
 test('the ways on hear the topics the body links, by the names the plan gives them', () => {
   assert.deepEqual(linkedNames(['Lodestone', 'Curie temperature'], 'A [[lodestone|Lodestone]], [[the Curie point|Curie temperature]], [[Compass]] and [[Lodestone]] again.'), ['Lodestone', 'Curie temperature', 'Compass']);
-  assert.ok(waysParts(input, frame, 'Only the [[Lodestone]] here.').request.startsWith('The page "Magnets", a thing, links: Lodestone\n'), 'a planned topic the body never reached gets no hook');
+  assert.ok(waysRequest(input, frame, 'Only the [[Lodestone]] here.').request.startsWith('The page "Magnets", a thing, links: Lodestone\n'), 'a planned topic the body never reached gets no hook');
 });
 
 test("the head's and the plan's lines are read however Haiku slips, and each head line goes out as soon as it is whole", () => {

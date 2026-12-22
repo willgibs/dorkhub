@@ -3,7 +3,7 @@ import { capFirst, cardsOf, clip, emphasis, hookOf, inlineHTML, keyOf, parseArti
 import { routeOf, topicKey } from '../shared/world.js';
 import { nodeKeyOf } from '../shared/graph.js';
 import { LENS_PHRASE, kattr, kindOf } from './01-data.js';
-import { $, $$, afterMotion, announce, errText, esc, fitWord, leave, minWidth, reducedMotion, save, store, toast, tokenMs, write } from './02-util.js';
+import { $, $$, KEPT, afterMotion, announce, become, changed, errText, esc, fitWord, leave, minWidth, reducedMotion, save, store, toast, tokenMs, write } from './02-util.js';
 import { ic } from './03-icons.js';
 import { orbHTML, waitHTML } from './03-orbs.js';
 import { ACTIVE, CUR, REV, curTrail, isLive, linksFrom, pageInput, pageOf, parsed, shownTitle, titleLocked } from './04-pages.js';
@@ -60,7 +60,6 @@ export function buildIndex() {
   }
   return [...idx.values()];
 }
-const plural = k => ({ person: 'people', phenomenon: 'phenomena', mystery: 'mysteries', creature: 'creatures' }[k] || k + 's');
 /* a link is a real address, so a middle click or ⌘-click opens it in a new tab; one to a topic you've read carries a quiet mark */
 function holeHTML(disp, target, p) {
   const k = keyOf(target); if (!k || (p && (keyOf(p.req.title) === k || keyOf(p.title) === k))) return emphasis(esc(disp));
@@ -75,6 +74,7 @@ function finalize(p) {
   p.title = clip(shownTitle(p, A), 120);
   p.deck = A.deck || p.deck; if (A.kind) p.kind = A.kind;
   p.links = linksFrom(A, p); touchWorld();
+  if (p.id === CUR) document.title = `${p.title}: dorkhub`;
 }
 
 /* ================= smooth reveal: text glides in at a steady pace =================
@@ -108,34 +108,39 @@ function pastQuiet(r, at, max) {
 /* ================= writing a page ================= */
 export const secFor = id => { const s = $('.chamber'); return s && s.dataset.pid === id ? s : null; };
 /* text that arrived whole (written ahead of time, or already written for someone) still reveals the way a live page does */
-export function fill(p, text, seeded) {
-  p.text = text; p.status = 'done'; p.seeded = seeded || false; p.error = null; p.errorCode = null; finalize(p); save();
+export function fill(p, text) {
+  p.text = text; p.status = 'done'; p.error = null; p.errorCode = null; finalize(p); changed(p);
   reveal(p, 0); paint(p); if (!REV.has(p.id)) pageDone(p);
 }
 export async function generate(p, { fresh = false } = {}) {
   if (ACTIVE.has(p.id)) return;
+  /* a page written again keeps what it had until the new one is in: running out of free pages, a dropped connection or
+     Stop leaves the reader the page they were reading */
+  const had = p.text ? { ...p } : null; if (had) KEPT.set(p.id, had);
   p.status = 'digging'; p.text = ''; p.error = null; p.errorCode = null; p.doubts = null; p.peeks = []; p.unfolds = {}; p.reveals = null;
   reveal(p, 0); paint(p);
   const ctl = new AbortController(); ACTIVE.set(p.id, ctl);
   if (ACTIVE.size > 2) { const [oldId, oldCtl] = ACTIVE.entries().next().value; if (oldId !== p.id) oldCtl.abort(); }
-  let queued = false;
+  let queued = false, whole = false;
   try {
     const input = pageInput(p); p.wlens = input.lens; /* the voice this text is in */
     const res = await write('page', input, {
       signal: ctl.signal, fresh,
       onText: ({ text }) => { p.text = text; if (!REV.has(p.id) && !queued) { queued = true; requestAnimationFrame(() => { queued = false; paint(p, true); }); } },
     });
-    p.text = res.text; p.status = res.truncated ? 'partial' : 'done'; p.seeded = res.seeded || false; finalize(p);
+    p.text = res.text; p.status = res.truncated ? 'partial' : 'done'; whole = true; finalize(p);
   } catch (e) {
     const code = (e && e.code) || 'upstream_error';
     p.text = typeof e?.text === 'string' ? e.text : '';
     if (code === 'refused') p.text = '';
     if (code === 'cancelled') p.status = p.text ? 'partial' : 'empty';
     else { p.status = p.text ? 'partial' : 'error'; p.error = errText(code); p.errorCode = code; }
-    if (p.text) finalize(p);
-    if (p.status !== 'done') REV.delete(p.id);
+    const kept = KEPT.get(p.id);   /* what it was, or what another tab has written since */
+    if (kept) { become(p, kept); if (had && code !== 'cancelled') toast(`${errText(code)} The page you had is still here.`, 6000); }
+    else if (p.text) finalize(p);
+    REV.delete(p.id);
   } finally {
-    ACTIVE.delete(p.id); save();
+    ACTIVE.delete(p.id); if (KEPT.delete(p.id) && !whole) save(); else changed(p);
     if (!REV.has(p.id)) { paint(p); pageDone(p); }
   }
 }
@@ -170,7 +175,6 @@ export function chamberHTML(p) {
     <div class="a-body body"></div>
     <section class="a-doubt"></section>
     <div class="a-end"></div>
-    <div class="fineprint"></div>
   </article>
 </section>`;
 }
@@ -201,25 +205,11 @@ export function paint(p, streamOnly) {
   const art = $('.article', sec); if (art.getAttribute('aria-busy') !== String(live)) { art.setAttribute('aria-busy', String(live)); if (!live && p.status === 'done' && p.id === CUR) announce(`${shownTitle(p, A)}: page ready.`); }
   const acc = accentFor(p, A); if (document.documentElement.dataset.accent !== acc) document.documentElement.dataset.accent = acc;
   paintHead(p, sec, A, live); paintBody(p, sec, A, live); paintEnd(p, sec, A, live);
-  /* the note that pages can be wrong sits once at the bottom (.colfoot); a placeholder says what it is, and what it was
-     checked against */
-  setHTML($('.fineprint', sec), live || !p.seeded ? '' : provenanceHTML(p, A));
+
   if (!streamOnly) {
     paintTools(p, sec); paintDoubt(p, sec);
     if (p.status === 'done' && !live && !store.settings.tipped) setTimeout(() => { if (store.settings.tipped || !CUR) return; store.settings.tipped = true; save(); toast(matchMedia('(hover: hover)').matches ? 'Tip: hover any link for a one-line hook, or press / to ask anything.' : 'Tip: tap any link for a one-line hook, and tap again to open it.', 7000); }, 1400);
   }
-}
-/* A page written ahead of time is like any other page (one bar for every page, Will, 2026-10-19: the same writer, in one
-   pass), so it says nothing about when it was written: reading it feels the same as reading one written for you just now.
-   That it was ready, and free, is said once where it matters, beside your free pages (nowHTML in 15-keys.js). A
-   placeholder does say what it is, and lists the sources its few claims were checked against. Only a page written ahead
-   of time can carry sources: a live writer is never asked for any, so none can be made up. */
-function provenanceHTML(p, A) {
-  const src = A.sources || []; const said = p.seeded === 'placeholder' ? 'A placeholder until this page is written. Its few claims were checked against sources.' : '';
-  if (!said && !src.length) return '';
-  const line = said ? `<span class="pv-l">${ic('check')}<span>${said}</span></span>` : '';
-  if (!src.length) return `<p class="pv">${line}</p>`;
-  return `<details class="pv"><summary>${line}<span class="pv-n">${src.length} source${src.length === 1 ? '' : 's'}</span></summary><ol class="pv-list">${src.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label || s.url.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a></li>`).join('')}</ol></details>`;
 }
 /* the page you came here from, by following one of its links, its cards or its questions; nothing when you started here */
 let FROM_VIA;
@@ -267,7 +257,7 @@ function paintHead(p, sec, A, live) {
   } else {
     /* the link's hook stands in for the deck until the real deck has caught up with it, so it never shrinks and regrows */
     const seedDeck = live && p.hint && p.hint.gloss ? p.hint.gloss : '';
-    const deckDone = !!(A.bridge || A.wait || A.blocks.length || Object.keys(A.gloss).length || A.keyFacts.length);
+    const deckDone = !!(A.wait || A.blocks.length || Object.keys(A.gloss).length || A.keyFacts.length);
     if (A.deck && !(seedDeck && plain(A.deck).length < seedDeck.length && !deckDone)) main.push({ k: 'deck', tag: 'p', cls: 'deck', html: inline(A.deck, p), ink: head0 });
     else if (seedDeck) main.push({ k: 'deck', tag: 'p', cls: 'deck seed', html: esc(capFirst(seedDeck)) });
     /* the line of key facts under the deck, shown once its three are in (or the plan has begun), so it never reflows */
@@ -450,15 +440,16 @@ function extrasItems(node, i) {
    it has arrived, the dots take its colours and grow into a mosaic along a diagonal sweep (the
    reveal of libraries.dev's Image, MIT), and the photo itself fades in sharp over them. A picture
    seen on an earlier visit appears plainly. */
-const PICLOAD = new Set(), PICASKED = new Set(), PICAT = new Map(), PICFRESH = new Set(), PICREADY = new Map(), PICS = new Set();
+const PICLOAD = new Set(), PICASKED = new Set(), PICAT = new Map(), PICFRESH = new Set(), PICREADY = new Map(), PICS = new Set(), PICFAIL = new Set();
 function picFor(node, A) {
-  if (node.pic !== undefined || PICLOAD.has(node.id)) return;
+  if (node.pic !== undefined || PICLOAD.has(node.id) || PICFAIL.has(node.id)) return;
   const title = titleLocked(node) ? node.title : A.deck ? shownTitle(node, A) : ''; if (!title) return;
   PICLOAD.add(node.id); PICASKED.add(node.id);
   fetch(`/api/picture?t=${encodeURIComponent(clip(title, 120))}`, { signal: AbortSignal.timeout(8000) })
-    .then(r => (r.status === 200 ? r.json() : null)).catch(() => null)
+    /* only an answer settles that a page has no picture: a failed ask (offline, Wikimedia busy) is made again on another visit */
+    .then(r => (r.status === 200 ? r.json() : r.status < 500 && r.status !== 429 ? null : undefined)).catch(() => undefined)
     .then(p => {
-      PICLOAD.delete(node.id);
+      PICLOAD.delete(node.id); if (p === undefined) { PICFAIL.add(node.id); return; }
       if (!p || typeof p.src !== 'string' || !p.src.startsWith('/api/picture?')) { node.pic = null; save(); return; }
       node.pic = { src: p.src, w: +p.w || 0, h: +p.h || 0, alt: String(p.alt || ''), desc: clip(String(p.desc || ''), 200), credit: String(p.credit || ''), license: String(p.license || ''), file: String(p.file || '') };
       PICFRESH.add(node.id); save(); if (secFor(node.id)) paint(node, true);
@@ -546,7 +537,7 @@ function finishPic(F) {
   if (node) { PICFRESH.delete(node.id); PICREADY.delete(node.id); }
 }
 function dropPic(node) {
-  node.pic = null; save(); PICFRESH.delete(node.id); PICREADY.delete(node.id);
+  node.pic = undefined; PICFAIL.add(node.id); save(); PICFRESH.delete(node.id); PICREADY.delete(node.id);
   const fig = secFor(node.id) && $('figure.pic', secFor(node.id)); if (fig) fig.remove();
 }
 

@@ -147,7 +147,7 @@ export function syncFab() {
 }
 
 /* ================= the theme switch: the top bar on every page, and the phone menu ================= */
-function renderThemeBtn() {
+export function renderThemeBtn() {
   const b = $('#themeBtn'); if (!b) return; const t = themeNow();
   b.innerHTML = ic(THEMES[t][0]); b.dataset.tip = THEMES[t][1]; b.setAttribute('aria-label', `${THEMES[t][1]}. Change it`);
 }

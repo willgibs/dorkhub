@@ -45,11 +45,10 @@ const rgb = s => (s[0] === '#' ? [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 
 const ease = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 /** The wordmark in lamps, in `host`, which gives it its width, its shape and its ink. `read` counts the pages this
     reader has read by kind ({ kind: pages }): each page owns a lamp in its kind, and the other lit lamps are ink, holding
-    the eight kinds in equal shares for colour to pass through. `allKinds` gives every lit lamp a kind at rest instead
-    (in the proportions of `read`, or equal shares). `arrive` lights the word across in colour when it is first seen,
+    the eight kinds in equal shares for colour to pass through. `arrive` lights the word across in colour when it is first seen,
     once a visit, and then cools what is not owned back to ink.
-    @param {HTMLElement} host @param {{ read?: Record<string, number> | null, allKinds?: boolean, arrive?: boolean }} [o] */
-export function lampBoard(host, { read = null, allKinds = false, arrive = false } = {}) {
+    @param {HTMLElement} host @param {{ read?: Record<string, number> | null, arrive?: boolean }} [o] */
+export function lampBoard(host, { read = null, arrive = false } = {}) {
   const cv = document.createElement('canvas'); cv.className = 'lamps'; cv.setAttribute('aria-hidden', 'true'); host.appendChild(cv);
   const ctx = cv.getContext('2d'), cols = MARK[0].length, rows = MARK.length, end = SWEEP + 140 + LIGHT + HOLD;
   /* every place on the grid is a lamp: is it one of the word's, its kind, is that kind its own at rest, when it comes on
@@ -59,9 +58,9 @@ export function lampBoard(host, { read = null, allKinds = false, arrive = false 
   const L = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) L.push({ c, r, on: MARK[r][c] === '#', k: '', own: false, at: c / cols * SWEEP + scatter(c, r) * 140, cool: end + (c / cols * .7 + scatter(c, r) * .3) * STAGGER, a: 0, h: 0, m: 0, w: 0 });
   const lit = L.filter(l => l.on).sort((a, b) => scatter(a.c, a.r) - scatter(b.c, b.r));
-  const EVEN = Object.fromEntries(DEAL.map(k => [k, 1])), counts = read || {}, T =DEAL.reduce((s, k) => s + (counts[k] > 0 ? counts[k] : 0), 0), mine = T > 0;
-  /* a lamp for each page read, in its kind; read past the lamps, or every lamp a kind, they are shared by weight */
-  if (allKinds || T >= lit.length) { deal(lit, mine ? counts : EVEN, true); for (const l of lit) l.own = true; }
+  const EVEN = Object.fromEntries(DEAL.map(k => [k, 1])), counts = read || {}, T = DEAL.reduce((s, k) => s + (counts[k] > 0 ? counts[k] : 0), 0), mine = T > 0;
+  /* a lamp for each page read, in its kind; read past the lamps, they are shared by weight */
+  if (T >= lit.length) { deal(lit, counts, true); for (const l of lit) l.own = true; }
   else { deal(lit.slice(0, T), counts, false); deal(lit.slice(T), EVEN, false); for (const l of lit.slice(0, T)) l.own = true; }
   let W = 0, H = 0, p = 0, raf = 0, t0 = 0, last = 0, tnow = 0, only = '', lighting = false, glow = false, io = null; /** @type {number[] | null} */ let ptr = null;
   /* a lamp answers a kind called out if it is that kind's and its own, or, nothing read yet, if it holds that kind */

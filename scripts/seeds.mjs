@@ -1,187 +1,148 @@
-// Seeds: pages written ahead of time, for the front page's topics (lib/front.js) and the pages from before it.
-//   node scripts/seeds.mjs doors                  every topic written ahead of time, its slug, whether it is written
-//                                                 yet or still shows its placeholder, and for a written page whether
-//                                                 the pages' writer and production's prompt wrote it (current) or not
-//   node scripts/seeds.mjs prompt "<title>"       the exact prompt a page on that topic gets (a question is asked as one)
-//   node scripts/seeds.mjs brief "<title>"        the writer's brief for one of the front page's topics: that prompt,
-//                                                 then what the front page says about it and the threads it draws
-//                                                 from it, each with its source
-//   node scripts/seeds.mjs placeholder "<title>"  the placeholder a front-page topic shows until its page is written
-//   node scripts/seeds.mjs index                  rebuild lib/seeds/index.json from the files present
-//   node scripts/seeds.mjs batch plan ["<title>" ...]        the pages a batch would write, the model, the likely cost
-//   node scripts/seeds.mjs batch send --yes ["<title>" ...]  send it: one batch through Anthropic's Message Batches API
-//   node scripts/seeds.mjs batch take [<batch id>]           wait for it, then keep each page that passes the checks
-// With no titles, a batch writes every page written ahead of time (all 44); name titles to write only those (say, to
-// send again what the last batch couldn't keep). `--try <arm>` (plan, send) asks the same pages another way, from
-// ARMS in scripts/seeds/batch.js (Haiku thinking a little, the fixed part as system instructions, Sonnet): its take
-// scores the arm (pages production would keep, pages passing the seeds' checks, early stops, thinking, cost) into
-// .seeds-batch/<id>.score.json and keeps nothing.
+// The pages written ahead of time, free and instant: the front page's topics and the ones from before it (lib/front.js).
+//   node scripts/seeds.mjs                       every page, and whether today's writer and prompt wrote it
+//   node scripts/seeds.mjs prompt "<title>"      the exact prompt a page gets
+//   node scripts/seeds.mjs plan ["<title>" …]    what a batch would write (every page, or those), and its likely cost
+//   node scripts/seeds.mjs send ["<title>" …]    send it: this spends, on the Console workspace "Dorkhub"
+//   node scripts/seeds.mjs take [<batch id>]     wait for the newest batch, or that one, and keep each page that passes
 //
-// How a seed is made: the way any page is, by the writer the pages written ahead of time get (Will, 2026-11-17:
-// Claude Sonnet 5.5, so the front page's ways in are a more engaging entry point, while Claude Haiku 5.5 writes every
-// live page; it replaced his 2026-10-19 call that one writer makes every page). The writer gets the brief (for any
-// other topic, the prompt) and writes the page in one pass, with no research and no fact-check. A batch sends
-// production's own call for that writer (its prompt, output limit and thinking: scripts/seeds/batch.js) at half a
-// live page's price, and keeps each page that stopped on its own and passes the checks tests/seeds.test.js makes, as
-// lib/seeds/<slug>/index.txt, stamped in the index with the model and prompt version that wrote it. Then
-// npm run verify. A written page takes its placeholder's place. What a page gets wrong is fixed in the prompt
-// (lib/prompts.js), for every page, not by hand in one; when the prompt or the writer changes, `doors` shows every
-// page stale until a batch rewrites them. Writing seeds spends tokens, on the Console workspace "Dorkhub" through
-// DH_ANTHROPIC_KEY in .env.local: it waits for Will's go, with the cost from `batch plan`.
+// A page is asked for as production asks SEED_MODEL for one, in one pass, with what the front page says about it added
+// (seedBrief). A batch costs half a live page and takes up to an hour. What a page gets wrong is fixed in the prompt, for
+// every page, not by hand in one. After `take`: npm run verify, then node scripts/share.mjs for the links' pictures.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-const repo = fileURLToPath(new URL('..', import.meta.url));
-const envFile = join(repo, '.env.local');
-if (existsSync(envFile)) {
-  for (const line of readFileSync(envFile, 'utf8').split('\n')) {
-    const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
-    if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { writerSettings } from '../lib/ai.js';
+import { CARDS, DOORS, FRONT, PLATES, THREADS } from '../lib/front.js';
+import { leftovers } from '../lib/leftovers.js';
+import { PROMPT_VERSION, TASKS, pageInput, pageParts, seedBrief, wholePage } from '../lib/prompts.js';
+import { KINDS, cardsOf, isQuestion, keyOf, parseArticle, splitLink } from '../src/shared/article.js';
+import { DRAWINGS } from '../src/shared/drawings.js';
+import { PAGE_TOKENS, directId, findModel } from '../src/shared/models.js';
+import { topicKey } from '../src/shared/world.js';
+
+/* Will's call, 2026-11-17: the front page's ways in get the more engaging writer, while Haiku 5.5 writes every live page */
+export const SEED_MODEL = 'anthropic/claude-sonnet-5.5';
+const root = fileURLToPath(new URL('..', import.meta.url)), dir = join(root, 'lib/seeds'), runs = join(root, '.seeds-batch');
+const slug = (/** @type {string} */ t) => keyOf(t).replace(/\s+/g, '-');
+const frontTopic = (/** @type {string} */ t) => FRONT.find(f => topicKey(f.t) === topicKey(t));
+/** the topics a front-page topic is tied to @param {string} t */
+const threadsOf = t => THREADS.filter(x => x.a === t || x.b === t).map(x => ({ to: x.a === t ? x.b : x.a, label: x.l, src: x.src }));
+
+/* ---------- asking ---------- */
+/** What the front page says about a topic, for its writer: its line, its card's or drawing's, what the picture over its
+    page shows, and its threads. @param {typeof FRONT[number]} t */
+function briefOf(t) {
+  const cover = CARDS.find(c => c.t === t.t), card = cover || PLATES.find(c => c.t === t.t);
+  const promises = [{ text: t.h, src: [t.src] }];
+  if (card) {
+    if (card.hook && card.hook !== t.h) promises.push({ text: card.hook, src: card.src });
+    const shown = cover ? [cover.alt] : [...DRAWINGS[t.t].art().matchAll(/role="img" aria-label="([^"]+)"/g)].map(m => m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
+    for (const s of shown) promises.push({ text: `The picture over its page shows ${s.replace(/^(A|An|The) /, w => w.toLowerCase())}.`, src: card.src });
   }
+  return seedBrief({ promises, threads: threadsOf(t.t), kind: t.k });
 }
-const { PROMPT_VERSION, TASKS, pageInput, pagePrompt } = await import(join(repo, 'lib/prompts.js'));
-const { DOORS, FRONT } = await import(join(repo, 'lib/front.js'));
-const { placeholderText } = await import(join(repo, 'lib/placeholder.js'));
-const { topicKey } = await import(join(repo, 'src/shared/world.js'));
-const { isQuestion } = await import(join(repo, 'src/shared/article.js'));
-const { directId } = await import(join(repo, 'src/shared/models.js'));
-const B = await import(join(repo, 'scripts/seeds/batch.js'));
-const dir = join(repo, 'lib/seeds');
-const runs = join(repo, '.seeds-batch');
-const [cmd, a, ...more] = process.argv.slice(2);
-const doorFile = (/** @type {string} */ s) => join(dir, s, 'index.txt');
-/* the writer of every page written ahead of time (scripts/seeds/batch.js SEED_MODEL) */
-const model = B.SEED_MODEL;
-/** @returns {Record<string, any>} */
-const readIndex = () => { try { return JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')).pages || {}; } catch { return {}; } };
-
-/** Rebuild the index from the pages present, each keeping its stamp (the model and prompt version that wrote it), or
-    taking a new one from `stamps`. @param {Record<string, { model: string, prompt: string }>} [stamps] by topic key */
-function writeIndex(stamps = {}) {
-  const old = readIndex(); /** @type {Record<string, any>} */ const pages = {};
-  for (const { t } of DOORS) {
-    const s = B.slug(t); const k = topicKey(t); if (!existsSync(doorFile(s))) continue;
-    const stamp = stamps[k] || (old[k]?.model ? { model: old[k].model, prompt: old[k].prompt } : null);
-    pages[k] = { title: t, file: `${s}/index.txt`, ...(isQuestion(t) ? { question: true } : {}), ...(stamp || {}) };
-  }
-  writeFileSync(join(dir, 'index.json'), JSON.stringify({ pages }, null, 1) + '\n');
-  return pages;
+/** A page's prompt in two parts: what every page shares, then this page. @param {string} title */
+export function seedPrompt(title) {
+  const t = frontTopic(title), { fixed, request } = pageParts(pageInput({ title: t ? t.t : title, lens: 'encyclopedic' }));
+  return { fixed, request: t ? `${request}\n${briefOf(t)}\n` : request };
 }
-
-if (cmd === 'doors') {
-  const idx = readIndex();
-  for (const d of DOORS) {
-    const s = B.slug(d.t); const p = idx[topicKey(d.t)];
-    const state = existsSync(doorFile(s)) ? 'written' : placeholderText(d.t) ? 'placeholder' : 'missing';
-    const by = state !== 'written' ? '' : !p?.model ? 'unstamped' : p.model === model && p.prompt === PROMPT_VERSION ? 'current' : `stale (${p.model}, ${p.prompt})`;
-    console.log(`${s}\t${d.t}\t${state}${by ? `\t${by}` : ''}`);
-  }
-} else if (cmd === 'prompt') process.stdout.write(pagePrompt(pageInput({ title: a, lens: 'encyclopedic' })));
-else if (cmd === 'brief') {
-  const t = B.frontTopic(a); if (!t) { console.error(`"${a}" is not one of the front page's topics: use prompt`); process.exit(1); }
-  const { fixed, rest } = B.seedParts(t.t);
-  process.stdout.write(fixed + rest);
-} else if (cmd === 'placeholder') {
-  const text = placeholderText(a || ''); if (!text) { console.error(`"${a}" is not one of the front page's topics`); process.exit(1); }
-  process.stdout.write(text);
-} else if (cmd === 'index') {
-  const pages = writeIndex();
-  console.log(`${Object.keys(pages).length} pages: ${Object.values(pages).map(p => p.title).join(', ')}`);
-  const waiting = FRONT.filter((/** @type {{ t: string }} */ f) => !pages[topicKey(f.t)]); if (waiting.length) console.log(`${waiting.length} still placeholders: ${waiting.map((/** @type {{ t: string }} */ f) => f.t).join(', ')}`);
-} else if (cmd === 'batch') await batch(a, more);
-else console.error('usage: see the top of this file');
-
-/* Dorkhub's key from .env.local, and only that: never an ANTHROPIC_API_KEY, token or base URL that happens to be in
-   the shell, so a batch is always spent on the Dorkhub workspace. */
-async function anthropic() {
-  const apiKey = (process.env.DH_ANTHROPIC_KEY || '').trim();
-  if (!apiKey) { console.error('Put DH_ANTHROPIC_KEY (a key from the Console workspace "Dorkhub") in .env.local first.'); process.exit(1); }
-  const { default: Anthropic } = await import('@anthropic-ai/sdk');
-  return new Anthropic({ apiKey, authToken: null, baseURL: 'https://api.anthropic.com' });
+/** One page's request in a batch, with what every page shares cached for the hour a batch may take.
+    @param {string} id @param {string} title */
+export function seedRequest(id, title) {
+  const { fixed, request } = seedPrompt(title), { room, options } = writerSettings(SEED_MODEL);
+  /* writerSettings speaks the AI SDK's options; the Messages API takes the same settings as fields of its own */
+  const a = /** @type {{ thinking?: unknown, effort?: string }} */ (options?.anthropic ?? {});
+  return { custom_id: id, params: {
+    model: directId(SEED_MODEL), max_tokens: TASKS.page.maxTokens + room, ...(a.thinking ? { thinking: a.thinking } : {}), ...(a.effort ? { output_config: { effort: a.effort } } : {}),
+    messages: [{ role: 'user', content: [{ type: 'text', text: fixed, cache_control: { type: 'ephemeral', ttl: '1h' } }, { type: 'text', text: request }] }],
+  } };
 }
 
-/** A page's id in a batch. @param {number} i */
-function idOf(i) { return `p${String(i).padStart(2, '0')}`; }
+/* ---------- keeping ---------- */
+/** One page from a batch's results: its text when the writer stopped on its own, else why there isn't one.
+    @param {any} r @returns {{ text: string, why: string, usage: any }} */
+export function readResult({ result: r }) {
+  if (r.type !== 'succeeded') return { text: '', why: r.error?.error?.type || r.type, usage: null };
+  const text = r.message.content.filter((/** @type {any} */ b) => b.type === 'text').map((/** @type {any} */ b) => b.text).join('').replace(/\u0000/g, '');
+  return r.message.stop_reason === 'end_turn' ? { text, why: '', usage: r.message.usage } : { text: '', why: `stopped at ${r.message.stop_reason}`, usage: r.message.usage };
+}
+/* words only these pages could say: their brief answered ("The front-page claim holds up"), and the format's own label */
+const BRIEFED = /^\W*keep exploring\b|\bfront[- ]page(?:'s)? (?:claim|hook|card|points|says|shows|links)\b|\bsources for this page\b/i;
+/** What keeps a page from being kept: the bar any page meets, then what the front page promises of it. None, and it can be.
+    @param {string} title @param {string} text @returns {string[]} */
+export function seedProblems(title, text) {
+  const A = parseArticle(text, false), t = frontTopic(title); /** @type {string[]} */ const P = [];
+  if (!wholePage(text)) P.push('not a whole page');
+  if (!(A.title && A.deck && A.blocks.filter(b => b.t === 'p').length >= 3 && cardsOf(A).length >= 5 && A.questions.length === 3)) P.push('incomplete: a deck, three paragraphs, five cards and three questions');
+  if (!KINDS.includes(A.kind)) P.push('no kind on its title line');
+  for (const x of leftovers(text, BRIEFED)) P.push(`not for a reader: "${x}"`);
+  if (!t) return P;
+  const kind = parseArticle(`# x :: ${t.k}\n`, false).kind;
+  if (A.kind !== kind) P.push(`a ${A.kind || 'missing'} kind, not the front page's ${kind}`);
+  const linked = new Set([...Object.keys(A.gloss), ...cardsOf(A).map(c => keyOf(c.target)), ...A.blocks.flatMap(b => [...b.s.matchAll(/\[\[([^\]]+)\]\]/g)].map(m => keyOf(splitLink(m[1])[1])))]);
+  for (const { to } of threadsOf(t.t)) if (!linked.has(keyOf(to))) P.push(`no link to ${to}, its thread on the front page`);
+  if (A.keyFacts.length !== 3) P.push(`${A.keyFacts.length} key facts, not three`);
+  return P;
+}
+/** What a batch's tokens cost: half the model's price, a cache write (kept an hour) at twice the input price, a read at a
+    tenth. @param {any[]} usages null for a page that failed */
+export function batchCost(usages) {
+  const [pin, pout] = findModel(SEED_MODEL)?.price ?? [0, 0];
+  return usages.reduce((n, u) => n + (u ? ((u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) * 2 + (u.cache_read_input_tokens || 0) * 0.1) * pin + (u.output_tokens || 0) * pout : 0), 0) / 2e6;
+}
 
-/** @param {string | undefined} sub @param {string[]} args */
-async function batch(sub, args) {
-  /* `--try <arm>` asks the pages another way (scripts/seeds/batch.js ARMS): scored when taken, never kept */
-  const t = args.indexOf('--try'); const arm = t >= 0 ? args[t + 1] : 'production';
-  if (!B.ARMS[arm]) { console.error(`--try wants one of: ${Object.keys(B.ARMS).join(', ')}`); process.exit(2); }
-  const named = args.filter((x, i) => !x.startsWith('--') && !(t >= 0 && i === t + 1));
-  if (sub === 'plan' || sub === 'send') {
-    const titles = named.length ? named.map(n => {
-      const d = DOORS.find((/** @type {{ t: string }} */ x) => topicKey(x.t) === topicKey(n));
-      if (!d) { console.error(`"${n}" is not a page written ahead of time (see: node scripts/seeds.mjs doors)`); process.exit(1); }
-      return d.t;
-    }) : DOORS.map((/** @type {{ t: string }} */ d) => d.t);
-    const writer = B.ARMS[arm].model || model;
-    const e = B.estimate(writer, titles);
-    const { params } = B.seedRequest(idOf(0), titles[0], model, arm);
-    const asked = Object.fromEntries(Object.entries(params).filter(([k]) => ['thinking', 'output_config'].includes(k)));
-    console.log(`${arm === 'production' ? '' : `A try, "${arm}" (${B.ARMS[arm].note}): scored, never kept. `}${titles.length} pages by ${writer} (${directId(writer)}), prompt ${PROMPT_VERSION}: max_tokens ${params.max_tokens}, ${JSON.stringify(asked)}${params.system ? ', the fixed part as system instructions' : ''}; what every page shares is cached for an hour.`);
-    titles.forEach((x, i) => console.log(`  ${idOf(i)}  ${x}${B.frontTopic(x) ? '  (with its front-page brief)' : ''}`));
-    console.log(`About ${Math.round(e.input / 1000)}k tokens in and ${Math.round(e.output / 1000)}k out${B.ARMS[arm].room ? ', plus what it thinks' : ''}: about $${e.dollars.toFixed(2)} at batch prices (half a live page's), on the Console workspace "Dorkhub".`);
-    if (sub === 'plan') return;
-    if (!args.includes('--yes')) { console.error('Add --yes to send it: it spends real tokens.'); process.exit(2); }
-    const client = await anthropic();
-    const sent = await client.messages.batches.create({ requests: /** @type {any} */ (titles.map((x, i) => B.seedRequest(idOf(i), x, model, arm))) });
-    mkdirSync(runs, { recursive: true });
-    const pages = Object.fromEntries(titles.map((x, i) => [idOf(i), { title: x, slug: B.slug(x) }]));
-    writeFileSync(join(runs, `${sent.id}.json`), JSON.stringify({ id: sent.id, model: writer, arm, prompt: PROMPT_VERSION, at: new Date().toISOString(), pages }, null, 1) + '\n');
-    console.log(`Sent ${sent.id} (${sent.processing_status}). Then: node scripts/seeds.mjs batch take ${sent.id}`);
-    return;
+/* ---------- the commands ---------- */
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+  const fail = (/** @type {string} */ why) => { console.error(why); process.exit(1); };
+  const [cmd = 'list', ...named] = process.argv.slice(2);
+  /** @type {Record<string, any>} */ const index = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')).pages;
+  const titles = named.length && cmd !== 'take' ? named.map(n => DOORS.find(d => topicKey(d.t) === topicKey(n))?.t ?? n) : DOORS.map(d => d.t);
+  const client = async () => {
+    /* Dorkhub's key and nothing else that may be in the shell, so a batch is always spent on its workspace */
+    if (existsSync(join(root, '.env.local'))) process.loadEnvFile(join(root, '.env.local'));
+    const apiKey = process.env.DH_ANTHROPIC_KEY?.trim() || fail('Put DH_ANTHROPIC_KEY (a key from the Console workspace "Dorkhub") in .env.local first.');
+    const { default: Anthropic } = await import('@anthropic-ai/sdk');
+    return new Anthropic({ apiKey: String(apiKey), authToken: null, baseURL: 'https://api.anthropic.com' });
+  };
+  if (cmd === 'list') for (const t of titles) {
+    const p = index[topicKey(t)];
+    console.log(`${t.padEnd(38)} ${!p ? 'not written' : p.model === SEED_MODEL && p.prompt === PROMPT_VERSION ? 'current' : `by ${p.model || 'an unknown writer'}, prompt ${p.prompt || 'unknown'}`}`);
   }
-  if (sub === 'take') {
-    const newest = () => (existsSync(runs) ? readdirSync(runs).filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync(join(runs, f), 'utf8'))).sort((x, y) => String(y.at).localeCompare(String(x.at)))[0]?.id : null);
-    const which = named[0] || newest(); if (!which) { console.error('No batch has been sent from this checkout (.seeds-batch/ is empty).'); process.exit(1); }
-    const run = JSON.parse(readFileSync(join(runs, `${which}.json`), 'utf8'));
-    const client = await anthropic();
+  else if (cmd === 'prompt') { const { fixed, request } = seedPrompt(titles[0]); process.stdout.write(fixed + request); }
+  else if (cmd === 'plan' || cmd === 'send') {
+    const unknown = titles.filter(t => !DOORS.some(d => d.t === t)); if (unknown.length) fail(`not a page written ahead of time: ${unknown.join(', ')}`);
+    const requests = titles.map((t, i) => seedRequest(`p${i}`, t));
+    /* about four characters a token, nothing from the cache, and a page's usual length out */
+    const cost = batchCost(requests.map(r => ({ input_tokens: JSON.stringify(r.params.messages).length / 4, output_tokens: PAGE_TOKENS[1] })));
+    console.log(`${titles.length} page${titles.length === 1 ? '' : 's'} by ${SEED_MODEL}, prompt ${PROMPT_VERSION}, about $${cost.toFixed(2)}: ${titles.join(', ')}`);
+    if (cmd === 'send') {
+      const sent = await (await client()).messages.batches.create({ requests: /** @type {any} */ (requests) });
+      mkdirSync(runs, { recursive: true });
+      writeFileSync(join(runs, `${sent.id}.json`), JSON.stringify({ id: sent.id, model: SEED_MODEL, prompt: PROMPT_VERSION, at: new Date().toISOString(), titles }, null, 1));
+      console.log(`Sent ${sent.id}. Then: node scripts/seeds.mjs take`);
+    }
+  } else if (cmd === 'take') {
+    const sent = existsSync(runs) ? readdirSync(runs).filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync(join(runs, f), 'utf8'))).sort((a, b) => b.at.localeCompare(a.at)) : [];
+    const run = named[0] ? sent.find(r => r.id === named[0]) : sent[0]; if (!run?.titles) fail('No such batch was sent from this checkout (.seeds-batch/).');
+    const api = await client();
     for (;;) {
-      const b = await client.messages.batches.retrieve(run.id);
-      if (b.processing_status === 'ended') break;
-      const c = b.request_counts; console.log(`${b.processing_status}: ${c.succeeded} written, ${c.processing} writing, ${c.errored} errored`);
-      await new Promise(r => setTimeout(r, 30000));
+      const { processing_status: at, request_counts: n } = await api.messages.batches.retrieve(run.id);
+      if (at === 'ended') break;
+      console.log(`${n.succeeded} written, ${n.processing} to go`); await new Promise(r => setTimeout(r, 30000));
     }
-    /** @type {any[]} */ const usages = []; /** @type {string[]} */ const kept = []; /** @type {[string, string][]} */ const failed = [];
-    /** @type {Record<string, { model: string, prompt: string }>} */ const stamps = {};
-    const answers = join(runs, run.id); mkdirSync(answers, { recursive: true });
-    if (run.arm && run.arm !== 'production') {
-      /* a try: every answer saved to read, the arm scored, nothing kept */
-      /** @type {{ title: string, text: string | null, usage: any }[]} */ const got = [];
-      for await (const r of await client.messages.batches.results(run.id)) {
-        const page = run.pages[r.custom_id]; if (!page) continue;
-        const { text, usage } = B.readResult(r);
-        if (text) writeFileSync(join(answers, `${page.slug}.txt`), text);
-        got.push({ title: page.title, text, usage });
-      }
-      const score = { arm: run.arm, model: run.model, ...B.scorecard(run.model, got) };
-      writeFileSync(join(runs, `${run.id}.score.json`), JSON.stringify(score, null, 1) + '\n');
-      console.log(JSON.stringify(score));
-      return;
+    /** @type {any[]} */ const usages = []; let kept = 0;
+    for await (const r of await api.messages.batches.results(run.id)) {
+      const title = run.titles[Number(r.custom_id.slice(1))], { text, why, usage } = readResult(r); usages.push(usage);
+      const problems = text ? seedProblems(title, text) : [why];
+      /* every answer is saved, kept or not, to read again for free */
+      if (text) { mkdirSync(join(runs, run.id), { recursive: true }); writeFileSync(join(runs, run.id, `${slug(title)}.txt`), text); }
+      if (problems.length) { console.log(`Not kept, ${title}: ${problems.join('; ')}`); continue; }
+      const file = `${slug(title)}/index.txt`; mkdirSync(join(dir, slug(title)), { recursive: true }); writeFileSync(join(dir, file), `${text.trimEnd()}\n`);
+      index[topicKey(title)] = { title, file, ...(isQuestion(title) ? { question: true } : {}), model: run.model, prompt: run.prompt }; kept++;
     }
-    for await (const r of await client.messages.batches.results(run.id)) {
-      const page = run.pages[r.custom_id]; if (!page) continue;
-      const { text, why, usage } = B.readResult(r); usages.push(usage);
-      if (text) writeFileSync(join(answers, `${page.slug}.txt`), text);   /* every answer, kept or not, to read again for free */
-      const problems = text ? B.seedProblems(page.title, text) : [why || 'nothing came back'];
-      if (problems.length) { failed.push([page.title, problems.join('; ')]); continue; }
-      mkdirSync(join(dir, page.slug), { recursive: true });
-      writeFileSync(doorFile(page.slug), text.endsWith('\n') ? text : `${text}\n`);
-      stamps[topicKey(page.title)] = { model: run.model, prompt: run.prompt };
-      kept.push(page.title);
-    }
-    writeIndex(stamps);
-    const tok = (/** @type {string} */ k) => usages.reduce((n, u) => n + (u?.[k] || 0), 0);
-    console.log(`Kept ${kept.length} of ${Object.keys(run.pages).length}${kept.length ? `: ${kept.join(', ')}` : ''}.`);
-    if (failed.length) {
-      console.log(`Not kept (each answer is in .seeds-batch/${run.id}/; the page before it stays):`);
-      for (const [t, w] of failed) console.log(`  ${t}: ${w}`);
-      console.log(`To send those again: node scripts/seeds.mjs batch send --yes ${failed.map(([t]) => JSON.stringify(t)).join(' ')}`);
-    }
-    console.log(`Tokens: ${tok('input_tokens')} in, ${tok('cache_creation_input_tokens')} into the cache, ${tok('cache_read_input_tokens')} from it, ${tok('output_tokens')} out: about $${B.batchCost(run.model, usages).toFixed(3)}. Then: npm run verify.`);
-    return;
-  }
-  console.error('usage: node scripts/seeds.mjs batch plan | send --yes | take [batch id]   (see the top of this file)');
-  process.exit(2);
+    /* in the front page's order, without a page that is no longer one of them */
+    const pages = Object.fromEntries(DOORS.map(d => [topicKey(d.t), index[topicKey(d.t)]]).filter(([, p]) => p));
+    writeFileSync(join(dir, 'index.json'), `${JSON.stringify({ pages }, null, 1)}\n`);
+    console.log(`Kept ${kept} of ${run.titles.length}, for about $${batchCost(usages).toFixed(2)}. The page before each one not kept stays.`);
+  } else fail('usage: see the top of scripts/seeds.mjs');
 }

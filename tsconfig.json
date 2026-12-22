@@ -9,6 +9,7 @@
     "checkJs": true,
     "noEmit": true,
     "strict": true,
+    "noUnusedLocals": true,
     "skipLibCheck": true
   },
   "include": ["api/**/*.js", "lib/**/*.js", "src/shared/**/*.js"]

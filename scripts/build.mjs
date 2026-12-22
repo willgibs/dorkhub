@@ -1,107 +1,78 @@
-// Builds public/ from src/: one self-contained page plus a few static files.
-//
-// The page script is src/app/main.js and everything it imports (the app modules, src/shared, src/vendor:
-// third-party code ported to plain JS, each with its licence notice), bundled by esbuild into one
-// classic script and inlined. Vendored CSS follows src/styles.css. The script's SHA-256 goes into a
-// Content-Security-Policy meta tag, so the page runs exactly this script and nothing injected.
-import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+// Builds the site from src/: a small page for every known address, one script and one stylesheet they all share, and the
+// static files. `npm run build` writes public/; the dev server, the tests and the share pictures build folders of their own.
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { CARDS, EARLIER, FRONT, PLATES, frontData, plateCss, plateData } from '../lib/front.js';
+import { CARDS, EARLIER, FRONT, PLATES, THREADS } from '../lib/front.js';
 import { frontMeta, images, knownPages, metaTags, pageMeta, siteOf } from '../lib/share.js';
 import { trialConfig } from '../lib/trial.js';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const src = (...p) => readFileSync(join(root, 'src', ...p), 'utf8');
-/** a stylesheet ships without its notes (they stay in the source) */
-const css = (/** @type {string} */ f) => src(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n[ \t]*(?=\n)/g, '').trim();
-const out = join(root, 'public');
-const vendorDir = join(root, 'src', 'vendor');
-const vendorCss = (existsSync(vendorDir) ? readdirSync(vendorDir).sort() : []).filter((f) => f.endsWith('.css')).map((f) => src('vendor', f).trimEnd());
+const root = fileURLToPath(new URL('..', import.meta.url));
+const src = (/** @type {string[]} */ ...p) => readFileSync(join(root, 'src', ...p), 'utf8');
 
-/* What only the build knows, as a module the page imports ('dorkhub:build'; its types are in src/app/build.d.ts).
-   A topic with a card on the front page carries what its cover shows (a): its page draws the cover itself, at once. One
-   whose page opens with a drawing carries the drawing's size (c), so its place is kept from the first frame, before
-   /plates.json brings the drawing. */
-const buildData = [
-  `export const TRIAL_PAGES = ${trialConfig(process.env).pages};`,
-  `export const FRONT = ${JSON.stringify(FRONT.map(({ t, k, h }) => { const a = CARDS.find(x => x.t === t)?.alt, c = PLATES.find(x => x.t === t)?.size; return { t, k, h, ...(a ? { a } : {}), ...(c ? { c } : {}) }; }))};`,
-  `export const EARLIER = ${JSON.stringify(EARLIER)};`,
-].join('\n');
-/** @type {import('esbuild').Plugin} */
-const dorkhubBuild = { name: 'dorkhub-build', setup(b) {
-  b.onResolve({ filter: /^dorkhub:build$/ }, () => ({ path: 'build', namespace: 'dorkhub' }));
-  b.onLoad({ filter: /.*/, namespace: 'dorkhub' }, () => ({ contents: buildData, loader: 'js' }));
-} };
-/* One script, in one scope of its own. It ships without its comments or spare whitespace; names stay as written,
-   so an error in production reads like the source, and licence notices (comments opening with "/*!") travel with it. */
-const bundle = await build({
-  entryPoints: [join(root, 'src', 'app', 'main.js')], bundle: true, format: 'iife', platform: 'browser', write: false,
-  minifyWhitespace: true, legalComments: 'inline', charset: 'utf8', plugins: [dorkhubBuild], logLevel: 'warning',
-});
-const script = bundle.outputFiles[0].text.trimEnd();
-if (script.includes('</script')) throw new Error('the page script must not contain "</script"');
+/* What only the build knows, as a module the page imports ('dorkhub:build'; its types are in src/app/build.d.ts): the
+   trial's size, and the front page without the sources its claims were checked against. A topic with a card carries its
+   cover's alt text (a), one whose page opens with a drawing the size of its place (c). */
+/** @param {Record<string, string | undefined>} env */
+const buildData = env => Object.entries({
+  TRIAL_PAGES: trialConfig(env).pages,
+  FRONT: FRONT.map(({ t, k, h }) => ({ t, k, h, a: CARDS.find(x => x.t === t)?.alt, c: PLATES.find(x => x.t === t)?.size })),
+  CARDS: CARDS.map(({ t, size, tab, alt, hook }) => { const f = FRONT.find(x => x.t === t); return { t, k: f?.k, size, tab, alt, hook: hook || f?.h }; }),
+  THREADS: THREADS.map(({ a, b, l }) => ({ a, b, l })),
+  EARLIER,
+}).map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};`).join('\n');
 
-const hash = createHash('sha256').update(script).digest('base64');
-const csp = [
-  "default-src 'self'",
-  `script-src 'sha256-${hash}'`,
-  "style-src 'self' 'unsafe-inline'",
-  "font-src 'self'",
-  "img-src 'self' data:",
-  "connect-src 'self'",
-  "base-uri 'none'",
-  "form-action 'self'",
-  "object-src 'none'",
-].join('; ');
+/**
+ * @param {string} out the folder to write, replaced whole
+ * @param {Record<string, string | undefined>} [env] @returns {Promise<{ first: number, pages: number }>} what a first visit loads, in bytes
+ */
+export async function buildSite(out, env = process.env) {
+  rmSync(out, { recursive: true, force: true });
+  cpSync(join(root, 'src', 'static'), out, { recursive: true });
+  /* names carry a hash of what is inside, so a browser keeps them for good (vercel.json). A module imported on demand
+     (the drawings) is a file of its own */
+  const { metafile } = await build({
+    entryPoints: { app: join(root, 'src/app/main.js'), page: join(root, 'src/page.css') }, bundle: true, format: 'esm', splitting: true, minify: true, sourcemap: true,
+    outdir: join(out, 'assets'), entryNames: '[name]-[hash]', chunkNames: '[name]-[hash]', external: ['/fonts/*'], charset: 'utf8', metafile: true, logLevel: 'warning',
+    plugins: [{ name: 'dorkhub-build', setup(b) {
+      b.onResolve({ filter: /^dorkhub:build$/ }, () => ({ path: 'build', namespace: 'dorkhub' }));
+      b.onLoad({ filter: /.*/, namespace: 'dorkhub' }, () => ({ contents: buildData(env), loader: 'js' }));
+    } }],
+  });
+  const files = Object.entries(metafile.outputs);
+  const asset = (/** @type {string} */ entry) => { const [f] = files.find(([, o]) => o.entryPoint?.endsWith(entry)) || []; if (!f) throw new Error(`nothing was built from ${entry}`); return `/assets/${basename(f)}`; };
+  const js = asset('src/app/main.js'), css = asset('src/page.css');
+  /* what the entry imports at once, fetched with it rather than after it */
+  const shared = files.filter(([f]) => metafile.outputs[Object.keys(metafile.outputs).find(k => k.endsWith(basename(js))) || '']?.imports.some(i => i.path === f && i.kind === 'import-statement')).map(([f]) => `/assets/${basename(f)}`);
 
-/* the page, with the head a link to it shows (lib/share.js): the front page's own, or a known page's */
-const site = siteOf(process.env);
-/* what a page fetches first starts with it, not after its script has run: the front page its cards and their look, a
-   card topic's page its cover, in the shape this screen shows, and a page with a drawing the drawings */
-const sheets = (/** @type {string[]} */ ...names) => names.map(n => `\n<link rel="preload" href="/${n}.css" as="style">`).join('');
-const data = (/** @type {string} */ name) => `\n<link rel="preload" href="/${name}.json" as="fetch" crossorigin>`;
-const pic = (/** @type {string} */ word, /** @type {string} */ shape, /** @type {string} */ at) => `\n<link rel="preload" href="/covers/${word}-${shape}-lit.webp" as="image" media="(${at})">`;
-const preloads = (/** @type {{ title: string, word: string }} */ p) => CARDS.some(c => c.t === p.title) ? pic(p.word, 'wide', 'min-width:761px') + pic(p.word, 'square', 'max-width:760px') : PLATES.some(c => c.t === p.title) ? data('plates') + sheets('front', 'plates') : '';
-const pageHTML = (/** @type {import('../lib/share.js').Meta} */ meta, first = '') => [
-  src('head.html').trimEnd().replace('<!--csp-->', `<meta http-equiv="Content-Security-Policy" content="${csp}">`).replace('<!--meta-->', metaTags(meta, site)) + first,
-  '<style>',
-  /* the stylesheet's notes stay in the source; the page ships without them (vendored notices stay) */
-  css('styles.css'),
-  ...vendorCss,
-  '</style>',
-  '</head>',
-  src('body.html').trimEnd(),
-  `<script>${script}</script>`,
-  '</body>',
-  '</html>',
-  '',
-].join('\n');
-const html = pageHTML(frontMeta(), data('front') + sheets('front'));
-if (!html.includes('Content-Security-Policy')) throw new Error('src/head.html lost its <!--csp--> placeholder');
-if (!html.includes('og:image')) throw new Error('src/head.html lost its <!--meta--> placeholder');
-
-rmSync(out, { recursive: true, force: true });
-mkdirSync(out, { recursive: true });
-writeFileSync(join(out, 'index.html'), html);
-cpSync(join(root, 'src', 'static'), out, { recursive: true });
-/* Every page known before anyone asks (written ahead of time, or a front-page topic's placeholder) gets its address a
-   copy of the page whose head says what it is, so a link to it unfurls as itself: files come before the rewrites,
-   and cleanUrls serves black-holes.html at /black-holes. The page is the same page; only the head differs. */
-const known = await knownPages();
-for (const p of known) {
-  if (!/^[a-z0-9-]+$/.test(p.word) || existsSync(join(out, `${p.word}.html`))) throw new Error(`a known page can't take the address ${p.path}`);
-  writeFileSync(join(out, `${p.word}.html`), pageHTML(pageMeta(p), preloads(p)));
+  const site = siteOf(env);
+  const head = src('head.html').trimEnd(), body = src('body.html').trimEnd();
+  const link = (/** @type {string} */ rel, /** @type {string} */ href, more = '') => `<link rel="${rel}" href="${href}"${more}>`;
+  const pageHTML = (/** @type {import('../lib/share.js').Meta} */ meta, first = '', text = '') => [
+    head.replace('<!--meta-->', () => metaTags(meta, site)), ...shared.map(f => link('modulepreload', f)), link('stylesheet', css),
+    /* the page shows nothing until its script has run, so the reader's theme and view are there from the first frame */
+    `<script type="module" src="${js}" blocking="render"></script>${first}`, '</head>', body,
+    /* a known page brings its own text, as data, so it opens without asking the server for it (16-router.js) */
+    ...(text ? [`<script type="application/json" id="here">${JSON.stringify(text).replace(/</g, '\\u003c')}</script>`] : []), '</body>', '</html>', '',
+  ].join('\n');
+  writeFileSync(join(out, 'index.html'), pageHTML(frontMeta()));
+  /* every page written ahead of time has its own copy of the page at its address (cleanUrls serves black-holes.html at
+     /black-holes), whose head says what it is, so a link to it unfurls as itself. A card's topic fetches its cover first */
+  const cover = (/** @type {string} */ word, /** @type {string} */ shape, /** @type {string} */ at) => link('preload', `/covers/${word}-${shape}-lit.webp`, ` as="image" media="(${at})"`);
+  const known = await knownPages(), pics = images().pages;
+  for (const p of known) {
+    if (!/^[a-z0-9-]+$/.test(p.word) || existsSync(join(out, `${p.word}.html`))) throw new Error(`a known page can't take the address ${p.path}`);
+    writeFileSync(join(out, `${p.word}.html`), pageHTML(pageMeta(p), CARDS.some(c => c.t === p.title) ? cover(p.word, 'wide', 'min-width:761px') + cover(p.word, 'square', 'max-width:760px') : '', p.text));
+  }
+  /* a link shows the front page's picture until its page has one of its own, made for the words it shows */
+  const stale = known.filter(p => { const im = pics[p.word]; return !im || im.title !== p.title || im.kind !== p.kind || im.line !== p.line; }).map(p => p.title);
+  if (stale.length) console.log(`link pictures missing or out of date (node scripts/share.mjs): ${stale.join(', ')}`);
+  return { first: [js, css, ...shared].reduce((n, f) => n + readFileSync(join(out, f)).length, 0), pages: known.length };
 }
-const pics = images().pages; const bare = known.filter(p => !pics[p.word]).map(p => p.title);
-if (bare.length) console.log(`${bare.length} known page${bare.length === 1 ? '' : 's'} without a picture of ${bare.length === 1 ? 'its' : 'their'} own yet (node scripts/share.mjs): ${bare.join(', ')}`);
-/* the front page's cards and map, made by hand in lib/front.js, and their look (src/front.css); and the drawings five
-   pages open with, and theirs (src/plates.css, with the few rules lib/front.js computes from them). Only the pages that
-   show them fetch them */
-writeFileSync(join(out, 'front.json'), JSON.stringify(frontData()));
-writeFileSync(join(out, 'front.css'), `${css('front.css')}\n`);
-writeFileSync(join(out, 'plates.json'), JSON.stringify(plateData()));
-writeFileSync(join(out, 'plates.css'), `${css('plates.css')}\n${plateCss()}\n`);
-console.log(`public/index.html  ${(html.length / 1024).toFixed(0)} KB (script ${(script.length / 1024).toFixed(0)} KB), and ${known.length} known pages' heads`);
+
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+  const out = join(root, 'public'); mkdirSync(out, { recursive: true });
+  const { first, pages } = await buildSite(out);
+  console.log(`public/: ${(first / 1024).toFixed(0)} KB of script and style, ${pages} known pages`);
+}

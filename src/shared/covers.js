@@ -14,3 +14,11 @@ export function cover(slug, shape, alt, { tab = '', dark = false, now = false } 
   const on = (/** @type {number} */ max, /** @type {string} */ sh) => `<source media="(max-width:${max}px)" srcset="${src(sh)}">`;
   return `<picture>${shape !== 'square' || tab ? on(760, 'square') : ''}${tab ? on(960, tab) : ''}<img class="cv cv-${s}" src="${src(shape)}" alt="${alt}" width="${w}" height="${h}" decoding="async" ${now ? 'fetchpriority="high"' : 'loading="lazy" fetchpriority="low"'}></picture>`;
 }
+/* a cover's shape for each size of card */
+const SHAPE_OF = { hero: 'hero', tall: 'tall', big: 'wide', wide: 'strip', sq: 'square' };
+/** A card's pictures: lit, and the same with its light out, which lies over it only while the card waits.
+    @param {string} slug @param {string} size @param {string | undefined} tab another size on a tablet @param {string} alt */
+export function cardCover(slug, size, tab, alt) {
+  const shape = (/** @type {string} */ s) => SHAPE_OF[/** @type {keyof typeof SHAPE_OF} */ (s)], how = { tab: tab ? shape(tab) : '' };
+  return cover(slug, shape(size), alt, how) + cover(slug, shape(size), '', { ...how, dark: true });
+}

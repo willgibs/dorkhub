@@ -1,8 +1,6 @@
 /* ================= the article format, shared by the browser and the server =================
-   Pages stream in a line-prefixed plain-text format (FORMAT in lib/prompts.js). This
-   module is the single source of truth for reading it. It is an ES module for the
-   server and tests; the build strips the `export` keywords and inlines it into the
-   page script, so it must stay dependency-free and browser-safe. */
+   Pages stream in a line-prefixed plain-text format (FORMAT in lib/prompts.js), and this
+   module is the one place that reads it, on both sides: keep it dependency-free. */
 
 /** @param {unknown} t */
 export const keyOf = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019']/g, '').replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -18,39 +16,32 @@ export const splitLink = inner => { const i = inner.indexOf('|'); return i < 0 ?
 export const plain = s => String(s || '').replace(/\[\[([^\]]+)\]\]/g, (_, i) => splitLink(i)[0]).replace(/\*\*?([^*]+)\*\*?/g, '$1');
 
 /** @type {Record<string, string>} */
-/* !!! is every page's line of key facts, right after the deck (format v3.1); @@@ is only ever written ahead of time,
-   the sources a page was checked against (a live writer is never asked for any) */
-export const MARKS = { '===': 'tunnels', '+++': 'gloss', '^^^': 'notes', '???': 'questions', '>>>': 'next', '%%%': 'time', '&&&': 'hooks', '@@@': 'sources', '!!!': 'keyfacts' };
+const MARKS = { '!!!': 'keyfacts', '+++': 'gloss', '===': 'tunnels', '???': 'questions', '&&&': 'hooks' };
 export const KINDS = ['concept', 'phenomenon', 'mechanism', 'mystery', 'technique', 'thing', 'place', 'event', 'era', 'person', 'creature', 'work', 'idea'];
-export const DIRS = ['deeper', 'sideways', 'wild'];
 /* The panels a writer may set between paragraphs (FORMAT in lib/prompts.js). Anything else renders as a plain labelled list. */
 export const PANELS = ['timeline', 'facts', 'steps', 'compare', 'theories', 'figures', 'myth', 'formula', 'guess'];
 const PANEL_ALIAS = { time: 'timeline', fact: 'facts', glance: 'facts', step: 'steps', process: 'steps', comparison: 'compare', versus: 'compare', theory: 'theories', explanations: 'theories', figure: 'figures', numbers: 'figures', stats: 'figures', misconception: 'myth', equation: 'formula', math: 'formula', quiz: 'guess', predict: 'guess' };
-const PRE_BODY = new Set(['time', 'gloss', 'keyfacts']);
+const PRE_BODY = new Set(['gloss', 'keyfacts']);
 const PLURAL = { people: 'person', phenomena: 'phenomenon', mysteries: 'mystery', ideas: 'idea' };
 
-/* A clicked topic stays the topic. Only questions and connecting pages choose their own title.
-   Pages written for their topic say so with `q` and `bridge`; older pages carry a depth and a `from`. */
-/** @param {{ title: string, q?: boolean, bridge?: unknown, depth?: number, from?: { question?: string, bridge?: string, kind?: string } | null }} page */
-export function titleIsLocked({ title, q, bridge, depth, from }) {
-  if (q || bridge) return false;
-  if (from && (from.question || from.bridge || from.kind === 'question' || from.kind === 'bridge')) return false;
-  return !((depth === undefined || depth === 0) && isQuestion(title));
-}
+/* A clicked topic stays the topic. Only questions and connecting pages choose their own title. */
+/** @param {{ title: string, q?: boolean, bridge?: unknown }} page */
+export const titleIsLocked = ({ title, q, bridge }) => !q && !bridge && !isQuestion(title);
 
+/* a section's marker, alone on its line */
+const MARKER = /^(={3,}|\+{3,}|\?{3,}|&{3,}|!{3,}|-{3,})\s*$/;
 /* The runs of a page's text that show nothing while they stream in: the key facts (a row shown only once all three are
-   in), the link plan, v1's timeline, the hooks for link cards and the sources, each from its marker to the next marker
-   (the body's own "---" with it), as [start, end) offsets, the last open-ended while it is still being written. A run
-   holds only lines shaped like those sections' own (a link, a " :: ", an address, a label ending in a colon) and ends at
-   any other line, which the parser would show: so a reveal that passes over a run at once never hides anything, and at
-   worst shows a slipped line at once instead of streaming it in. */
-const QUIET = new Set(['!!!', '+++', '%%%', '&&&', '@@@']);
-const QUIET_LINE = /^[-*•]?\s*\[\[|::|https:\/\/|:\W*$/;
+   in), the link plan and the hooks for link cards, each from its marker to the next (the body's own "---" with it), as
+   [start, end) offsets, the last open-ended while it is still being written. A run holds only lines shaped like those
+   sections' own (a link, a " :: ", a label ending in a colon) and ends at any other line, which the parser would show:
+   so a reveal that passes over a run at once never hides anything. */
+const QUIET = new Set(['!!!', '+++', '&&&']);
+const QUIET_LINE = /^[-*•]?\s*\[\[|::|:\W*$/;
 /** @param {string} text @returns {[number, number][]} */
 export function quietRuns(text) {
   /** @type {[number, number][]} */ const runs = []; let at = 0, from = -1;
   for (const line of String(text || '').split('\n')) {
-    const L = line.trim(), m = /^(={3,}|\+{3,}|\^{3,}|\?{3,}|>{3,}|%{3,}|&{3,}|@{3,}|!{3,}|-{3,})\s*$/.exec(L), end = at + line.length + 1;
+    const L = line.trim(), m = MARKER.exec(L), end = at + line.length + 1;
     if (m) { const k = m[1].slice(0, 3); if (QUIET.has(k)) { if (from < 0) from = at; } else if (from >= 0) { runs.push([from, k === '---' ? end : at]); from = -1; } }
     else if (from >= 0 && L && !QUIET_LINE.test(L)) { runs.push([from, at]); from = -1; }
     at = end;
@@ -119,15 +110,14 @@ export function yearOf(t) {
 
 /**
  * @typedef {{ t: 'p' | 'h' | 'li', s: string }} Block
- * @typedef {{ label: string, target: string, teaser: string, dir: string, kind?: string }} Branch
+ * @typedef {{ label: string, target: string, teaser: string, kind?: string }} Branch
  * @typedef {{ gloss: string, kind: string, name: string }} Gloss
- * @typedef {{ type: string, title: string, heads: string[], rows: string[][], at: number, after: number, o: number, done: boolean, v1?: boolean }} Panel
+ * @typedef {{ type: string, title: string, heads: string[], rows: string[][], at: number, after: number, o: number, done: boolean }} Panel
  *   `at` is how many blocks come before the panel (its slot), `after` the paragraph it follows,
  *   `o` how many margin notes came before it (its place among them).
- * @typedef {{ title: string, kind: string, deck: string, bridge: string, blocks: Block[], panels: Panel[], tunnels: Branch[],
- *   next: { label: string, target: string, why: string } | null, gloss: Record<string, Gloss>, notes: { n: number, s: string }[],
- *   questions: string[], sources: { label: string, url: string }[], keyFacts: { label: string, value: string }[],
- *   bodyDone: boolean, wait: boolean }} Article
+ * @typedef {{ title: string, kind: string, deck: string, blocks: Block[], panels: Panel[], tunnels: Branch[],
+ *   gloss: Record<string, Gloss>, notes: { n: number, s: string }[], questions: string[],
+ *   keyFacts: { label: string, value: string }[], bodyDone: boolean, wait: boolean }} Article
  */
 /* Writers link both ways round ([[shown|Topic]] and the wiki habit [[Topic|shown]]) and sometimes
    link a plural of a planned topic. The link plan arrives before the body, so every link can be
@@ -156,7 +146,7 @@ function kindOfWord(s, loose) {
   const k = KINDS.find(x => x === w || x === one) || (loose ? KINDS.find(x => w.startsWith(x)) : '');
   return k === 'idea' ? 'concept' : k || '';
 }
-/* One line grammar for the link plan, the hooks block and v1's plan: "[[Topic]] :: hook :: kind",
+/* One line grammar for the link plan and the hooks: "[[Topic]] :: hook :: kind",
    "[[Topic]] :: kind" or "[[Topic]] :: hook". The first hook, kind and name heard for a topic stay. */
 /** @param {Record<string, Gloss>} G @param {string} inner @param {string} rest */
 function addGloss(G, inner, rest) {
@@ -229,16 +219,15 @@ export function parseArticle(raw, streaming) {
     text = text.replace(/\[$/, ''); const at = text.lastIndexOf('\n') + 1; text = text.slice(0, at) + holdMarks(text.slice(at));
   }
   /** @type {Article} */
-  const A = { title: '', kind: '', deck: '', bridge: '', blocks: [], panels: [], tunnels: [], next: null, gloss: {}, notes: [], questions: [], sources: [], keyFacts: [], bodyDone: false, wait: false };
+  const A = { title: '', kind: '', deck: '', blocks: [], panels: [], tunnels: [], gloss: {}, notes: [], questions: [], keyFacts: [], bodyDone: false, wait: false };
   let mode = 'body', pcount = 0, deckSeen = false, body = false, kept = 0, lastAfter = 0, paraOpen = false, unmarked = false, stray = false;
   /** @type {Set<string> | null} */ let plan = null;
   /** @type {Panel | null} */ let P = null;
   /** @type {Panel[]} */ const held = [];
-  /** @type {{ facts: string[][], time: string[][] }} */ const v1 = { facts: [], time: [] };
   /** @type {string[]} */
   let para = [];
-  /* the body begins: the link plan is fixed from here on, and v1's head facts and timeline count as its first panels */
-  const begin = () => { if (body) return; body = true; plan = new Set(Object.keys(A.gloss)); kept = (v1.facts.length ? 1 : 0) + (v1.time.length >= 2 ? 1 : 0); lastAfter = kept ? 1 : 0; };
+  /* the body begins: the link plan is fixed from here on */
+  const begin = () => { if (body) return; body = true; plan = new Set(Object.keys(A.gloss)); };
   const flush = () => { if (para.length) { begin(); A.blocks.push({ t: 'p', s: para.join(' ') }); pcount++; para = []; } };
   const lines = text.split('\n');
   const open = streaming && !text.endsWith('\n') ? lines.length - 1 : -1;
@@ -254,7 +243,7 @@ export function parseArticle(raw, streaming) {
       P.done = true; P = null;
     }
     if (!L || TAG_LINE.test(L)) { flush(); continue; }
-    const mk = /^(={3,}|\+{3,}|\^{3,}|\?{3,}|>{3,}|%{3,}|&{3,}|@{3,}|!{3,}|-{3,})\s*$/.exec(L);
+    const mk = MARKER.exec(L);
     if (mk) {
       flush(); const k = mk[1].slice(0, 3);
       mode = k === '---' ? 'body' : k === '+++' && body ? 'hooks' : MARKS[k];
@@ -286,15 +275,10 @@ export function parseArticle(raw, streaming) {
         else if (mode === 'questions' && link) continue;
       }
     }
-    if (mode === 'tunnels' || mode === 'next') {
+    if (mode === 'tunnels') {
       if ((m = /\[\[([^\]]+)\]\]\s*(.*)$/.exec(L))) {
-        const [label, target] = splitLink(m[1]); const parts = m[2].replace(/^\s*(::|:|—|–|-)\s*/, '').split('::').map(s => s.trim());
-        if (mode === 'next') { if (!A.next) A.next = { label, target, why: parts[0] || '' }; }
-        else {
-          const rest = parts.slice(1);
-          const dir = DIRS.find(d => rest.some(x => x.toLowerCase().includes(d))) || '';
-          A.tunnels.push({ label, target, teaser: parts[0] || '', dir, kind: rest.map(x => kindOfWord(x, true)).find(Boolean) || '' });
-        }
+        const [label, target] = splitLink(m[1]); const [teaser = '', ...rest] = m[2].replace(/^\s*(::|:|—|–|-)\s*/, '').split('::').map(s => s.trim());
+        A.tunnels.push({ label, target, teaser, kind: rest.map(x => kindOfWord(x, true)).find(Boolean) || '' });
       }
       continue;
     }
@@ -304,11 +288,6 @@ export function parseArticle(raw, streaming) {
       /* the format calls the plan "Your link plan:", and writers copy the label ("Link plan:", Claude Haiku 5.5 on 5
          of 132 pages, 2026-11-17) or another line of the instructions ending in a colon: never the body's first line */
       if (mode === 'gloss' && /:\W*$/.test(L)) continue;
-      mode = 'body';
-    }
-    if (mode === 'time') {
-      if ((m = /^[-*•]?\s*(.{1,40}?)\s*::\s*(.+)$/.exec(L))) { if (li !== open && yearOf(m[1]) != null && v1.time.length < 8) v1.time.push([m[1].trim(), m[2].trim()]); continue; }
-      if (li === open) continue;
       mode = 'body';
     }
     /* the line of key facts: "Label :: value", at most three; a line still being written waits for its newline */
@@ -321,11 +300,9 @@ export function parseArticle(raw, streaming) {
       if (li === open) continue;
       mode = 'body';
     }
-    if (mode === 'notes') { if ((m = /^\D{0,3}(\d{1,2})\s*(?:::|:|[.)–-])\s*(.+)$/.exec(L))) A.notes.push({ n: +m[1], s: m[2] }); continue; }
     if (mode === 'questions') { const q = L.replace(/^([-*•]|\d+[.)])\s*/, '').trim(); if (q.length > 3 && A.questions.length < 3) A.questions.push(q); continue; }
-    /* "- Label :: https://…", or the address alone; a line still being written waits for its newline */
-    if (mode === 'sources') { const sm = li === open ? null : /^[-*•]?\s*(?:(.+?)\s+::\s+)?(https:\/\/[^\s<>"]+)$/.exec(L); const url = sm ? sm[2] : ''; if (sm && A.sources.length < 16 && !A.sources.some(x => x.url === url)) A.sources.push({ label: (sm[1] || '').trim(), url }); continue; }
-    if (/^[=+^?>%&@!:-]{1,2}$/.test(L) || /^#+$/.test(L) || CLOSER.test(L)) continue;
+    /* a line of nothing but marks is never prose */
+    if (/^(?:[=+^?>%&@!:~-]{1,2}|>{3,}|%{3,}|@{3,}|\^{3,}|~{3,}|#+)$/.test(L) || CLOSER.test(L)) continue;
     if ((m = OPENER.exec(L))) {
       if (li === open) continue;
       flush(); begin();
@@ -360,9 +337,6 @@ export function parseArticle(raw, streaming) {
       if (li === open && /^\**\s*d(e(c(k)?)?)?\s*\**$/i.test(A.deck)) A.deck = '';
       continue;
     }
-    if ((m = /^~\s?(.*)$/.exec(L))) { A.bridge = (A.bridge ? A.bridge + ' ' : '') + m[1]; continue; }
-    if (/^@/.test(L)) continue;
-    if (/^:(?!:)/.test(L) && !body) { if (li !== open && (m = /^:\s*([^=]{1,48}?)\s*=\s*(.+)$/.exec(L))) v1.facts.push([m[1], m[2]]); continue; }
     if ((m = /^[-*•]\s+(.+)$/.exec(L))) { flush(); begin(); A.blocks.push({ t: 'li', s: m[1] }); continue; }
     para.push(L); paraOpen = li === open;
   }
@@ -372,47 +346,39 @@ export function parseArticle(raw, streaming) {
   if (stray && !streaming) A.bodyDone = true;
   if (settled >= 1 || !streaming) {
     const p1 = A.blocks.findIndex(b => b.t === 'p'); const at = p1 >= 0 ? p1 + 1 : A.blocks.length;
-    /** @type {Panel[]} */ const early = [];
-    if (v1.facts.length) early.push({ type: 'facts', title: '', heads: [], rows: v1.facts, at, after: 1, o: 0, done: true, v1: true });
-    if (v1.time.length >= 2) early.push({ type: 'timeline', title: '', heads: [], rows: v1.time, at, after: 1, o: 0, done: true, v1: true });
     held.forEach(p => { p.at = at; p.after = 1; p.o = 0; });
-    A.panels.unshift(...early, ...held);
+    A.panels.unshift(...held);
   }
-  A.wait = !A.blocks.length && !A.bodyDone && (mode === 'gloss' || mode === 'time' || mode === 'keyfacts' || body || v1.facts.length > 0);
+  A.wait = !A.blocks.length && !A.bodyDone && (mode === 'gloss' || mode === 'keyfacts' || body);
   /* links point at planned topics; a page with no plan is only straightened out once it is finished */
   const ps = /** @type {Set<string> | null} */ (plan);
   const G = ps && ps.size ? Object.fromEntries([...ps].map(k => [k, A.gloss[k]])) : !streaming && Object.keys(A.gloss).length ? A.gloss : null;
   if (G) {
     const fix = (/** @type {string} */ s) => canonLinks(s, G);
     A.blocks.forEach(b => { b.s = fix(b.s); }); A.notes.forEach(n => { n.s = fix(n.s); });
-    A.deck = fix(A.deck); A.bridge = fix(A.bridge); A.panels.forEach(p => { p.title = fix(p.title); p.heads = p.heads.map(fix); p.rows = p.rows.map(r => r.map(fix)); });
+    A.deck = fix(A.deck); A.panels.forEach(p => { p.title = fix(p.title); p.heads = p.heads.map(fix); p.rows = p.rows.map(r => r.map(fix)); });
   }
   /* branches add a kind to topics the plan didn't name; their hooks stay with the branch (hookOf) */
   for (const t of A.tunnels) { const k = keyOf(t.target); const e = A.gloss[k]; if (!e) { if (t.kind) A.gloss[k] = { gloss: '', kind: t.kind, name: t.target }; } else if (!e.kind && t.kind) e.kind = t.kind; }
   if (!A.tunnels.length && !streaming) {
     const seen = new Set();
-    for (const b of A.blocks) for (const m of b.s.matchAll(/\[\[([^\]]+)\]\]/g)) { const [label, target] = splitLink(m[1]); if (!seen.has(keyOf(target)) && A.tunnels.length < 6) { seen.add(keyOf(target)); A.tunnels.push({ label, target, teaser: '', dir: '' }); } }
+    for (const b of A.blocks) for (const m of b.s.matchAll(/\[\[([^\]]+)\]\]/g)) { const [label, target] = splitLink(m[1]); if (!seen.has(keyOf(target)) && A.tunnels.length < 6) { seen.add(keyOf(target)); A.tunnels.push({ label, target, teaser: '' }); } }
   }
   return A;
 }
 
-/* What makes a topic on this page worth opening: its hook, else its branch's hook, else why it's next. */
+/* What makes a topic on this page worth opening: its hook, else its card's. */
 /** @param {Article} A @param {string} k */
-export function hookOf(A, k) {
-  const g = A.gloss[k]; if (g && g.gloss) return g.gloss;
-  const t = A.tunnels.find(x => keyOf(x.target) === k); if (t && t.teaser) return t.teaser;
-  return A.next && keyOf(A.next.target) === k ? A.next.why : '';
-}
-/* The topics a page offers next, as equal cards: an older page's single "next" first, then its
-   branches, without repeats or the page itself. */
+export const hookOf = (A, k) => A.gloss[k]?.gloss || A.tunnels.find(x => keyOf(x.target) === k)?.teaser || '';
+/* The topics a page offers next, as equal cards, without repeats or the page itself. */
 /** @param {Article} A @param {number} [n] @returns {{ label: string, target: string, teaser: string, kind: string }[]} */
 export function cardsOf(A, n = 6) {
   /** @type {{ label: string, target: string, teaser: string, kind: string }[]} */ const out = [];
   const seen = new Set([keyOf(A.title)]);
-  /** @param {string} label @param {string} target @param {string} teaser @param {string} [kind] */
-  const add = (label, target, teaser, kind) => { const k = keyOf(target); if (!k || seen.has(k) || out.length >= n) return; seen.add(k); out.push({ label, target, teaser, kind: kind || A.gloss[k]?.kind || '' }); };
-  if (A.next) add(A.next.label, A.next.target, A.next.why);
-  for (const t of A.tunnels) add(t.label, t.target, t.teaser, t.kind);
+  for (const { label, target, teaser, kind } of A.tunnels) {
+    const k = keyOf(target); if (!k || seen.has(k) || out.length >= n) continue;
+    seen.add(k); out.push({ label, target, teaser, kind: kind || A.gloss[k]?.kind || '' });
+  }
   return out;
 }
 /* The dated rows of a page's timelines, for its deep time. */

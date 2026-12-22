@@ -21,18 +21,18 @@ import { startReplay, stepReplay, stopReplay } from './11-graph-replay.js';
  * A graph view on a host element. mini: the small map beside a page (no wheel zoom, no tools).
  * still: a map inside a scrolling page (the front page): it never pans, zooms or drags, so a finger
  * scrolls the page over it; a topic is opened by a click, or on a phone by a tap on its card.
- * describe and open replace the card's status line and what opening a topic does; panel, given, takes the
+ * open replaces what opening a topic does; panel, given, takes the
  * card's place entirely (the front page's map shows a pointed-at topic beside the map, not over it).
  * hold: its first trace waits for play() (the front page's map takes its turn among the cards).
  * label names the map and its counts for a screen reader (the canvas is its one tab stop); speak, what a
  * keyboard move to a topic announces.
- * @param {HTMLElement} host @param {{ mini?: boolean, still?: boolean, hold?: boolean, positions?: Record<string, [number, number]> | Map<string, [number, number]>, describe?: (n: any) => string, open?: (n: any, src: HTMLElement | null) => void, panel?: (n: any, actions: boolean) => void, label?: (g: { nodes: any[], edges: any[] }) => string, speak?: (n: any) => string }} [o]
+ * @param {HTMLElement} host @param {{ mini?: boolean, still?: boolean, hold?: boolean, positions?: Record<string, [number, number]> | Map<string, [number, number]>, open?: (n: any, src: HTMLElement | null) => void, panel?: (n: any, actions: boolean) => void, label?: (g: { nodes: any[], edges: any[] }) => string, speak?: (n: any) => string }} [o]
  */
-export function makeGraph(host, { mini = false, still = false, hold = false, positions = null, describe = null, open = null, panel = null, label = g => worldLabel(g), speak = null } = {}) {
+export function makeGraph(host, { mini = false, still = false, hold = false, positions = null, open = null, panel = null, label = g => worldLabel(g), speak = null } = {}) {
   const cv = document.createElement('canvas'); cv.className = 'gv-canvas'; host.appendChild(cv);
   const tip = document.createElement('div'); tip.className = 'gv-tip'; tip.hidden = true; host.appendChild(tip);
   const S = {
-    host, cv, tip, ctx: cv.getContext('2d'), mini, still, describe, open, panel, label, speak,
+    host, cv, tip, ctx: cv.getContext('2d'), mini, still, open, panel, label, speak,
     cw: 0, ch: 0, DPR: 1, raf: 0, visible: typeof IntersectionObserver !== 'function', alive: true, held: hold,
     /** @type {{ nodes: any[], edges: any[] }} */ g: { nodes: [], edges: [] }, sim: null, adj: [],
     cam: { x: 0, y: 0, k: 1 }, camTo: null,
