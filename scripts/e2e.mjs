@@ -50,7 +50,9 @@ const journeys = {
   },
   'the globe: a topic typed or walked to is named on it, opens from it, and comes home to it': async page => {
     await page.goto(base);
-    await page.fill('#seedIn', 'Volcanoes'); await page.locator('.globe-dots a.on[data-way="Volcanoes"]').waitFor({ state: 'attached' }); await page.locator('.globe-why', { hasText: 'magma' }).waitFor(); await page.fill('#seedIn', '');
+    await page.fill('#seedIn', 'Volcanoes'); await page.locator('.globe-dots a.on[data-way="Volcanoes"]').waitFor({ state: 'attached' }); await page.locator('.globe-why', { hasText: 'magma' }).waitFor();
+    /* and the box stands in its light */
+    await page.locator('.cglow[data-kind="phenomenon"]').waitFor({ state: 'attached' }); await page.fill('#seedIn', '');
     /* the theme changes at once, paper and ink together */
     const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor), before = await paper(); await page.locator('#themeBtn').click(); await page.locator('#themeBtn').click();
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); const after = await paper(); need(after !== before, 'the paper stayed'); await page.waitForTimeout(700); need(await paper() === after && !await page.evaluate(() => document.documentElement.className), 'the theme changed in steps');

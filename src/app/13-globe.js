@@ -80,7 +80,7 @@ function globe(stage, data, read) {
 
   /* `turns`: the ball itself moves, not only the light on its threads */
   const motion = !reducedMotion(), turns = motion && !body?.soft;
-  let W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, R = 0, cx = 0, cy = 0;
+  let rim = { l: 0, r: 0, t: 0, b: 0 }, W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, R = 0, cx = 0, cy = 0;
   let ink = '', tint = [1, 1, 1], dark = true;
   /* what is lit on the ground (13-globe-body.js); where the body can't show it, the line drawn over it says it all */
   const ground = !!body && !body.soft, DARK = { spark: [0, 0, 0, 0], hue: [1, 1, 1, 90], wave: [0, 0], road: [-5, -5, 0, 0], tail: 0 }; let glow = DARK;
@@ -140,7 +140,7 @@ function globe(stage, data, read) {
   function next(y = yaw) {
     /* worth lighting: both ends face you now and will once its words have been read, the line is long enough to watch,
        and it runs clear of the box */
-    const both = [held(y, pitch), held(y + (turns ? TURN * (RUN + HOLD) : 0), pitch)];
+    const both = [held(y, pitch), held(y + (turns ? TURN * (RUN + HOLD) : 0), turns ? TILT : pitch)];
     const good = o => both.every(b => {
       const a = project(o.e.arc[0], b), z = project(o.e.arc[PLACES - 1], b);
       return [a, z].every(p => p.z > .02 && p.y > 76 && p.y < H * (narrow ? .92 : .86) && p.x > 10 && p.x < W - 10) && Math.hypot(a.x - z.x, a.y - z.y) > (narrow ? 60 : 110) && !o.e.arc.some(v => inBox(project(v, b), 14));
@@ -158,7 +158,8 @@ function globe(stage, data, read) {
   /** @param {number} much how much of it shows, while a topic's attention comes or goes */
   function lightPath(dt, paused, much) {
     if (!leg) {
-      if (rest > 0) { if (!paused) rest -= dt; return; }
+      /* and none sets off while there are words in the box */
+      if (rest > 0 || box.value.trim()) { if (!paused) rest -= dt; return; }
       leg = come < .98 || aim ? null : next();
       if (!leg) { rest = 160; if (come < .98 || aim) return; recent = recent.slice(1); const y = turns ? ready() : null; if (y !== null) aim = { from: yaw, by: y - yaw, t: 0, of: 1100 + 900 * Math.abs(y - yaw) }; else rest = 900; return; }
       t = motion ? 0 : RUN + 900;
@@ -226,6 +227,8 @@ function globe(stage, data, read) {
 
   function draw(dt) {
     const found = hits.length ? hits[0] : seek, goal = home[found]; if (goal || drag || hover >= 0) aim = null;
+    /* the globe is turned for it, so the road that was lit is no longer clear of the box: another is found afterwards */
+    if (goal) { leg = null; rest = REST; }
     if (goal) {
       /* bring it up above the box, a little to the side it is already on, where it and its words can be seen */
       const k = motion ? .08 : 1, to = shows(found), turn = to.yaw - yaw;
@@ -302,7 +305,25 @@ function globe(stage, data, read) {
     if (a !== line.was) { line.was = a; why.style.opacity = a.toFixed(2); }
   };
 
-  const picture = dt => { ctx.clearRect(0, 0, W, H); nodes.forEach(n => { n.want = 0; }); draw(dt); names(performance.now(), dt); };
+  /* the composer stands in the light of whatever is lit: the edge nearest to it takes its colour. One light at a time, so
+     one goes out before the next comes up. A topic the heading names lights it even from out of view */
+  const lamp = $('.cglow', stage), pools = $$('b', lamp), cast = { of: -1, a: 0, k: 1, x: 0, y: 0, was: '' };
+  const shine = dt => {
+    const one = heat && lit.length === 1 ? lit[0] : TOLD ? at.get(TOLD) : -1, typing = box.value.trim() && !hits.length && hover < 0;
+    const of = typing ? -1 : one >= 0 ? one : leg ? leg.to : -1, want = of < 0 ? 0 : one >= 0 ? 1 : glow.spark[3], same = of === cast.of;
+    cast.a += ((same ? want : 0) - cast.a) * (motion ? Math.min(1, dt / (same && want > cast.a ? 170 : 110)) : 1);
+    if (!same && of >= 0 && cast.a < .05) { cast.a = motion ? 0 : want; cast.of = of; lamp.dataset.kind = nodes[of].el.dataset.kind; }
+    if (of >= 0 && of === cast.of) {
+      const p = one >= 0 ? nodes[one] : { x: cx + glow.spark[0] * R, y: cy + glow.spark[1] * R }, x = clamp(p.x, rim.l + 14, rim.r - 14), y = clamp(p.y, rim.t, rim.b);
+      /* the nearer, the stronger */
+      cast.x = x - rim.l; cast.y = y - rim.t; cast.k = 1 - .45 * clamp(Math.hypot(p.x - x, p.y - y) / 520);
+    }
+    const a = cast.a < .02 ? 0 : cast.a * cast.k, now = a ? `translate(${cast.x.toFixed(0)}px,${cast.y.toFixed(0)}px)|${a.toFixed(2)}` : '';
+    if (now === cast.was) return; cast.was = now; const [move, much] = now.split('|');
+    pools.forEach(b => { if (now) b.style.transform = move; b.style.opacity = now ? much : '0'; });
+  };
+
+  const picture = dt => { ctx.clearRect(0, 0, W, H); nodes.forEach(n => { n.want = 0; }); draw(dt); shine(dt); names(performance.now(), dt); };
   const frame = now => {
     raf = 0; if (!alive) return;
     /* left alone it moves slowly enough for thirty frames a second, which spares the battery; under a hand, sixty */
@@ -322,6 +343,7 @@ function globe(stage, data, read) {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
     const s = stage.getBoundingClientRect(), head = $('h1', stage).getBoundingClientRect(), form = $('.composer', stage).getBoundingClientRect(), under = $('.hero-foot', stage).getBoundingClientRect();
     const top = head.top - s.top, foot = Math.max(under.bottom, form.bottom) - s.top;
+    const b = $('.cbox', stage).getBoundingClientRect(); rim = { l: b.left - s.left, r: b.right - s.left, t: b.top - s.top, b: b.bottom - s.top };
     core = { x: form.left - s.left + form.width / 2, y: (top + foot) / 2, rx: form.width / 2, ry: (foot - top) / 2 };
     if (w !== W || h !== H) {
       W = w; H = h; narrow = w < 700; D = Math.min(2, devicePixelRatio || 1);
