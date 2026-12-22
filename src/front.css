@@ -43,6 +43,8 @@ a.wc-open:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .wc-night [data-kind="person"]{--kc:#FF9F6E}.wc-night [data-kind="event"]{--kc:#FF8A9E}.wc-night [data-kind="thing"]{--kc:#F08CF5}.wc-night [data-kind="mystery"]{--kc:#B89CFF}
 .wc-night .wc-art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,rgba(8,8,11,.9),rgba(8,8,11,.72) 56px,rgba(8,8,11,0) 168px)}
 .wc.armed:not(.seen) .cv-lit{visibility:hidden}
+/* a picture still waiting for its address draws nothing, not the browser's empty box */
+.wc .cv:not([src]){visibility:hidden}
 .cv-dark{display:none}
 .wc.armed .cv-dark{display:block}
 .wc.armed.seen .cv-dark{animation:cvclear .7s var(--ease-in-out) both}

@@ -328,6 +328,8 @@ function globe(stage, data, read) {
   const ro = new ResizeObserver(size); ro.observe(stage); ro.observe($('.composer', stage));
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }); io.observe(stage);
   paint(); size();
+  /* a first visit finds it turned to where a thread is ready to light, whatever the screen */
+  if (!LEFT && W) { for (let k = 0; k < 30 && !next(); k++) { yaw += .21; B = held(yaw, pitch); } recent = []; picture(0); }
 
   return {
     stop() { alive = false; LEFT = { yaw, pitch }; cancelAnimationFrame(raf); off.forEach(f => f()); ro.disconnect(); io.disconnect(); },
