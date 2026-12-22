@@ -53,7 +53,7 @@ function holes(/** @type {number[][]} */ items, /** @type {number} */ cols) {
   }
   return g.flat().filter(x => !x).length;
 }
-test('the cards tile without holes in each of their two groups, on a desktop and a tablet', () => {
-  const size = /** @type {Record<string, number[]>} */ ({ hero: [4, 3], tall: [2, 3], big: [4, 2], wide: [4, 1], sq: [2, 2] }), cut = CARDS.findIndex(c => c.t === 'Fireworks');
-  for (const part of [CARDS.slice(0, cut), CARDS.slice(cut)]) { assert.equal(holes(part.map(c => size[c.size]), 6), 0); assert.equal(holes(part.map(c => size[c.tab || c.size]), 4), 0); }
+test('the cards tile without holes, on a desktop and a tablet', () => {
+  const size = /** @type {Record<string, number[]>} */ ({ hero: [4, 3], tall: [2, 3], big: [4, 2], wide: [4, 1], sq: [2, 2] });
+  assert.equal(holes(CARDS.map(c => size[c.size]), 6), 0); assert.equal(holes(CARDS.map(c => size[c.tab || c.size]), 4), 0);
 });
