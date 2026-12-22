@@ -5,7 +5,8 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
 ## Now
 
 - **Refining the front page on the live site.** The globe, the one-line composer, the theme's change and the index at the foot
-  shipped on 2026-12-22. Will: "while not perfect", so his notes on what is live come next.
+  shipped on 2026-12-22. Will: "while not perfect". The globe came first: a world at night, its lights gathered around the
+  topics and along their threads. The composer is next.
 
 ## Next
 

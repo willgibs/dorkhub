@@ -15,7 +15,7 @@ import { ic } from './03-icons.js';
 import { CUR, curMove, inView, onMove, openTopic, pageOf, worldCount } from './04-pages.js';
 import { worldIndex } from './05-render.js';
 import { renderVoice, trialLine } from './09-start.js';
-import { globeName, mountGlobe, rethemeGlobe, stopGlobe } from './13-globe.js';
+import { globeName, mountGlobe, rethemeGlobe, stopGlobe, tellGlobe } from './13-globe.js';
 import { makeGraph, worldLabel } from './11-graph.js';
 import { MINI_POS, oneClickAway, worldGraph } from './11-world.js';
 import { tipAttrs } from './14-map-tips.js';
@@ -228,20 +228,21 @@ let LW_T = [];
 function livingWord() {
   const slot = $('.lw[data-live]'), w = slot && $('.lw-w', slot), m = $('.lw-m'); if (!slot || !w || !m) return;
   const fit = t => { m.textContent = t; return m.getBoundingClientRect().width; };
-  const steps = [...LIVING.slice(1).map(([t, title]) => [t, livingKind(title)]), ['anything', '']];
+  /* the globe behind it brings up the lights of the topic it names */
+  const steps = [...LIVING.slice(1).map(([t, title]) => [t, livingKind(title), title]), ['anything', '', '']]; tellGlobe(LIVING[0][1]);
   slot.style.width = `${fit(w.textContent)}px`;
   /* each word holds long enough to read, steps out softly, and the line glides to the next word's width */
-  steps.forEach(([t, k], i) => {
+  steps.forEach(([t, k, title], i) => {
     const at = 1100 + i * 1300;
     LW_T.push(setTimeout(() => { w.classList.remove('in'); w.classList.add('out'); }, at));
     LW_T.push(setTimeout(() => {
-      w.textContent = t; if (k) w.setAttribute('data-kind', kindOf(k) || k); else w.removeAttribute('data-kind');
+      tellGlobe(title); w.textContent = t; if (k) w.setAttribute('data-kind', kindOf(k) || k); else w.removeAttribute('data-kind');
       slot.style.width = `${fit(t)}px`; w.classList.remove('out'); void w.offsetWidth; w.classList.add('in');
       if (i === steps.length - 1) LW_T.push(setTimeout(() => { slot.style.width = ''; slot.removeAttribute('data-live'); }, 600));
     }, at + 170));
   });
 }
-function stopLiving() { LW_T.forEach(clearTimeout); LW_T = []; }
+function stopLiving() { LW_T.forEach(clearTimeout); LW_T = []; tellGlobe(''); }
 export function viewStart() {
   /* Continue reopens the last page you read */
   const last = pageOf(store.current); const cont = last && (last.status === 'done' || last.status === 'partial') ? last : [...worldIndex().read.values()].sort((a, b) => b.last - a.last)[0];
