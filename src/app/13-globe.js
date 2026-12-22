@@ -64,6 +64,11 @@ export function rethemeGlobe() { if (LIVE) LIVE.retheme(); }
 /** the name on the globe that a page's title travels to or from (16-router.js) @param {string} title */
 export const globeName = title => (LIVE ? LIVE.name(title) : null);
 
+/* the light the suggestions ask for (13-suggest.js): a kind, how far down the box the row that has it is, and its topic */
+let PICKED = { kind: '', y: /** @type {number | null} */ (null), title: /** @type {string | null} */ (null) };
+/** @param {string} kind @param {number | null} y @param {string | null} title */
+export const lightBox = (kind, y, title) => { const was = PICKED.title; PICKED = { kind, y, title }; if (LIVE) { if (was !== title) LIVE.heed(); LIVE.wake(); } };
+
 function globe(stage, data, read) {
   const canvas = /** @type {HTMLCanvasElement} */ ($('.globe', stage)), ctx = canvas.getContext('2d'), host = $('.globe-dots', stage), box = /** @type {HTMLTextAreaElement} */ ($('#seedIn'));
   const body = globeBody(stage);
@@ -196,7 +201,7 @@ function globe(stage, data, read) {
 
   /* how the ball is held to show a topic: to one side of the box, or over it on a phone */
   const shows = i => { const g = home[i]; if (sideOf.i !== i) sideOf = { i, s: narrow ? 0 : nodes[i].x < core.x ? -.74 : .74 }; return { yaw: Math.atan2(-g[0], g[2]) + sideOf.s, pitch: Math.atan2(g[1], Math.hypot(g[0], g[2])) + (narrow ? .86 : .62) }; };
-  let sideOf = { i: -1, s: 0 };
+  let sideOf = { i: -1, s: 0 }, away = 0;
   /* a topic has the reader's attention: its words, and the names it is tied to, find their places once, for where the
      ball will come to rest */
   const attend = () => {
@@ -229,10 +234,11 @@ function globe(stage, data, read) {
     const found = hits.length ? hits[0] : seek, goal = home[found]; if (goal || drag || hover >= 0) aim = null;
     /* the globe is turned for it, so the road that was lit is no longer clear of the box: another is found afterwards */
     if (goal) { leg = null; rest = REST; }
+    away = 0;
     if (goal) {
       /* bring it up above the box, a little to the side it is already on, where it and its words can be seen */
       const k = motion ? .08 : 1, to = shows(found), turn = to.yaw - yaw;
-      yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * k; pitch += (to.pitch - pitch) * k;
+      yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * k; pitch += (to.pitch - pitch) * k; away = Math.hypot(Math.atan2(Math.sin(turn), Math.cos(turn)), to.pitch - pitch);
     } else if (!drag && motion && performance.now() > keptTill) {
       /* it holds still as the pointer closes on a point, so that one can be caught (and, above, while a title is on its
          way out of a point or home to it) */
@@ -264,7 +270,7 @@ function globe(stage, data, read) {
     if (!same || !want.length) { heat = heat < .06 ? 0 : heat * (1 - soon(on || told >= 0 ? 45 : 90)); if (!heat) { lit = want; since = 0; naming = !on; } }
     else { share = share < .06 ? 0 : share * (1 - soon(60)); if (!share) heat += (1 - heat) * soon(150); }
     if (!heat && !want.length && told < 0) share += (1 - share) * soon(220);
-    if (on && ids.length === 1) say(ids[0], nodes[ids[0]].h, 1);
+    if (on && ids.length === 1) say(ids[0], nodes[ids[0]].h, settled());
     glow = DARK; if (heat && lit.length) lightTopic(dt); else if (told < 0) lightPath(dt, on || !!drag || near >= 0, share);
     show(sun);
     /* no thread runs through the words */
@@ -277,6 +283,9 @@ function globe(stage, data, read) {
       if (on && !ground) dot(n, 9, n.c, .16);
     });
   }
+  /* words wait until the globe has all but come round to them: on their way they would cross the heading. On a phone the
+     suggestions are words enough */
+  const settled = () => (narrow && $('.composer.open', stage) ? 0 : clamp((.16 - away) / .1));
   /* names: only for what has attention, what sits under the pointer, and the two ends of the lit thread */
   const names = (now, dt) => {
     let closest = -1, best = 44;
@@ -288,6 +297,7 @@ function globe(stage, data, read) {
       const held = i === kept && now < keptTill, on = held || i === hover || hits.includes(i), with_ = !on && tied?.has(i);
       let w = on ? 1 : with_ ? .72 : i === near ? .9 : n.want;
       if (!on) w *= clamp((q(n) - .95) / .2);
+      if (on || with_) w *= settled();
       if (n.back && !on) w = 0;
       n.a += (w - n.a) * ease;
       const a = n.a < .02 ? 0 : n.a > .985 ? 1 : n.a;
@@ -309,7 +319,7 @@ function globe(stage, data, read) {
      The edge nearest to it takes its colour. It is one light, and it never goes out to come on somewhere else (Will,
      2026-12-22: "a bit more fluid"): it glides round the edge to where it is wanted next, its colour turning on the way,
      and waits there, lower, between one road and the next. The heading's four topics take it once round, one way */
-  const lamp = $('.cglow', stage), pools = $$('b', lamp), cast = { of: -1, s: 0, v: 0, goal: 0, from: 0, all: 0, a: 0, k: 1, was: '' };
+  const ROW = -2, lamp = $('.cglow', stage), pools = $$('b', lamp), cast = { of: -1, s: 0, v: 0, goal: 0, from: 0, all: 0, a: 0, k: 1, was: '' };
   /* the edge as one line, clockwise from where the top leaves its left corner: four sides and four quarter turns */
   const edgeOf = () => { const w = rim.r - rim.l, h = rim.b - rim.t, r = Math.min(31, w / 2, h / 2), q = r * Math.PI / 2, a = w - 2 * r, b = h - 2 * r; return { w, h, r, q, a, b, all: 2 * (a + b) + 4 * q }; };
   /* how far along it the nearest place to a point is */
@@ -329,13 +339,18 @@ function globe(stage, data, read) {
     const of = typing ? -1 : one >= 0 ? one : leg ? leg.to : -1, e = edgeOf(), wrap = d => ((d % e.all) + e.all) % e.all;
     /* the box grows as a question does: the light keeps its share of the way round */
     if (cast.all && cast.all !== e.all) for (const k of ['s', 'goal', 'from']) cast[k] *= e.all / cast.all; cast.all = e.all;
-    let want = typing ? 0 : cast.of < 0 ? 0 : .34;
-    if (of >= 0) {
+    let want = typing ? 0 : cast.of === -1 ? 0 : .34; const row = PICKED.kind && (PICKED.y !== null || typing);
+    if (row) {
+      /* a suggestion has it: beside the row that is picked, or where the words are */
+      const to = nearest(e, 0, PICKED.y ?? e.h / 2); let d = wrap(to - (cast.of === ROW ? cast.from : cast.s)); if (d > e.all / 2) d -= e.all;
+      if (cast.of === ROW) cast.goal += d; else if (cast.of === -1) { cast.s = cast.goal = to; cast.v = 0; } else cast.goal = cast.s + d;
+      cast.of = ROW; cast.from = to; lamp.dataset.kind = PICKED.kind; want = 1;
+    } else if (of >= 0) {
       const p = one >= 0 ? nodes[one] : { x: cx + glow.spark[0] * R, y: cy + glow.spark[1] * R }, x = p.x - rim.l, y = p.y - rim.t, to = nearest(e, x, y);
       if (of !== cast.of) {
         /* the shorter way round, but for the heading's topics always on, the way it was going */
         let d = wrap(to - cast.s); if (d > e.all * (TOLD && one >= 0 ? .85 : .5)) d -= e.all;
-        if (cast.of < 0) { cast.s = cast.goal = to; cast.v = 0; } else cast.goal = cast.s + d;
+        if (cast.of === -1) { cast.s = cast.goal = to; cast.v = 0; } else cast.goal = cast.s + d;
         cast.of = of; lamp.dataset.kind = nodes[of].el.dataset.kind;
       } else { let d = wrap(to - cast.from); if (d > e.all / 2) d -= e.all; cast.goal += d; }
       cast.from = to;
@@ -344,9 +359,9 @@ function globe(stage, data, read) {
     }
     if (motion) {
       /* it leaves and arrives softly: a spring with no bounce, a slow one for the heading, a quick one under a hand */
-      const w = (one >= 0 && !naming && !TOLD ? 6 : 2.7), s = dt / 1000, off = cast.s - cast.goal, step = (cast.v + w * off) * s, fall = Math.exp(-w * s);
+      const w = (row ? 11 : one >= 0 && !naming && !TOLD ? 6 : 2.7), s = dt / 1000, off = cast.s - cast.goal, step = (cast.v + w * off) * s, fall = Math.exp(-w * s);
       cast.s = cast.goal + (off + step) * fall; cast.v = (cast.v - w * step) * fall;
-      cast.a += (want - cast.a) * Math.min(1, dt / (typing ? 140 : 320));
+      cast.a += (want - cast.a) * Math.min(1, dt / (typing || row ? 140 : 320));
     } else { cast.s = cast.goal; cast.a = want; }
     const a = cast.a < .015 ? 0 : cast.a, [x, y] = placeOn(e, cast.s), now = a ? `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)|${a.toFixed(2)}` : '';
     if (now === cast.was) return; cast.was = now; const [move, much] = now.split('|');
@@ -384,6 +399,8 @@ function globe(stage, data, read) {
       /* a new size clears both canvases, so the picture is drawn at once, not a frame later */
       if (last || !raf) picture(0);
     }
+    /* the box has opened or closed: the words find their places round it */
+    if (hits.length) attend();
     wake();
   };
 
@@ -393,8 +410,8 @@ function globe(stage, data, read) {
   const which = e => { const a = e.target.closest('.globe-dot'); return a ? at.get(a.dataset.way) : -1; };
   let touch = false, tapped = -1;
   const over = e => { const i = which(e); if (i < 0) return; hover = i; if (e.type === 'focusin' && e.target.matches(':focus-visible')) seek = i; attend(); wake(); };
-  const away = e => { if (which(e) >= 0 && !touch) { hover = seek = -1; wake(); } };
-  listen(host, 'pointerover', over); listen(host, 'focusin', over); listen(host, 'pointerout', away); listen(host, 'focusout', away);
+  const leave = e => { if (which(e) >= 0 && !touch) { hover = seek = -1; wake(); } };
+  listen(host, 'pointerover', over); listen(host, 'focusin', over); listen(host, 'pointerout', leave); listen(host, 'focusout', leave);
   listen(host, 'pointerdown', e => { touch = e.pointerType === 'touch'; });
   /* a finger has no hover: the first tap names a topic, the second opens it */
   listen(host, 'click', e => {
@@ -418,10 +435,12 @@ function globe(stage, data, read) {
   });
   listen(stage, 'pointerleave', () => { mouse = null; drop(); wake(); });
   listen(window, 'pointerup', drop); listen(window, 'pointercancel', drop);
-  listen(box, 'input', () => {
-    const typed = topicKey(box.value); hits = typed.length < 3 ? [] : nodes.map((n, i) => [topicKey(n.t), i]).filter(([k]) => k.includes(typed) || typed.includes(k)).map(([, i]) => i);
+  /* what is typed, or the suggestion that is picked, comes round if it is on the globe */
+  const heed = () => {
+    const typed = topicKey(PICKED.title ?? box.value); hits = PICKED.title !== null ? nodes.flatMap((n, i) => (topicKey(n.t) === typed ? [i] : [])) : typed.length < 3 ? [] : nodes.map((n, i) => [topicKey(n.t), i]).filter(([k]) => k.includes(typed) || typed.includes(k)).map(([, i]) => i);
     hover = seek = -1; attend(); wake();
-  });
+  };
+  listen(box, 'input', heed);
   listen(document, 'visibilitychange', wake);
   const ro = new ResizeObserver(size); ro.observe(stage); ro.observe($('.composer', stage));
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }); io.observe(stage);
@@ -433,6 +452,7 @@ function globe(stage, data, read) {
     stop() { alive = false; LEFT = { yaw, pitch }; cancelAnimationFrame(raf); off.forEach(f => f()); ro.disconnect(); io.disconnect(); },
     /* at once, so the theme's change finds it already in its new ink */
     retheme() { paint(); picture(0); wake(); },
+    wake, heed,
     name(title) {
       const i = nodes.findIndex(n => topicKey(n.t) === topicKey(title)); if (i < 0) return null;
       kept = i; keptTill = performance.now() + 2500; const n = nodes[i]; n.a = n.was = 1; n.tag.style.opacity = '1'; n.el.classList.add('shown');

@@ -59,6 +59,22 @@ const journeys = {
     await page.locator('.globe-dots a[tabindex="0"]').first().focus(); await page.keyboard.press('ArrowRight'); const to = await page.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).dataset.way || '');
     await page.keyboard.press('Enter'); await done(page, to); await page.goBack(); await page.waitForSelector('.globe'); await page.locator(`.globe-dots a[data-way="${to}"]`).waitFor({ state: 'attached' });
   },
+  'suggestions: the keys choose one, Escape puts them away, and nothing typed leaves the page': async (page, { writes }) => {
+    const asked = /** @type {string[]} */ ([]); page.on('request', r => { asked.push(`${r.url()} ${r.postData() || ''}`); });
+    const rows = page.locator('.sg'), open = page.locator('.composer.open'), chosen = () => page.locator('.sg[aria-selected="true"]').innerText();
+    await page.goto(base); await page.locator('#seedIn').pressSequentially('sourd'); await rows.first().waitFor(); await page.screenshot({ path: `${shots}/suggestions.png` });
+    await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); need(/Sourdough starter/.test(await chosen()) && await page.getAttribute('#seedIn', 'aria-activedescendant') === 'sg1', 'the second is chosen');
+    await page.keyboard.press('Escape'); await open.waitFor({ state: 'detached' }); need(await page.inputValue('#seedIn') === 'sourd', 'Escape kept what was typed');
+    await page.locator('#seedIn').pressSequentially('ough s'); await rows.first().waitFor(); need(!asked.some(a => /sourd/i.test(a)) && writes() === 0, 'nothing typed was sent');
+    await page.keyboard.press('ArrowDown'); need(/Sourdough starter/.test(await chosen()), 'the first is chosen'); await page.keyboard.press('Enter'); await done(page, 'Sourdough starter'); need(new URL(page.url()).pathname === '/sourdough-starter', 'its address');
+    await page.goBack(); await page.waitForSelector('#seedIn'); await page.waitForTimeout(400); need(await page.inputValue('#seedIn') === 'Sourdough starter' && !await open.count(), 'its words are back, and no list over them');
+    /* with none chosen, Enter asks for exactly what was typed */
+    await page.fill('#seedIn', 'sourdou'); await rows.first().waitFor(); await page.keyboard.press('Enter'); await done(page, 'Sourdou');
+  },
+  'suggestions on a phone: a tap opens a page that is ready': async (page, { writes }) => {
+    await page.goto(base); await page.locator('#seedIn').tap(); await page.locator('#seedIn').pressSequentially('volca'); const row = page.locator('.sg', { hasText: 'Volcanoes' }); await row.waitFor(); await fits(page); need(/Ready/.test(await row.innerText()), 'it says so');
+    await page.waitForTimeout(350); await row.tap(); await done(page, 'Volcanoes'); need(writes() === 0, 'nothing was written');
+  },
   'a page streams in: nothing moves once shown, and it is there at once the next time': async (page, { writes }) => {
     await page.goto(base);
     /* every frame: each block of the body stands where it first stood, and says what it said, and more */

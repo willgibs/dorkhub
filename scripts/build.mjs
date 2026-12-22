@@ -1,5 +1,6 @@
 // Builds the site from src/: a small page for every known address, one script and one stylesheet they all share, and the
 // static files. `npm run build` writes public/; the dev server, the tests and the share pictures build folders of their own.
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -7,6 +8,7 @@ import { build } from 'esbuild';
 import { CARDS, EARLIER, FRONT, PLATES, THREADS } from '../lib/front.js';
 import { frontMeta, images, knownPages, metaTags, pageMeta, siteOf } from '../lib/share.js';
 import { trialConfig } from '../lib/trial.js';
+import { KIND_LETTERS } from '../src/shared/suggest.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const src = (/** @type {string[]} */ ...p) => readFileSync(join(root, 'src', ...p), 'utf8');
@@ -14,8 +16,20 @@ const src = (/** @type {string[]} */ ...p) => readFileSync(join(root, 'src', ...
 /* What only the build knows, as a module the page imports ('dorkhub:build'; its types are in src/app/build.d.ts): the
    trial's size, and the front page without the sources its claims were checked against. A topic with a card carries its
    cover's alt text (a), one whose page opens with a drawing the size of its place (c). */
-/** @param {Record<string, string | undefined>} env */
-const buildData = env => Object.entries({
+/* The topics the composer suggests (lib/topics), as the page reads them: a line of kinds, a letter each, then the titles.
+   The most-read come as a file of their own, small enough to be there by the second letter */
+const FIRST = 9000;
+export function topicFiles() {
+  const read = (/** @type {string} */ f) => readFileSync(join(root, 'lib/topics', f), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => { const i = l.indexOf(' '); return [l.slice(0, i), l.slice(i + 1)]; });
+  const letter = Object.fromEntries(Object.entries(KIND_LETTERS).map(([l, k]) => [k, l])), own = read('curious.txt').map(([k, t]) => [letter[k], t]), all = read('topics.txt');
+  return Object.entries({ own, first: all.slice(0, FIRST), rest: all.slice(FIRST) }).map(([name, list]) => {
+    const text = `${list.map(x => x[0]).join('')}\n${list.map(x => x[1]).join('\n')}\n`;
+    return { name, text, path: `/assets/topics-${name}-${createHash('sha256').update(text).digest('hex').slice(0, 8)}.txt` };
+  });
+}
+/** @param {Record<string, string | undefined>} env @param {ReturnType<typeof topicFiles>} topics */
+const buildData = (env, topics) => Object.entries({
+  TOPICS: Object.fromEntries(topics.map(f => [f.name, f.path])),
   TRIAL_PAGES: trialConfig(env).pages,
   FRONT: FRONT.map(({ t, k, h }) => ({ t, k, h, a: CARDS.find(x => x.t === t)?.alt, c: PLATES.find(x => x.t === t)?.size })),
   CARDS: CARDS.map(({ t, size, tab, alt, hook }) => { const f = FRONT.find(x => x.t === t); return { t, k: f?.k, size, tab, alt, hook: hook || f?.h }; }),
@@ -30,6 +44,7 @@ const buildData = env => Object.entries({
 export async function buildSite(out, env = process.env) {
   rmSync(out, { recursive: true, force: true });
   cpSync(join(root, 'src', 'static'), out, { recursive: true });
+  const topics = topicFiles(); mkdirSync(join(out, 'assets'), { recursive: true }); for (const f of topics) writeFileSync(join(out, f.path), f.text);
   /* names carry a hash of what is inside, so a browser keeps them for good (vercel.json). A module imported on demand
      (the drawings) is a file of its own */
   const { metafile } = await build({
@@ -37,7 +52,7 @@ export async function buildSite(out, env = process.env) {
     outdir: join(out, 'assets'), entryNames: '[name]-[hash]', chunkNames: '[name]-[hash]', external: ['/fonts/*'], charset: 'utf8', metafile: true, logLevel: 'warning',
     plugins: [{ name: 'dorkhub-build', setup(b) {
       b.onResolve({ filter: /^dorkhub:build$/ }, () => ({ path: 'build', namespace: 'dorkhub' }));
-      b.onLoad({ filter: /.*/, namespace: 'dorkhub' }, () => ({ contents: buildData(env), loader: 'js' }));
+      b.onLoad({ filter: /.*/, namespace: 'dorkhub' }, () => ({ contents: buildData(env, topics), loader: 'js' }));
     } }],
   });
   const files = Object.entries(metafile.outputs);

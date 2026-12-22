@@ -1,0 +1,508 @@
+# Questions and rabbit holes, by hand: what the composer offers beside the topics people read most (topics.txt).
+# One a line: its kind (concept phenomenon mechanism place person event thing mystery), then the words, as a reader would type
+# them. Every question's premise has to be true. Within a kind, the better ones first.
+phenomenon Why is the sky blue?
+phenomenon Why do cats purr?
+phenomenon Why do we dream?
+phenomenon Why do we yawn?
+phenomenon Why do we get déjà vu?
+phenomenon Why does time feel faster as we get older?
+phenomenon Why do songs get stuck in your head?
+phenomenon Why do we get goosebumps?
+phenomenon Why do leaves change colour?
+phenomenon Why is the sea salty?
+phenomenon Why is the night sky dark?
+phenomenon Why does the Moon always show us the same face?
+phenomenon Why does the Moon look bigger near the horizon?
+phenomenon Why do stars twinkle?
+phenomenon Why are sunsets red?
+phenomenon Why are planets round?
+phenomenon Why is Venus hotter than Mercury?
+phenomenon Why is Mars red?
+phenomenon Why does Saturn have rings?
+phenomenon Why do bubbles pop?
+phenomenon Why does popcorn pop?
+phenomenon Why does toast smell so good?
+phenomenon Why does rain smell?
+phenomenon Why do onions make you cry?
+phenomenon Why does mint feel cold?
+phenomenon Why does chilli feel hot?
+phenomenon Why does coriander taste like soap to some people?
+phenomenon Why do knuckles crack?
+phenomenon Why do fingers wrinkle in water?
+phenomenon Why do we hiccup?
+phenomenon Why do we blush?
+phenomenon Why do we cry?
+phenomenon Why do we laugh?
+phenomenon Why does your voice sound strange in recordings?
+phenomenon Why can’t you tickle yourself?
+phenomenon Why do we itch?
+phenomenon Why do we get brain freeze?
+phenomenon Why are some people left-handed?
+phenomenon Why do we forget dreams?
+phenomenon Why do we have fingerprints?
+phenomenon Why do old books smell?
+phenomenon Why do dogs tilt their heads?
+phenomenon Why do cats knead?
+phenomenon Why do cats love boxes?
+phenomenon Why do birds sing at dawn?
+phenomenon Why do birds fly in a V?
+phenomenon Why do flamingos stand on one leg?
+phenomenon Why are flamingos pink?
+phenomenon Why do zebras have stripes?
+phenomenon Why do giraffes have long necks?
+phenomenon Why do whales sing?
+phenomenon Why do whales strand themselves?
+phenomenon Why do fireflies glow?
+phenomenon Why do moths fly at lights?
+phenomenon Why do cicadas wait 17 years?
+phenomenon Why do octopuses have three hearts?
+phenomenon Why do sloths move so slowly?
+phenomenon Why do wombats have cube-shaped droppings?
+phenomenon Why do elephants rarely get cancer?
+phenomenon Why does ice float?
+phenomenon Why do rivers meander?
+phenomenon Why do deserts get so cold at night?
+phenomenon Why is snow white?
+phenomenon Why are no two snowflakes alike?
+phenomenon Why does lightning zigzag?
+phenomenon Why do hurricanes spin?
+phenomenon Why are there tides?
+phenomenon Why does metal rust?
+phenomenon Why does glass break the way it does?
+phenomenon Why does gold never tarnish?
+phenomenon Why does paper cut so badly?
+phenomenon Why do spoons turn your reflection upside down?
+phenomenon Why does a kettle sing?
+phenomenon Why do wine glasses cry tears?
+phenomenon What happens if you fall into a black hole?
+phenomenon What happens when you die in space?
+phenomenon What happens in your brain when you read?
+phenomenon What happens when you hold your breath?
+phenomenon What does space smell like?
+phenomenon What is at the bottom of the ocean?
+phenomenon What colour is the Sun really?
+phenomenon What was before the Big Bang?
+phenomenon What is dark matter?
+phenomenon What would happen if the Earth stopped spinning?
+phenomenon What would happen if the Moon disappeared?
+phenomenon What if there were no bees?
+phenomenon Ball lightning
+phenomenon Rogue waves
+phenomenon Fire whirls
+phenomenon Volcanic lightning
+phenomenon Blood rain
+phenomenon Red sprites
+phenomenon The Catatumbo lightning
+phenomenon Synchronous fireflies
+phenomenon Murmurations
+phenomenon Ant mills
+phenomenon Zombie-ant fungus
+phenomenon Phantom limbs
+phenomenon Synaesthesia
+phenomenon The McGurk effect
+phenomenon The rubber hand illusion
+phenomenon Sleep paralysis
+phenomenon The Mandela effect
+phenomenon Aphantasia
+phenomenon Alien hand syndrome
+phenomenon Hysterical strength
+phenomenon The Leidenfrost effect
+phenomenon The Mpemba effect
+phenomenon Prince Rupert’s drops
+phenomenon Triboluminescence
+phenomenon Quantum tunnelling
+phenomenon Quantum entanglement
+phenomenon Spaghettification
+phenomenon Gravitational lensing
+phenomenon Rogue planets
+phenomenon Diamond rain
+phenomenon The Great Red Spot
+phenomenon Saturn’s hexagon
+phenomenon Earth’s magnetic pole reversals
+phenomenon Milky seas
+phenomenon Hydrothermal vents
+phenomenon The deep scattering layer
+phenomenon Brinicles
+phenomenon Sailing stones
+phenomenon Singing sand dunes
+phenomenon Fairy circles
+phenomenon The green flash
+phenomenon Brocken spectres
+phenomenon Fata Morgana mirages
+phenomenon Petrichor
+phenomenon Crown shyness
+phenomenon Bamboo flowering all at once
+mechanism How do planes stay up?
+mechanism How do noise-cancelling headphones work?
+mechanism How does GPS know where you are?
+mechanism How do touchscreens work?
+mechanism How do microwaves heat food?
+mechanism How do fridges make cold?
+mechanism How does soap work?
+mechanism How do vaccines work?
+mechanism How does anaesthesia work?
+mechanism How do painkillers work?
+mechanism How does memory work?
+mechanism How does the heart know when to beat?
+mechanism How do eyes see colour?
+mechanism How do ears keep you balanced?
+mechanism How do geckos climb glass?
+mechanism How do bees make honey?
+mechanism How do birds find their way home?
+mechanism How do bats see with sound?
+mechanism How do chameleons change colour?
+mechanism How do spiders make silk?
+mechanism How do electric eels make electricity?
+mechanism How do trees drink?
+mechanism Do trees talk to each other?
+mechanism How do cacti survive the desert?
+mechanism How do seeds know when to sprout?
+mechanism How do snowflakes form?
+mechanism How do mountains form?
+mechanism How do pearls form?
+mechanism How do caves form?
+mechanism How do we know what’s inside the Earth?
+mechanism How do we know how old the universe is?
+mechanism How do we weigh a planet?
+mechanism How do astronauts sleep?
+mechanism How do rockets steer in space?
+mechanism How do nuclear reactors work?
+mechanism How do lasers work?
+mechanism How do batteries store energy?
+mechanism How do solar panels work?
+mechanism How do ships float?
+mechanism How do submarines dive?
+mechanism How do lock picks work?
+mechanism How do mechanical watches keep time?
+mechanism How do vinyl records hold music?
+mechanism How do pianos make sound?
+mechanism How do magicians saw people in half?
+mechanism How do card counters beat the casino?
+mechanism How does encryption keep secrets?
+mechanism How do computers make random numbers?
+mechanism How do language models work?
+mechanism How does a QR code work?
+mechanism How does sourdough rise?
+mechanism How is chocolate made?
+mechanism How is glass made?
+mechanism How is cheese made?
+mechanism How is a katana forged?
+mechanism How were the pyramids built?
+mechanism How did Roman concrete last so long?
+mechanism How did Polynesians cross the Pacific?
+mechanism How did people tell the time before clocks?
+mechanism How did ancient people make purple?
+mechanism CRISPR
+mechanism Tensegrity
+mechanism Biomimicry
+mechanism Kintsugi
+mechanism Damascus steel
+mechanism Dead reckoning
+mechanism The Haber process
+mechanism Steganography
+mechanism Lost-wax casting
+mechanism Fermentation
+mechanism Sourdough
+mechanism Escapements
+mechanism Slime moulds solving mazes
+mechanism Regenerating limbs
+mechanism Suspended animation
+mechanism Tide-predicting machines
+mechanism Memory palaces
+concept What is time?
+concept What is consciousness?
+concept What is nothing?
+concept What is money?
+concept What is a language?
+concept What makes something art?
+concept What makes something funny?
+concept What makes a song catchy?
+concept Do we have free will?
+concept Is maths invented or discovered?
+concept Is zero a number?
+concept Can animals count?
+concept Can machines think?
+concept Could we live on Mars?
+concept Are we alone in the universe?
+concept Are we living in a simulation?
+concept Game theory
+concept The prisoner’s dilemma
+concept The Monty Hall problem
+concept The birthday paradox
+concept The trolley problem
+concept The ship of Theseus
+concept The Chinese room
+concept The Fermi paradox
+concept The Drake equation
+concept The simulation hypothesis
+concept Schrödinger’s cat
+concept Maxwell’s demon
+concept Laplace’s demon
+concept Roko’s basilisk
+concept Newcomb’s paradox
+concept Zeno’s paradoxes
+concept The Banach–Tarski paradox
+concept Hilbert’s hotel
+concept Gödel’s incompleteness theorems
+concept The halting problem
+concept The travelling salesman problem
+concept The four colour theorem
+concept The golden ratio
+concept Benford’s law
+concept The butterfly effect
+concept Emergence
+concept Entropy
+concept The heat death of the universe
+concept Dyson spheres
+concept Terraforming Mars
+concept Space elevators
+concept Generation ships
+concept Alcubierre drive
+concept The Kardashev scale
+concept The anthropic principle
+concept Occam’s razor
+concept Hanlon’s razor
+concept Chesterton’s fence
+concept Goodhart’s law
+concept Parkinson’s law
+concept The Dunning–Kruger effect
+concept Survivorship bias
+concept The Streisand effect
+concept The cobra effect
+concept The tragedy of the commons
+concept The Overton window
+concept The uncanny valley
+concept Dunbar’s number
+concept Six degrees of separation
+concept Wabi-sabi
+concept Conlangs
+concept Esperanto
+concept Whistled languages
+concept Words with no translation
+concept Lucid dreaming
+concept Stoicism
+concept Memento mori
+concept Zettelkasten
+concept Brutalism
+concept Solarpunk
+thing What is the oldest living thing?
+thing What is the loudest sound ever recorded?
+thing What is the smallest thing in the universe?
+thing What is fire made of?
+thing What is glass, a solid or a liquid?
+thing What is the most expensive substance?
+thing Mantis shrimps
+thing Axolotls
+thing The immortal jellyfish
+thing Mimic octopuses
+thing Pistol shrimps
+thing Goblin sharks
+thing Greenland sharks
+thing Coelacanths
+thing Platypuses
+thing Naked mole-rats
+thing Honey badgers
+thing Pangolins
+thing Kakapos
+thing Lyrebirds
+thing Bowerbirds
+thing Shoebills
+thing Cassowaries
+thing Archaeopteryx
+thing Megalodon
+thing Trilobites
+thing Dodos
+thing Woolly mammoths
+thing Slime moulds
+thing Corpse flowers
+thing Baobab trees
+thing Pando, the trembling giant
+thing Methuselah trees
+thing Bioluminescent mushrooms
+thing Meteorites
+thing Fossilised lightning
+thing Moon rocks
+thing Libyan desert glass
+thing Bismuth crystals
+thing Ferrofluid
+thing Aerogel
+thing Graphene
+thing Vantablack
+thing Gallium
+thing The Rosetta Stone
+thing The Dead Sea Scrolls
+thing The Codex Gigas
+thing The Book of Kells
+thing Fabergé eggs
+thing The Stradivarius violins
+thing The theremin
+thing The glass harmonica
+thing The pipe organ
+thing The Golden Record
+thing The James Webb Space Telescope
+thing The Large Hadron Collider
+thing The Difference Engine
+thing Astrolabes
+thing Orreries
+thing Sundials
+thing Abacuses
+thing Slide rules
+thing Ciphers
+thing Automatons
+thing Zoetropes
+thing Lego bricks
+thing The QWERTY keyboard
+thing The paperclip
+thing Zippers
+thing Ramen
+thing Sourdough starter
+thing Saffron
+thing Truffles
+thing Miso
+thing Garum
+thing Wasabi
+place What is inside the Great Pyramid?
+place The Mariana Trench
+place Challenger Deep
+place Point Nemo
+place The Bermuda Triangle
+place The Svalbard seed vault
+place The Door to Hell
+place The Danakil Depression
+place The Atacama Desert
+place Lake Baikal
+place Lake Natron
+place Blood Falls
+place The Great Blue Hole
+place The Giant’s Causeway
+place Salar de Uyuni
+place Zhangjiajie
+place Socotra
+place Surtsey
+place Pitcairn Island
+place Tristan da Cunha
+place North Sentinel Island
+place Hashima Island
+place Chernobyl’s exclusion zone
+place Centralia
+place Göbekli Tepe
+place Derinkuyu
+place Petra
+place Angkor Wat
+place Machu Picchu
+place Easter Island
+place Chichén Itzá
+place Great Zimbabwe
+place The Library of Alexandria
+place The Catacombs of Paris
+place The Winchester Mystery House
+place The Sagrada Família
+place Kowloon Walled City
+place The Paris sewers
+place Antarctica’s hidden lakes
+place Olympus Mons
+place Europa’s ocean
+place Titan’s methane lakes
+place The Oort cloud
+thing Voyager 1
+event What killed the dinosaurs?
+event Why did Rome fall?
+event Why did the Titanic sink?
+event Who invented writing?
+event When did people start wearing clothes?
+event The dancing plague of 1518
+event The year without a summer
+event The Tunguska event
+event The Great Molasses Flood
+event The London Beer Flood
+event The Cadaver Synod
+event The Defenestrations of Prague
+event The War of the Bucket
+event The War of Jenkins’ Ear
+event The Christmas truce
+event The Great Fire of London
+event The great stink of 1858
+event The race to the South Pole
+event The Dyatlov Pass incident
+event The Apollo 13 rescue
+event The Challenger disaster
+event The Miracle on the Hudson
+event The fall of Constantinople
+event The Bronze Age collapse
+event The Cambrian explosion
+event The Great Dying
+event The Great Oxidation Event
+event The Boring Billion
+event The burning of the Library of Alexandria
+event The Salem witch trials
+event The Dreyfus affair
+event The Cuban Missile Crisis
+event The fall of the Berlin Wall
+event The Y2K bug
+event The Max Headroom hijacking
+event The Isabella Stewart Gardner heist
+event The Great Train Robbery
+event The South Sea Bubble
+event The Tacoma Narrows Bridge collapse
+event The first message sent over the internet
+person Ada Lovelace
+person Hypatia
+person Hedy Lamarr
+person Mary Anning
+person Rosalind Franklin
+person Emmy Noether
+person Srinivasa Ramanujan
+person Henrietta Lacks
+person Phineas Gage
+person Nikola Tesla
+person Leonardo da Vinci
+person Ibn Battuta
+person Zheng He
+person Mansa Musa
+person Khutulun
+person Julie d’Aubigny
+person Grace O’Malley
+person Ching Shih
+person Nellie Bly
+person Tycho Brahe
+person Diogenes
+person Hildegard of Bingen
+person Ernest Shackleton
+person Alexander von Humboldt
+person Maria Sibylla Merian
+person Henry Cavendish
+person Paul Erdős
+person Oliver Heaviside
+thing The Mechanical Turk
+mystery What is the Voynich manuscript about?
+mystery What happened to Amelia Earhart?
+mystery What happened to the Mary Celeste?
+mystery Who was Jack the Ripper?
+mystery Who was the Man in the Iron Mask?
+mystery Who built Stonehenge?
+mystery Why do we sleep?
+mystery Why is there more matter than antimatter?
+mystery Where did the Moon come from?
+mystery Where do eels go to breed?
+mystery The Wow! signal
+mystery The Lost Colony of Roanoke
+mystery The Nazca lines
+mystery Cicada 3301
+mystery D. B. Cooper
+mystery The Somerton Man
+mystery The Zodiac ciphers
+mystery Linear A
+mystery Rongorongo
+mystery The Phaistos Disc
+mystery The Princes in the Tower
+mystery The Loch Ness Monster
+mystery The lost army of Cambyses
+mystery The Flannan Isles lighthouse
+mystery The Beale ciphers
+mystery The Amber Room
+mystery The Taos hum
+mystery Fast radio bursts
+mystery Dark energy
+mystery The placebo effect
+mystery The origin of life

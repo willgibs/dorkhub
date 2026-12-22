@@ -70,6 +70,14 @@ topics on a first visit. It is one line tall until what is typed needs more, and
 opens keys. Nothing else stands there: Will hated the gap a hook once left between the two. Its one solid thing is the arrow, there
 once there is something to send; until then the slot holds a dice, as plain as the voice beside it.
 
+As someone types, the box opens downward and offers what the words may become: "the suggested search as someone begins typing
+would be incredible", and "a deep range of suggested topics over trying to force the relatively incredibly small pool of
+existing written topics". Some fifty thousand topics people read about, and five hundred questions and rabbit holes picked by
+hand, one of which is always among them where there is one. A page that is ready comes first and says so. The point beside each is
+its kind's colour; pick one and the box, and the globe if the topic is on it, light in it. Enter with none picked asks for exactly
+what was typed. It is all searched in the browser: nothing typed is sent until a page is asked for. Sex, suicide and slurs are
+never suggested, and atrocities only when typed in earnest; anyone may still ask.
+
 Behind it is a world at night: its lights gather around the topics and run along the threads between them, and its face is dark
 where the words are. It is connected knowledge as a visual, never a rival to the box: ink, but for what is lit, turning slowly,
 fading down into the cards that peek in below. As the heading names a topic, its lights come up there. Then one at a time a light

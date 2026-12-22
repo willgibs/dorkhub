@@ -9,6 +9,8 @@ declare module 'dorkhub:build' {
   export const CARDS: { t: string, k: string, size: string, tab?: string, alt: string, hook: string }[];
   /** the threads between topics: a pair, and why one leads to the other */
   export const THREADS: { a: string, b: string, l: string }[];
+  /** where the topics to suggest are: ours, the most-read, and the rest */
+  export const TOPICS: { own: string, first: string, rest: string };
   /** the pages written before the front page's topics */
   export const EARLIER: { t: string, k: string, h: string }[];
 }

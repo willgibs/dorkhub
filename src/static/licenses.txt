@@ -10,6 +10,11 @@ From libraries.dev by Jakub Antalik, each under the MIT licence below:
 - thinking-orbs (https://libraries.dev/orbs): its geometry ported to plain JS, the orbs that show a wait;
 - img-fx (https://libraries.dev/image): its reveal, redrawn on a 2D canvas, a picture resolving out of a mosaic.
 
+The topics the search box suggests: their names are from Wikipedia's Vital articles
+(https://en.wikipedia.org/wiki/Wikipedia:Vital_articles), by its editors, under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/). Dorkhub chose among them, put them in order and gave each a kind;
+that list, /assets/topics-*.txt, is shared under the same licence.
+
 MIT License
 
 Copyright (c) 2026 Jakub Antalik
