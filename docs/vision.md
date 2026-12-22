@@ -12,6 +12,11 @@ It is generous, free to try with no account, and it never watches you. A page is
 reader, so everyone gets the same page and a repeat opens at once. Will turned down learning from what people click: it
 makes readers cautious.
 
+**The core is a page on anything, written on the fly.** "If we can't actually nail that generative article writing for any new
+article or diverse topic on the fly, our product core is a failure." Pages kept ready only get a foot in the door: writing
+hundreds ahead, auditing and correcting them is "fairly antithetical to the entire idea of Dorkhub", and once it charges, they
+would take the place of the pages people pay for (2026-12-22). So the work goes into the live writer.
+
 Everything you read becomes **Your world**, a map of topics joined to each other. It is what makes people want one more
 page, and it stays out of the way while you read.
 

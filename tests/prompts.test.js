@@ -2,7 +2,7 @@
 // The wording itself is judged by reading pages, not here.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BadInput, FORMAT, TASKS, bodyParts, headParts, pageInput, pageParts, pagePrompt, planParts, waysParts } from '../lib/prompts.js';
+import { BadInput, FORMAT, TASKS, bodyParts, headParts, pageInput, pageParts, pagePrompt, hooksParts, nextParts, planParts } from '../lib/prompts.js';
 import { PANELS } from '../src/shared/article.js';
 
 const page = (/** @type {Record<string, unknown>} */ o) => pagePrompt(pageInput({ title: 'Tardigrades', ...o }));
@@ -36,7 +36,7 @@ test('the format asks for the sections and panels the parser reads', () => {
 /* a call shown its lines writes them: the body's asked for headings in words alone, and 23 of 24 live pages had none (2026-12-22) */
 test('each call that writes a part of the page is shown the lines it should write', () => {
   const p = pageInput({ title: 'Geysers' }), f = { title: 'Geysers', kind: 'phenomenon', deck: 'd', facts: [], links: [] };
-  /** @type {[{ fixed: string }, RegExp][]} */ const calls = [[headParts(p), /^# Title :: kind\n> deck\n!!!\n/m], [planParts(p), /^# Title :: kind\n\+\+\+\n\[\[Topic\]\] :: kind$/m], [bodyParts(p, f, []), /^…\n\n## …\n\n…\n/m], [waysParts('Geysers', f, [], 'b'), /^===\n- \[\[Topic\]\] :: hook :: kind\n\?\?\?\n/m]];
+  /** @type {[{ fixed: string }, RegExp][]} */ const calls = [[headParts(p), /^# Title :: kind\n> deck\n!!!\n(?:Label :: value\n){3}---\nOpening paragraph$/m], [planParts(p), /^\[\[Topic\]\] :: kind$/m], [bodyParts(p, f, 'o', []), /^## …\n\n… \[\[Topic\]\] … \[\[the words shown\|Topic\]\] …\n/m], [nextParts('Geysers', f, 'o', []), /^===\n- \[\[Topic\]\] :: kind\n\?\?\?\n/m], [hooksParts('Geysers', f, []), /"\[\[Topic\]\] :: hook"/]];
   for (const [call, lines] of calls) assert.match(call.fixed, lines);
 });
 

@@ -49,7 +49,9 @@ export function linksFrom(A, p) {
   const add = (name, kind, hook) => { const k = topicKey(name); if (k && k !== self && k !== own && !out.has(k)) out.set(k, [k, clip(name, 80), kind || '', clip(plain(hook || ''), 100)]); };
   /* the topics the page offers to keep exploring first: they are its invitations */
   for (const c of cardsOf(A)) add(c.target, c.kind, c.teaser);
-  for (const g of Object.values(A.gloss)) add(g.name, g.kind, g.gloss);
+  /* of the topics it planned, those it reached: only they have a line on them (unless it has none at all) */
+  const plan = Object.values(A.gloss), reached = plan.filter(g => g.gloss);
+  for (const g of reached.length ? reached : plan) add(g.name, g.kind, g.gloss);
   return [...out.values()].slice(0, 28);
 }
 

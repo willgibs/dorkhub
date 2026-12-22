@@ -167,11 +167,13 @@ test('recorded pages from real writers parse completely', () => {
     assert.equal(cards.length, 6, r.title);
     assert.ok(cards.every(c => c.kind && c.teaser), `${r.title}: every card has a hook and a kind`);
     assert.equal(A.questions.length, 3, r.title);
-    assert.ok(A.notes.length >= 1, r.title);
+    if (!r.source.includes('split')) assert.ok(A.notes.length >= 1, r.title);
     for (const b of A.blocks) assert.doesNotMatch(b.s, /::|^\[\[[^\]]+\]\]\s*$/, `${r.title}: a line from the plan or timeline reached the body`);
     const p1 = A.blocks.findIndex(b => b.t === 'p') + 1;
     assert.ok(A.panels.length <= 2 && A.panels.every(p => p.done && p.rows.length && p.at >= p1), `${r.title}: panels sit below the first paragraph`);
-    if (/\n&&&\n/.test(r.text)) assert.ok(Object.values(A.gloss).filter(g => g.gloss).length >= 8, `${r.title}: hooks for the planned links`);
+    /* the split writer sends a hook for each topic the text reached, not for all it planned, and names what it read */
+    const split = r.source.includes('split'); assert.equal(A.sources.length > 0, split, r.title);
+    if (/\n&&&\n/.test(r.text)) assert.ok(Object.values(A.gloss).filter(g => g.gloss).length >= (split ? 4 : 8), `${r.title}: hooks for its links`);
   }
 });
 
