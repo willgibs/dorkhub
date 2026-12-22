@@ -412,12 +412,12 @@
    "alt": "Gravitational waves: The first ones caught moved a 4 km detector by far less than a proton’s width."
   },
   "wormholes": {
-   "file": "wormholes.png",
-   "from": "type",
+   "file": "wormholes.jpg",
+   "from": "card",
    "title": "Wormholes",
    "kind": "concept",
    "line": "Einstein’s equations allow them. Nobody has ever found one.",
-   "alt": "Wormholes: Einstein’s equations allow them. Nobody has ever found one."
+   "alt": "Wormholes, a concept: Einstein’s equations allow them. Nobody has ever found one. A sphere hanging in dark space, and inside it, curved around its edges, another sky with a glowing nebula and thousands of stars"
   },
   "sun": {
    "file": "sun.jpg",
@@ -430,12 +430,11 @@
   },
   "solar-eclipses": {
    "file": "solar-eclipses.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Solar eclipses",
    "kind": "phenomenon",
    "line": "The Moon is 400 times smaller than the Sun, and 400 times closer.",
-   "alt": "Solar eclipses: The Moon is 400 times smaller than the Sun, and 400 times closer. The picture: Total Solar eclipse in France",
-   "credit": "Luc Viatour · CC BY-SA 3.0"
+   "alt": "Solar eclipses, a phenomenon: The Moon is 400 times smaller than the Sun, and 400 times closer. The black disc of the Moon over the Sun, whose silver corona streams away in fine curved threads, with one bead of sunlight at the edge"
   },
   "thera-eruption": {
    "file": "thera-eruption.jpg",
@@ -490,12 +489,11 @@
   },
   "anglerfish": {
    "file": "anglerfish.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Anglerfish",
    "kind": "creature",
    "line": "In some species the male fuses to the female for good, and shares her blood.",
-   "alt": "Anglerfish: In some species the male fuses to the female for good, and shares her blood. The picture: Type species of 4 Lophiiformes suborders: Ogcocephalus vespertilio Ceratias holboelli Lophius piscatorius Chaunax pictus",
-   "credit": "Anthropophoca · CC BY-SA 4.0"
+   "alt": "Anglerfish, a creature: In some species the male fuses to the female for good, and shares her blood. The open jaws of a deep-sea anglerfish, its long glassy teeth lit by the glowing lure that hangs in front of them"
   },
   "woolly-mammoths": {
    "file": "woolly-mammoths.jpg",
@@ -508,12 +506,11 @@
   },
   "snowflakes": {
    "file": "snowflakes.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Snowflakes",
    "kind": "thing",
    "line": "Wilson Bentley photographed more than 5,000 and argued that no two were alike.",
-   "alt": "Snowflakes: Wilson Bentley photographed more than 5,000 and argued that no two were alike. The picture: Macro photography of a natural snowflake",
-   "credit": "Janek Lass · CC BY 4.0"
+   "alt": "Snowflakes, a thing: Wilson Bentley photographed more than 5,000 and argued that no two were alike. A six-armed snow crystal lit from the side on dark wool, its branches clear as cut glass"
   },
   "rosetta-stone": {
    "file": "rosetta-stone.jpg",
@@ -553,12 +550,11 @@
   },
   "tutankhamun": {
    "file": "tutankhamun.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Tutankhamun",
    "kind": "person",
    "line": "He was buried with a dagger made of iron from a meteorite.",
-   "alt": "Tutankhamun: He was buried with a dagger made of iron from a meteorite. The picture: Since January 1, 2016 it is possible again to take photographs in the Egyptian Museum in Cairo",
-   "credit": "Roland Unger · Public domain"
+   "alt": "Tutankhamun, a person: He was buried with a dagger made of iron from a meteorite. The gold mask of Tutankhamun close up in the dark, a candle flame reflected in one eye of quartz and obsidian outlined in lapis blue"
   },
   "gobekli-tepe": {
    "file": "gobekli-tepe.jpg",
@@ -571,12 +567,11 @@
   },
   "roman-concrete": {
    "file": "roman-concrete.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Roman concrete",
    "kind": "thing",
    "line": "Seawater grows new crystals inside it, helping 2,000-year-old piers hold together.",
-   "alt": "Roman concrete: Seawater grows new crystals inside it, helping 2,000-year-old piers hold together. The picture: The Pantheon in Rome is an example of Roman concrete construction",
-   "credit": "Jean-Christophe BENOIST · CC BY 2.5"
+   "alt": "Roman concrete, a thing: Seawater grows new crystals inside it, helping 2,000-year-old piers hold together. Sunlight falling in one broad beam through the round opening of the Pantheon’s dome onto its sunken concrete panels"
   },
   "deja-vu": {
    "file": "deja-vu.png",
@@ -615,12 +610,11 @@
   },
   "slime-moulds": {
    "file": "slime-moulds.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Slime moulds",
    "kind": "creature",
    "line": "With no brain, one built a network much like Tokyo’s railway in about a day.",
-   "alt": "Slime moulds: With no brain, one built a network much like Tokyo’s railway in about a day. The picture: Comatricha nigra (Myxogastria) with developing fruiting bodies (sporangia)",
-   "credit": "Alexis Tinker-Tsavalas · CC BY 4.0"
+   "alt": "Slime moulds, a creature: With no brain, one built a network much like Tokyo’s railway in about a day. A bright yellow slime mould spreading in the dark, its veins joining oat flakes in a network"
   },
   "axolotls": {
    "file": "axolotls.jpg",
@@ -640,20 +634,20 @@
    "alt": "Fungal networks: One fungus under a forest in Oregon covers more than nine square kilometres."
   },
   "fractals": {
-   "file": "fractals.png",
-   "from": "type",
+   "file": "fractals.jpg",
+   "from": "card",
    "title": "Fractals",
    "kind": "concept",
    "line": "The finer you measure a coastline, the longer it gets.",
-   "alt": "Fractals: The finer you measure a coastline, the longer it gets."
+   "alt": "Fractals, a concept: The finer you measure a coastline, the longer it gets. A head of Romanesco broccoli rising out of the dark, each green cone built of smaller cones in spirals"
   },
   "golden-ratio": {
-   "file": "golden-ratio.png",
-   "from": "type",
+   "file": "golden-ratio.jpg",
+   "from": "card",
    "title": "Golden ratio",
    "kind": "concept",
    "line": "Many sunflowers pack their seeds by it. The Parthenon was probably not built to it.",
-   "alt": "Golden ratio: Many sunflowers pack their seeds by it. The Parthenon was probably not built to it."
+   "alt": "Golden ratio, a concept: Many sunflowers pack their seeds by it. The Parthenon was probably not built to it. The face of a sunflower in low light, its small florets packed in spirals that cross and tighten to a green centre"
   },
   "mobius-strips": {
    "file": "mobius-strips.jpg",
@@ -675,12 +669,11 @@
   },
   "mars": {
    "file": "mars.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Mars",
    "kind": "place",
    "line": "Its sky is butterscotch by day, and its sunsets are blue.",
-   "alt": "Mars: Its sky is butterscotch by day, and its sunsets are blue. The picture: Filters: f635, f546, f437 CU/LASP EMM/EXI ITF/Kevin M. Gill",
-   "credit": "Kevin Gill from Los Angeles · CC BY 2.0"
+   "alt": "Mars, a place: Its sky is butterscotch by day, and its sunsets are blue. The small white Sun setting behind the hills of Mars in a blue glow, over a plain of rust-red dust and dark rocks"
   },
   "voyager-probes": {
    "file": "voyager-probes.jpg",

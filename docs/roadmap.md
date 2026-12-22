@@ -9,7 +9,7 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
   topics and along their threads. Then the composer: lit by the globe, one colour at a time, with a plain dice; then
   suggestions as you type, from a deep list of topics. Then 35 more pages, in
   true neighbourhoods, so the globe's threads are ones a reader would follow ("it feels like we're forcing a lot of the
-  connections"). Next there: covers and cards for the strongest of them.
+  connections"), and ten covers for the strongest of them, so 23 cards in all (`scripts/covers`).
 - **The order of the suggestions** is judged by rules: Wikipedia's importance, 2026's most-read lists and each subject. Marking
   all 49,550 with Haiku 5.5 would cost about $0.20 and sharpen both order and kinds; it needs a working key in `.env.local`.
 
