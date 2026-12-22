@@ -1,4 +1,4 @@
-# The Voynich manuscript :: mystery
+# Voynich manuscript :: mystery
 > Its script flows like the work of someone fluent, and not one sentence has been read.
 !!!
 Parchment made :: between about 1404 and 1438

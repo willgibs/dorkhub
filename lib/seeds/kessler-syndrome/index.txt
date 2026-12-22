@@ -43,7 +43,7 @@ Two years later, in February 2009, the working Iridium 33 satellite and the defu
 Operators now dodge tracked objects and are expected to bring dead craft down, but old heavy bodies remain the greatest reservoir of future fragments. [[Envisat]], a European Earth observer of some 8 tonnes, fell silent in 2012 in a busy orbit where it may stay for well over a century. Engineers are testing [[space debris removal|Space debris removal]] with nets, robotic arms and magnetic docking plates, and the Japanese company Astroscale flew a probe close to an abandoned rocket stage in 2024. Far higher, in [[geostationary orbit|Geostationary orbit]], drag is absent altogether, so retiring satellites are pushed a few hundred kilometres further out into a [[graveyard orbit|Graveyard orbit]].
 
 ===
-- [[The Carrington Event]] :: An 1859 solar storm; today's storms can drag satellites down :: event
+- [[Carrington Event]] :: An 1859 solar storm; today's storms can drag satellites down :: event
 - [[Tragedy of the commons]] :: Shared orbits pose the same puzzle as overgrazed village pasture :: concept
 - [[Nuclear chain reaction]] :: Fission shows when one breakup sets off more than one :: mechanism
 - [[Point Nemo]] :: The remote ocean spot where large spacecraft are sent to die :: place

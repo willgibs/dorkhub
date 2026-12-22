@@ -104,8 +104,7 @@ function warm(e) {
 }
 /* the cards need no heading: they say what they are (Will, 2026-10-17) */
 const frontShellHTML = () => `<section class="ways" id="ways" aria-label="Ways in">
-  <div class="bento" id="bentoA"></div>
-  <div class="bento" id="bentoB"></div>
+  <div class="bento"></div>
 </section>`;
 /* a card's pictures load when it is within three quarters of a screen, not before (the browser's own lazy loading
    reaches several screens ahead, so opening the page would fetch nearly every cover): until then each address waits in
@@ -119,17 +118,15 @@ function nearPics() {
   const io = NEAR = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); showPics(e.target); } }), { rootMargin: '75% 0px' }); cards.forEach(el => io.observe(el));
 }
 function renderFront() {
-  const A = $('#bentoA'), B = $('#bentoB'); if (!A || !B) return;
-  const cards = CARDS; const cut = cards.findIndex(c => c.t === 'Fireworks'); const split = cut > 0 ? cut : Math.ceil(cards.length / 2);
+  const grid = $('.bento'); if (!grid) return;
   /* a reader's world takes the last card's place, at its size */
-  const mine = worldCount() > 0; const last = cards[cards.length - 1]; const later = cards.slice(split).filter(c => !(mine && c === last));
-  A.innerHTML = cards.slice(0, split).map(c => wayHTML(c)).join('');
-  B.innerHTML = later.map(c => wayHTML(c)).join('') + (mine ? worldCardHTML(last) : '');
+  const mine = worldCount() > 0, last = CARDS[CARDS.length - 1];
+  grid.innerHTML = CARDS.map(c => mine && c === last ? worldCardHTML(c) : wayHTML(c)).join('');
   for (const on of ['pointerover', 'focusin']) $('#ways').addEventListener(on, warm);
   nearPics();
   /* the globe, and what lies below the fold, wait on arriving at the top for the heading and the composer to be shown;
      coming back to a place further down, everything is there first */
-  const after = () => { if (!A.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); if (mine) mountWorldCard(); startFx(); };
+  const after = () => { if (!grid.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); if (mine) mountWorldCard(); startFx(); };
   if (FIRST && !(history.state && history.state.y)) requestAnimationFrame(() => setTimeout(after)); else after();
 }
 /* a reader's world, in the last slot: the neighbourhood of the last page read, edge to edge, and how far it reaches */
@@ -254,7 +251,7 @@ export function viewStart() {
   <h1 class="s-h rise" style="--i:0" id="startH" tabindex="-1">Learn about <span class="sr">anything</span>${livingHTML(intro)}</h1>
   <form class="composer rise" style="--i:1" id="seedForm" autocomplete="off">
     <div class="cbox" id="seedBox">
-      <textarea id="seedIn" rows="1" maxlength="160" aria-labelledby="startH" aria-autocomplete="list" placeholder="${innerWidth < 360 ? 'Ask anything…' : 'A topic, question, or idea…'}" enterkeyhint="go"></textarea>
+      <textarea id="seedIn" rows="1" maxlength="160" autocorrect="off" spellcheck="false" aria-labelledby="startH" aria-autocomplete="list" placeholder="${innerWidth < 360 ? 'Ask anything…' : 'A topic, question, or idea…'}" enterkeyhint="go"></textarea>
       <details class="voice cvoice"><summary class="ctool"${tipAttrs('Voice')}>${ic('voice')}<b id="seedVoice">${esc(voiceName())}</b></summary><div class="pop voice-pop"></div></details>
       <button class="send" type="button" id="seedGo" data-mode="dice" data-act="surprise"${tipAttrs('Surprise me')}><span class="sw" data-icon="dice">${ic('dice')}</span><span class="sw" data-icon="go">${ic('send')}</span></button>
       <ul class="sug" id="seedSug" role="listbox" aria-label="Suggestions" hidden></ul>
@@ -273,10 +270,9 @@ ${footHTML()}`;
 /* ================= the footer: every other page that is ready to read, and the fine print =================
    The cards show a third of what is written ahead of time; the rest close the front page as an index, in order, each a
    way in as free and instant as a card. One already read keeps a point in its kind's colour. */
-const filed = t => t.replace(/^(The|A) /, '');
 function footHTML() {
   const cards = new Set(CARDS.map(c => c.t)), read = worldIndex().read; if (worldCount() > 0) cards.delete(CARDS[CARDS.length - 1].t);
-  const rest = DOORS.filter(d => !cards.has(d.t)).sort((a, b) => filed(a.t).localeCompare(filed(b.t)));
+  const rest = DOORS.filter(d => !cards.has(d.t)).sort((a, b) => a.t.localeCompare(b.t));
   const item = d => `<li${read.has(topicKey(d.t)) ? ' class="read"' : ''}${kattr(d.k)}><a href="${esc(routeOf({ title: d.t, lens: 'encyclopedic', q: asksQuestion(d.t), ctx: '', bridge: null }))}" data-way="${esc(d.t)}" data-fk="${esc(d.k)}" data-h="${esc(d.h)}">${esc(d.t)}</a></li>`;
   return `<footer class="land-foot">
   <nav class="lf-more" aria-labelledby="footH"><h2 id="footH">More to read</h2><ul>${rest.map(item).join('')}</ul></nav>

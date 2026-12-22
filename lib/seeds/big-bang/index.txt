@@ -1,4 +1,4 @@
-# The Big Bang :: event
+# Big Bang :: event
 > Everything you can see was once hotter and denser than the core of any star, and the leftover glow still reaches us.
 !!!
 Time since :: about 13.8 billion years
@@ -12,7 +12,7 @@ Glow today :: 2.7 K, mostly microwaves
 [[Big Bang nucleosynthesis]] :: event
 [[Deuterium]] :: thing
 [[Cosmological lithium problem]] :: mystery
-[[The Sun]] :: thing
+[[Sun]] :: thing
 [[Supernovas]] :: phenomenon
 [[Cosmic microwave background]] :: phenomenon
 [[Holmdel Horn Antenna]] :: thing
@@ -42,7 +42,7 @@ General relativity, taken all the way back, gives infinite density, which most p
 
 For a few minutes the whole universe was hot enough for nuclear fusion, an episode called [[Big Bang nucleosynthesis]]. It left about three quarters of ordinary matter by mass as hydrogen and about a quarter as helium, with traces of [[deuterium|Deuterium]] and lithium. The predicted deuterium matches what astronomers measure in ancient gas, yet old stars show only about a third of the expected lithium, a gap known as the [[cosmological lithium problem|Cosmological lithium problem]]. Then expansion cooled and thinned the mixture too quickly to build much else.
 
-Most of the hydrogen in [[the Sun|The Sun]], and in the water you drink, has therefore existed since those first minutes. Carbon, oxygen and iron came much later, forged inside stars and scattered by their deaths, including [[supernovas|Supernovas]].
+Most of the hydrogen in [[the Sun|Sun]], and in the water you drink, has therefore existed since those first minutes. Carbon, oxygen and iron came much later, forged inside stars and scattered by their deaths, including [[supernovas|Supernovas]].
 
 ## The glow in the static
 
@@ -74,7 +74,7 @@ Will the expansion of the universe ever stop or reverse?
 [[Big Bang nucleosynthesis]] :: A few minutes of fusion that set the cosmic recipe
 [[Deuterium]] :: Fragile heavy hydrogen that stars destroy far more than make
 [[Cosmological lithium problem]] :: A successful theory's stubborn threefold miss
-[[The Sun]] :: A star built largely from hydrogen older than itself
+[[Sun]] :: A star built largely from hydrogen older than itself
 [[Supernovas]] :: Stellar explosions that scatter the ingredients of planets
 [[Cosmic microwave background]] :: A baby picture of the universe, taken in every direction
 [[Holmdel Horn Antenna]] :: A giant ear trumpet that heard the early universe

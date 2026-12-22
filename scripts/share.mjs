@@ -28,14 +28,15 @@ const args = process.argv.slice(2); const all = args.includes('--all'); const as
 /* Pages whose lead picture shouldn't travel on a link: the Great Emu War's is a dead emu (it is kept off the dice for
    that too), Tsunamis' is people running from the wave of 2004, and the rest are diagrams and maps this frame would cut
    through the words of. They get the words alone. */
-const NO_PICTURE = new Set(['great emu war', 'tsunamis', 'big bang', 'earthquakes', 'fungal networks', 'wormholes', 'mariana trench'].map(topicKey));
+const NO_PICTURE = new Set(['great emu war', 'tsunamis', 'big bang', 'earthquakes', 'fungal networks', 'mariana trench'].map(topicKey));
 /* A cover fills the frame with its article's wide picture, whose subject stands to the right, dark behind the words. How
-   anything else sits there is set by eye: the Enigma and Stonehenge, their light beside the words, and the drawings five pages open with,
-   with anything of their own that only works on the page (a control, a reading) left out. */
+   anything else sits there is set by eye: the Enigma, Stonehenge and the eclipse, their light beside the words, and the
+   drawings five pages open with, without what only works on the page (a control, a reading). */
 const COVER = (/** @type {string} */ word) => `.cv-lit{content:url(/covers/${word}-wide-lit.webp);object-position:100% 0}.wc-art::after{background:linear-gradient(to right,rgba(6,7,11,.94),rgba(6,7,11,.74) 36%,rgba(6,7,11,0) 70%)}`;
 const ART = {
   'enigma-machine': '.wc-art{left:270px;right:-30px;top:-55px;bottom:auto;height:914px;-webkit-mask-image:linear-gradient(to right,transparent 2%,#000 34%);mask-image:linear-gradient(to right,transparent 2%,#000 34%)}.cv-lit{content:url(/covers/enigma-machine-square-lit.webp)}.wc-art::after{display:none}',
   stonehenge: '.wc-art{left:500px;-webkit-mask-image:linear-gradient(to right,transparent 2%,#000 30%);mask-image:linear-gradient(to right,transparent 2%,#000 30%)}.cv-lit{content:url(/covers/stonehenge-square-lit.webp)}.wc-art::after{display:none}',
+  'solar-eclipses': '.wc-art{left:200px}.cv-lit{content:url(/covers/solar-eclipses-wide-lit.webp);object-position:62% 0}.wc-art::after{background:linear-gradient(to right,rgba(6,7,11,1),rgba(6,7,11,0) 22%)}',
   origami: '.wc-art{transform:translate(300px,100px) scale(1.08)}',
   magnets: '.wc-art{-webkit-mask-image:radial-gradient(ellipse 640px 210px at 300px 115px,transparent 58%,#000 100%);mask-image:radial-gradient(ellipse 640px 210px at 300px 115px,transparent 58%,#000 100%)}',
   'rubiks-cube': '.wc-art{left:600px;top:30px;right:20px;bottom:30px}.rb-n{left:-532px;bottom:64px;font-size:34px}.rb-cap{left:-532px;bottom:34px;font-size:19px}',

@@ -1,4 +1,4 @@
-# The Voyager probes :: thing
+# Voyager probes :: thing
 > Launched in 1977 to visit planets, two ageing machines are still reporting from among the stars.
 !!!
 Launched :: August and September 1977
@@ -13,7 +13,7 @@ Signal delay :: about a day, Voyager 1
 [[Pale Blue Dot]] :: work
 [[Voyager Golden Record]] :: work
 [[Morse code]] :: technique
-[[The Sun]] :: thing
+[[Sun]] :: thing
 [[Heliopause]] :: place
 [[Radioisotope thermoelectric generator]] :: mechanism
 [[Deep Space Network]] :: thing
@@ -45,7 +45,7 @@ On 14 February 1990 Voyager 1 turned its camera back towards home at the urging 
 
 ## Beyond the solar wind
 
-[[The Sun]] blows a constant stream of charged particles that inflates a vast bubble around the planets. Its edge is the [[heliopause|Heliopause]], and each probe knew it had crossed when its surroundings changed, most tellingly in the density of the thin gas around it. Power comes from a [[radioisotope thermoelectric generator|Radioisotope thermoelectric generator]], which turns the heat of decaying plutonium into electricity and loses about 4 watts a year. Engineers have been switching off instruments and heaters one by one to keep the rest alive.
+[[The Sun|Sun]] blows a constant stream of charged particles that inflates a vast bubble around the planets. Its edge is the [[heliopause|Heliopause]], and each probe knew it had crossed when its surroundings changed, most tellingly in the density of the thin gas around it. Power comes from a [[radioisotope thermoelectric generator|Radioisotope thermoelectric generator]], which turns the heat of decaying plutonium into electricity and loses about 4 watts a year. Engineers have been switching off instruments and heaters one by one to keep the rest alive.
 
 The craft also need patient listeners, the giant dishes of the [[Deep Space Network]] in California, Spain and Australia. In late 2023 Voyager 1 began sending nonsense, traced to a failed memory chip, and by April 2024 the team had restored contact by moving the affected code elsewhere. Even silent, the probes will coast on for a very long time. It will take roughly 300 years to reach the inner edge of the [[Oort cloud]], the distant reservoir of comets, and perhaps 30,000 to get through it.
 ===
@@ -68,7 +68,7 @@ Could any spacecraft ever catch up with Voyager 1?
 [[Pale Blue Dot]] :: Everyone you have heard of, in less than a pixel
 [[Voyager Golden Record]] :: A mixtape for strangers who may never exist
 [[Morse code]] :: Short and long pulses that crossed continents and now space
-[[The Sun]] :: Its wind carves out the bubble we live in
+[[Sun]] :: Its wind carves out the bubble we live in
 [[Heliopause]] :: The frontier where the solar wind gives up
 [[Radioisotope thermoelectric generator]] :: Nuclear warmth turned quietly into decades of electricity
 [[Deep Space Network]] :: Enormous ears straining for whispers from far away

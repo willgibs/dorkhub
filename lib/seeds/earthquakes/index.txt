@@ -11,7 +11,7 @@ Deepest foci :: about 700 km down
 [[Earth's inner core]] :: place
 [[Inge Lehmann]] :: person
 [[Volcanoes]] :: phenomenon
-[[The Mariana Trench]] :: place
+[[Mariana Trench]] :: place
 [[Tsunamis]] :: phenomenon
 [[Quicksand]] :: phenomenon
 [[Pompeii]] :: place
@@ -41,7 +41,7 @@ D :: average distance it slipped
 
 Every rupture sends out [[seismic waves|Seismic wave]]. Fast P waves squeeze and stretch the rock, slower S waves shake it sideways and cannot cross liquid, and surface waves arrive last, often doing the most damage. Their paths bend and bounce inside the globe, which makes each large earthquake a kind of scan. In 1936 the Danish seismologist [[Inge Lehmann]] used faint, unexpected arrivals to show that [[Earth's inner core]] is distinct from the liquid around it.
 
-Most earthquakes cluster along plate boundaries, as many [[volcanoes|Volcanoes]] do. The strongest occur where one plate dives beneath another and can lift the sea floor, launching [[tsunamis|Tsunamis]]. Yet at [[the Mariana Trench|The Mariana Trench]], where the old Pacific plate plunges steeply into the mantle, truly giant shocks are strangely absent, perhaps because the two plates grip each other only weakly.
+Most earthquakes cluster along plate boundaries, as many [[volcanoes|Volcanoes]] do. The strongest occur where one plate dives beneath another and can lift the sea floor, launching [[tsunamis|Tsunamis]]. Yet at [[the Mariana Trench|Mariana Trench]], where the old Pacific plate plunges steeply into the mantle, truly giant shocks are strangely absent, perhaps because the two plates grip each other only weakly.
 
 ## When the ground misbehaves
 
@@ -67,7 +67,7 @@ Can an earthquake make solid ground behave like a liquid?
 [[Earth's inner core]] :: A solid metal ball found by listening to echoes
 [[Inge Lehmann]] :: She found a hidden core in faint wiggles
 [[Volcanoes]] :: Molten rock escaping along the edges of moving plates
-[[The Mariana Trench]] :: The ocean's deepest scar, where old sea floor sinks
+[[Mariana Trench]] :: The ocean's deepest scar, where old sea floor sinks
 [[Tsunamis]] :: The whole ocean shoved upward, then racing away
 [[Quicksand]] :: Sand and water that stop behaving like ground
 [[Pompeii]] :: A city caught mid-repair by a volcano

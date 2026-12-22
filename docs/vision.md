@@ -113,6 +113,8 @@ edits, so the next page is never a letdown after a showcase. What a page gets wr
 **Elegant prompts.** Give the writer context and intent and trust its judgment. Too many rules "distill everything to the point
 where rules get lost and no creativity goes toward the article".
 
+**Names stand without "The"** wherever they can (Moon, Great Emu War, but The Hague): it "presents more cleanly". Sentences keep it.
+
 **A clicked topic stays the title**, and a page opens on the whole topic, not one corner of it. A time-travel page that opened on
 GPS clocks "was just bad to read".
 

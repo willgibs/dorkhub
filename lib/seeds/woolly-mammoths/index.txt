@@ -15,7 +15,7 @@ Last survivors :: Wrangel Island, about 4,000 years ago
 [[Isotope analysis]] :: technique
 [[Georges Cuvier]] :: person
 [[Wrangel Island]] :: place
-[[The pyramids of Giza]] :: place
+[[Pyramids of Giza]] :: place
 [[DNA]] :: thing
 [[De-extinction]] :: technique
 ---
@@ -45,7 +45,7 @@ About 2000 BC :: The Wrangel Island mammoths die out
 1796 :: Cuvier argues that mammoths are an extinct species
 :::
 
-So the builders of [[the pyramids of Giza|The pyramids of Giza]] shared the world with living mammoths, though they could not have known it. Cold preserved enough [[DNA]] for scientists to publish a largely complete genome in 2015, showing changes linked to hair, fat and haemoglobin that releases oxygen more readily in the cold. A company called Colossal Biosciences, founded in 2021, aims to edit such changes into Asian elephant cells and produce a cold-tolerant animal. This kind of [[de-extinction|De-extinction]] would yield an altered elephant rather than a true mammoth, and whether it should be done is disputed.
+So the builders of [[the pyramids of Giza|Pyramids of Giza]] shared the world with living mammoths, though they could not have known it. Cold preserved enough [[DNA]] for scientists to publish a largely complete genome in 2015, showing changes linked to hair, fat and haemoglobin that releases oxygen more readily in the cold. A company called Colossal Biosciences, founded in 2021, aims to edit such changes into Asian elephant cells and produce a cold-tolerant animal. This kind of [[de-extinction|De-extinction]] would yield an altered elephant rather than a true mammoth, and whether it should be done is disputed.
 
 ^ An elephant pregnancy lasts about 22 months, so even a successful embryo would be a long wait.
 ===
@@ -70,6 +70,6 @@ What did ice age people do with mammoth bones and tusks?
 [[Isotope analysis]] :: Reading where an animal walked from its chemistry
 [[Georges Cuvier]] :: The anatomist who made extinction impossible to ignore
 [[Wrangel Island]] :: An Arctic refuge that outlasted the ice age
-[[The pyramids of Giza]] :: Millions of blocks, raised while mammoths still lived
+[[Pyramids of Giza]] :: Millions of blocks, raised while mammoths still lived
 [[DNA]] :: A molecule that can survive far beyond its owner
 [[De-extinction]] :: The disputed effort to revive lost species

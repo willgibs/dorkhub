@@ -1,4 +1,4 @@
-# The golden ratio :: concept
+# Golden ratio :: concept
 > A number near 1.618 turns up in pentagons and sunflower heads, and in many places it never was.
 !!!
 Value :: about 1.618

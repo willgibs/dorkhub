@@ -52,7 +52,7 @@ export function offer() {
   const i = box(), ul = list(); if (!i || !ul) return; const typed = i.value.trim().replace(/\s+/g, ' ');
   if (!typed) SHUT = false; else wantTopics(offer);
   const none = !typed || SHUT || typed.length > 60 || i.value.includes('\n') || document.activeElement !== i;
-  ({ list: LIST, said: SAID } = none ? { list: [], said: undefined } : offers(typed, innerHeight < 640 ? 4 : 6));
+  ({ list: LIST, said: SAID } = none ? { list: [], said: undefined } : offers(typed, Math.max(3, Math.min(6, Math.floor((seen().height - 138) / 42)))));
   if (LIST.length) ul.innerHTML = LIST.map((x, n) => rowHTML(x, n, typed)).join('');
   AT = -1; show(); pick(-1);
 }
@@ -65,10 +65,13 @@ function show() {
   const say = $('#seedSay'); if (say) say.textContent = open ? `${LIST.length} suggestion${LIST.length === 1 ? '' : 's'}, up and down to choose` : '';
   if (open) inView();
 }
-/* on a phone the keyboard takes half the screen: the box goes up far enough for its list to be seen over it */
+/* on a phone the keyboard takes half the screen: the box goes up far enough for its list to be seen over it. Where the box
+   is, is measured from the top of the document: with its keyboard up, an iPhone counts the same shift in both scrollY and
+   offsetTop, and a sum with the two of them finds room that isn't there */
+const seen = () => window.visualViewport || { height: innerHeight, pageTop: scrollY };
 function inView() {
-  const r = $('#seedBox').getBoundingClientRect(), v = window.visualViewport, foot = (v ? v.offsetTop + v.height : innerHeight) - 10, over = r.top + 62 + parseFloat($('#seedForm').style.getPropertyValue('--sug')) - foot;
-  if (over > 0) scrollBy({ top: Math.min(over, r.top - 66), behavior: 'smooth' });
+  const v = seen(), top = $('#seedBox').getBoundingClientRect().top + scrollY - v.pageTop, over = top + 62 + parseFloat($('#seedForm').style.getPropertyValue('--sug')) + 10 - v.height;
+  if (over > 0 && top > 66) scrollBy({ top: Math.min(over, top - 66), behavior: 'smooth' });
 }
 function pick(n) {
   AT = n; const i = box(); $$('#seedSug .sg').forEach((li, k) => li.setAttribute('aria-selected', String(k === n)));
@@ -106,6 +109,8 @@ export function init() {
   document.addEventListener('pointerdown', e => { if (at(e) >= 0) e.preventDefault(); });
   document.addEventListener('mousedown', e => { if (at(e) >= 0) e.preventDefault(); });
   document.addEventListener('click', e => { const n = at(e); if (n >= 0) take(n); });
+  /* the keyboard rises after the box has the caret, and changes how much there is room for */
+  window.visualViewport?.addEventListener('resize', () => { if (LIST.length && AT < 0) offer(); });
   document.addEventListener('focusout', e => { if (/** @type {HTMLElement} */ (e.target).id === 'seedIn') closeOffers(); });
   document.addEventListener('click', e => { if (/** @type {HTMLElement} */ (e.target).id === 'seedIn' && !LIST.length) { SHUT = false; offer(); } });
 }

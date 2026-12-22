@@ -4,10 +4,10 @@
   "carrington-event": {
    "file": "carrington-event.jpg",
    "from": "picture",
-   "title": "The Carrington Event",
+   "title": "Carrington Event",
    "kind": "event",
    "line": "The 1859 solar storm that set telegraph offices sparking.",
-   "alt": "The Carrington Event: The 1859 solar storm that set telegraph offices sparking. The picture: Drawing of sunspots by Richard Carrington (1826-1875), the English astronomer",
+   "alt": "Carrington Event: The 1859 solar storm that set telegraph offices sparking. The picture: Drawing of sunspots by Richard Carrington (1826-1875), the English astronomer",
    "credit": "Richard Christopher Carrington · Public domain"
   },
   "tardigrades": {
@@ -31,19 +31,19 @@
   "antikythera-mechanism": {
    "file": "antikythera-mechanism.jpg",
    "from": "picture",
-   "title": "The Antikythera mechanism",
+   "title": "Antikythera mechanism",
    "kind": "thing",
    "line": "A 2,000-year-old Greek computer, found in a shipwreck.",
-   "alt": "The Antikythera mechanism: A 2,000-year-old Greek computer, found in a shipwreck. The picture: Main w:en:Antikythera mechanism fragment (fragment A)",
+   "alt": "Antikythera mechanism: A 2,000-year-old Greek computer, found in a shipwreck. The picture: Main Antikythera mechanism fragment (fragment A)",
    "credit": "Logg Tandy · CC BY 4.0"
   },
   "voynich-manuscript": {
    "file": "voynich-manuscript.jpg",
    "from": "picture",
-   "title": "The Voynich manuscript",
+   "title": "Voynich manuscript",
    "kind": "mystery",
    "line": "A 600-year-old book that nobody can read.",
-   "alt": "The Voynich manuscript: A 600-year-old book that nobody can read. The picture: A page from the mysterious Voynich manuscript, which is undeciphered to this day",
+   "alt": "Voynich manuscript: A 600-year-old book that nobody can read. The picture: A page from the mysterious Voynich manuscript, which is undeciphered to this day",
    "credit": "Wikimedia Commons · Public domain"
   },
   "umami": {
@@ -67,10 +67,10 @@
   "great-emu-war": {
    "file": "great-emu-war.png",
    "from": "type",
-   "title": "The Great Emu War",
+   "title": "Great Emu War",
    "kind": "event",
    "line": "In 1932 Australia sent machine guns after emus. The emus won.",
-   "alt": "The Great Emu War: In 1932 Australia sent machine guns after emus. The emus won."
+   "alt": "Great Emu War: In 1932 Australia sent machine guns after emus. The emus won."
   },
   "kessler-syndrome": {
    "file": "kessler-syndrome.jpg",
@@ -389,10 +389,10 @@
   "big-bang": {
    "file": "big-bang.png",
    "from": "type",
-   "title": "The Big Bang",
+   "title": "Big Bang",
    "kind": "event",
    "line": "Part of the static on an old untuned television was its afterglow.",
-   "alt": "The Big Bang: Part of the static on an old untuned television was its afterglow."
+   "alt": "Big Bang: Part of the static on an old untuned television was its afterglow."
   },
   "neutron-stars": {
    "file": "neutron-stars.jpg",
@@ -412,38 +412,37 @@
    "alt": "Gravitational waves: The first ones caught moved a 4 km detector by far less than a proton’s width."
   },
   "wormholes": {
-   "file": "wormholes.png",
-   "from": "type",
+   "file": "wormholes.jpg",
+   "from": "card",
    "title": "Wormholes",
    "kind": "concept",
    "line": "Einstein’s equations allow them. Nobody has ever found one.",
-   "alt": "Wormholes: Einstein’s equations allow them. Nobody has ever found one."
+   "alt": "Wormholes, a concept: Einstein’s equations allow them. Nobody has ever found one. A sphere hanging in dark space, and inside it, curved around its edges, another sky with a glowing nebula and thousands of stars"
   },
   "sun": {
    "file": "sun.jpg",
    "from": "picture",
-   "title": "The Sun",
+   "title": "Sun",
    "kind": "place",
    "line": "Today’s sunlight began in its core many thousands of years ago.",
-   "alt": "The Sun: Today’s sunlight began in its core many thousands of years ago. The picture: The Sun photographed on the 8th of May, 2019 in white light (true color)",
+   "alt": "Sun: Today’s sunlight began in its core many thousands of years ago. The picture: The Sun photographed on the 8th of May, 2019 in white light (true color)",
    "credit": "Matúš Motlo · CC BY-SA 4.0"
   },
   "solar-eclipses": {
    "file": "solar-eclipses.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Solar eclipses",
    "kind": "phenomenon",
    "line": "The Moon is 400 times smaller than the Sun, and 400 times closer.",
-   "alt": "Solar eclipses: The Moon is 400 times smaller than the Sun, and 400 times closer. The picture: Total Solar eclipse in France",
-   "credit": "Luc Viatour · CC BY-SA 3.0"
+   "alt": "Solar eclipses, a phenomenon: The Moon is 400 times smaller than the Sun, and 400 times closer. The black disc of the Moon over the Sun, whose silver corona streams away in fine curved threads, with one bead of sunlight at the edge"
   },
   "thera-eruption": {
    "file": "thera-eruption.jpg",
    "from": "picture",
-   "title": "The Thera eruption",
+   "title": "Thera eruption",
    "kind": "event",
    "line": "It buried a Bronze Age town in ash. No bodies have been found there.",
-   "alt": "The Thera eruption: It buried a Bronze Age town in ash. No bodies have been found there. The picture: Santorini island, Greece - EOS photo NASA, public domain",
+   "alt": "Thera eruption: It buried a Bronze Age town in ash. No bodies have been found there. The picture: Santorini island, Greece - EOS photo NASA, public domain",
    "credit": "NASA · Public domain"
   },
   "earthquakes": {
@@ -474,10 +473,10 @@
   "mariana-trench": {
    "file": "mariana-trench.png",
    "from": "type",
-   "title": "The Mariana Trench",
+   "title": "Mariana Trench",
    "kind": "place",
    "line": "Everest would fit inside it, with about two kilometres of water to spare.",
-   "alt": "The Mariana Trench: Everest would fit inside it, with about two kilometres of water to spare."
+   "alt": "Mariana Trench: Everest would fit inside it, with about two kilometres of water to spare."
   },
   "hydrothermal-vents": {
    "file": "hydrothermal-vents.jpg",
@@ -490,12 +489,11 @@
   },
   "anglerfish": {
    "file": "anglerfish.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Anglerfish",
    "kind": "creature",
    "line": "In some species the male fuses to the female for good, and shares her blood.",
-   "alt": "Anglerfish: In some species the male fuses to the female for good, and shares her blood. The picture: Type species of 4 Lophiiformes suborders: Ogcocephalus vespertilio Ceratias holboelli Lophius piscatorius Chaunax pictus",
-   "credit": "Anthropophoca · CC BY-SA 4.0"
+   "alt": "Anglerfish, a creature: In some species the male fuses to the female for good, and shares her blood. The open jaws of a deep-sea anglerfish, its long glassy teeth lit by the glowing lure that hangs in front of them"
   },
   "woolly-mammoths": {
    "file": "woolly-mammoths.jpg",
@@ -508,20 +506,19 @@
   },
   "snowflakes": {
    "file": "snowflakes.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Snowflakes",
    "kind": "thing",
    "line": "Wilson Bentley photographed more than 5,000 and argued that no two were alike.",
-   "alt": "Snowflakes: Wilson Bentley photographed more than 5,000 and argued that no two were alike. The picture: Macro photography of a natural snowflake",
-   "credit": "Janek Lass · CC BY 4.0"
+   "alt": "Snowflakes, a thing: Wilson Bentley photographed more than 5,000 and argued that no two were alike. A six-armed snow crystal lit from the side on dark wool, its branches clear as cut glass"
   },
   "rosetta-stone": {
    "file": "rosetta-stone.jpg",
    "from": "picture",
-   "title": "The Rosetta Stone",
+   "title": "Rosetta Stone",
    "kind": "thing",
    "line": "One decree in three scripts, and the way back into a lost one.",
-   "alt": "The Rosetta Stone: One decree in three scripts, and the way back into a lost one. The picture: The Rosetta Stone in the British Museum",
+   "alt": "Rosetta Stone: One decree in three scripts, and the way back into a lost one. The picture: The Rosetta Stone in the British Museum",
    "credit": "Hans Hillewaert · CC BY-SA 4.0"
   },
   "alan-turing": {
@@ -545,20 +542,19 @@
   "pyramids-of-giza": {
    "file": "pyramids-of-giza.jpg",
    "from": "picture",
-   "title": "The pyramids of Giza",
+   "title": "Pyramids of Giza",
    "kind": "place",
    "line": "The Great Pyramid was the tallest thing people had built for over 3,700 years.",
-   "alt": "The pyramids of Giza: The Great Pyramid was the tallest thing people had built for over 3,700 years. The picture: Pyramids of the Giza Necropolis",
+   "alt": "Pyramids of Giza: The Great Pyramid was the tallest thing people had built for over 3,700 years. The picture: Pyramids of the Giza Necropolis",
    "credit": "KennyOMG · CC BY-SA 4.0"
   },
   "tutankhamun": {
    "file": "tutankhamun.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Tutankhamun",
    "kind": "person",
    "line": "He was buried with a dagger made of iron from a meteorite.",
-   "alt": "Tutankhamun: He was buried with a dagger made of iron from a meteorite. The picture: Since January 1, 2016 it is possible again to take photographs in the Egyptian Museum in Cairo",
-   "credit": "Roland Unger · Public domain"
+   "alt": "Tutankhamun, a person: He was buried with a dagger made of iron from a meteorite. The gold mask of Tutankhamun close up in the dark, a candle flame reflected in one eye of quartz and obsidian outlined in lapis blue"
   },
   "gobekli-tepe": {
    "file": "gobekli-tepe.jpg",
@@ -571,12 +567,11 @@
   },
   "roman-concrete": {
    "file": "roman-concrete.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Roman concrete",
    "kind": "thing",
    "line": "Seawater grows new crystals inside it, helping 2,000-year-old piers hold together.",
-   "alt": "Roman concrete: Seawater grows new crystals inside it, helping 2,000-year-old piers hold together. The picture: The Pantheon in Rome is an example of Roman concrete construction",
-   "credit": "Jean-Christophe BENOIST · CC BY 2.5"
+   "alt": "Roman concrete, a thing: Seawater grows new crystals inside it, helping 2,000-year-old piers hold together. Sunlight falling in one broad beam through the round opening of the Pantheon’s dome onto its sunken concrete panels"
   },
   "deja-vu": {
    "file": "deja-vu.png",
@@ -607,20 +602,19 @@
   "placebo-effect": {
    "file": "placebo-effect.jpg",
    "from": "picture",
-   "title": "The placebo effect",
+   "title": "Placebo effect",
    "kind": "phenomenon",
    "line": "It can work even when people are told the pill is fake.",
-   "alt": "The placebo effect: It can work even when people are told the pill is fake. The picture: Placebos are typically inert tablets, such as sugar pills",
+   "alt": "Placebo effect: It can work even when people are told the pill is fake. The picture: Placebos are typically inert tablets, such as sugar pills",
    "credit": "NIH · Public domain"
   },
   "slime-moulds": {
    "file": "slime-moulds.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Slime moulds",
    "kind": "creature",
    "line": "With no brain, one built a network much like Tokyo’s railway in about a day.",
-   "alt": "Slime moulds: With no brain, one built a network much like Tokyo’s railway in about a day. The picture: Comatricha nigra (Myxogastria) with developing fruiting bodies (sporangia)",
-   "credit": "Alexis Tinker-Tsavalas · CC BY 4.0"
+   "alt": "Slime moulds, a creature: With no brain, one built a network much like Tokyo’s railway in about a day. A bright yellow slime mould spreading in the dark, its veins joining oat flakes in a network"
   },
   "axolotls": {
    "file": "axolotls.jpg",
@@ -640,20 +634,20 @@
    "alt": "Fungal networks: One fungus under a forest in Oregon covers more than nine square kilometres."
   },
   "fractals": {
-   "file": "fractals.png",
-   "from": "type",
+   "file": "fractals.jpg",
+   "from": "card",
    "title": "Fractals",
    "kind": "concept",
    "line": "The finer you measure a coastline, the longer it gets.",
-   "alt": "Fractals: The finer you measure a coastline, the longer it gets."
+   "alt": "Fractals, a concept: The finer you measure a coastline, the longer it gets. A head of Romanesco broccoli rising out of the dark, each green cone built of smaller cones in spirals"
   },
   "golden-ratio": {
-   "file": "golden-ratio.png",
-   "from": "type",
-   "title": "The golden ratio",
+   "file": "golden-ratio.jpg",
+   "from": "card",
+   "title": "Golden ratio",
    "kind": "concept",
    "line": "Many sunflowers pack their seeds by it. The Parthenon was probably not built to it.",
-   "alt": "The golden ratio: Many sunflowers pack their seeds by it. The Parthenon was probably not built to it."
+   "alt": "Golden ratio, a concept: Many sunflowers pack their seeds by it. The Parthenon was probably not built to it. The face of a sunflower in low light, its small florets packed in spirals that cross and tighten to a green centre"
   },
   "mobius-strips": {
    "file": "mobius-strips.jpg",
@@ -667,28 +661,27 @@
   "moon": {
    "file": "moon.jpg",
    "from": "picture",
-   "title": "The Moon",
+   "title": "Moon",
    "kind": "place",
    "line": "It drifts almost 4 cm further from us every year.",
-   "alt": "The Moon: It drifts almost 4 cm further from us every year. The picture: Full Moon photograph taken 10-22-2010 from Madison, Alabama, USA",
+   "alt": "Moon: It drifts almost 4 cm further from us every year. The picture: Full Moon photograph taken 10-22-2010 from Madison, Alabama, USA",
    "credit": "Gregory H. Revera · CC BY-SA 3.0"
   },
   "mars": {
    "file": "mars.jpg",
-   "from": "picture",
+   "from": "card",
    "title": "Mars",
    "kind": "place",
    "line": "Its sky is butterscotch by day, and its sunsets are blue.",
-   "alt": "Mars: Its sky is butterscotch by day, and its sunsets are blue. The picture: Filters: f635, f546, f437 CU/LASP EMM/EXI ITF/Kevin M. Gill",
-   "credit": "Kevin Gill from Los Angeles · CC BY 2.0"
+   "alt": "Mars, a place: Its sky is butterscotch by day, and its sunsets are blue. The small white Sun setting behind the hills of Mars in a blue glow, over a plain of rust-red dust and dark rocks"
   },
   "voyager-probes": {
    "file": "voyager-probes.jpg",
    "from": "picture",
-   "title": "The Voyager probes",
+   "title": "Voyager probes",
    "kind": "thing",
    "line": "Each carries a golden record: greetings in 55 languages, whale song, Chuck Berry.",
-   "alt": "The Voyager probes: Each carries a golden record: greetings in 55 languages, whale song, Chuck Berry. The picture: A poster of the planets and moons visited during the Voyager program",
+   "alt": "Voyager probes: Each carries a golden record: greetings in 55 languages, whale song, Chuck Berry. The picture: A poster of the planets and moons visited during the Voyager program",
    "credit": "Don Davis · Public domain"
   }
  },

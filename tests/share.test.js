@@ -44,13 +44,13 @@ test('every known page has its picture: 1200 × 630, made for its title, kind an
 });
 
 test('an address with no file of its own is told by the address alone', () => {
-  const m = (/** @type {string} */ path) => addressMeta(parseRoute(path), { titles: new Map([['carrington event', 'The Carrington Event'], ['black holes', 'Black holes']]), pics: { 'black-holes': { file: 'black-holes.jpg', from: 'card', alt: 'Black holes, drawn' } } });
+  const m = (/** @type {string} */ path) => addressMeta(parseRoute(path), { titles: new Map([['carrington event', 'Carrington Event'], ['black holes', 'Black holes']]), pics: { 'black-holes': { file: 'black-holes.jpg', from: 'card', alt: 'Black holes, drawn' } } });
   const typed = m('/octopus-camouflage');
   assert.equal(typed?.title, 'Octopus camouflage'); assert.equal(typed?.description, GENERIC.description); assert.equal(typed?.image, GENERIC.image); assert.equal(typed?.noindex, true);
   assert.equal(m('/connect/tulip-mania/radiocarbon-dating')?.title, 'Tulip mania and Radiocarbon dating');
   const trail = m('/trail/carrington-event/octopus-camouflage/black-holes');
-  assert.equal(trail?.title, 'A trail from The Carrington Event to Black holes'); assert.equal(trail?.image, 'black-holes.jpg', 'the first of its pages with a picture lends it one');
-  assert.equal(trail?.description, 'The Carrington Event → Octopus camouflage → Black holes: three pages on Dorkhub, in the order they were read.');
+  assert.equal(trail?.title, 'A trail from Carrington Event to Black holes'); assert.equal(trail?.image, 'black-holes.jpg', 'the first of its pages with a picture lends it one');
+  assert.equal(trail?.description, 'Carrington Event → Octopus camouflage → Black holes: three pages on Dorkhub, in the order they were read.');
   assert.equal(trail?.path, '/trail/carrington-event/octopus-camouflage/black-holes');
   assert.equal(m('/a/b/c'), null); assert.equal(m('/'), null);
 });

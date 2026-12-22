@@ -17,7 +17,7 @@ Commonest letter :: E, a single dot
 [[Prosigns for Morse code]] :: concept
 [[Amateur radio]] :: technique
 [[Jeremiah Denton]] :: person
-[[The Voyager probes]] :: thing
+[[Voyager probes]] :: thing
 ---
 Tap a key and a circuit closes; let go and it opens again. Morse code builds a whole alphabet from that one action, using short signals called dots, long ones called dashes and the silences between them. The letter A is a dot and a dash, B is a dash and three dots, and a practised operator hears each as a single rhythm. Because it needs only something that can be switched on and off, the same message can travel as a current in a wire, a radio tone, a flashing lamp or a knock on a pipe.
 
@@ -48,7 +48,7 @@ Actually :: The letters were chosen for their simple, unmistakable pattern
 
 ## After the telegraph
 
-Commercial and maritime services gave up Morse gradually, and the global satellite-based distress system replaced it at sea in 1999. It survives in [[amateur radio|Amateur radio]], where a faint tone can get through when speech cannot, and in the identifying signals of aircraft navigation beacons. It has also served people who could not speak freely. In 1966 [[Jeremiah Denton]], an American prisoner in North Vietnam, blinked the word "torture" during a filmed interview. A Latin motto in Morse even travels on the golden records aboard [[the Voyager probes|The Voyager probes]].
+Commercial and maritime services gave up Morse gradually, and the global satellite-based distress system replaced it at sea in 1999. It survives in [[amateur radio|Amateur radio]], where a faint tone can get through when speech cannot, and in the identifying signals of aircraft navigation beacons. It has also served people who could not speak freely. In 1966 [[Jeremiah Denton]], an American prisoner in North Vietnam, blinked the word "torture" during a filmed interview. A Latin motto in Morse even travels on the golden records aboard [[the Voyager probes|Voyager probes]].
 
 ^ In 2004 the code gained a new character, the @ sign, so that email addresses could be sent.
 ===
@@ -75,4 +75,4 @@ Why was SOS chosen as the international distress signal?
 [[Prosigns for Morse code]] :: Fused letters meaning things like wait or end of message
 [[Amateur radio]] :: Hobbyists bouncing signals off the sky, and sometimes the Moon
 [[Jeremiah Denton]] :: Smuggled a one-word report out through his eyelids
-[[The Voyager probes]] :: Carrying sounds of Earth into interstellar space
+[[Voyager probes]] :: Carrying sounds of Earth into interstellar space

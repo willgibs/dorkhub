@@ -9,7 +9,7 @@ const page = (/** @type {Record<string, unknown>} */ o) => pagePrompt(pageInput(
 
 test('a page is written for its topic, and nothing about the reader is ever part of it', () => {
   assert.deepEqual(pageInput({ title: 'Lewis gun', depth: 3, path: [{ title: 'X' }], ratings: [1] }), { title: 'Lewis gun', lens: 'encyclopedic', q: false, ctx: '', bridge: null });
-  assert.match(page({}), /Write the page on: "Tardigrades"\.[^]*Title it exactly "Tardigrades"[^]*Voice: Encyclopedic/);
+  assert.match(page({}), /Write the page on: "Tardigrades"\.[^]*The title is this topic's name, "Tardigrades"[^]*Voice: Encyclopedic/);
   assert.match(page({ lens: 'story' }), /Voice: Storyteller/);
 });
 

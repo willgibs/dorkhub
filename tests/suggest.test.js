@@ -29,7 +29,7 @@ test('the first lists are light enough to be there by the second letter', () => 
 });
 test('a page that is ready comes first, under its own name, however it is typed', () => {
   for (const typed of ['vol', 'volcano', 'Volcanoes', 'VOLC']) assert.equal(said(typed)[0], 'Volcanoes', typed);
-  assert.equal(said('octopus')[0], 'Octopuses'); assert.ok(!said('octopus').includes('Octopus')); assert.equal(said('war emu')[0], 'The Great Emu War');
+  assert.equal(said('octopus')[0], 'Octopuses'); assert.ok(!said('octopus').includes('Octopus')); assert.equal(said('war emu')[0], 'Great Emu War');
 });
 test('it finds surnames, short names, accents and slips of the hand', () => {
   assert.equal(said('einst')[0], 'Albert Einstein'); assert.equal(said('einstien')[0], 'Albert Einstein'); assert.equal(said('ww2')[0], 'World War II');

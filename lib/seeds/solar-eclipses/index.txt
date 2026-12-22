@@ -5,12 +5,12 @@ Cause :: Moon passing between Earth and Sun
 Frequency :: 2 to 5 a year
 Longest totality :: about 7.5 minutes
 +++
-[[The Moon]] :: place
-[[The Sun]] :: place
+[[Moon]] :: place
+[[Sun]] :: place
 [[Baily's beads]] :: phenomenon
 [[Shadow bands]] :: phenomenon
 [[Saros cycle]] :: concept
-[[The Antikythera mechanism]] :: thing
+[[Antikythera mechanism]] :: thing
 [[Assyrian eclipse]] :: event
 [[Helium]] :: thing
 [[Arthur Eddington]] :: person
@@ -18,11 +18,11 @@ Longest totality :: about 7.5 minutes
 [[Lunar laser ranging]] :: technique
 [[Solar corona]] :: phenomenon
 ---
-A total solar eclipse begins quietly, with a small dark notch in the edge of [[the Sun|The Sun]]. Over more than an hour the notch deepens, the light turns thin and sharp, and the air cools. Then the last sliver vanishes and a black disc hangs in a deep blue sky, ringed by white streamers. Planets come out, birds may settle to roost, and along the horizon there is a band of sunset colour in every direction.
+A total solar eclipse begins quietly, with a small dark notch in the edge of [[the Sun|Sun]]. Over more than an hour the notch deepens, the light turns thin and sharp, and the air cools. Then the last sliver vanishes and a black disc hangs in a deep blue sky, ringed by white streamers. Planets come out, birds may settle to roost, and along the horizon there is a band of sunset colour in every direction.
 
 ## A borrowed fit
 
-The whole spectacle rests on a coincidence. The Sun is about 400 times wider than [[the Moon|The Moon]] and also about 400 times farther away, so the two look almost exactly the same size in our sky. The Moon's orbit is slightly oval, though, and when it passes in front while near its farthest point it looks too small to cover the disc. The result is an annular eclipse, which leaves a blazing ring and never gets properly dark.
+The whole spectacle rests on a coincidence. The Sun is about 400 times wider than [[the Moon|Moon]] and also about 400 times farther away, so the two look almost exactly the same size in our sky. The Moon's orbit is slightly oval, though, and when it passes in front while near its farthest point it looks too small to cover the disc. The result is an annular eclipse, which leaves a blazing ring and never gets properly dark.
 
 Eclipses do not happen at every new moon, because the Moon's orbit is tilted about five degrees to Earth's path around the Sun. Usually its shadow passes above or below us. Only when new moon falls near one of the two points where the orbits cross can the shadow reach the ground. The dark core of that shadow is typically no more than a couple of hundred kilometres wide, and it races across the map faster than sound.
 
@@ -34,7 +34,7 @@ Just before totality, sunlight squeezing through lunar valleys breaks into [[Bai
 
 ## Predicting the dark
 
-Eclipses repeat in a pattern called the [[Saros cycle]], lasting 18 years, 11 days and about 8 hours. The extra third of a day turns Earth so that each repeat falls roughly 120 degrees of longitude farther west. Babylonian astronomers knew the cycle, and the Greek bronze gearwork of [[the Antikythera mechanism|The Antikythera mechanism]] carried a spiral dial marked with likely eclipses. Records work backwards too: the [[Assyrian eclipse]] of 763 BC gives historians a fixed date on which to hang the chronology of the ancient Near East.
+Eclipses repeat in a pattern called the [[Saros cycle]], lasting 18 years, 11 days and about 8 hours. The extra third of a day turns Earth so that each repeat falls roughly 120 degrees of longitude farther west. Babylonian astronomers knew the cycle, and the Greek bronze gearwork of [[the Antikythera mechanism|Antikythera mechanism]] carried a spiral dial marked with likely eclipses. Records work backwards too: the [[Assyrian eclipse]] of 763 BC gives historians a fixed date on which to hang the chronology of the ancient Near East.
 
 ## Laboratory in the shadow
 
@@ -51,7 +51,7 @@ Totality has repeatedly let scientists see what glare conceals. At the eclipse o
 The perfect fit will not last. [[Lunar laser ranging]], which times pulses bounced off reflectors on the surface, shows the Moon retreating by nearly four centimetres a year. In perhaps 600 million years or more it will look too small ever to cover the Sun completely. Annular rings will still occur, but the sudden darkness and the pale crown will have gone from Earth.
 ===
 - [[General relativity]] :: Starlight bending beside a black Sun made Einstein a celebrity. :: concept
-- [[The Antikythera mechanism]] :: Ancient Greek gears whose dials foretold eclipses. :: thing
+- [[Antikythera mechanism]] :: Ancient Greek gears whose dials foretold eclipses. :: thing
 - [[Solar corona]] :: A thin halo far hotter than the surface below it. :: phenomenon
 - [[Transit of Venus]] :: The smaller silhouette that helped measure the solar system. :: event
 - [[Animal behaviour during eclipses]] :: Noon dusk tricks bees, birds and spiders into night routines. :: phenomenon
@@ -61,12 +61,12 @@ Where can the next total solar eclipses be seen?
 Why is looking at a partial solar eclipse dangerous?
 How did Babylonians predict solar eclipses without knowing the orbits?
 &&&
-[[The Moon]] :: A neighbour just the right size to hide a star.
-[[The Sun]] :: A star whose glare normally hides its own atmosphere.
+[[Moon]] :: A neighbour just the right size to hide a star.
+[[Sun]] :: A star whose glare normally hides its own atmosphere.
 [[Baily's beads]] :: Lunar mountains chopping the last sunlight into pearls.
 [[Shadow bands]] :: Ghostly stripes that wriggle across the ground.
 [[Saros cycle]] :: An 18-year rhythm hidden in the sky.
-[[The Antikythera mechanism]] :: A geared computer recovered from an ancient shipwreck.
+[[Antikythera mechanism]] :: A geared computer recovered from an ancient shipwreck.
 [[Assyrian eclipse]] :: One dark day that anchors centuries of ancient dates.
 [[Helium]] :: First noticed in sunlight, later found underground.
 [[Arthur Eddington]] :: The astronomer who took Einstein's idea to an eclipse.
