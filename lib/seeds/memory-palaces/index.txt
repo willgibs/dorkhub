@@ -1,0 +1,75 @@
+# Memory palaces :: technique
+> Leave a shopping list around your own home in your imagination, and it becomes strangely hard to lose.
+!!!
+Also called :: Method of loci
+Traditional inventor :: Simonides of Ceos, c. 500 BC
+Core move :: Vivid images along a familiar route
++++
+[[Simonides of Ceos]] :: person
+[[Rhetorica ad Herennium]] :: work
+[[Matteo Ricci]] :: person
+[[Memory theatre]] :: thing
+[[Solomon Shereshevsky]] :: person
+[[Synaesthesia]] :: phenomenon
+[[Hippocampus]] :: thing
+[[Place cells]] :: mechanism
+[[The Knowledge (London taxi test)]] :: technique
+[[Songlines]] :: concept
+[[Major system]] :: technique
+[[Spaced repetition]] :: technique
+---
+Suppose you need to remember milk, a passport and a birthday candle. In your mind you open your front door and find the hallway ankle-deep in milk, then see a passport the size of a mattress slumped on the stairs, then a candle roaring like a blowtorch in the kitchen sink. Later you take the same walk and simply look. A memory palace turns a list, which the mind holds badly, into a journey through places, which it holds remarkably well.
+
+The story of its invention is told by Cicero. The Greek poet [[Simonides of Ceos]] stepped out of a banquet moments before the roof fell in, crushing the guests beyond recognition. He could name the dead for their families because he remembered where each one had been sitting. The tale may be legend, but Roman orators took its lesson seriously and used imagined buildings to keep long speeches in order.
+
+## The Roman manual
+
+The fullest early instructions are in the [[Rhetorica ad Herennium]], a Latin handbook from the first century BC by an unknown author. It advises choosing places that are quiet, distinct and neither glaring nor dim, and marking every fifth one so that you do not lose count. The images should be active and extraordinary: beautiful, ugly, ridiculous or stained with blood. Ordinary things slip away, the author observes, while the shameful or laughable stays with us for years.
+
+^ The handbook suggests a golden hand as the marker for the fifth place, a numbering system you can see.
+
+::: steps
+Choose a route :: A building or walk you know without thinking
+Fix the stops :: Pick distinct spots and always visit them in order
+Make images :: Turn each item into something large, moving or absurd
+Place them :: Let each image do something to its spot
+Walk it :: Retrace the route and read off what you see
+:::
+
+The art outlived Rome. In 1596 the Jesuit missionary [[Matteo Ricci]] wrote a Chinese treatise on it for the sons of a provincial governor, who faced gruelling civil service examinations. Renaissance thinkers pushed it in stranger directions, and Giulio Camillo designed a [[memory theatre|Memory theatre]] that was meant to arrange all knowledge around a spectator standing on its stage.
+
+## Champions and their brains
+
+Competitors at memory championships still rely on the method to learn shuffled packs of cards and long strings of digits. Numbers offer nothing to picture, so many first convert them into words or characters with codes such as the [[major system|Major system]]. In 2003 Eleanor Maguire's team reported that superior memorisers were not set apart by exceptional intelligence or unusual brain structure. Most used this spatial strategy, and their scans showed extra activity in regions involved in navigation, including the [[hippocampus|Hippocampus]].
+
+^ The hippocampus holds [[place cells|Place cells]], which fire when an animal is in one particular spot. Their discovery shared the 2014 Nobel Prize in medicine.
+
+The skill can be taught. In a study led by Martin Dresler and published in 2017, novices who trained for 40 days went from recalling about 26 words of a 72-word list to about 62. Maguire had earlier found that London drivers who passed [[the Knowledge|The Knowledge (London taxi test)]] had an enlarged rear hippocampus, another sign of how much the brain invests in routes. Some scholars argue that Aboriginal Australian [[songlines|Songlines]], which carry knowledge along paths across the land, draw on a related strength, though they are far more than a memory aid.
+
+## What a palace cannot do
+
+The method excels at ordered material: speeches, lists, cards, vocabulary. It does not improve memory in general, and building good images takes attention that a hurried learner may not have. Palaces also fade unless revisited, so students often pair them with [[spaced repetition|Spaced repetition]]. The Russian journalist [[Solomon Shereshevsky]], whose [[synaesthesia|Synaesthesia]] gave words their own colours and textures, placed images along Moscow streets and occasionally missed one because he had set it somewhere it was hard to see, such as an egg against a white wall.
+===
+- [[Déjà vu]] :: the reverse trick: a place feels remembered when it cannot be :: phenomenon
+- [[Solomon Shereshevsky]] :: the man whose hardest task was learning to forget :: person
+- [[Songlines]] :: a continent mapped in verses you can walk :: concept
+- [[Grid cells]] :: your brain lays hexagonal graph paper over every room :: mechanism
+- [[Quipu]] :: from mental storage to knotted cords that kept an empire's accounts :: thing
+- [[Homeric oral poetry]] :: from orators to bards: epics rebuilt aloud from stock phrases :: technique
+???
+How do memory champions memorise a shuffled deck of cards?
+Did Simonides of Ceos really invent the memory palace?
+Why are places so much easier to remember than lists?
+&&&
+[[Simonides of Ceos]] :: the poet whose verses once honoured the dead of Greek wars
+[[Rhetorica ad Herennium]] :: a Roman manual that recommends grotesque mental pictures
+[[Matteo Ricci]] :: carried clocks, maps and memory tricks into Ming China
+[[Memory theatre]] :: a wooden room meant to hold the whole universe
+[[Solomon Shereshevsky]] :: could recall meaningless tables many years later
+[[Synaesthesia]] :: senses that trigger one another, letters with colours
+[[Hippocampus]] :: a seahorse-shaped hub for new memories and navigation
+[[Place cells]] :: single neurons that mark where you are standing
+[[The Knowledge (London taxi test)]] :: years of study to learn thousands of streets
+[[Songlines]] :: routes across Australia remembered and renewed through song
+[[Major system]] :: turns any number into consonants, then into words
+[[Spaced repetition]] :: review just before you forget, at widening intervals

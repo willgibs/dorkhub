@@ -1,0 +1,74 @@
+# The Mariana Trench :: place
+> A crescent-shaped furrow in the Pacific floor holds water so deep that Everest could vanish inside it.
+!!!
+Location :: Western Pacific, east of Guam
+Length :: About 2,500 km
+Greatest depth :: About 10,900 m
++++
+[[Challenger Deep]] :: place
+[[Subduction]] :: mechanism
+[[Earthquakes]] :: phenomenon
+[[Serpentinite mud volcano]] :: phenomenon
+[[Echo sounding]] :: technique
+[[Trieste (bathyscaphe)]] :: thing
+[[Carbonate compensation depth]] :: concept
+[[Xenophyophore]] :: creature
+[[Mariana snailfish]] :: creature
+[[Trimethylamine N-oxide]] :: thing
+[[Amphipod]] :: creature
+[[Marine snow]] :: phenomenon
+[[Bioluminescence]] :: phenomenon
+---
+East of the Mariana Islands the sea floor bends downward into a long, curved valley, shaped like a fingernail paring on the map and about 70 km across. Its lowest ground, the [[Challenger Deep]], lies south-west of Guam at roughly 10,900 m. Stand Mount Everest on that floor and its summit would still be about two kilometres under water. The weight of that water presses with more than a thousand times the air pressure at sea level, in darkness, at only a degree or two above freezing.
+
+## Where the Pacific goes down
+
+The trench marks the line where one plate slides beneath another, a process called [[subduction|Subduction]]. The Pacific Plate arriving here is some of the oldest ocean floor on Earth, formed more than 150 million years ago, and it has spent that time cooling and growing dense. It sinks very steeply under the smaller plates to the west and drags the seabed down with it. The descent produces frequent [[earthquakes|Earthquakes]], some of them hundreds of kilometres down, although the Mariana segment is not known for the colossal shocks that have struck Chile or Japan.
+
+^ The sinking slab carries water with it, locked inside minerals. Some of that water lowers the melting point of rock and feeds the Mariana volcanoes.
+
+Some of it escapes much sooner. Between the trench and the islands, fluid squeezed from the slab turns mantle rock into soft, slippery serpentine, which rises and erupts on the sea floor as [[mud volcanoes|Serpentinite mud volcano]] tens of kilometres wide. Microbes live off the alkaline water seeping from them, in a chemistry that some scientists study as a possible setting for the origin of life.
+
+## Finding the bottom
+
+In 1875 the British survey ship HMS Challenger let out a weighted line near here and recorded 4,475 fathoms, a little over 8 km. Later ships replaced the rope with [[echo sounding|Echo sounding]], timing a pulse of noise to the floor and back, and the figures have been refined ever since. On 23 January 1960 Jacques Piccard and Don Walsh rode the [[bathyscaphe Trieste|Trieste (bathyscaphe)]] to the bottom, cracking an outer window on the way down. Nobody went back in person until the film director James Cameron dived alone in 2012.
+
+::: timeline
+1875 :: HMS Challenger sounds more than 8 km
+1960 :: Piccard and Walsh reach the bottom in Trieste
+2012 :: James Cameron makes the first solo dive
+2020 :: Kathy Sullivan becomes the first woman there
+:::
+
+## Life under the weight
+
+Below about 4 or 5 km in the Pacific, the water dissolves chalky shells faster than they can pile up, a boundary called the [[carbonate compensation depth|Carbonate compensation depth]]. Single-celled organisms in the trench therefore tend to build soft or gritty casings, and some [[xenophyophores|Xenophyophore]], giants of that kind, grow large enough to see easily on camera. Higher up the walls swims the [[Mariana snailfish]], pale, scaleless and soft, which is the top predator down to about 8,000 m. Its cells are packed with [[a small molecule|Trimethylamine N-oxide]] that stops pressure from distorting proteins, and the amount needed seems to set a limit somewhere around 8,200 to 8,400 m for any fish.
+
+^ The snailfish has gaps in its skull. With fluid inside and outside at the same pressure, a sealed bony case would be no help.
+
+Deeper still, swarms of [[amphipods|Amphipod]], shrimp-like scavengers, strip a bait to bone within hours. Their ordinary food is [[marine snow|Marine snow]], the slow fall of dead plankton and droppings from the sunlit water, which the trench's steep sides funnel towards its axis. Far above them, below about 1,000 m, the only light in the water is [[bioluminescence|Bioluminescence]], made by animals to lure, warn or hide. Human rubbish makes the journey too, and amphipods from the trench have been found carrying high levels of banned industrial chemicals.
+===
+- [[Hydrothermal vents]] :: Behind the trench, seawater erupts from the floor hot enough to melt lead. :: phenomenon
+- [[Anglerfish]] :: A midwater hunter that fishes with a lamp full of glowing bacteria. :: creature
+- [[Plate tectonics]] :: The sinking edge of a plate helps haul the rest along. :: concept
+- [[Europa (moon)]] :: Trench life guides the search for living things in an ocean beyond Earth. :: place
+- [[Bends]] :: Pressure's other danger to divers is gas fizzing out of their blood. :: phenomenon
+- [[Sound fixing and ranging channel]] :: An ocean layer where sound can travel thousands of kilometres. :: phenomenon
+???
+How did the Trieste bathyscaphe survive the pressure of the Challenger Deep?
+Why do fish disappear below about 8,400 metres in ocean trenches?
+Why does the Mariana subduction zone rarely produce giant earthquakes?
+&&&
+[[Challenger Deep]] :: The lowest known ground, visited by fewer people than space.
+[[Subduction]] :: How old ocean floor is swallowed back into the mantle.
+[[Earthquakes]] :: Some start 600 km down, where rock should flow, not snap.
+[[Serpentinite mud volcano]] :: Cold eruptions of green mud carrying pieces of the mantle.
+[[Echo sounding]] :: Measuring the invisible sea floor by timing a shout.
+[[Trieste (bathyscaphe)]] :: A balloon of petrol carrying a tiny steel sphere downwards.
+[[Carbonate compensation depth]] :: A line in the ocean below which chalk vanishes.
+[[Xenophyophore]] :: One cell, sometimes wider than your hand.
+[[Mariana snailfish]] :: A soft pink fish ruling water that would crush submarines.
+[[Trimethylamine N-oxide]] :: The molecule behind the smell of fish protects them from pressure.
+[[Amphipod]] :: Trench scavengers that can digest sunken wood.
+[[Marine snow]] :: A ceaseless drizzle of scraps feeding the deep.
+[[Bioluminescence]] :: Living light used as bait, alarm and camouflage.

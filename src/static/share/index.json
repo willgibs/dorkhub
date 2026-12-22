@@ -15,8 +15,8 @@
    "from": "picture",
    "title": "Tardigrades",
    "kind": "creature",
-   "line": "Animals that survive freezing, boiling and the vacuum of space.",
-   "alt": "Tardigrades: Animals that survive freezing, boiling and the vacuum of space. The picture: SEM image of Milnesium tardigradum in active state. doi:10.1371/journal.pone.0045682.g001",
+   "line": "Dried out, these animals can survive deep freeze, heat past boiling and the vacuum of space.",
+   "alt": "Tardigrades: Dried out, these animals can survive deep freeze, heat past boiling and the vacuum of space. The picture: SEM image of Milnesium tardigradum in active state. doi:10.1371/journal.pone.0045682.g001",
    "credit": "Schokraie E · CC BY 2.5"
   },
   "whale-falls": {
@@ -77,8 +77,8 @@
    "from": "picture",
    "title": "Kessler syndrome",
    "kind": "concept",
-   "line": "How one collision could lock us out of orbit for generations.",
-   "alt": "Kessler syndrome: How one collision could lock us out of orbit for generations. The picture: Space debris populations (not to scale) seen from outside geosynchronous orbit (GSO)",
+   "line": "How one collision could set off a cascade that spoils some orbits for generations.",
+   "alt": "Kessler syndrome: How one collision could set off a cascade that spoils some orbits for generations. The picture: Space debris populations (not to scale) seen from outside geosynchronous orbit (GSO)",
    "credit": "NASA image · Public domain"
   },
   "fresnel-lenses": {
@@ -385,6 +385,311 @@
    "kind": "phenomenon",
    "line": "Your brain guesses what it sees. An illusion is that guess, caught out.",
    "alt": "Optical illusions, a phenomenon: Your brain guesses what it sees. An illusion is that guess, caught out. A stone triangle whose three corners cannot all be right; its shadow gives the trick away"
+  },
+  "big-bang": {
+   "file": "big-bang.png",
+   "from": "type",
+   "title": "The Big Bang",
+   "kind": "event",
+   "line": "Part of the static on an old untuned television was its afterglow.",
+   "alt": "The Big Bang: Part of the static on an old untuned television was its afterglow."
+  },
+  "neutron-stars": {
+   "file": "neutron-stars.jpg",
+   "from": "picture",
+   "title": "Neutron stars",
+   "kind": "thing",
+   "line": "One is heavier than the Sun, yet only 20 to 25 km across.",
+   "alt": "Neutron stars: One is heavier than the Sun, yet only 20 to 25 km across. The picture: While many other images of the famous Crab Nebula have focused on the filaments in the outer part of the nebula",
+   "credit": "NASA, ESA · CC BY 4.0"
+  },
+  "gravitational-waves": {
+   "file": "gravitational-waves.png",
+   "from": "type",
+   "title": "Gravitational waves",
+   "kind": "phenomenon",
+   "line": "The first ones caught moved a 4 km detector by far less than a proton’s width.",
+   "alt": "Gravitational waves: The first ones caught moved a 4 km detector by far less than a proton’s width."
+  },
+  "wormholes": {
+   "file": "wormholes.png",
+   "from": "type",
+   "title": "Wormholes",
+   "kind": "concept",
+   "line": "Einstein’s equations allow them. Nobody has ever found one.",
+   "alt": "Wormholes: Einstein’s equations allow them. Nobody has ever found one."
+  },
+  "sun": {
+   "file": "sun.jpg",
+   "from": "picture",
+   "title": "The Sun",
+   "kind": "place",
+   "line": "Today’s sunlight began in its core many thousands of years ago.",
+   "alt": "The Sun: Today’s sunlight began in its core many thousands of years ago. The picture: The Sun photographed on the 8th of May, 2019 in white light (true color)",
+   "credit": "Matúš Motlo · CC BY-SA 4.0"
+  },
+  "solar-eclipses": {
+   "file": "solar-eclipses.jpg",
+   "from": "picture",
+   "title": "Solar eclipses",
+   "kind": "phenomenon",
+   "line": "The Moon is 400 times smaller than the Sun, and 400 times closer.",
+   "alt": "Solar eclipses: The Moon is 400 times smaller than the Sun, and 400 times closer. The picture: Total Solar eclipse in France",
+   "credit": "Luc Viatour · CC BY-SA 3.0"
+  },
+  "thera-eruption": {
+   "file": "thera-eruption.jpg",
+   "from": "picture",
+   "title": "The Thera eruption",
+   "kind": "event",
+   "line": "It buried a Bronze Age town in ash. No bodies have been found there.",
+   "alt": "The Thera eruption: It buried a Bronze Age town in ash. No bodies have been found there. The picture: Santorini island, Greece - EOS photo NASA, public domain",
+   "credit": "NASA · Public domain"
+  },
+  "earthquakes": {
+   "file": "earthquakes.png",
+   "from": "type",
+   "title": "Earthquakes",
+   "kind": "phenomenon",
+   "line": "The US Geological Survey locates about 55 a day, some 20,000 a year.",
+   "alt": "Earthquakes: The US Geological Survey locates about 55 a day, some 20,000 a year."
+  },
+  "tsunamis": {
+   "file": "tsunamis.png",
+   "from": "type",
+   "title": "Tsunamis",
+   "kind": "phenomenon",
+   "line": "In deep water one moves as fast as a jet, and a ship above may not notice.",
+   "alt": "Tsunamis: In deep water one moves as fast as a jet, and a ship above may not notice."
+  },
+  "geysers": {
+   "file": "geysers.jpg",
+   "from": "picture",
+   "title": "Geysers",
+   "kind": "phenomenon",
+   "line": "About half of all the active geysers on Earth are in Yellowstone.",
+   "alt": "Geysers: About half of all the active geysers on Earth are in Yellowstone. The picture: Old Faithful erupting at Yellowstone National Park",
+   "credit": "Dietmar Rabich · CC BY-SA 4.0"
+  },
+  "mariana-trench": {
+   "file": "mariana-trench.png",
+   "from": "type",
+   "title": "The Mariana Trench",
+   "kind": "place",
+   "line": "Everest would fit inside it, with about two kilometres of water to spare.",
+   "alt": "The Mariana Trench: Everest would fit inside it, with about two kilometres of water to spare."
+  },
+  "hydrothermal-vents": {
+   "file": "hydrothermal-vents.jpg",
+   "from": "picture",
+   "title": "Hydrothermal vents",
+   "kind": "phenomenon",
+   "line": "Found in 1977, they feed whole crowds of animals without any sunlight.",
+   "alt": "Hydrothermal vents: Found in 1977, they feed whole crowds of animals without any sunlight. The picture: Black smoker in the Atlantic Ocean",
+   "credit": "P. Rona / OAR/National Undersea Research Program · Public domain"
+  },
+  "anglerfish": {
+   "file": "anglerfish.jpg",
+   "from": "picture",
+   "title": "Anglerfish",
+   "kind": "creature",
+   "line": "In some species the male fuses to the female for good, and shares her blood.",
+   "alt": "Anglerfish: In some species the male fuses to the female for good, and shares her blood. The picture: Type species of 4 Lophiiformes suborders: Ogcocephalus vespertilio Ceratias holboelli Lophius piscatorius Chaunax pictus",
+   "credit": "Anthropophoca · CC BY-SA 4.0"
+  },
+  "woolly-mammoths": {
+   "file": "woolly-mammoths.jpg",
+   "from": "picture",
+   "title": "Woolly mammoths",
+   "kind": "creature",
+   "line": "The last of them were alive when the pyramids of Giza were built.",
+   "alt": "Woolly mammoths: The last of them were alive when the pyramids of Giza were built. The picture: Extinct species of mammoth",
+   "credit": "Lou.gruber · Public domain"
+  },
+  "snowflakes": {
+   "file": "snowflakes.jpg",
+   "from": "picture",
+   "title": "Snowflakes",
+   "kind": "thing",
+   "line": "Wilson Bentley photographed more than 5,000 and argued that no two were alike.",
+   "alt": "Snowflakes: Wilson Bentley photographed more than 5,000 and argued that no two were alike. The picture: Macro photography of a natural snowflake",
+   "credit": "Janek Lass · CC BY 4.0"
+  },
+  "rosetta-stone": {
+   "file": "rosetta-stone.jpg",
+   "from": "picture",
+   "title": "The Rosetta Stone",
+   "kind": "thing",
+   "line": "One decree in three scripts, and the way back into a lost one.",
+   "alt": "The Rosetta Stone: One decree in three scripts, and the way back into a lost one. The picture: The Rosetta Stone in the British Museum",
+   "credit": "Hans Hillewaert · CC BY-SA 4.0"
+  },
+  "alan-turing": {
+   "file": "alan-turing.jpg",
+   "from": "picture",
+   "title": "Alan Turing",
+   "kind": "person",
+   "line": "In 1936, before any modern computer, he devised one machine to run any program.",
+   "alt": "Alan Turing: In 1936, before any modern computer, he devised one machine to run any program. The picture: Photograph portrait of Alan Turing, taken on 29 March 1951",
+   "credit": "Elliott & Fry · Public domain"
+  },
+  "morse-code": {
+   "file": "morse-code.jpg",
+   "from": "picture",
+   "title": "Morse code",
+   "kind": "technique",
+   "line": "The commonest letter in English got the shortest signal: E is a single dot.",
+   "alt": "Morse code: The commonest letter in English got the shortest signal: E is a single dot. The picture: Transmission of language with brief pulses",
+   "credit": "Hp.Baumeler · CC BY-SA 4.0"
+  },
+  "pyramids-of-giza": {
+   "file": "pyramids-of-giza.jpg",
+   "from": "picture",
+   "title": "The pyramids of Giza",
+   "kind": "place",
+   "line": "The Great Pyramid was the tallest thing people had built for over 3,700 years.",
+   "alt": "The pyramids of Giza: The Great Pyramid was the tallest thing people had built for over 3,700 years. The picture: Pyramids of the Giza Necropolis",
+   "credit": "KennyOMG · CC BY-SA 4.0"
+  },
+  "tutankhamun": {
+   "file": "tutankhamun.jpg",
+   "from": "picture",
+   "title": "Tutankhamun",
+   "kind": "person",
+   "line": "He was buried with a dagger made of iron from a meteorite.",
+   "alt": "Tutankhamun: He was buried with a dagger made of iron from a meteorite. The picture: Since January 1, 2016 it is possible again to take photographs in the Egyptian Museum in Cairo",
+   "credit": "Roland Unger · Public domain"
+  },
+  "gobekli-tepe": {
+   "file": "gobekli-tepe.jpg",
+   "from": "picture",
+   "title": "Göbekli Tepe",
+   "kind": "place",
+   "line": "Its carved pillars are some 6,000 years older than Stonehenge.",
+   "alt": "Göbekli Tepe: Its carved pillars are some 6,000 years older than Stonehenge. The picture: Göbekli Tepe, Şanlıurfa",
+   "credit": "Teomancimit · CC BY-SA 3.0"
+  },
+  "roman-concrete": {
+   "file": "roman-concrete.jpg",
+   "from": "picture",
+   "title": "Roman concrete",
+   "kind": "thing",
+   "line": "Seawater grows new crystals inside it, helping 2,000-year-old piers hold together.",
+   "alt": "Roman concrete: Seawater grows new crystals inside it, helping 2,000-year-old piers hold together. The picture: The Pantheon in Rome is an example of Roman concrete construction",
+   "credit": "Jean-Christophe BENOIST · CC BY 2.5"
+  },
+  "deja-vu": {
+   "file": "deja-vu.png",
+   "from": "type",
+   "title": "Déjà vu",
+   "kind": "phenomenon",
+   "line": "About two in three people have felt it, and the young feel it most.",
+   "alt": "Déjà vu: About two in three people have felt it, and the young feel it most."
+  },
+  "memory-palaces": {
+   "file": "memory-palaces.jpg",
+   "from": "picture",
+   "title": "Memory palaces",
+   "kind": "technique",
+   "line": "Memory champions still use it: put each thing in a room, then walk through.",
+   "alt": "Memory palaces: Memory champions still use it: put each thing in a room, then walk through. The picture: A fresco by Cesare Maccari (1840-1919) depicting Roman senator Cicero (106-43 BCE) denouncing Catiline's conspiracy to overthrow the Republic in the Roman senate",
+   "credit": "Cesare Maccari · Public domain"
+  },
+  "synaesthesia": {
+   "file": "synaesthesia.jpg",
+   "from": "picture",
+   "title": "Synaesthesia",
+   "kind": "phenomenon",
+   "line": "For some people each letter has its own colour, and it stays the same for years.",
+   "alt": "Synaesthesia: For some people each letter has its own colour, and it stays the same for years. The picture: An example how a synesthetic person might associate a color to letters and numbers",
+   "credit": "User:Mysid · Public domain"
+  },
+  "placebo-effect": {
+   "file": "placebo-effect.jpg",
+   "from": "picture",
+   "title": "The placebo effect",
+   "kind": "phenomenon",
+   "line": "It can work even when people are told the pill is fake.",
+   "alt": "The placebo effect: It can work even when people are told the pill is fake. The picture: Placebos are typically inert tablets, such as sugar pills",
+   "credit": "NIH · Public domain"
+  },
+  "slime-moulds": {
+   "file": "slime-moulds.jpg",
+   "from": "picture",
+   "title": "Slime moulds",
+   "kind": "creature",
+   "line": "With no brain, one built a network much like Tokyo’s railway in about a day.",
+   "alt": "Slime moulds: With no brain, one built a network much like Tokyo’s railway in about a day. The picture: Comatricha nigra (Myxogastria) with developing fruiting bodies (sporangia)",
+   "credit": "Alexis Tinker-Tsavalas · CC BY 4.0"
+  },
+  "axolotls": {
+   "file": "axolotls.jpg",
+   "from": "picture",
+   "title": "Axolotls",
+   "kind": "creature",
+   "line": "One can regrow a leg, and even parts of its heart and brain.",
+   "alt": "Axolotls: One can regrow a leg, and even parts of its heart and brain. The picture: Species of salamander",
+   "credit": "LoKiLeCh · CC BY-SA 3.0"
+  },
+  "fungal-networks": {
+   "file": "fungal-networks.png",
+   "from": "type",
+   "title": "Fungal networks",
+   "kind": "phenomenon",
+   "line": "One fungus under a forest in Oregon covers more than nine square kilometres.",
+   "alt": "Fungal networks: One fungus under a forest in Oregon covers more than nine square kilometres."
+  },
+  "fractals": {
+   "file": "fractals.png",
+   "from": "type",
+   "title": "Fractals",
+   "kind": "concept",
+   "line": "The finer you measure a coastline, the longer it gets.",
+   "alt": "Fractals: The finer you measure a coastline, the longer it gets."
+  },
+  "golden-ratio": {
+   "file": "golden-ratio.png",
+   "from": "type",
+   "title": "The golden ratio",
+   "kind": "concept",
+   "line": "Many sunflowers pack their seeds by it. The Parthenon was probably not built to it.",
+   "alt": "The golden ratio: Many sunflowers pack their seeds by it. The Parthenon was probably not built to it."
+  },
+  "mobius-strips": {
+   "file": "mobius-strips.jpg",
+   "from": "picture",
+   "title": "Möbius strips",
+   "kind": "thing",
+   "line": "It has one side and one edge. Cut it down the middle and it stays in one piece.",
+   "alt": "Möbius strips: It has one side and one edge. Cut it down the middle and it stays in one piece. The picture: A paper Möbius strip",
+   "credit": "David Benbennick · CC BY-SA 2.0"
+  },
+  "moon": {
+   "file": "moon.jpg",
+   "from": "picture",
+   "title": "The Moon",
+   "kind": "place",
+   "line": "It drifts almost 4 cm further from us every year.",
+   "alt": "The Moon: It drifts almost 4 cm further from us every year. The picture: Full Moon photograph taken 10-22-2010 from Madison, Alabama, USA",
+   "credit": "Gregory H. Revera · CC BY-SA 3.0"
+  },
+  "mars": {
+   "file": "mars.jpg",
+   "from": "picture",
+   "title": "Mars",
+   "kind": "place",
+   "line": "Its sky is butterscotch by day, and its sunsets are blue.",
+   "alt": "Mars: Its sky is butterscotch by day, and its sunsets are blue. The picture: Filters: f635, f546, f437 CU/LASP EMM/EXI ITF/Kevin M. Gill",
+   "credit": "Kevin Gill from Los Angeles · CC BY 2.0"
+  },
+  "voyager-probes": {
+   "file": "voyager-probes.jpg",
+   "from": "picture",
+   "title": "The Voyager probes",
+   "kind": "thing",
+   "line": "Each carries a golden record: greetings in 55 languages, whale song, Chuck Berry.",
+   "alt": "The Voyager probes: Each carries a golden record: greetings in 55 languages, whale song, Chuck Berry. The picture: A poster of the planets and moons visited during the Voyager program",
+   "credit": "Don Davis · Public domain"
   }
  },
  "generic": {

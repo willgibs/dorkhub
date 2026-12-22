@@ -1,0 +1,76 @@
+# Earthquakes :: phenomenon
+> Rock bends silently for centuries, then gives way in seconds and sets the whole planet ringing.
+!!!
+Located daily :: about 55, by USGS
+Largest recorded :: magnitude 9.5, Chile, 1960
+Deepest foci :: about 700 km down
++++
+[[Elastic rebound theory]] :: concept
+[[San Andreas Fault]] :: place
+[[Seismic wave]] :: phenomenon
+[[Earth's inner core]] :: place
+[[Inge Lehmann]] :: person
+[[Volcanoes]] :: phenomenon
+[[The Mariana Trench]] :: place
+[[Tsunamis]] :: phenomenon
+[[Quicksand]] :: phenomenon
+[[Pompeii]] :: place
+[[Slow earthquake]] :: phenomenon
+[[Induced seismicity]] :: phenomenon
+[[Earthquake early warning]] :: technique
+---
+The ground under a fence or an orchard can look entirely still while the rock kilometres below is being slowly bent. The great slabs that make up Earth's outer shell creep past one another at a few centimetres a year, about as fast as fingernails grow, but their edges often stick. Strain builds until a fault gives way, and the two sides lurch past each other, releasing in moments what took centuries to store. The US Geological Survey locates about 55 earthquakes a day, some 20,000 a year, and most pass without anyone noticing.
+
+## A crack that travels
+
+Harry Fielding Reid worked out the basic idea after the San Francisco earthquake of 1906, when fences crossing the [[San Andreas Fault]] were found broken and offset by several metres. His [[elastic rebound theory|Elastic rebound theory]] holds that rock deforms like a spring and snaps back when the fault slips. The slip does not happen everywhere at once. It starts at one point and runs along the fault at two or three kilometres a second, so that in the Sumatra earthquake of 2004 the rupture took around ten minutes to travel some 1,300 kilometres.
+
+^ Each whole step in magnitude means about 32 times more energy, so two steps mean about a thousand.
+
+The size of an earthquake therefore depends on how much fault moved and how far. Seismologists capture this in a quantity called seismic moment, from which the modern magnitude scale is calculated. A small tremor may break a patch no bigger than a tennis court, while the very largest break an area the size of a country.
+
+::: formula
+Equation :: M₀ = μ A D
+M₀ :: seismic moment, the size of the earthquake
+μ :: rigidity of the rock
+A :: area of fault that slipped
+D :: average distance it slipped
+:::
+
+## Listening to the inside of the planet
+
+Every rupture sends out [[seismic waves|Seismic wave]]. Fast P waves squeeze and stretch the rock, slower S waves shake it sideways and cannot cross liquid, and surface waves arrive last, often doing the most damage. Their paths bend and bounce inside the globe, which makes each large earthquake a kind of scan. In 1936 the Danish seismologist [[Inge Lehmann]] used faint, unexpected arrivals to show that [[Earth's inner core]] is distinct from the liquid around it.
+
+Most earthquakes cluster along plate boundaries, as many [[volcanoes|Volcanoes]] do. The strongest occur where one plate dives beneath another and can lift the sea floor, launching [[tsunamis|Tsunamis]]. Yet at [[the Mariana Trench|The Mariana Trench]], where the old Pacific plate plunges steeply into the mantle, truly giant shocks are strangely absent, perhaps because the two plates grip each other only weakly.
+
+## When the ground misbehaves
+
+Shaking can turn loose, waterlogged sand into something like [[quicksand|Quicksand]], so that buildings tilt or sink while staying almost intact. Some faults slip so gently, over days or weeks, that nobody feels these [[slow earthquakes|Slow earthquake]], although GPS stations record the movement. People can also set faults off: the injection of wastewater from oil and gas production caused a sharp rise in [[induced earthquakes|Induced seismicity]] in Oklahoma after about 2009. Nobody can yet predict the day of a damaging shock, but [[early warning|Earthquake early warning]] systems in Japan and Mexico can sound alarms seconds before strong shaking arrives.
+
+^ Seventeen years before Vesuvius buried it, [[Pompeii]] was badly damaged by an earthquake, and repairs were still unfinished when the eruption came.
+===
+Keep exploring:
+- [[Lisbon earthquake of 1755]] :: a disaster that shook European faith in a benevolent world :: event
+- [[Cascadia subduction zone]] :: drowned forests record a giant quake nobody there wrote down :: place
+- [[Marsquake]] :: a lander's seismometer used tremors to map another planet's core :: phenomenon
+- [[Zhang Heng]] :: in 132 his bronze vessel dropped balls to signal distant quakes :: person
+- [[Base isolation]] :: whole buildings set on bearings so the ground slides beneath :: technique
+- [[Helioseismology]] :: the same wave-reading trick, used to see inside the Sun :: technique
+???
+Why can nobody predict when earthquakes will strike?
+How do seismic waves reveal that Earth's outer core is liquid?
+Can an earthquake make solid ground behave like a liquid?
+&&&
+[[Elastic rebound theory]] :: Rock stores energy like a bent ruler, then snaps
+[[San Andreas Fault]] :: A plate boundary you can walk along in California
+[[Seismic wave]] :: Messengers that carry pictures of the deep Earth
+[[Earth's inner core]] :: A solid metal ball found by listening to echoes
+[[Inge Lehmann]] :: She found a hidden core in faint wiggles
+[[Volcanoes]] :: Molten rock escaping along the edges of moving plates
+[[The Mariana Trench]] :: The ocean's deepest scar, where old sea floor sinks
+[[Tsunamis]] :: The whole ocean shoved upward, then racing away
+[[Quicksand]] :: Sand and water that stop behaving like ground
+[[Pompeii]] :: A city caught mid-repair by a volcano
+[[Slow earthquake]] :: Faults that slip for weeks without a shudder
+[[Induced seismicity]] :: Human plumbing waking faults that had long been quiet
+[[Earthquake early warning]] :: Radio signals outrunning the shaking by precious seconds

@@ -15,7 +15,8 @@ code, test or process by what it does for the person reading.
 - `npm run verify`: build, types and tests, in seconds. `npm run e2e`: the reader's journeys in Chromium, under a minute;
   `npm run e2e -- <part of a name>` runs one.
 - `node scripts/prove.mjs https://dorkhub.com`: checks a deployment (`--spend` writes two pages for real).
-- `scripts/seeds.mjs` writes the pages kept ready ahead of time; `scripts/share.mjs` draws the pictures links show.
+- `scripts/seeds.mjs` is for the pages kept ready ahead of time. Agents write them here, on Will's subscription rather than the API:
+  `prompt "<title>"` prints a page's exact prompt, a second agent checks its facts, `keep <folder> <model>` holds it to the bar; `scripts/share.mjs` draws the pictures links show.
 
 ## Shipping
 

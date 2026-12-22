@@ -1,0 +1,78 @@
+# Gravitational waves :: phenomenon
+> Space itself can ripple, and the ripples are passing through you now, far too faint to feel.
+!!!
+Predicted :: by Albert Einstein, 1916
+First detected :: 14 September 2015
+Speed :: that of light
++++
+[[General relativity]] :: concept
+[[Spacetime]] :: concept
+[[Sticky bead argument]] :: concept
+[[Joseph Weber]] :: person
+[[Hulse–Taylor pulsar]] :: thing
+[[LIGO]] :: place
+[[Michelson interferometer]] :: mechanism
+[[Black holes]] :: thing
+[[Squeezed light]] :: technique
+[[Neutron stars]] :: thing
+[[Kilonova]] :: event
+[[Pulsar timing array]] :: technique
+[[Laser Interferometer Space Antenna]] :: thing
+[[Primordial gravitational waves]] :: mystery
+---
+Picture a ring of dust motes floating in empty space as a gravitational wave passes straight through it. The ring stretches into an oval, taller than it is wide, then squashes into one that is wider than it is tall, again and again. The motes are not pushed through space in the ordinary sense, since what changes is the distance between them. Any accelerating mass with a suitably uneven motion makes such ripples, including you waving your arms, but only violent events involving enormous masses make ones large enough to measure.
+
+## A prediction its author doubted
+
+The waves fall out of [[general relativity|General relativity]], in which gravity is the curving of [[spacetime|Spacetime]] by mass and energy. Einstein described them in 1916, then spent years unsure whether they were physical or a trick of the mathematics, and in 1936 briefly believed he had shown they could not exist. The matter was largely settled at a 1957 conference in Chapel Hill by the [[sticky bead argument|Sticky bead argument]]: a passing wave would slide beads along a rod, and friction would warm it, so the wave must carry energy.
+
+In the 1960s [[Joseph Weber]] built massive aluminium cylinders to ring when a wave went by, and reported detections that nobody else could reproduce. Firmer evidence came from the [[Hulse–Taylor pulsar]], discovered in 1974, a dead star circling a companion. Its orbit is shrinking at just the rate expected if the pair is losing energy to gravitational waves.
+
+## A chirp from a billion light years
+
+The direct catch needed [[LIGO]], two observatories in Washington State and Louisiana, each with arms 4 km long. Each is a giant [[Michelson interferometer]], which splits laser light, sends it down two arms at right angles and recombines it, so that a tiny difference in length shows up as a change in brightness. On 14 September 2015 both recorded a rising tone lasting a fraction of a second. It came from two [[black holes|Black holes]], each about thirty times the Sun's mass, merging more than a billion light years away.
+
+^ About three Suns' worth of mass became gravitational waves. At its peak the merger outshone, in power, all the visible stars in the observable universe.
+
+The arms changed length by about a thousandth of the width of a proton. Measuring that means hanging the mirrors from a chain of pendulums to shut out passing lorries and distant surf. Even the graininess of light gets in the way, and engineers now tame it with [[squeezed light|Squeezed light]], which trades extra uncertainty in one property of the beam for less in another.
+
+## More than one kind of ear
+
+In August 2017 the signal from colliding [[neutron stars|Neutron stars]] lasted about 100 seconds, and astronomers found the resulting [[kilonova|Kilonova]] in a galaxy about 130 million light years away. Just as sound has pitch, gravitational waves have frequencies, and each range needs its own instrument. In 2023 several teams using a [[pulsar timing array|Pulsar timing array]] reported evidence for a slow background hum, probably from pairs of giant black holes across the universe.
+
+::: compare LIGO | LISA | Pulsar timing
+Size :: 4 km arms | 2.5 million km arms | Thousands of light years
+One wave lasts :: Milliseconds | Seconds to hours | Years to decades
+Listens for :: Stellar corpses colliding | Giant black holes merging | Pairs of supermassive black holes
+Status :: Observing since 2015 | Launch planned for 2030s | Evidence reported in 2023
+:::
+
+The middle range belongs to the [[Laser Interferometer Space Antenna]], a European mission that will fly three spacecraft in a vast triangle. The greatest prize may be [[primordial gravitational waves|Primordial gravitational waves]] from the first instants of the universe, which light cannot show us because the young cosmos was opaque. A 2014 claim to have seen their imprint turned out to be largely dust in our own galaxy.
+
+^ Gravitational waves pass through planets and stars almost untouched, so what they carry arrives nearly unaltered from its source.
+===
+- [[Frame-dragging]] :: A spinning Earth twists the space around it, and satellites noticed :: phenomenon
+- [[Gravitational lensing]] :: Mass bends light too, turning galaxies into magnifying glasses :: phenomenon
+- [[Gold]] :: Colliding stars ring space and leave precious metal behind :: thing
+- [[Seismometer]] :: LIGO must ignore tremors that this instrument lives to record :: mechanism
+- [[Barn owl]] :: It locates prey by arrival times, as detectors locate collisions :: creature
+- [[Graviton]] :: The hypothetical particle of gravity that may be impossible to catch :: mystery
+???
+How does LIGO tell a gravitational wave from a passing truck?
+Could a gravitational wave ever be strong enough to hurt someone?
+What might primordial gravitational waves reveal about the Big Bang?
+&&&
+[[General relativity]] :: Einstein's account of gravity as geometry, still passing tests
+[[Spacetime]] :: The fabric that bends, stretches and ripples
+[[Sticky bead argument]] :: A homely thought experiment that rescued invisible waves
+[[Joseph Weber]] :: The pioneer whose disputed signals started a whole hunt
+[[Hulse–Taylor pulsar]] :: A shrinking orbit that betrayed waves decades early
+[[LIGO]] :: Twin rulers able to feel a billion-year-old collision
+[[Michelson interferometer]] :: The device that helped dethrone the ether, supersized
+[[Black holes]] :: Their mergers are loud in gravity and typically dark
+[[Squeezed light]] :: Cheating quantum noise by moving it somewhere harmless
+[[Neutron stars]] :: City-sized stellar cores whose collisions make heavy elements
+[[Kilonova]] :: The radioactive afterglow that revealed which galaxy to study
+[[Pulsar timing array]] :: A detector the size of a galactic neighbourhood
+[[Laser Interferometer Space Antenna]] :: Three spacecraft as one instrument millions of kilometres wide
+[[Primordial gravitational waves]] :: Possible echoes from before there was light to see

@@ -1,0 +1,75 @@
+# The Sun :: place
+> A ball of gas holding nearly all the mass around us, where the daylight reaching you is ancient.
+!!!
+Distance :: about 150 million km away
+Surface temperature :: about 5,500 °C
+Age :: about 4.6 billion years
++++
+[[Nuclear fusion]] :: concept
+[[The Big Bang]] :: event
+[[Neutrinos]] :: thing
+[[Helium]] :: thing
+[[Cecilia Payne-Gaposchkin]] :: person
+[[Helioseismology]] :: technique
+[[Magnets]] :: thing
+[[The Carrington Event]] :: event
+[[Solar eclipses]] :: phenomenon
+[[Northern lights]] :: phenomenon
+[[The Voyager probes]] :: thing
+[[Parker Solar Probe]] :: thing
+[[White dwarf]] :: thing
+---
+The Sun is a star seen from very close up, a sphere of hot, electrically charged gas about 1.39 million kilometres across. Some 109 Earths would fit side by side across its face, and it holds about 99.8 per cent of all the mass in the solar system. It has no solid ground anywhere. The bright surface we see is simply the depth at which the gas becomes clear enough for light to escape.
+
+## A slow furnace
+
+At the centre, under enormous pressure and at about 15 million degrees, [[nuclear fusion|Nuclear fusion]] joins hydrogen nuclei into helium. Every second the Sun turns about four million tonnes of matter into energy. Yet each cubic metre of the core gives off only a few hundred watts, closer to a compost heap than to a bomb. The Sun shines so fiercely because the core is immense. Its hydrogen fuel is far older than the star itself, almost all of it made in the first minutes after [[the Big Bang|The Big Bang]].
+
+The energy takes a very long time to get out. In the dense interior, light is absorbed and re-emitted over and over, wandering in random directions, so that the warmth in today's sunshine set out from the core many thousands of years ago. Near the top, the gas churns like boiling porridge and carries the heat up in cells roughly the width of France. [[Neutrinos]] made in the same reactions ignore all this and reach Earth in about eight minutes.
+
+^ Trillions of solar neutrinos pass through your body every second, at night as well, having crossed the whole Earth.
+
+## Reading a star from outside
+
+Nobody can sample the interior, so most of what we know has been coaxed out of light and motion. In 1868 an unexplained yellow line in the Sun's spectrum revealed [[helium|Helium]], decades before anyone isolated it on Earth. In 1925 [[Cecilia Payne-Gaposchkin]] concluded that stars are made overwhelmingly of hydrogen, a result so unexpected that she was persuaded to play it down. Since the 1960s, [[helioseismology|Helioseismology]] has used the trembling of the surface to probe the depths, much as earthquakes reveal the inside of our own planet.
+
+## Magnetic weather
+
+The Sun spins faster at its equator, once in about 25 days, than near its poles, where a turn takes more than a month. This uneven rotation winds up its magnetic field. Where tight bundles of field burst through the surface they choke the flow of heat and leave dark sunspots, a link with [[magnets|Magnets]] that George Ellery Hale demonstrated in 1908. Spot numbers rise and fall in a cycle of about 11 years, and tangled fields can snap into violent flares. The one behind [[the Carrington Event|The Carrington Event]] in 1859 was followed by a magnetic storm that set telegraph equipment sparking.
+
+::: figures
+600 million tonnes :: hydrogen fused every second
+8 minutes 20 seconds :: time for sunlight to reach Earth
+11 years :: typical length of the sunspot cycle
+:::
+
+## Beyond the edge
+
+Above the surface lies the corona, a thin outer atmosphere that is mysteriously hotter than a million degrees and normally lost in the glare, becoming visible to the eye during total [[solar eclipses|Solar eclipses]]. It streams away as the solar wind, which helps to light the [[northern lights|Northern lights]] and inflates a vast bubble around the planets. [[The Voyager probes]] have passed out of that bubble into interstellar space. Travelling the other way, [[Parker Solar Probe]] flew within about 6 million kilometres of the surface in December 2024.
+
+All of this depends on fuel that is slowly being used up, and the Sun has grown steadily brighter as helium collects at its centre. In about five billion years the hydrogen in the core will run out. The Sun will swell into a red giant, shed its outer layers and leave behind a [[white dwarf|White dwarf]], an ember about the size of Earth that will cool for billions of years.
+===
+- [[The Carrington Event]] :: The night telegraphs ran without batteries and auroras reached the tropics. :: event
+- [[Neutrinos]] :: Two thirds of the Sun's expected particles seemed to be missing. :: thing
+- [[The Voyager probes]] :: Two 1977 machines that have outrun the solar wind. :: thing
+- [[Solar eclipses]] :: A lucky coincidence of size uncovers the hidden corona. :: phenomenon
+- [[Faint young Sun paradox]] :: A dimmer star, yet the early Earth still had liquid water. :: mystery
+- [[Radiocarbon dating]] :: Old solar storms left date stamps inside tree rings. :: technique
+???
+Why is the Sun's corona so much hotter than its surface?
+How did physicists solve the case of the missing solar neutrinos?
+Could a flare as large as Carrington's knock out power grids today?
+&&&
+[[Nuclear fusion]] :: Squeezing light nuclei together powers every star.
+[[The Big Bang]] :: Forged nearly all hydrogen within minutes of the beginning.
+[[Neutrinos]] :: Ghostly particles that stream straight out of the solar core.
+[[Helium]] :: An element found in the sky before the ground.
+[[Cecilia Payne-Gaposchkin]] :: Worked out what stars are made of, against expert opinion.
+[[Helioseismology]] :: Listening to a star ring to map its insides.
+[[Magnets]] :: The same force that darkens patches of a star.
+[[The Carrington Event]] :: The solar storm every grid engineer worries about.
+[[Solar eclipses]] :: Minutes of darkness that reveal the Sun's ghostly crown.
+[[Northern lights]] :: Charged particles setting the upper air aglow.
+[[The Voyager probes]] :: Still reporting from the space between the stars.
+[[Parker Solar Probe]] :: A spacecraft that flies through the corona behind a heat shield.
+[[White dwarf]] :: A dead star's core packed to the size of Earth.

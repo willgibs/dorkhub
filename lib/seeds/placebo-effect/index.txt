@@ -1,0 +1,67 @@
+# The placebo effect :: phenomenon
+> A pill with nothing in it can ease real pain, sometimes even when the label says so.
+!!!
+Latin meaning :: "I shall please"
+Strongest on :: Symptoms people feel, such as pain
+Deliberate deception :: Not always needed
++++
+[[Perkins tractors]] :: thing
+[[Regression toward the mean]] :: concept
+[[Blinded experiment]] :: technique
+[[Endorphins]] :: thing
+[[Naloxone]] :: thing
+[[Classical conditioning]] :: mechanism
+[[Predictive processing]] :: concept
+[[Optical illusions]] :: phenomenon
+[[Sham surgery]] :: technique
+[[Nocebo effect]] :: phenomenon
+[[Animal magnetism]] :: concept
+---
+In 1799 the English physician John Haygarth set out to test an expensive medical craze. [[Perkins tractors]] were a pair of small metal rods, drawn over the body to pull out pain and disease. Haygarth and his colleagues made imitations from wood, painted them to pass for the real thing, and tried them on five patients with rheumatic complaints. Four reported relief, which suggested that whatever was helping them, it was not the metal.
+
+That something is now called the placebo effect: an improvement that follows from the experience of being treated rather than from any active ingredient. It is easy to overestimate, because many illnesses get better by themselves. People also tend to seek help when symptoms are at their worst, so the next reading is likely to be milder through [[regression toward the mean|Regression toward the mean]] alone. Separating a true placebo response from these takes a comparison with patients who receive nothing, and this is often missing.
+
+^ A commission including Benjamin Franklin used blindfolds in 1784 to test [[animal magnetism|Animal magnetism]], and found that its effects depended on patients believing they were being treated.
+
+## What it can and cannot move
+
+The modern [[blinded experiment|Blinded experiment]] gives one group the drug and another an identical dummy, so that expectation falls equally on both. When Asbjørn Hróbjartsson and Peter Gøtzsche reviewed trials that also had untreated groups, in 2001, they found little effect on objectively measured outcomes and a modest one on reports such as pain. A study of asthma published in 2011 made the split vivid. Patients given a real inhaler, a dummy one or no treatment were measured both by their own reports and by a breathing test.
+
+::: compare Real inhaler | Dummy inhaler | No treatment
+Contents :: Albuterol | Inert spray | Nothing given
+Felt improvement :: About 50% | About 45% | About 21%
+Lung function gain :: About 20% | About 7% | About 7%
+:::
+
+Pain is where the chemistry is clearest. In 1978 a team in San Francisco found that [[naloxone|Naloxone]], a drug that blocks opioid receptors, could undermine placebo pain relief in people who had just had teeth removed. This suggested that expecting relief can release the body's own opioids, including [[endorphins|Endorphins]]. Later work has backed this for some kinds of placebo relief but not others. Learning matters too: after repeated doses of a real drug, a look-alike can trigger some of the same response through [[classical conditioning|Classical conditioning]].
+
+^ Price can matter. In a 2008 study using mild electric shocks, a dummy painkiller described as costing $2.50 a pill outperformed the same one described as discounted to ten cents.
+
+## Honest placebos
+
+Deception turns out to be less essential than doctors long assumed. In a 2010 trial led by Ted Kaptchuk at Harvard, people with irritable bowel syndrome were given pills openly described as placebos, along with an explanation of how placebos might help. About 59 per cent reported adequate relief after three weeks, against 35 per cent of those left untreated. The trial was small and the patients knew which group they were in, so hope and politeness may have shaped some answers.
+
+One influential account, [[predictive processing|Predictive processing]], holds that the brain constantly guesses what it is about to sense and weighs those guesses against incoming signals. On this view a trusted treatment shifts the guess, and the felt pain shifts with it. The same framework is used to explain some [[optical illusions|Optical illusions]], although many illusions persist even when you know the trick, so the parallel should not be pushed far. Expectation also works in reverse: in the [[nocebo effect|Nocebo effect]], warnings about side effects can help to produce them. Surgery is not exempt from these forces, and trials using [[sham surgery|Sham surgery]], with real incisions and no real repair, have found that some common operations do little better than the pretence.
+===
+- [[Nocebo effect]] :: a warning leaflet can give you the headache it describes :: phenomenon
+- [[Sham surgery]] :: patients opened up, stitched closed and reporting they feel better :: technique
+- [[Clever Hans]] :: from medicine to a horse that read its questioner's expectations :: creature
+- [[Optical illusions]] :: from expected relief to lines your eyes insist are unequal :: phenomenon
+- [[Franz Mesmer]] :: the healer whose invisible fluid had Paris convulsing :: person
+- [[Phantom limbs]] :: pain in a missing hand, sometimes eased with a mirror :: phenomenon
+???
+Why do placebos work better on pain than on tumours?
+Can a placebo work if the patient knows about the trick?
+How do drug trials separate medicines from the placebo effect?
+&&&
+[[Perkins tractors]] :: patented metal rods, drawn over the skin and sold as a cure
+[[Regression toward the mean]] :: why the worst day is usually followed by a better one
+[[Blinded experiment]] :: hiding the truth so wishes cannot bend results
+[[Endorphins]] :: painkillers your own body makes
+[[Naloxone]] :: reverses opioid overdoses within minutes
+[[Classical conditioning]] :: Pavlov's dogs, and bodies that learn what follows what
+[[Predictive processing]] :: perception as the brain's running best guess
+[[Optical illusions]] :: your eyes report one thing, the ruler another
+[[Sham surgery]] :: the most unsettling control group in medicine
+[[Nocebo effect]] :: expecting harm can be enough to feel it
+[[Animal magnetism]] :: a magnetic fluid that toppled patients and failed blindfolded

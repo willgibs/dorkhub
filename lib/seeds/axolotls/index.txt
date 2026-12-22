@@ -1,0 +1,71 @@
+# Axolotls :: creature
+> A salamander that usually never grows up can rebuild a lost leg, bones, nerves and all.
+!!!
+Wild home :: Xochimilco, in Mexico City
+Adult length :: Usually about 25 cm
+Status :: Critically Endangered in the wild
++++
+[[Neoteny]] :: concept
+[[Metamorphosis]] :: phenomenon
+[[Thyroid hormone]] :: thing
+[[Xolotl]] :: mystery
+[[Blastema]] :: mechanism
+[[Regeneration (biology)]] :: phenomenon
+[[Octopuses]] :: creature
+[[DNA]] :: thing
+[[Xochimilco]] :: place
+[[Chinampa]] :: technique
+[[Tenochtitlan]] :: place
+[[Tilapia]] :: creature
+---
+An axolotl looks like a tadpole that kept going. It has a broad flat head, small lidless eyes, a mouth that seems to smile and three feathery gills sprouting from each side of its neck. It spends its life under water, walking along the bottom and sucking up worms, insect larvae and small fish. Wild ones are mostly dark and mottled, while the pale pink animals familiar from aquariums come from captive breeding.
+
+^ The name comes from Nahuatl and is linked with the god [[Xolotl]], who in one story took this form to escape being sacrificed.
+
+## Staying young
+
+Most salamanders go through [[metamorphosis|Metamorphosis]], losing their gills and moving onto land. The axolotl normally becomes able to breed while keeping its larval body, a condition called [[neoteny|Neoteny]]. Much of the machinery for changing is still there, and a dose of [[thyroid hormone|Thyroid hormone]] can push an animal into a land-living adult that resembles its relative the tiger salamander. Axolotls shipped to Paris in the 1860s startled the zoologist Auguste Duméril when some of their offspring transformed in this way. Laboratory and pet stocks around the world owe much to that shipment and to later crosses, so a great many captive axolotls are distant cousins of those Paris animals.
+
+## Building a new limb
+
+When an axolotl loses a leg, skin cells quickly cover the wound without forming the thick scar that a mammal would. Cells underneath then loosen and multiply into a bud called a [[blastema|Blastema]], which grows and patterns the missing part. It replaces only what was removed, so a cut at the wrist yields a hand and a cut at the shoulder yields a whole arm. The severed nerves are essential to the process, and a stump deprived of them usually just heals over. This kind of [[regeneration|Regeneration (biology)]] extends to the tail, spinal cord, jaws and parts of the heart and brain.
+
+::: steps
+Sealing :: Skin cells migrate over the cut within hours.
+Signalling :: The new covering and the severed nerves prompt growth.
+Gathering :: Nearby cells revert to a more flexible state and collect.
+Budding :: The blastema grows as its cells multiply.
+Patterning :: Cells sort out which parts belong where, then mature.
+:::
+
+The axolotl's genome holds about 32 billion letters of [[DNA]], roughly ten times as many as ours. Much of the extra length is repetitive sequence, and reading it all was hard enough that a full assembly was only published in 2018. Researchers hope to learn which instructions let these cells rebuild, since mammals share many of the genes involved but deploy them differently. [[Octopuses]] offer a distant comparison, regrowing arms that have nerves and suckers in abundance but no bones at all. An axolotl has to restore a jointed skeleton as well, with each bone the right length and in the right place.
+
+## A lake that shrank
+
+The species once lived in the linked lakes of the Valley of Mexico, where the Aztec capital [[Tenochtitlan]] stood on an island. Centuries of drainage and city growth have left it mainly in the canals of [[Xochimilco]]. There farmers still work [[chinampas|Chinampa]], raised garden plots built up in shallow water. Polluted runoff and introduced carp and [[tilapia|Tilapia]], which eat eggs and young, have driven numbers down steeply. Conservation projects are screening off some chinampa canals to make cleaner refuges, with help from farmers who keep them free of harsh chemicals.
+
+^ Axolotls are bred by the thousand in laboratories and homes, yet many of these captive lines are inbred and poorly suited to release.
+===
+- [[Planarian]] :: A flatworm can rebuild a whole body from a small fragment. :: creature
+- [[Hydra (genus)]] :: A tiny freshwater animal that seems barely to age. :: creature
+- [[Lungfish]] :: Another enormous genome, carried by a fish that breathes air. :: creature
+- [[Olm]] :: A cave salamander that also keeps its gills for life. :: creature
+- [[Waru Waru]] :: Andean raised fields that, like chinampas, put water to work. :: technique
+- [[Stem cell]] :: Medicine's search for cells that can become something new again. :: thing
+???
+Why can't humans regrow limbs the way axolotls do?
+What happens when an axolotl is made to metamorphose?
+How are chinampas helping to save the wild axolotl?
+&&&
+[[Neoteny]] :: Growing up without ever losing the look of youth.
+[[Metamorphosis]] :: One animal rebuilding itself for a completely different life.
+[[Thyroid hormone]] :: The signal that tells a tadpole to become a frog.
+[[Xolotl]] :: A dog-headed god of lightning, death and deformity.
+[[Blastema]] :: A lump of cells that knows what is missing.
+[[Regeneration (biology)]] :: Why some animals can replace parts and we mostly cannot.
+[[Octopuses]] :: Arms that regrow, complete with suckers and nerves.
+[[DNA]] :: A molecule whose length says little about complexity.
+[[Xochimilco]] :: Canals and flower boats surviving inside a huge city.
+[[Chinampa]] :: Fertile garden islands built by hand in lakes.
+[[Tenochtitlan]] :: An island capital linked to shore by causeways.
+[[Tilapia]] :: A useful food fish that can overwhelm native wildlife.

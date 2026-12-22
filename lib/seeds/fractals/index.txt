@@ -1,0 +1,80 @@
+# Fractals :: concept
+> Some shapes never smooth out however closely you look, and they describe coastlines, lungs and lightning.
+!!!
+Named by :: Benoit Mandelbrot, 1975
+Latin root :: fractus, meaning broken
+Koch curve dimension :: about 1.26
++++
+[[Coastline paradox]] :: phenomenon
+[[Lewis Fry Richardson]] :: person
+[[Koch snowflake]] :: concept
+[[Infinity]] :: concept
+[[Hausdorff dimension]] :: concept
+[[Benoit Mandelbrot]] :: person
+[[Mandelbrot set]] :: thing
+[[Julia set]] :: thing
+[[Romanesco broccoli]] :: thing
+[[Lichtenberg figure]] :: phenomenon
+[[Diffusion-limited aggregation]] :: mechanism
+[[Snowflakes]] :: phenomenon
+[[Fractal antenna]] :: technique
+[[Lorenz attractor]] :: thing
+---
+Break a floret off a head of [[Romanesco broccoli]] and you are holding a small copy of the whole head, a cone made of spiralling cones, each made of smaller cones again. Ferns, river systems and the airways of your lungs repeat themselves in a similar way. A fractal is a shape with detail at every scale, so that magnifying it keeps turning up new structure where a circle or a square would only grow flatter and plainer. Mathematical fractals do this for ever; natural ones only across a limited range of sizes.
+
+## The coast that has no length
+
+Measure a coastline on a map by stepping dividers along it, then repeat with the points set closer together. The shorter step follows inlets that the longer one jumped across, so the total rises, and it keeps rising as you go down to rocks and pebbles. This is the [[coastline paradox|Coastline paradox]]. The English scientist [[Lewis Fry Richardson]] found that measured lengths of coasts and borders grow in a regular way as the ruler shrinks, work published in 1961, after his death.
+
+^ Richardson also pioneered numerical weather forecasting, working one forecast out by hand while serving as an ambulance driver in the First World War.
+
+[[Benoit Mandelbrot]], a Polish-born mathematician working at IBM, took up Richardson's figures in a 1967 paper in Science called "How Long Is the Coast of Britain?" He argued that the rate at which such a length grows measures roughness, and behaves like a dimension that need not be a whole number. Britain's west coast comes out at about 1.25, somewhere between a smooth line and a surface.
+
+## Dimensions between dimensions
+
+In 1904 the Swede Helge von Koch replaced the middle third of a line with a spike, then did the same to every new segment, without end. Three such curves set round a triangle make the [[Koch snowflake]], whose edge that grows by a third at each round and so tends to [[infinity|Infinity]]. Yet its area never exceeds eight fifths of the original triangle, so an endless boundary encloses a patch you could colour in.
+
+::: formula
+Equation :: D = log N / log S
+D :: similarity dimension
+N :: number of self-similar pieces (4 for Koch)
+S :: how much each piece is scaled down (3)
+:::
+
+A square cut this way into nine copies scores exactly two, and the Koch curve about 1.26. The idea has limits, since it needs exact copies. Felix Hausdorff set out a more general definition in 1918, now called [[Hausdorff dimension]], which does without them.
+
+## Simple rules, endless detail
+
+Take a number, square it, add a constant, and feed the answer back in. Using complex numbers, the points that stay bounded or escape are divided by a frontier called a [[Julia set]], studied by Gaston Julia and Pierre Fatou around 1918 with no computer to draw it. The [[Mandelbrot set]] is the map of all the constants for which the sequence starting at zero stays bounded. Its edge is so convoluted that Mitsuhiro Shishikura proved it has dimension two, as much as any curve in a flat plane can have.
+
+^ Zoom far enough into the edge of the Mandelbrot set and you find small, distorted copies of the whole set.
+
+Nature reaches similar forms by growth. In [[diffusion-limited aggregation|Diffusion-limited aggregation]], wandering particles stick where they first touch a cluster, and the protruding tips catch most newcomers before they can reach the gaps. The result is a feathery tree resembling some mineral deposits, and related branching appears in a [[Lichtenberg figure]], the pattern an electric discharge burns into wood, or leaves for a few hours on the skin of someone struck by lightning. [[Snowflakes]] owe their branches to a cousin of this process, with six-fold symmetry imposed by the crystal structure of ice.
+
+Engineers put the geometry to work by folding a long wire into a small space, giving a [[fractal antenna|Fractal antenna]] that can receive several frequency bands. Physicists find fractals in motion too. The weather model that Edward Lorenz studied in 1963 traces out the [[Lorenz attractor]], a butterfly-shaped object with a dimension slightly above two, on which a path winds for ever without repeating.
+===
+- [[Weierstrass function]] :: A curve with no breaks and no tangent anywhere :: concept
+- [[Cantor set]] :: Remove middle thirds for ever and uncountably many points remain :: concept
+- [[Space-filling curve]] :: A single line that visits every point of a square :: concept
+- [[Kleiber's law]] :: Branching supply networks may explain how metabolism scales with body size :: concept
+- [[Procedural generation]] :: Fractal roughness lets computers grow mountains nobody sculpted :: technique
+- [[Jackson Pollock]] :: Physicists claim his drip paintings are fractal, and others dispute it :: person
+???
+Why do trees, rivers and lungs all branch in fractal-like patterns?
+How are fractals used to create landscapes in films and games?
+Where does the Mandelbrot set stop looking like itself?
+&&&
+[[Coastline paradox]] :: Why two honest surveys of one coast can disagree wildly
+[[Lewis Fry Richardson]] :: A pacifist who tried to find mathematics in war
+[[Koch snowflake]] :: Infinite perimeter, built from nothing but small triangles
+[[Infinity]] :: Some infinities turn out to be bigger than others
+[[Hausdorff dimension]] :: How a shape can have 1.26 dimensions
+[[Benoit Mandelbrot]] :: He insisted that roughness deserved a geometry of its own
+[[Mandelbrot set]] :: One short rule, inexhaustible scenery
+[[Julia set]] :: Imagined decades before anyone could properly see one
+[[Romanesco broccoli]] :: A vegetable built from spirals of smaller spirals
+[[Lichtenberg figure]] :: Lightning's branching signature, sometimes left on human skin
+[[Diffusion-limited aggregation]] :: Random wandering that builds delicate trees
+[[Snowflakes]] :: Six arms that grow alike without communicating
+[[Fractal antenna]] :: Folded geometry squeezes a long aerial into little room
+[[Lorenz attractor]] :: The butterfly shape at the heart of chaos

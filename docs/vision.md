@@ -92,7 +92,9 @@ drawn across it in lamps "feels a bit junior and playful, not for a sleek modern
 
 A card is a cover. "The goal of these visuals is to capture attention and get people into reading articles, not playing with
 demos." A gorgeous picture in the dark, one light that comes on as its turn comes, a kind and a title. Each opens a page that
-is free and there at once. Topics are chosen for what their covers can show. A reader's own world takes the last card's place.
+is free and there at once. Topics are chosen for what their covers can show. The threads
+between topics are ones a reader would follow, each with a source that was opened: a forced one "isn't very
+illustrative of that more connected, fluid learning at Dorkhub's core". A reader's own world takes the last card's place.
 
 ## A page
 

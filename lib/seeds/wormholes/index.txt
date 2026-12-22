@@ -1,0 +1,76 @@
+# Wormholes :: concept
+> A short cut through space and time can be written down in exact mathematics. Building one is the catch.
+!!!
+Theory behind :: Einstein's general relativity
+Named by :: John Wheeler, in the 1950s
+Sightings :: none so far
++++
+[[John Wheeler]] :: person
+[[Black holes]] :: thing
+[[Einstein–Rosen bridge]] :: concept
+[[White hole]] :: concept
+[[Contact (novel)]] :: work
+[[Kip Thorne]] :: person
+[[Exotic matter]] :: concept
+[[Casimir effect]] :: phenomenon
+[[Time travel]] :: concept
+[[Chronology protection conjecture]] :: concept
+[[Quantum entanglement]] :: phenomenon
+[[ER = EPR]] :: mystery
+[[Interstellar (film)]] :: work
+[[Gravitational lensing]] :: phenomenon
+---
+A wormhole is a hypothetical tunnel joining two places in spacetime that may be very far apart by the ordinary route. Seen from outside, its mouth would look less like a hole than like a ball, showing a warped view of the sky at the other end, as a crystal ball shows the room behind it. A traveller who went in could come out light years away after a short walk. [[John Wheeler]], who popularised the name in the 1950s, borrowed the image of a worm boring through an apple instead of crawling round its skin.
+
+## A bridge that slams shut
+
+The idea is nearly as old as general relativity. In 1916 the Austrian physicist Ludwig Flamm noticed a tunnel-like shape hidden in Karl Schwarzschild's solution, the same one that describes [[black holes|Black holes]]. Albert Einstein and Nathan Rosen explored it in 1935, hoping to explain elementary particles, and it became known as the [[Einstein–Rosen bridge]]. The full solution also contains the black hole's time-reversed twin, a [[white hole|White hole]], and the bridge opens onto a second region of spacetime.
+
+The bridge is useless for travel. In 1962 Robert Fuller and Wheeler showed that its throat pinches off so quickly that not even light can get from one side to the other. A real black hole, formed by a collapsing star, is not expected to contain such a passage at all.
+
+## Holding the door open
+
+In the 1980s the astronomer Carl Sagan, writing his novel [[Contact|Contact (novel)]], asked the physicist [[Kip Thorne]] for a plausible way to carry his heroine across the galaxy. Thorne and his student Michael Morris worked out what a crossable wormhole would need, and published the answer in 1988. The throat must be propped open by [[exotic matter|Exotic matter]], whose negative energy pushes spacetime apart. Quantum physics does permit small amounts of negative energy, as in the [[Casimir effect]] between two metal plates, but nothing like the quantity apparently required has ever been gathered.
+
+^ In a simple design with a mouth about a metre across, the negative energy needed is roughly equivalent to the mass of Jupiter.
+
+::: compare Einstein–Rosen bridge | Morris–Thorne wormhole
+Described :: 1935 | 1988
+Can you cross? :: No, it closes too fast | Yes, by design
+Held open by :: Nothing | Matter with negative energy
+Horizon :: Yes | None, so return is possible
+:::
+
+A crossable wormhole could also be turned into a machine for [[time travel|Time travel]]. Flying one mouth away at nearly the speed of light and bringing it back would leave its clock behind the other's, so that stepping through would take you between different dates. You could never go back further than the moment the machine was made. Stephen Hawking proposed the [[chronology protection conjecture|Chronology protection conjecture]], that quantum effects would destroy any such loop before it could be used, and nobody has yet proved or refuted it.
+
+## Threads of entanglement
+
+In 2013 Juan Maldacena and Leonard Susskind suggested that two particles sharing [[quantum entanglement|Quantum entanglement]] might be joined by something like a microscopic, impassable wormhole, an idea nicknamed [[ER = EPR]]. It is a conjecture about how space might be stitched together from quantum information, and it remains unproven. Meanwhile the wormhole of popular imagination owes much to [[Interstellar|Interstellar (film)]], on which Thorne advised, and which drew its mouth as a shimmering sphere near Saturn. Astronomers have suggested hunting for real ones through [[gravitational lensing|Gravitational lensing]], since a mouth could bend starlight in a distinctive pattern. No such signature has turned up.
+
+^ In 2022 a team ran a tiny model of wormhole-like behaviour on a Google quantum processor. No hole in space was made, and physicists dispute what it showed.
+===
+- [[Alcubierre drive]] :: Another relativity shortcut that also demands negative energy :: concept
+- [[Closed timelike curve]] :: Paths through spacetime that loop back on their own past :: concept
+- [[Hawking radiation]] :: Black holes slowly leak, and the puzzle links to wormholes :: phenomenon
+- [[Flatland]] :: A Victorian square meets a sphere and learns about extra dimensions :: work
+- [[Klein bottle]] :: A surface with no inside, for minds that enjoy impossible tunnels :: concept
+- [[Grandfather paradox]] :: The family murder that time machines must somehow forbid :: mystery
+???
+Could a wormhole be used to send a message into the past?
+What is exotic matter, and could any of it exist?
+How would astronomers tell a wormhole apart from a black hole?
+&&&
+[[John Wheeler]] :: A physicist with a gift for names that stick
+[[Black holes]] :: Regions of no return, born from the same equations
+[[Einstein–Rosen bridge]] :: A tunnel that collapses before anything gets through
+[[White hole]] :: A black hole in reverse, which nothing can enter
+[[Contact (novel)]] :: A science fiction request that sparked real physics
+[[Kip Thorne]] :: He took a novelist's question seriously and published the answer
+[[Exotic matter]] :: Stuff with properties no ordinary material has
+[[Casimir effect]] :: Empty space pushing two plates together
+[[Time travel]] :: Permitted on paper, awkward for cause and effect
+[[Chronology protection conjecture]] :: Hawking's bet that nature guards its own past
+[[Quantum entanglement]] :: Distant particles whose fates stay linked
+[[ER = EPR]] :: Five letters proposing that entanglement builds tunnels
+[[Interstellar (film)]] :: Hollywood spectacle with a physicist checking the maths
+[[Gravitational lensing]] :: Bent starlight that reveals what cannot be seen

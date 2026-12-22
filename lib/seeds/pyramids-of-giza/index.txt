@@ -1,0 +1,70 @@
+# The pyramids of Giza :: place
+> Three royal tombs on a desert plateau, raised with copper tools, rope, boats and a formidable bureaucracy.
+!!!
+Where :: Desert plateau beside Cairo, Egypt
+Built :: About 2600 to 2500 BC
+Built for :: Khufu, Khafre and Menkaure
++++
+[[Khufu]] :: person
+[[Mastaba]] :: thing
+[[Great Sphinx of Giza]] :: work
+[[Tura limestone]] :: thing
+[[Diary of Merer]] :: work
+[[Workers' village at Giza]] :: place
+[[Khufu ship]] :: thing
+[[Muon tomography]] :: technique
+[[Lincoln Cathedral]] :: place
+[[Stonehenge]] :: place
+[[Woolly mammoths]] :: creature
+[[Tutankhamun]] :: person
+---
+West of the Nile, where the green of the valley stops abruptly at bare rock, three huge pyramids stand in a diagonal line above the suburbs of Cairo. They were built as tombs for three kings of Egypt's Fourth Dynasty, each with temples, a causeway and smaller monuments around it. Around them spreads a city of the dead, with rows of flat-topped [[mastaba|Mastaba]] tombs for relatives and officials. The crouching [[Great Sphinx|Great Sphinx of Giza]], carved from the bedrock itself, keeps watch beside one of the causeways.
+
+## The mountain of Khufu
+
+The Great Pyramid, built for [[Khufu]] around 2560 BC, originally rose about 147 metres. Its sides are about 230 metres long, aligned with the points of the compass to within a small fraction of a degree. Builders set in place something like 2.3 million blocks, mostly local limestone, with granite brought down from Aswan for the king's chamber. No taller structure is known to have been built until the spire of [[Lincoln Cathedral]] in the fourteenth century.
+
+::: compare Khufu | Khafre | Menkaure
+Original height :: About 147 m | About 144 m | About 65 m
+What stands out :: Chambers high within the masonry | Casing still caps the summit | Lower courses cased in granite
+:::
+
+Khafre's pyramid often looks the tallest, because it stands on higher ground. All three once had smooth faces of fine white [[Tura limestone]], quarried across the river. Much of that casing was stripped in the Middle Ages and reused in the buildings of Cairo. What visitors see on most faces today is the stepped core that was never meant to show.
+
+^ When these stones were being set, some [[woolly mammoths|Woolly mammoths]] were still alive, and on Wrangel Island in the Arctic they lasted centuries longer.
+
+## The people and the boats
+
+The pyramids were the work of an organised state. South of the Sphinx, excavations led by Mark Lehner uncovered a [[workers' village|Workers' village at Giza]], with bakeries, storerooms and evidence of plentiful meat. Nearby cemeteries hold builders buried with honour, which sits badly with the old picture of vast gangs of slaves. In 2013 Pierre Tallet's team found papyri at Wadi al-Jarf on the Red Sea, among them the [[Diary of Merer]]. Merer, an official in charge of a crew, logged their trips carrying Tura stone to Giza by boat during Khufu's reign.
+
+Boats also turn up beside the Great Pyramid itself. In 1954 a sealed pit yielded the dismantled [[Khufu ship]], a cedar vessel more than 40 metres long, which restorers spent years fitting back together. The monument is still giving up secrets. In 2017 scientists using [[muon tomography|Muon tomography]], which images stone with particles from cosmic rays, reported a large unexplored void above the Grand Gallery. Its purpose is unknown, and nobody has yet been inside.
+
+## Ancient to the ancients
+
+The Giza kings built in the same centuries in which the great stones of [[Stonehenge]] were being raised in England. Egypt itself soon built smaller pyramids, and later abandoned the form for royal burials. By the time of [[Tutankhamun]], more than 1,200 years after Khufu, these were relics of a remote age. A son of Ramesses II, the prince Khaemwaset, became known for restoring old monuments and labelling them with their owners' names.
+
+^ Cleopatra lived closer in time to the first Moon landing than to the building of the Great Pyramid.
+===
+- [[Pyramid of Djoser]] :: The stepped experiment that showed Egypt how to stack stone high. :: place
+- [[Bent Pyramid]] :: Its angle changes halfway up, apparently to save it from collapse. :: place
+- [[Pyramid Texts]] :: Spells carved in later pyramids to send a king skyward. :: work
+- [[Cosmic rays]] :: The particles that found a hidden void also strike aircraft crews. :: phenomenon
+- [[Göbekli Tepe]] :: Carved pillars raised thousands of years before any pyramid. :: place
+- [[Pyramid of the Sun]] :: Across the Atlantic, Teotihuacan built a mountain for a different purpose. :: place
+???
+How did Egyptian builders move such heavy blocks of stone?
+What might the hidden void in the Great Pyramid be?
+Why did Egyptian kings stop building pyramids?
+&&&
+[[Khufu]] :: Built the biggest pyramid, yet his best-known portrait is tiny
+[[Mastaba]] :: Bench-shaped tombs that preceded and surrounded the pyramids
+[[Great Sphinx of Giza]] :: A lion with a king's head, cut from living rock
+[[Tura limestone]] :: The gleaming white skin that Cairo later borrowed
+[[Diary of Merer]] :: A boat captain's logbook from the building of the pyramid
+[[Workers' village at Giza]] :: Bread, beef and barracks behind the great monuments
+[[Khufu ship]] :: A royal vessel buried as a kit of parts
+[[Muon tomography]] :: Seeing through mountains of rock using particles from space
+[[Lincoln Cathedral]] :: Its vanished spire is said to have outtopped Khufu
+[[Stonehenge]] :: Some of its smaller stones travelled all the way from Wales
+[[Woolly mammoths]] :: An island refuge let them outlive the pyramid builders' age
+[[Tutankhamun]] :: A minor king whose tomb eclipsed far mightier rulers

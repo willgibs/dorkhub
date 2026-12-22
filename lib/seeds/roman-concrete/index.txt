@@ -1,0 +1,70 @@
+# Roman concrete :: thing
+> Builders mixed lime with volcanic ash and made harbour walls that the sea has helped hold together.
+!!!
+Binder :: lime mixed with volcanic ash
+Heyday :: about 200 BC to AD 400
+Famous span :: Pantheon dome, 43 metres
++++
+[[Pozzolana]] :: thing
+[[Pompeii]] :: place
+[[Volcanoes]] :: phenomenon
+[[Vitruvius]] :: person
+[[Caesarea Maritima]] :: place
+[[Pantheon]] :: place
+[[Pumice]] :: thing
+[[Opus reticulatum]] :: technique
+[[Tobermorite]] :: thing
+[[Self-healing material]] :: concept
+[[Hot mixing]] :: technique
+[[Portland cement]] :: thing
+---
+Cut through a Roman wall and you will usually find a neat skin of stone or brick wrapped around a rough core. That core is concrete: fist-sized lumps of rock and broken tile set in a mortar of lime and, in the best work, volcanic ash. Workers did not pour it from a mixer but laid the mortar and rubble in layers and packed them by hand. With it Rome raised vaults, aqueducts, bath halls and harbours, shapes that cut stone alone would have made slow and costly.
+
+## Ash from the bay
+
+The crucial ingredient was [[pozzolana|Pozzolana]], named after Pozzuoli on the Bay of Naples, the same bay that [[Pompeii]] overlooked. Ordinary lime mortar hardens by taking carbon dioxide from the air, slowly and only where air can reach. Ash thrown out by [[volcanoes|Volcanoes]] is rich in reactive silica and alumina, which combine with lime and water to form a binder, even when submerged. The architect [[Vitruvius]], writing in the first century BC, praised this powder and advised two parts of it to one of lime for work in the sea. For harbour piers, crews lowered timber forms into the water and filled them with this mortar and lumps of rock, so that the mass set where the waves would later beat on it.
+
+^ King Herod had Italian ash shipped some 2,000 kilometres to build the great harbour at [[Caesarea Maritima]].
+
+Builders also chose their stones with care. In the [[Pantheon]], completed around AD 125, the aggregate grows lighter as the dome rises, from dense rock near the base to porous [[pumice|Pumice]] around the open eye at the top. The dome has no steel inside it and remains the largest unreinforced concrete dome in the world. On many walls the facing itself became a pattern, as in [[Opus reticulatum]], where small pyramid-shaped blocks were set in a diagonal net.
+
+::: compare Roman concrete | Modern concrete
+Binder :: Lime and volcanic ash | Mainly Portland cement
+Kiln heat :: About 900 °C for lime | About 1,450 °C
+Placing :: Layered and packed by hand | Poured around steel bars
+Strength :: Fairly weak | Far stronger in compression
+Common weakness :: Slow to gain strength | Embedded steel can rust
+:::
+
+## Why it lasts
+
+In 2017 Marie Jackson and colleagues reported on cores drilled from Roman sea walls. Seawater seeping through the mortar had dissolved part of the volcanic glass, and new minerals had grown in the spaces, including interlocking plates of aluminous [[tobermorite|Tobermorite]]. These crystals may help the material resist cracking, so that an exposure that damages modern structures had strengthened parts of these old ones.
+
+Another clue lies in the small white lumps of lime scattered through many Roman mortars, once dismissed as a sign of careless mixing. A 2023 study led by Admir Masic at MIT argued that they came from [[hot mixing|Hot mixing]], in which highly reactive quicklime heated the mixture from within. When a later crack lets water in, the lumps can dissolve and deposit fresh calcium carbonate that seals the gap, a kind of [[self-healing|Self-healing material]]. The idea interests engineers because making [[Portland cement]] releases roughly eight per cent of the world's carbon dioxide, though copying Roman recipes outright would not give the strength or speed that modern building expects.
+
+^ The structures still standing are the ones that survived, so they give a flattering picture of the average Roman builder.
+===
+Keep exploring:
+- [[Herculaneum]] :: a neighbour of Pompeii where wood and scrolls survived as charcoal :: place
+- [[Baiae]] :: a Roman pleasure resort that has sunk beneath the sea :: place
+- [[Roman aqueducts]] :: gentle slopes that carried water for tens of kilometres :: mechanism
+- [[Brunelleschi's dome]] :: how Florence raised a vast vault without full wooden support :: place
+- [[Biomineralisation]] :: like concrete sealing itself, shellfish grow hard minerals from seawater :: mechanism
+- [[Radiocarbon dating]] :: lime mortar traps airborne carbon that can date a wall :: technique
+???
+Could Roman concrete recipes make modern buildings last longer?
+How has the Pantheon dome stayed up without steel?
+Why does modern reinforced concrete crack as the steel rusts?
+&&&
+[[Pozzolana]] :: Volcanic dust that lets mortar set underwater
+[[Pompeii]] :: Walls frozen mid-repair beneath the ash of Vesuvius
+[[Volcanoes]] :: Natural kilns that left Romans a ready-made ingredient
+[[Vitruvius]] :: His handbook still tells us how Romans built
+[[Caesarea Maritima]] :: A vast harbour conjured on an open coast
+[[Pantheon]] :: An ancient dome with a hole open to rain
+[[Pumice]] :: Stone light enough to float, ideal for high vaults
+[[Opus reticulatum]] :: Walls faced like a fishing net in stone
+[[Tobermorite]] :: A rare crystal that grew inside Roman piers
+[[Self-healing material]] :: Things designed to mend their own cracks
+[[Hot mixing]] :: Fierce chemistry that may explain those white lumps
+[[Portland cement]] :: The grey powder under almost every modern city

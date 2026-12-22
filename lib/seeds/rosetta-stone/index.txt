@@ -1,0 +1,81 @@
+# The Rosetta Stone :: thing
+> A routine priestly decree, copied three times, became the way back into a script nobody alive could read.
+!!!
+Decree issued :: 196 BC, at Memphis
+Found :: 1799, Rashid, Egypt
+Weight :: About 760 kg
++++
+[[Hieroglyphs]] :: concept
+[[Demotic (Egyptian)]] :: concept
+[[Granodiorite]] :: thing
+[[Ptolemy V]] :: person
+[[Memphis (Egypt)]] :: place
+[[Cartouche]] :: thing
+[[Coptic language]] :: concept
+[[Thomas Young (scientist)]] :: person
+[[Jean-François Champollion]] :: person
+[[Philae]] :: place
+[[Determinative]] :: concept
+[[Rebus principle]] :: technique
+[[Decree of Canopus]] :: work
+---
+The Rosetta Stone is a dark slab of [[granodiorite|Granodiorite]] a little over a metre tall, broken at the top and at one lower corner, with its face crowded with tiny incised writing. It carries a decree passed by a council of Egyptian priests meeting at [[Memphis|Memphis (Egypt)]] in 196 BC, in honour of the boy king [[Ptolemy V]]. The text appears in [[hieroglyphs|Hieroglyphs]], in the everyday Egyptian script called [[Demotic|Demotic (Egyptian)]], and in Greek, the language of the ruling dynasty. Scholars in 1799 could read the Greek, and its closing lines told them that the same decree had been cut in all three.
+
+## A bargain set in stone
+
+The decree is a political document. Egypt was shaken by revolt, and the young king needed the temples on his side. The priests record that he had cancelled debts, reduced taxes and given silver and grain to the sanctuaries. In return they ordered that his statue be set up in temples across the land and honoured daily, and that a copy of their decision stand beside it.
+
+::: compare Hieroglyphs | Demotic | Greek
+Used for :: Sacred, monumental texts | Daily business and letters | The royal administration
+Place on stone :: Top | Middle | Bottom
+Lines surviving :: 14, all damaged | 32 | 54
+:::
+
+The stone did not stay in its temple. At some later date it was hauled off and reused as building material, ending up in an old fort near Rashid, the port Europeans called Rosetta. French soldiers strengthening that fort in July 1799 came upon it, and an officer, Pierre-François Bouchard, saw that it mattered. When the French surrendered Alexandria in 1801, the British took the stone, and it has been displayed in the British Museum since 1802. Egypt has asked for its return.
+
+^ Its sides still carry painted English lettering announcing that it was captured by the British Army in 1801 and presented by King George III.
+
+## Breaking in
+
+The last dated hieroglyphic inscription was carved at [[Philae]] in AD 394, and knowledge of the script then died out. Later European writers mostly treated the signs as mystical picture symbols, which led them nowhere. In England the physician and physicist [[Thomas Young|Thomas Young (scientist)]] showed that Demotic was related to hieroglyphs and read some sounds in the name Ptolemy, enclosed in an oval ring called a [[cartouche|Cartouche]]. [[Jean-François Champollion]] in Paris went much further. He compared that name with Cleopatra's on an obelisk from Philae, and the shared letters fell into the right places.
+
+::: timeline
+196 BC :: Priests at Memphis issue the decree
+AD 394 :: Last dated hieroglyphs carved at Philae
+1799 :: French soldiers find the stone near Rashid
+1802 :: It goes on show in London
+1822 :: Champollion announces his decipherment
+:::
+
+Champollion's advantage was that he had studied [[Coptic|Coptic language]], the latest form of Egyptian, written mainly in Greek letters and preserved by Egypt's Christians. It let him hear what older spellings were saying. In a royal name copied from Abu Simbel he recognised a sun disc as Ra, followed it with signs for m, s and s, and read Ramesses. The script, he realised, was a working mixture. Some signs stand for sounds, some for whole words, and others, called [[determinatives|Determinative]], are silent markers of what kind of word has just been spelled.
+
+^ Writing a word with pictures of things that sound like it, the [[rebus principle|Rebus principle]], is one of the oldest routes from pictures to writing.
+
+## Not the only copy
+
+The priests meant the decree to be displayed widely, and parts of other copies have since turned up. An earlier trilingual text, the [[Decree of Canopus]] of 238 BC, was found at Tanis in 1866. It gave scholars a long, well preserved test of the new readings, and they held. The Rosetta Stone's fame rests on timing, since it reached Europe first, when the question was wide open and copies of its inscriptions could be sent to anyone willing to try.
+===
+- [[Linear B]] :: Another lost script, cracked by an architect who expected a different language. :: mystery
+- [[Behistun Inscription]] :: A cliff carved in three languages that unlocked cuneiform. :: work
+- [[Rongorongo]] :: Easter Island's glyphs still wait for their bilingual key. :: mystery
+- [[Coptic language]] :: Pharaonic Egypt's speech, still heard in church services. :: concept
+- [[Zipf's law]] :: Codebreakers count signs, and word frequencies follow a strange curve. :: concept
+- [[Library of Alexandria]] :: The Ptolemies who issued decrees also hunted the world's books. :: place
+???
+How did Champollion know hieroglyphs recorded sounds?
+Why did knowledge of Egyptian hieroglyphs disappear?
+Which ancient scripts remain undeciphered today?
+&&&
+[[Hieroglyphs]] :: Pictures that spell sounds, name things and silently sort them
+[[Demotic (Egyptian)]] :: The quick script of Egyptian contracts, letters and tax receipts
+[[Granodiorite]] :: Hard speckled cousin of granite, built to last millennia
+[[Ptolemy V]] :: Crowned as a child amid plots and rebellion
+[[Memphis (Egypt)]] :: Ancient capital where priests crowned kings
+[[Cartouche]] :: The loop around royal names that gave decipherers a foothold
+[[Coptic language]] :: The living echo that let Champollion hear pharaonic words
+[[Thomas Young (scientist)]] :: Explained light interference, then tackled Egyptian on the side
+[[Jean-François Champollion]] :: A language prodigy who reportedly collapsed after his breakthrough
+[[Philae]] :: Temple island moved stone by stone to escape flooding
+[[Determinative]] :: A silent sign telling you what sort of word preceded
+[[Rebus principle]] :: How a picture of one thing comes to mean a sound
+[[Decree of Canopus]] :: A second trilingual that proposed adding a leap day

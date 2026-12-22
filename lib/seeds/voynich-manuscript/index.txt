@@ -1,85 +1,70 @@
 # The Voynich manuscript :: mystery
-> A 240-page book in an unknown script, written by an unknown hand, has defeated codebreakers, linguists and algorithms for over a century.
+> Its script flows like the work of someone fluent, and not one sentence has been read.
 !!!
-Key facts:
-Held at :: Yale's Beinecke Library, MS 408
-Carbon-dated :: 1404–1438, vellum
-Size :: about 240 pages, 23 by 16 cm
+Parchment made :: between about 1404 and 1438
+Kept at :: Yale University, as MS 408
+Status :: undeciphered
 +++
-[[Wilfrid Voynich]] :: person
-[[Rudolf II]] :: person
-[[Georg Baresch]] :: person
-[[Athanasius Kircher]] :: person
-[[Beinecke Rare Book and Manuscript Library]] :: place
-[[William Friedman]] :: person
-[[Zipf's law]] :: concept
-[[Cipher]] :: concept
+[[Vellum]] :: thing
+[[Herbal]] :: work
+[[Zodiac]] :: concept
+[[Beinecke Library]] :: place
 [[Radiocarbon dating]] :: technique
-[[Herbal]] :: thing
-[[Balneology]] :: concept
-[[Codex Seraphinianus]] :: work
-[[Glossolalia]] :: phenomenon
+[[Athanasius Kircher]] :: person
 [[Roger Bacon]] :: person
+[[William F. Friedman]] :: person
+[[Zipf's law]] :: concept
+[[Constructed language]] :: concept
+[[Cardan grille]] :: technique
+[[Hieroglyphs]] :: thing
 ---
-The Voynich manuscript is a small, thick book of calfskin vellum, filled with elegant, flowing script that no one can read. Its pages are crowded with illustrations just as baffling: plants that match no known species, naked women bathing in green liquid and connected by tubes, circular diagrams of stars, and rosettes of nested circles. The writing uses roughly twenty to thirty distinct glyphs, with no corrections and a smooth, practiced flow, as if the scribe knew exactly what to write. Since the Polish-born dealer [[Wilfrid Voynich]] bought it in 1912 in Italy, it has become the most studied unreadable book in the world.
+The book is small enough to hold in one hand, and at first glance it looks like a practical reference. About 240 pages of [[vellum|Vellum]] carry neat, looping writing around drawings in brown, green, blue and red. The early pages resemble a [[herbal|Herbal]], except that most of the plants match nothing that botanists can agree on. Later come wheels of stars with [[zodiac|Zodiac]] signs, naked women standing in pools joined by odd pipes, fold-out circular diagrams and pages of short paragraphs marked with stars. No heading, caption or label can be read.
 
-## A trail of owners
+^ The writing shows few obvious corrections, which is strange for a long text copied by hand in an unfamiliar alphabet.
 
-The documented history begins in Prague. A letter of 1665 sent by [[Georg Baresch]], an alchemist, to the Jesuit polymath [[Athanasius Kircher]] in Rome describes an unreadable book he had owned for years and begged Kircher to decipher. A later letter, dated 1666 and attached to the manuscript, records it being given to Kircher by Johannes Marcus Marci, who stated that [[Rudolf II]], Holy Roman Emperor, had once paid 600 ducats for it, believing it to be the work of [[Roger Bacon]]. That attribution is now considered unsupported, since Bacon died in the 13th century. Marci's account is secondhand and cannot be verified.
+## A trail through libraries
 
-After Kircher, the book vanished for over two centuries, probably in the library of the Jesuit college at Frascati, until Voynich acquired it. He spent years promoting it and sending photostats to cryptographers. After his death his widow sold it on, and in 1969 it was donated to Yale, where it rests in the [[Beinecke Rare Book and Manuscript Library]] as MS 408.
+The manuscript now rests in the [[Beinecke Library]] and takes its name from Wilfrid Voynich, a Polish book dealer who bought it from the Jesuits near Rome in 1912. Tucked inside was a letter from the Prague scholar Johannes Marcus Marci, sending the book to the Jesuit polymath [[Athanasius Kircher]]. Marci passed on a story that Emperor Rudolf II had paid 600 ducats for it, believing it to be by the thirteenth-century friar [[Roger Bacon]]. In 2009 a team at the University of Arizona used [[radiocarbon dating|Radiocarbon dating]] on the parchment and placed it in the early fifteenth century, well after Bacon's death. The date belongs to the animal skins, but it makes a modern forgery much harder to argue.
 
 ::: timeline
-1404–1438 :: Vellum made, according to radiocarbon dating
-1665 :: Baresch writes to Kircher about the book
-1912 :: Voynich buys it from a Jesuit college
-1944 :: William Friedman's group begins a failed attack
-1969 :: Donated to Yale University
-2009 :: University of Arizona confirms the vellum's date
+c. 1420 :: Parchment prepared, within the radiocarbon range
+1639 :: Alchemist Georg Baresch asks Kircher about the script
+c. 1665 :: Marci sends the book to Kircher
+1912 :: Voynich acquires it from the Jesuits
+1969 :: Donated to Yale's rare book library
 :::
 
-^ The vellum was dated, not the ink or the writing. In principle someone could have written on old blank pages later, though ink analysis found no reason to think so.
+## A language, a cipher or nothing
 
-## What the text does, and doesn't do
+Codebreakers have found the text maddeningly well behaved. Word frequencies roughly follow [[Zipf's law]], as ordinary languages do, and certain words cluster in particular sections. Yet letters fall into unusually rigid positions within words, and the same or nearly the same word often appears several times in a row. In the 1970s Prescott Currier showed that the pages divide into two statistical dialects, and in 2020 the palaeographer Lisa Fagin Davis argued that five different scribes had worked on them.
 
-The oddity is that the text looks like language. [[Zipf's law]], the pattern in which a few words are very common and most are rare, holds in the Voynich text, which is hard to fake by random typing. Yet the words behave strangely: they often repeat two or three times in a row, rarely exceed ten letters, and show far less variation than natural-language words. Some glyphs appear only at the starts of lines or the ends of words. This statistical strangeness is why it resists both easy verdicts: it is too structured to be nonsense, yet too odd to match any known language.
+The American cryptologist [[William F. Friedman]] led study groups on the book and came to suspect an early [[constructed language|Constructed language]] that sorted ideas into categories. Others argue for a cipher applied to Latin or a vernacular, or for a real language written in an invented alphabet. In 2004 Gordon Rugg showed that a table of syllables read through a [[Cardan grille]], a card with holes cut in it, can produce text with some Voynich-like features, which would suit an elaborate hoax. None of these accounts explains all the patterns at once, and announced solutions have repeatedly failed when other specialists tried to apply them.
 
-The most celebrated codebreakers failed. [[William Friedman]], who broke Japan's PURPLE machine cipher, led a group in the 1940s and concluded it might be an artificial language rather than a [[Cipher]]. The sections have names modern scholars gave them: a botanical or [[Herbal]] section, an astronomical one, a [[Balneology]] section of bathing women, a section of apparent recipes, and pages of fold-out charts.
+## What would settle it
 
-## Rival explanations
-
-::: theories
-Enciphered natural language :: A real language, scrambled by a cipher system :: disputed
-Constructed language :: An invented language, perhaps with its own grammar :: disputed
-Hoax :: Meaningless text produced to deceive a buyer :: disputed
-Glossolalia or outsider art :: Automatic writing, like [[Glossolalia]] on paper :: disputed
-:::
-
-The hoax theory has real support. In 2004 Gordon Rugg showed that a card grille method could produce text with similar statistics, and some argue the sheer difficulty of decoding implies there is nothing to decode. Opponents note that the book's hundreds of pages and consistent internal structure would have been a huge effort for a hoaxer in the 15th century. Many claimed solutions have appeared, from Hebrew to Old Turkic to Proto-Romance, none accepted by scholars. A decipherment would need to yield readable text, explain the statistics, and be reproducible by others. Until one does, the book remains a work like the modern [[Codex Seraphinianus]] in spirit, but with a medieval pedigree: either a message nobody can read, or a performance with no message at all.
+A convincing reading would have to use consistent rules and yield sensible text on pages its author had never worked on, with words that suit the pictures beside them. The decipherment of [[hieroglyphs|Hieroglyphs]] had the Rosetta Stone, with the same decree in known Greek, and royal names to anchor the first sounds. The Voynich manuscript offers no parallel text and no name that anyone has securely identified. A second document in the same script, or a note from someone who saw it being made, could change that overnight.
 
 ===
-- [[Codex Seraphinianus]] :: A modern encyclopedia of an imaginary world, written in an invented script. :: work
-- [[William Friedman]] :: The cryptologist who broke Japan's PURPLE machine yet could not crack this book. :: person
-- [[Zipf's law]] :: A word-frequency pattern that makes the Voynich text look like real language. :: concept
-- [[Linear A]] :: A Minoan script, also unreadable, but found on real clay tablets. :: mystery
-- [[Rongorongo]] :: Easter Island's undeciphered glyph boards, another script no one can read. :: mystery
-- [[Radiocarbon dating]] :: How decaying carbon in calfskin pinned the vellum to the early 1400s. :: technique
+- [[Enigma machine]] :: A wartime cipher that was broken, while Voynich resisted codebreakers :: thing
+- [[Copiale cipher]] :: A secret society's coded book, finally read in 2011 :: work
+- [[Linear A]] :: Minoan writing whose signs we can partly sound out, not understand :: mystery
+- [[Codex Seraphinianus]] :: A modern encyclopedia of an impossible world, in unreadable script :: work
+- [[Rosetta Stone]] :: One decree in three scripts unlocked a lost civilisation's voice :: thing
+- [[Glossolalia]] :: Fluent speech without known meaning, studied by linguists :: phenomenon
 ???
-Has anyone ever decoded the Voynich manuscript?
-Why does the Voynich text follow Zipf's law?
-Who was Wilfrid Voynich and how did he find it?
+How do cryptologists tell a real language from convincing gibberish?
+Who might have made the Voynich manuscript in the fifteenth century?
+Which other ancient scripts are still waiting to be deciphered?
 &&&
-[[Wilfrid Voynich]] :: Antiquarian bookseller who bought the book in 1912 and spent years promoting it.
-[[Rudolf II]] :: Eccentric emperor whose Prague court collected alchemy and oddities, and reportedly this book.
-[[Georg Baresch]] :: Alchemist who owned the book and wrote begging for help reading it.
-[[Athanasius Kircher]] :: Jesuit polymath who claimed to decipher Egyptian hieroglyphs, yet received this book unread.
-[[Beinecke Rare Book and Manuscript Library]] :: Yale's rare-book vault, with translucent marble walls and the manuscript in its collection.
-[[William Friedman]] :: Broke Japan's PURPLE cipher, yet his Voynich group's efforts came to nothing.
-[[Zipf's law]] :: Word frequencies follow a strange power law, in every human language.
-[[Cipher]] :: A system scrambling letters, yet the Voynich text defies standard methods.
-[[Radiocarbon dating]] :: Dated the vellum to the early 1400s using carbon decay.
-[[Herbal]] :: Medieval plant books, whose pictures here match no known species.
-[[Balneology]] :: Therapeutic bathing, which may explain the section of bathing women.
-[[Codex Seraphinianus]] :: Luigi Serafini's 1981 invented encyclopedia in a script that means nothing.
-[[Glossolalia]] :: Speaking in tongues, with language-like rhythm but no vocabulary or grammar.
-[[Roger Bacon]] :: Medieval friar wrongly credited with writing the manuscript centuries after his death.
+[[Vellum]] :: Calfskin prepared so finely that books survive for centuries
+[[Herbal]] :: Plant guides where careful observation mingled with copied fantasy
+[[Zodiac]] :: A band of sky that medicine once consulted
+[[Beinecke Library]] :: Its walls of thin marble glow with filtered daylight
+[[Radiocarbon dating]] :: A slowly decaying atom turns old life into a clock
+[[Athanasius Kircher]] :: Wrote on everything, and confidently misread Egyptian writing
+[[Roger Bacon]] :: A friar later legends turned into a wizard
+[[William F. Friedman]] :: A founder of American codebreaking who also dissected literary ciphers
+[[Zipf's law]] :: A few words dominate and most are rare, with curious regularity
+[[Constructed language]] :: Tongues designed on purpose, from philosophy to Klingon
+[[Cardan grille]] :: A perforated card that hides a message in plain sight
+[[Hieroglyphs]] :: Pictures that turned out to record sounds as well

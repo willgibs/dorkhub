@@ -1,0 +1,69 @@
+# Slime moulds :: creature
+> They have no brain or nervous system, yet they can thread mazes, weigh up food and learn to ignore a nuisance.
+!!!
+Not :: Fungi, plants or animals
+Home :: Damp wood, leaf litter and soil
+Body :: One giant cell, or many amoebae
++++
+[[Fungal networks]] :: phenomenon
+[[Amoeba]] :: creature
+[[Physarum polycephalum]] :: creature
+[[Cytoplasmic streaming]] :: mechanism
+[[Fuligo septica]] :: creature
+[[Dictyostelium discoideum]] :: creature
+[[Cyclic AMP]] :: thing
+[[Altruism (biology)]] :: concept
+[[Spore]] :: thing
+[[Habituation]] :: concept
+[[Shortest path problem]] :: concept
+[[Toshiyuki Nakagaki]] :: person
+---
+On a rotting log after rain you may find a bright yellow sheet of veins, fanning out at its leading edge. By the next morning it may have moved, or turned into a crust of dusty powder. Slime moulds are a mixed company of organisms that behave like [[amoebae|Amoeba]] while feeding and later build structures that release [[spores|Spore]]. They were long classed with fungi, but they engulf bacteria and other morsels, whereas the threads of [[fungal networks|Fungal networks]] digest food outside themselves and absorb it. The name covers several lineages, some only distantly related.
+
+## One cell, many nuclei
+
+The showiest kinds form a plasmodium, a single cell containing enormous numbers of nuclei and sometimes spreading wider than a dinner plate. Its contents surge through the veins one way, then reverse every minute or two, a rhythm of [[cytoplasmic streaming|Cytoplasmic streaming]] that pushes the body towards food. Veins that carry a strong flow thicken, while neglected ones wither. The yellow species [[Physarum polycephalum|Physarum polycephalum]] has become the laboratory favourite, and its relative [[Fuligo septica|Fuligo septica]] appears on garden mulch under the unflattering name of dog vomit slime mould.
+
+^ Dried slowly, a Physarum plasmodium hardens into a dormant crust that can be revived with water many months later.
+
+## A community of strangers
+
+Cellular slime moulds take another route. In [[Dictyostelium|Dictyostelium discoideum]], separate amoebae hunt bacteria in the soil until the food runs out. Starving cells then send out pulses of [[cyclic AMP|Cyclic AMP]], and their neighbours crawl towards the signal and relay it, gathering tens of thousands into a small slug. The slug migrates towards light and warmth before raising a stalk topped with a ball of spores. About a fifth of the cells die to make that stalk, a striking case of [[self-sacrifice|Altruism (biology)]] that some selfish strains try to cheat.
+
+::: compare Plasmodial | Cellular
+Feeding body :: One cell with many nuclei | Separate single amoebae
+When food fails :: Turns into spore-bearing structures | Amoebae gather into a slug
+Well-known species :: Physarum polycephalum | Dictyostelium discoideum
+:::
+
+## Solving without a brain
+
+In 2000 [[Toshiyuki Nakagaki]] and colleagues in Japan reported that Physarum, spread through a maze with food at two points, withdrew from dead ends and kept a thick tube along the shortest route. It was tackling a version of the [[shortest path problem|Shortest path problem]] using only the feedback between flow and tube width. In 2010 Atsushi Tero, Nakagaki and others laid oat flakes in the pattern of cities around Tokyo and started the mould at the capital. Within about a day it had linked them in a network comparable to the real railway in cost, efficiency and resilience to breaks. The researchers turned the behaviour into a mathematical model that could help design other networks.
+
+^ To stand in for mountains and coastline, the team shone light on parts of the dish, which Physarum tends to avoid.
+
+Experiments in Toulouse, led by Audrey Dussutour, have added a simple kind of learning. Plasmodia that had to cross a bridge laced with bitter but harmless quinine or caffeine at first hesitated, then over several days stopped minding, which is called [[habituation|Habituation]]. In a companion study using salt, when a trained plasmodium was fused with an untrained one, the combined cell behaved as though it had learned too. Where such a memory is stored in a creature with no neurons is still being worked out.
+===
+- [[Venus flytraps]] :: A plant remembers one touch long enough to wait for another. :: creature
+- [[Ant colony optimization]] :: Ant trails inspired another living recipe for finding good routes. :: technique
+- [[Turing pattern]] :: Simple chemical signals can organise cells into spots and waves. :: mechanism
+- [[Volvox]] :: Green spheres show another path from single cells towards bodies. :: creature
+- [[Octopuses]] :: Much of an octopus's thinking happens out in its arms. :: creature
+- [[Belousov–Zhabotinsky reaction]] :: Its spiral waves resemble those of gathering Dictyostelium cells. :: phenomenon
+???
+How does a slime mould remember where it has already searched?
+How do Dictyostelium amoebae punish or resist cheating cells?
+Can slime moulds help engineers design better transport networks?
+&&&
+[[Fungal networks]] :: Threads underground that trade nutrients with plant roots.
+[[Amoeba]] :: A shapeless body that walks by flowing into itself.
+[[Physarum polycephalum]] :: The yellow blob that became a laboratory celebrity.
+[[Cytoplasmic streaming]] :: Rivers inside a cell, reversing to a steady beat.
+[[Fuligo septica]] :: A garden surprise with a famously rude nickname.
+[[Dictyostelium discoideum]] :: Loners that assemble into a crawling, many-celled body.
+[[Cyclic AMP]] :: One small molecule that says both hunger and come here.
+[[Altruism (biology)]] :: Why would evolution favour dying for your neighbours?
+[[Spore]] :: Tiny packets built to sit out hard times.
+[[Habituation]] :: The simplest learning, ignoring what proves harmless.
+[[Shortest path problem]] :: The puzzle behind every route your phone suggests.
+[[Toshiyuki Nakagaki]] :: The scientist who set a single cell loose in mazes.

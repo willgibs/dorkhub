@@ -1,84 +1,72 @@
 # Tardigrades :: creature
-> Half-millimetre animals with eight stubby legs that can dry into dust, survive open space, and wake up when you add water.
-
+> Animals smaller than a full stop can dry to a speck, wait, and walk away again.
 !!!
-Key facts :: 
-Size :: 0.1 to 1.2 mm long
-Named :: 1773, Johann Goeze
-Phyla :: Tardigrada, over 1,300 species
+Length :: mostly under 1 millimetre
+Home :: wet moss, soil, ponds, seas
+Species :: about 1,500 described
 +++
-[[Cryptobiosis]] :: phenomenon
-[[Tun state]] :: phenomenon
-[[Trehalose]] :: thing
-[[Damage suppressor protein]] :: mechanism
-[[Intrinsically disordered proteins]] :: concept
-[[Foton-M3]] :: event
-[[Ecdysozoa]] :: concept
-[[Hypsibius exemplaris]] :: creature
-[[Ramazzottius varieornatus]] :: creature
 [[Moss]] :: thing
-[[Horizontal gene transfer]] :: mechanism
-[[Anhydrobiosis]] :: phenomenon
+[[Lichen]] :: thing
 [[Lazzaro Spallanzani]] :: person
-[[Johann August Ephraim Goeze]] :: person
+[[Velvet worm]] :: creature
+[[Arthropod]] :: creature
+[[Ecdysis]] :: mechanism
+[[Cryptobiosis]] :: phenomenon
+[[Intrinsically disordered proteins]] :: concept
+[[Dsup]] :: thing
+[[Absolute zero]] :: concept
+[[Antarctica]] :: place
+[[Beresheet]] :: event
+[[The Moon]] :: place
 ---
-Under a microscope, a tardigrade looks like a plump, translucent bear that has wandered into the wrong scale: eight clawed legs, a rounded body, and a head that sways as it feels its way across a film of water. Johann August Ephraim Goeze, a German pastor, described one in 1773 and called it the "little water bear"; the Italian naturalist [[Lazzaro Spallanzani]] named the group Tardigrada, "slow walkers," in 1776. Adults mostly measure under a millimetre, yet tardigrades live in the film of water around [[Moss]] and lichen, in sediments, on mountaintops and in the deep sea. They are animals in the full sense: a brain, a gut, muscles, and, in many species, a few hundred cells that never divide after hatching.
+Soak a clump of roof [[moss|Moss]], squeeze it into a dish and look through a low-powered microscope, and you may find a plump, translucent animal clambering through the debris on eight stubby legs. Each leg ends in claws or sticky pads, and the last pair points backwards to grip. The creature has a mouth armed with two needles for piercing plant cells or small prey, a muscular pharynx that pumps in the contents, a gut and a brain, but no heart or lungs. The German pastor Johann Goeze called it the little water bear in 1773, and the Italian naturalist [[Lazzaro Spallanzani]] later gave the group a name meaning slow stepper.
 
-^ Despite the "slow walker" name, a tardigrade moves at roughly a few body lengths per minute; its fame comes from stillness, not speed.
+## A body built small
 
-## Dying without dying
+Tardigrades live wherever there is at least a film of water, from [[lichens|Lichen]] on city walls to sediment on the deep seafloor. Oxygen simply diffuses through their tiny bodies, and fluid sloshing in the body cavity does the work of blood. To grow, they shed their outer covering in [[ecdysis|Ecdysis]], and many females lay their eggs inside the discarded skin. Their nearest relatives appear to be [[velvet worms|Velvet worm]] and [[arthropods|Arthropod]], which makes a water bear a distant cousin of both crabs and butterflies.
 
-The trick behind their reputation is [[Cryptobiosis]], a state in which metabolism falls to a level that is hard to detect at all. When the water around a tardigrade evaporates, the animal pulls in its legs, expels most of its water, and shrivels into a wrinkled barrel called a [[Tun state|tun]]. This form of [[Anhydrobiosis]] can last for years, and tuns have been revived after about a decade in dry storage, with reports of far longer survival under less rigorous conditions. Add water and, within hours, the animal rehydrates and walks away.
+^ Fossils in amber show that recognisable tardigrades were already walking about while dinosaurs were alive.
 
-Tun formation takes preparation. Slow drying matters: tardigrades dried abruptly often fail, while those given time to adjust survive far better. Many species rely on production of sugars and protective proteins during the drying window, and the tun's shrunken geometry, with legs tucked into the body, limits water loss to the air.
+## The tun
 
-::: steps
-Drying begins :: Surrounding water evaporates and the animal contracts its body lengthwise.
-Tun forms :: Legs retract and the body shrivels into a compact barrel.
-Metabolism drops :: Activity falls to a level that is barely measurable.
-Protection takes over :: Protective proteins and sugars stabilise cell structures.
-Rehydration :: Added water restores the animal, often within hours.
+The famous toughness mostly belongs to a resting state. As the water around it slowly evaporates, a tardigrade pulls in its head and legs, shrinks into a barrel called a tun and loses nearly all its body water. Its metabolism falls to levels too low to measure, a condition known as [[cryptobiosis|Cryptobiosis]]. Unusual [[intrinsically disordered proteins|Intrinsically disordered proteins]], which have no fixed shape of their own, appear to help protect the cell's machinery as it dries. Add water, and within hours the animal can be feeding again.
+
+::: compare Active | Dried tun
+Water :: Swimming in at least a film | Nearly all lost
+Metabolism :: Feeding, moving, breeding | Too low to detect
+Heat :: Vulnerable to warm water | Briefly survives past boiling
+Deep cold :: Some species can freeze and revive | Has survived near absolute zero
+Space vacuum :: No comparable feat known | Many survived ten days in orbit
 :::
 
-## What protects them
+The space result came in 2007, when a team led by Ingemar Jönsson flew dried tardigrades aboard the European FOTON-M3 mission. Exposure to the vacuum did them little harm, while unfiltered solar ultraviolet killed most, though not all. Cooled tuns have also come through temperatures within a fraction of a degree of [[absolute zero|Absolute zero]]. In 2016 Takekazu Kunieda's group in Tokyo described a protein they named [[Dsup]], which clings to DNA and, when made by cultured human cells, reduced damage from X-rays.
 
-Early explanations pointed to [[Trehalose]], a sugar that shields cells in other dried organisms such as yeast and brine shrimp. Tardigrades turned out to be inconsistent on this point: some species make little of it, so something else must be at work. Attention shifted to proteins unique to tardigrades, including families of [[Intrinsically disordered proteins]] that lack a fixed shape and may form a glass-like matrix around cellular components as water leaves.
+## Long sleeps and a lunar cargo
 
-In 2016, Takekazu Kunieda's team in Tokyo reported a protein they named Dsup, the [[Damage suppressor protein]], from the species [[Ramazzottius varieornatus]]. It binds to DNA and appeared to reduce X-ray damage; human cells engineered to express it showed about 40 percent less damage in the experiment. The same year, a genome of [[Hypsibius exemplaris]] claimed a huge share of foreign genes through [[Horizontal gene transfer]], but later sequencing showed that figure was largely contamination, a cautionary tale about genome assembly.
-
-^ Tardigrades share the group [[Ecdysozoa]], the moulting animals, with insects, spiders and roundworms; their closest relatives are probably velvet worms and arthropods.
-
-## Tested in space
-
-In September 2007, the European Space Agency's [[Foton-M3]] mission exposed dried tardigrades to open space for about ten days. Researchers led by Ingemar Jönsson in Sweden found that many survived the vacuum, and a subset survived solar ultraviolet radiation as well, with some going on to lay eggs. This was not the whole story: results varied by species and by exposure, and survival was never universal.
-
-The lab record is a series of such limits. Dried tardigrades have survived temperatures near absolute zero, brief heating above 100 degrees Celsius, and pressures far beyond those at the ocean floor. These tolerances almost certainly evolved for ordinary hazards, such as drying puddles and freezing mountain moss, rather than for space; no tardigrade has ever needed to survive a vacuum. Active, hydrated animals are far more fragile, and they die like any other small animal in boiling water or sustained dryness.
+Freezing while wet is a different trick from drying, and tardigrades can manage that too. Japanese scientists thawed a moss sample collected in [[Antarctica]] in 1983 and held at minus 20 degrees Celsius for more than 30 years. Two animals revived, and one went on to lay eggs that hatched. In April 2019 the Israeli lander [[Beresheet]] crashed on [[the Moon|The Moon]] carrying thousands of dried tardigrades, packed there by the Arch Mission Foundation. They could not become active without liquid water, and later firing experiments suggest the impact was probably too violent for them to survive.
 
 ===
-- [[Rotifer]] :: Another microscopic animal that survives complete drying, with a very different method :: creature
-- [[Brine shrimp]] :: Sea-Monkey eggs wait years dry, then hatch in salt water :: creature
-- [[Panspermia]] :: Whether life could hop between planets inside a tough dried-out traveller :: concept
-- [[Extremophile]] :: Organisms thriving in boiling acid, ice and radiation, and what they teach :: concept
-- [[Velvet worm]] :: Tardigrades' soft-legged cousin that shoots sticky slime at prey :: creature
-- [[Resurrection plant]] :: A fern ally that dries to a brown ball and greens again :: creature
-
+- [[Bdelloid rotifer]] :: Tiny animals that dry out too, long thought never to have sex :: creature
+- [[Resurrection plant]] :: Brown, brittle leaves that turn green again after rain :: creature
+- [[Freeze-drying]] :: Stabilising dry biology also helps some vaccines keep for longer :: technique
+- [[Deinococcus radiodurans]] :: A bacterium that rebuilds its DNA after enormous radiation doses :: creature
+- [[Panspermia]] :: Spaceflight survival revives the idea of life travelling between worlds :: concept
+- [[Wood frog]] :: It spends winter frozen stiff and hops away in spring :: creature
 ???
-How long can tardigrades survive without water?
-Did tardigrades really survive in space?
-Why do tardigrades have only a few hundred cells that stop dividing?
-
+How do tardigrades survive being dried out for years?
+Could any tardigrades on the Moon still be revived?
+Can the Dsup protein protect human cells from radiation?
 &&&
-[[Cryptobiosis]] :: Life paused so deeply that metabolism nearly vanishes.
-[[Tun state]] :: The shrivelled barrel shape tardigrades fold themselves into.
-[[Trehalose]] :: A sugar that shields dried cells, though tardigrades barely use it.
-[[Damage suppressor protein]] :: A tardigrade protein that cut DNA damage in human cells.
-[[Intrinsically disordered proteins]] :: Floppy proteins that may vitrify around cells as water leaves.
-[[Foton-M3]] :: A 2007 satellite that exposed dried tardigrades to open space.
-[[Ecdysozoa]] :: The moulting-animal clade tying tardigrades to insects and roundworms.
-[[Hypsibius exemplaris]] :: The lab-favourite species whose genome sparked a contamination controversy.
-[[Ramazzottius varieornatus]] :: A hardy species where the Dsup protein was discovered.
-[[Moss]] :: The damp cushion that is tardigrades' classic home habitat.
-[[Horizontal gene transfer]] :: Gene swapping between species, once wrongly claimed for tardigrades.
-[[Anhydrobiosis]] :: Surviving by losing nearly all of one's water.
-[[Lazzaro Spallanzani]] :: The Italian naturalist who named tardigrades and revived dried ones.
-[[Johann August Ephraim Goeze]] :: The pastor who first described the "little water bear."
+[[Moss]] :: A miniature forest that holds water and shelters hidden animals
+[[Lichen]] :: A fungus and a photosynthesiser living as one
+[[Lazzaro Spallanzani]] :: A priest whose experiments probed bats, digestion and spontaneous generation
+[[Velvet worm]] :: Soft forest hunters that squirt glue at their prey
+[[Arthropod]] :: Jointed armour on a design that spread almost everywhere
+[[Ecdysis]] :: Growing by breaking out of your own outer layer
+[[Cryptobiosis]] :: Life paused so thoroughly that activity seems to vanish
+[[Intrinsically disordered proteins]] :: Working molecules that refuse to fold into one shape
+[[Dsup]] :: A tardigrade protein that shields DNA like a cloud
+[[Absolute zero]] :: The floor of temperature, approached but never reached
+[[Antarctica]] :: Ice and bare rock where small life waits out winter
+[[Beresheet]] :: A privately funded lander that almost touched down safely
+[[The Moon]] :: Airless ground where footprints and debris linger for ages

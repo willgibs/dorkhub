@@ -1,0 +1,77 @@
+# Alan Turing :: person
+> To settle a question in logic, he imagined a machine, and in doing so described the computer.
+!!!
+Lived :: 1912 to 1954, England
+Key idea :: One machine running any program, 1936
+War work :: Breaking German ciphers at Bletchley
++++
+[[Universal Turing machine]] :: concept
+[[Entscheidungsproblem]] :: concept
+[[Halting problem]] :: concept
+[[Infinity]] :: concept
+[[Alonzo Church]] :: person
+[[Bletchley Park]] :: place
+[[Enigma machine]] :: thing
+[[Bombe]] :: thing
+[[Marian Rejewski]] :: person
+[[Automatic Computing Engine]] :: thing
+[[Manchester Baby]] :: thing
+[[Turing test]] :: concept
+[[Turing pattern]] :: phenomenon
+---
+Every phone and laptop rests on an idea so familiar that it is easy to miss: the same piece of hardware can do sums, play music or run a chess game, depending only on what it is told. Alan Turing, a mathematician born in London in 1912, set that idea out in a paper of 1936, when a "computer" still meant a person doing calculations by hand. He went on to help break German codes, to design one of the first stored-program computers and to ask how a leopard might get its spots.
+
+## A machine made of paper
+
+Turing was after a problem in logic called the [[Entscheidungsproblem]], which asked for a definite method to decide whether any mathematical statement could be proved. To answer it he had to pin down what a "method" is. He pictured a clerk stripped to essentials, reading one symbol at a time from a long tape and following a short table of rules.
+
+::: steps
+Read :: The head looks at one square of the tape
+Look up :: The current state and symbol select a rule
+Write :: It writes or erases a symbol there
+Move :: It shifts one square left or right
+Change state :: It takes the next state and begins again
+:::
+
+His decisive move was to show that one such table could imitate all the others, provided their rules were written on its tape as data. This [[universal Turing machine|Universal Turing machine]] is the principle of the general-purpose computer. He then proved that some questions defeat every machine. In the form now called the [[halting problem|Halting problem]], no program can correctly decide, for every program and input, whether it will finish or grind on towards [[infinity|Infinity]]. That ruled out the method logicians had hoped for, a conclusion [[Alonzo Church]] had reached in America by another route a few months earlier.
+
+## The war against Enigma
+
+In September 1939 Turing reported to [[Bletchley Park]], Britain's codebreaking centre. German forces enciphered their messages on the [[Enigma machine]], whose settings changed daily. [[Marian Rejewski]] and fellow Polish mathematicians had broken it first, and that summer the Poles passed their methods to the British and French. Turing designed a new [[bombe|Bombe]], an electromechanical searcher that used guessed fragments of plain text to rule out vast numbers of settings, and Gordon Welchman greatly improved it. Turing also led the early attack on the harder naval code, which mattered to the convoys crossing the Atlantic.
+
+^ He was a formidable distance runner who once finished a marathon in about 2 hours 46 minutes.
+
+## Thinking machines and living ones
+
+After the war he drew up a detailed design for the [[Automatic Computing Engine]] at the National Physical Laboratory. In 1948 he moved to Manchester, where the small experimental [[Manchester Baby]] had just run its first program. His 1950 paper proposed replacing the vague question "Can machines think?" with a game of written conversation, now known as the [[Turing test]]. In 1952 he published a theory of how two chemicals, reacting and spreading at different speeds, could turn an even mixture into spots and stripes. Such a [[Turing pattern]] has since been made in the laboratory and proposed for features of animal skin.
+
+^ Before any computer could run his chess program, Turing played it by hand, working through its rules for each move.
+
+## Prosecution and death
+
+In 1952 Turing was convicted of gross indecency for a relationship with a man, then a crime in England. He accepted hormone treatment as a condition of avoiding prison, and lost his clearance to consult for the government's codebreakers. He died of cyanide poisoning at his home in Wilmslow in June 1954, aged 41. The inquest ruled suicide, though some historians, notably Jack Copeland, argue that accidental poisoning cannot be excluded. The British government apologised for his treatment in 2009, and a royal pardon followed in 2013.
+===
+- [[Gödel's incompleteness theorems]] :: Consistent axioms rich enough for arithmetic leave some truths unprovable. :: concept
+- [[Colossus computer]] :: Bletchley's valve-driven giant, kept secret for decades. :: thing
+- [[Busy beaver]] :: Tiny Turing machines whose running times outgrow anything computable. :: concept
+- [[Conway's Game of Life]] :: Four rules on a grid can imitate a universal computer. :: concept
+- [[Morphogen]] :: Turing's word for pattern-forming chemicals, some of which tell embryo cells their position. :: concept
+- [[Ada Lovelace]] :: She foresaw general computing; Turing later argued with her objection. :: person
+???
+Why can no program solve the halting problem?
+How did the Bombe search for Enigma settings?
+Do Turing's chemical patterns really explain animal markings?
+&&&
+[[Universal Turing machine]] :: One fixed machine that becomes any other by reading
+[[Entscheidungsproblem]] :: The dream of mechanically settling every question in logic
+[[Halting problem]] :: A simple question about programs that no program can answer
+[[Infinity]] :: Comes in different sizes, some too large to list
+[[Alonzo Church]] :: Reached Turing's answer with a strange algebra of functions
+[[Bletchley Park]] :: A country estate where thousands kept a secret for decades
+[[Enigma machine]] :: A telling flaw: no letter ever enciphered to itself
+[[Bombe]] :: Clattering drums hunting for the day's settings
+[[Marian Rejewski]] :: Used permutation theory to work out wiring he never saw
+[[Automatic Computing Engine]] :: Turing's ambitious blueprint, first built in cut-down form
+[[Manchester Baby]] :: Stored its program as charges on a picture tube
+[[Turing test]] :: Can conversation alone show that something thinks?
+[[Turing pattern]] :: Spots and stripes arising from an almost uniform chemical soup

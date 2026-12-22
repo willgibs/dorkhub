@@ -1,0 +1,71 @@
+# The Moon :: place
+> Twelve people have walked on it, and their footprints are probably still crisp.
+!!!
+Distance :: about 384,000 km on average
+Diameter :: about 3,475 km
+Gravity :: about one sixth of Earth's
++++
+[[Giant-impact hypothesis]] :: concept
+[[Lunar maria]] :: place
+[[Far side of the Moon]] :: place
+[[Tidal locking]] :: mechanism
+[[Lunar regolith]] :: thing
+[[Apollo 11]] :: event
+[[Lunar laser ranging]] :: technique
+[[Moonquakes]] :: phenomenon
+[[Lunar south pole]] :: place
+[[Solar eclipses]] :: phenomenon
+[[Antarctica]] :: place
+[[Tardigrades]] :: creature
+---
+The Moon is a world of grey rock about a quarter as wide as Earth, with no air to speak of, no weather and a black sky at noon. The ground can climb above 100 degrees Celsius in sunlight and fall far below minus 150 at night. Its dark patches, the ones people read as a face or a rabbit, are the [[lunar maria|Lunar maria]]. Early observers named them seas, but they are plains of ancient lava that filled huge impact basins.
+
+## Born from a collision
+
+The leading explanation for how Earth acquired so large a companion is the [[giant-impact hypothesis|Giant-impact hypothesis]]. About 4.5 billion years ago, a body perhaps as big as Mars struck the young Earth, and debris flung into orbit gathered into the Moon. Rocks brought home by astronauts support the idea, since they are dry, poor in metals that evaporate easily and strikingly like Earth's mantle in some chemical fingerprints. That very likeness is awkward for the simplest versions of the story, and the details are still argued over.
+
+Earth's pull long ago slowed the Moon's spin until it matched its orbit, an outcome known as [[tidal locking|Tidal locking]]. We therefore always see much the same face. The [[far side of the Moon|Far side of the Moon]] stayed unseen until the Soviet probe Luna 3 photographed it in 1959, revealing rugged highlands with very few maria. It receives just as much sunlight as the near side, so calling it the dark side is a mistake.
+
+## Slowly leaving
+
+The Moon raises tides on Earth, and because Earth spins faster than the Moon circles, the tidal bulge runs slightly ahead and tugs the Moon forward. It gains energy and spirals outward by about 3.8 centimetres a year, while our days grow longer by around two thousandths of a second per century. Astronomers measure the retreat with [[lunar laser ranging|Lunar laser ranging]], bouncing pulses off reflectors left on the surface. In the distant past the Moon loomed larger, and in the far future it will be too small in the sky to produce total [[solar eclipses|Solar eclipses]].
+
+^ Growth bands in fossil corals nearly 400 million years old suggest a year then held about 400 days.
+
+## A record in the dust
+
+On 20 July 1969, [[Apollo 11]] put Neil Armstrong and Buzz Aldrin down on the Sea of Tranquillity. Their boots sank into [[lunar regolith|Lunar regolith]], a powder of shattered rock and glass that returning astronauts said smelled like spent gunpowder. With no wind or rain, only the slow patter of tiny meteorites wears marks away. Instruments left behind picked up [[moonquakes|Moonquakes]] that set the dry crust ringing for many minutes.
+
+::: timeline
+1959 :: Luna 3 photographs the far side
+1969 :: Apollo 11 makes the first crewed landing
+1972 :: Apollo 17, the last crewed landing so far
+2019 :: Chang'e 4 lands on the far side
+2024 :: Chang'e 6 brings far side rock to Earth
+:::
+
+The Moon also sends samples unasked, when impacts blast rock off its surface. A walnut-sized stone picked up in [[Antarctica]] in 1982 was the first meteorite recognised as lunar, because it matched what Apollo had collected. Traffic in the other direction has been stranger: in 2019 the Israeli lander Beresheet crashed while carrying dried [[tardigrades|Tardigrades]], whose fate is unknown. Attention has now turned to the [[lunar south pole|Lunar south pole]], where crater floors that never see the Sun hold water ice.
+===
+- [[Lunar south pole]] :: Craters in permanent night, colder than Pluto's surface, holding ice. :: place
+- [[Apollo 11]] :: A computer alarm sounded as the first landing neared touchdown. :: event
+- [[Solar eclipses]] :: The Moon's shadow crosses Earth thanks to a lucky fit. :: phenomenon
+- [[Tardigrades]] :: Dried animals that may lie in Beresheet's wreckage. :: creature
+- [[Rare Earth hypothesis]] :: A large steadying moon may help explain why we are here. :: concept
+- [[Grunion]] :: Fish that time their beach spawning to the Moon's tides. :: creature
+???
+What would happen to Earth if the Moon disappeared?
+Why does the Moon look so large near the horizon?
+How can water ice survive on the airless Moon?
+&&&
+[[Giant-impact hypothesis]] :: A planetary crash that may have made our companion.
+[[Lunar maria]] :: Frozen lava seas that draw the face in the Moon.
+[[Far side of the Moon]] :: A hemisphere nobody had seen until 1959.
+[[Tidal locking]] :: How gravity makes a world keep one face inward.
+[[Lunar regolith]] :: Dust sharp enough to wear through spacesuit layers.
+[[Apollo 11]] :: The day humans first stood on another world.
+[[Lunar laser ranging]] :: Mirrors on the Moon still answering from Apollo days.
+[[Moonquakes]] :: Tremors on a dead-looking world that ring on and on.
+[[Lunar south pole]] :: Endless shadow beside peaks bathed in near-constant light.
+[[Solar eclipses]] :: Day turns to night when the fit is right.
+[[Antarctica]] :: Blue ice that gathers fallen space rocks for collectors.
+[[Tardigrades]] :: Tiny animals that can dry out and revive.

@@ -1,0 +1,78 @@
+# Morse code :: technique
+> Two lengths of pulse and some carefully timed silences carried the world's urgent news for a century.
+!!!
+Developed :: 1830s and 1840s, United States
+Basic units :: Dots, dashes and timed gaps
+Commonest letter :: E, a single dot
++++
+[[Electrical telegraph]] :: mechanism
+[[Alfred Vail]] :: person
+[[Telegraph sounder]] :: thing
+[[Huffman coding]] :: technique
+[[Transatlantic telegraph cable]] :: thing
+[[SOS]] :: concept
+[[Sinking of the Titanic]] :: event
+[[Continuous wave]] :: technique
+[[Enigma machine]] :: thing
+[[Prosigns for Morse code]] :: concept
+[[Amateur radio]] :: technique
+[[Jeremiah Denton]] :: person
+[[The Voyager probes]] :: thing
+---
+Tap a key and a circuit closes; let go and it opens again. Morse code builds a whole alphabet from that one action, using short signals called dots, long ones called dashes and the silences between them. The letter A is a dot and a dash, B is a dash and three dots, and a practised operator hears each as a single rhythm. Because it needs only something that can be switched on and off, the same message can travel as a current in a wire, a radio tone, a flashing lamp or a knock on a pipe.
+
+## A code for a wire
+
+Samuel Morse, an American painter, spent the 1830s working on an [[electrical telegraph|Electrical telegraph]] with help from others, above all [[Alfred Vail]]. On 24 May 1844 he sent "What hath God wrought" from Washington to Baltimore. The code favoured common letters with short signals, so that E became one dot and T one dash, while rare letters such as Q and J got long ones. According to a well-known account, Vail judged which letters were common by counting the stocks of type in a printer's shop.
+
+^ Much later, [[Huffman coding]] turned the same instinct, short codes for frequent symbols, into a mathematical method used to compress computer files.
+
+The timing is as much part of the code as the marks. A dash lasts as long as three dots, one dot's length separates the signals within a letter, three separate letters and seven separate words. Without those gaps the message falls apart, since two Es run together look exactly like an I. The first apparatus was designed to mark a paper tape, but operators found they could read the clicks by ear, and the [[telegraph sounder|Telegraph sounder]] made listening the normal method.
+
+::: figures
+3 :: dot lengths in one dash
+7 :: dot lengths of silence between words
+50 :: dot lengths in PARIS, the standard word for measuring speed
+:::
+
+## Across oceans and airwaves
+
+The American original had awkward internal spaces in some letters. A revision by the German telegraph inspector Friedrich Gerke became the basis of the International Morse adopted by European states in 1865. A [[transatlantic telegraph cable|Transatlantic telegraph cable]] had worked briefly in 1858, and lasting links followed in 1866. Radio then freed the code from wires, especially once transmitters could produce a steady [[continuous wave|Continuous wave]] to be keyed on and off. In the Second World War, messages scrambled on the German [[Enigma machine]] were typically sent this way, and listeners across Europe copied down the meaningless letters for codebreakers.
+
+The distress call [[SOS]], agreed internationally in 1906, is three dots, three dashes and three dots sent without any break. It is one of the [[procedural signals|Prosigns for Morse code]], run-together groups that carry a fixed meaning. During the [[sinking of the Titanic|Sinking of the Titanic]] in 1912, her radio operators sent both SOS and the older call CQD.
+
+::: myth
+Myth :: SOS stands for "save our souls" or "save our ship"
+Actually :: The letters were chosen for their simple, unmistakable pattern
+:::
+
+## After the telegraph
+
+Commercial and maritime services gave up Morse gradually, and the global satellite-based distress system replaced it at sea in 1999. It survives in [[amateur radio|Amateur radio]], where a faint tone can get through when speech cannot, and in the identifying signals of aircraft navigation beacons. It has also served people who could not speak freely. In 1966 [[Jeremiah Denton]], an American prisoner in North Vietnam, blinked the word "torture" during a filmed interview. A Latin motto in Morse even travels on the golden records aboard [[the Voyager probes|The Voyager probes]].
+
+^ In 2004 the code gained a new character, the @ sign, so that email addresses could be sent.
+===
+- [[Semaphore line]] :: Before wires, France relayed messages with jointed arms on towers. :: mechanism
+- [[Baudot code]] :: Equal-length codes let machines take over from the operator's ear. :: technique
+- [[Braille]] :: Another dotted alphabet, grown from a system for reading at night. :: technique
+- [[Information theory]] :: Shannon measured what Morse guessed: predictable letters deserve shorter codes. :: concept
+- [[Talking drum]] :: West African drummers sent sentences by imitating the tones of speech. :: technique
+- [[Carrington Event]] :: A solar storm let telegraphs run with their batteries disconnected. :: event
+???
+How fast can a skilled operator read Morse code by ear?
+How did telegraph cables cross the Atlantic Ocean?
+Why was SOS chosen as the international distress signal?
+&&&
+[[Electrical telegraph]] :: Made news travel faster than any horse or ship
+[[Alfred Vail]] :: The partner whose share in Morse's system is still debated
+[[Telegraph sounder]] :: A clicking lever that operators learned to hear as words
+[[Huffman coding]] :: A student's term paper that became a compression workhorse
+[[Transatlantic telegraph cable]] :: A thread on the seabed, won after repeated failures
+[[SOS]] :: A call designed to cut through noise and confusion
+[[Sinking of the Titanic]] :: A night when radio decided who came to help
+[[Continuous wave]] :: A pure tone that carries far on very little power
+[[Enigma machine]] :: Scrambled letters that still had to be tapped out
+[[Prosigns for Morse code]] :: Fused letters meaning things like wait or end of message
+[[Amateur radio]] :: Hobbyists bouncing signals off the sky, and sometimes the Moon
+[[Jeremiah Denton]] :: Smuggled a one-word report out through his eyelids
+[[The Voyager probes]] :: Carrying sounds of Earth into interstellar space

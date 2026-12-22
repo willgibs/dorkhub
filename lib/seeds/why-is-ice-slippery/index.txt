@@ -1,78 +1,73 @@
-# Ice Slipperiness :: mystery
-> Skaters, glaciers and sliding stones all depend on a film of water nobody can fully explain, and the textbook answer is wrong.
-
+# Why ice is slippery :: mystery
+> You can slide on it, skate on it and fall on it, yet physicists still dispute the reason.
 !!!
-Key facts ::
-First tellings :: Pressure melting proposed in the 1840s
-Best evidence :: Surface melting detected since Faraday, 1850
-Status :: Unsettled; no single cause accepted
+First argued :: in the 1850s
+Skating ice :: a few degrees below freezing
+Status :: several mechanisms, balance still disputed
 +++
-[[Pressure melting]] :: concept
 [[Michael Faraday]] :: person
-[[Quasi-liquid layer]] :: phenomenon
 [[Regelation]] :: phenomenon
+[[Pressure melting]] :: mechanism
+[[Ice skate]] :: thing
 [[Friction]] :: concept
-[[Frictional heating]] :: mechanism
-[[Atomic force microscopy]] :: technique
-[[Sum-frequency generation spectroscopy]] :: technique
-[[Curling]] :: thing
+[[Jungfraujoch]] :: place
+[[Surface premelting]] :: phenomenon
 [[Hydrogen bond]] :: concept
+[[Atomic force microscope]] :: thing
+[[Curling]] :: technique
 [[Glacier]] :: thing
-[[Ice Ih]] :: thing
-[[Premelting]] :: phenomenon
+[[Antarctica]] :: place
+[[Lake Vostok]] :: place
 ---
-A figure skater glides over a sheet of ice on a blade a few millimetres wide, and a pebble-sized curling stone slides some forty metres down a sheet of ice that has been deliberately sprayed with droplets to make it rougher. Ice is among the slipperiest substances we meet, with a coefficient of [[Friction]] that can fall below 0.01 near the melting point, lower than a greased steel surface. Yet the question of why has been argued over for more than 150 years, and the answer you were probably taught at school, that a skater's weight melts the ice beneath the blade, does not survive a calculation.
+Most solids grip. A boot on dry granite or a book on a table resists being pushed, but a puck on a rink runs on for tens of metres, and a careless walker on a frozen pavement is down before knowing it. The usual answer is that a film of water lubricates the surface. The argument is over where that film comes from, how much of it there is, and whether "water" is even the right word for it.
 
-^ Ice that is slippery at -1 °C can be grippy at -30 °C: the same skates that glide in a warm rink can feel like they are dragging through sand in deep Arctic cold.
+## Squeezing and rubbing
 
-## The pressure story, and why it fails
+In 1850 [[Michael Faraday]] reported that two pieces of ice held together would freeze into one, and suggested that an exposed ice surface keeps a liquid-like coat that solidifies once it is trapped between two solids. James Thomson and his brother William, later Lord Kelvin, favoured pressure: they had shown that squeezing ice lowers its melting point, an effect behind what became known as [[regelation|Regelation]]. For generations textbooks said that the narrow blade of an [[ice skate|Ice skate]] melts its own path this way. The arithmetic is unkind to that story, because [[pressure melting|Pressure melting]] from an ordinary adult shifts the freezing point by only a few degrees at most, while people skate happily in far harsher cold.
 
-The idea of [[Pressure melting]] goes back to the 1840s, when the Thomson brothers, James and William (later Lord Kelvin), noticed that ice, unusually, is less dense than water, so squeezing it should lower its melting point. The effect is real but tiny: about 0.0075 °C for every atmosphere of added pressure. A 70-kilogram skater standing on a blade with a contact area of a few square millimetres might exert perhaps 100 atmospheres, which depresses the melting point by under one degree. At -10 °C, a common rink or winter temperature, you would need roughly 1,300 atmospheres, far beyond anything a skate produces, and people skate happily at -20 °C.
+In 1939 Frank Bowden and T. P. Hughes took the question to an ice cave at the [[Jungfraujoch]] research station in the Swiss Alps. They argued that the heat of [[friction|Friction]] melts a thin layer under a moving ski, and found that a ski that conducted heat away readily dragged more than one that held it in. This explains a great deal about sliding at speed. It says much less about why your foot shoots from under you when you have barely begun to move.
 
-The same idea was once used to explain how a weighted wire cuts through a block of ice and leaves it whole behind, a trick called [[Regelation]]. Later work showed that heat conduction through the wire plays a major role, so even that classic demonstration is not clean evidence for pressure melting.
-
-## Heat and a skin of water
-
-A second suggestion is [[Frictional heating]]. In the 1930s Frank Philip Bowden and T. P. Hughes at Cambridge measured ice friction and argued that sliding warms the surface until it melts, lubricating the contact. This clearly operates at high speed, where a skate or sled generates real heat, and it explains why friction rises with speed on some surfaces. But it cannot explain why ice is slippery to a stationary foot on a cold morning, before anything has moved.
-
-That puzzle points to the oldest clue. In 1850 [[Michael Faraday]] pressed two blocks of ice together and found they froze to each other, which he took as evidence that the surface was covered in a thin film of liquid even well below freezing. Modern experiments have confirmed that something like this exists, the [[Quasi-liquid layer]], a disordered skin whose [[Hydrogen bond]] network is looser than the crystal beneath. The phenomenon of [[Premelting]] means surfaces of many crystals begin to disorder before the bulk melts.
-
-::: figures
-0.0075 °C :: melting-point drop per atmosphere of pressure
-~1,300 atm :: pressure needed to melt ice at -10 °C
-0.01 :: approximate friction coefficient of ice near 0 °C
+::: theories
+Pressure melting :: Weight lowers the melting point beneath a blade :: partly
+Frictional heating :: Sliding warms the surface into a lubricating film :: accepted
+Premelted surface :: Outer molecules are loose even below freezing :: accepted
+Mechanical disordering :: Sliding itself scrambles the crystal, without heat :: disputed
 :::
 
-## What the surface really looks like
+## A surface that never quite settles
 
-Instruments built to see this layer disagree about its thickness. Techniques such as [[Atomic force microscopy]], X-ray scattering and [[Sum-frequency generation spectroscopy]] suggest the disordered layer is only a nanometre or so thick at -10 °C, growing to tens of nanometres near 0 °C. Whether it is truly liquid, or merely a loosely bonded layer of molecules different from the bulk [[Ice Ih]] crystal, is part of the dispute.
+A water molecule deep inside ice is held by [[hydrogen bonds|Hydrogen bond]] to four neighbours, but one at the top has fewer partners and moves more freely. This [[surface premelting|Surface premelting]] is Faraday's idea in modern form. In 2018 a team including Daniel Bonn in Amsterdam and Yuki Nagata in Mainz concluded that these loosely held molecules can roll over the surface like tiny balls. They measured the lowest friction near minus 7 degrees Celsius, because warmer ice grows soft enough for a slider to dig in.
 
-In 2018 a team led by Mischa Bonn and Ellen Backus at the Max Planck Institute for Polymer Research, working with Daniel Bonn in Amsterdam, proposed a unifying picture. Their simulations and experiments suggest that the water molecules at the surface are pulled and rotated by the sliding material, so that dipoles from the slider disrupt the crystal; this would explain slipperiness without needing a pre-existing liquid layer or heat. Other groups still defend the role of the premelted layer, and the practical side is mostly managed empirically: [[Curling]] icemakers pebble the sheet and skate-sharpeners hollow-grind blades, tuning ice by feel while the physics remains contested.
+^ Very cold snow can drag on sledge runners almost like sand, a complaint familiar to polar travellers.
 
-Bigger scales matter too. Every [[Glacier]] slides on a basal water film, and the study of ice's strange surface feeds into everything from tire design to avalanche prediction.
+The film itself is strange. In 2019 Lydéric Bocquet's group in Paris probed it with a vibrating glass bead, using an outsized relative of the [[atomic force microscope|Atomic force microscope]], and found meltwater far thicker in consistency than ordinary water, more like an oil. Then in 2025 Martin Müser and colleagues at Saarland University reported computer simulations in which sliding alone disorders the surface into an amorphous layer, even in deep cold. Experts have yet to agree on how these effects share the work at each temperature and speed.
+
+## Where it matters
+
+Sport exploits these details. Rink makers tune their temperature to the game, and [[curling|Curling]] players sprinkle their ice with droplets to make a pebbled surface, then sweep in front of a stone to change how it travels. On a larger scale, many a [[glacier|Glacier]] slides over its bed on meltwater. Beneath the ice sheet of [[Antarctica]], warmth from the rock below and the weight of kilometres of ice keep hundreds of lakes liquid, the biggest being [[Lake Vostok]].
 
 ===
-- [[Regelation]] :: A weighted wire passes through an ice block without cutting it in two. :: phenomenon
-- [[Premelting]] :: Crystals of lead and many other solids grow slippery skins before melting. :: phenomenon
-- [[Curling]] :: Icemakers spray droplets on purpose so stones travel farther and curl. :: thing
-- [[Hydrogen bond]] :: Water's sticky molecular grip is why ice floats and surfaces misbehave. :: concept
-- [[Glacier]] :: Rivers of ice creep downhill on a lubricating layer of meltwater. :: thing
-- [[Atomic force microscopy]] :: A needle a few atoms wide feels ice's surface one nanometre at a time. :: technique
+- [[Black ice]] :: Why the most treacherous road surface is nearly invisible :: phenomenon
+- [[Ice VII]] :: A dense form of ice found trapped inside diamonds :: thing
+- [[Superlubricity]] :: Some crystal surfaces slide with friction that almost vanishes :: phenomenon
+- [[Gecko feet]] :: The opposite problem: gripping smooth glass without any glue :: mechanism
+- [[Snowflake]] :: The same hydrogen bonding that loosens surfaces gives six arms :: thing
+- [[Ice core]] :: Glacier ice keeps bubbles of ancient air as an archive :: thing
 ???
-Why does ice float on water instead of sinking?
-How cold can ice get before skates stop gliding?
-Do glaciers actually slide on a layer of water?
+Why does a curling stone bend the way it does?
+How can a lake stay liquid beneath the Antarctic ice sheet?
+Are other solids besides ice slippery near their melting points?
 &&&
-[[Pressure melting]] :: The popular explanation, shown by arithmetic to be about 100 times too weak.
-[[Michael Faraday]] :: Spotted the mysterious liquid skin in 1850 by freezing two ice blocks together.
-[[Quasi-liquid layer]] :: A nanometre-thin disordered skin, neither quite ice nor quite water.
-[[Regelation]] :: Ice that refreezes behind a wire passing through it, unbroken.
-[[Friction]] :: On ice it can drop below that of greased steel.
-[[Frictional heating]] :: Speed alone can melt a thin lubricating film under a slider.
-[[Atomic force microscopy]] :: Maps ice surfaces by dragging a tip only atoms wide.
-[[Sum-frequency generation spectroscopy]] :: A laser trick that sees only the topmost molecules of a surface.
-[[Curling]] :: A sport in which the ice is deliberately roughened with sprayed droplets.
-[[Hydrogen bond]] :: The weak links that make ice crystalline, buoyant and oddly surfaced.
-[[Glacier]] :: Mountains of ice that flow because of water at their base.
-[[Ice Ih]] :: The hexagonal crystal form of ordinary ice, with its six-fold snowflakes.
-[[Premelting]] :: Surfaces of crystals start to disorder well before the whole melts.
+[[Michael Faraday]] :: A bookbinder's apprentice who became a master experimenter
+[[Regelation]] :: A weighted wire can pass through ice and leave it whole
+[[Pressure melting]] :: Ice is unusual in melting more readily when squeezed
+[[Ice skate]] :: Early versions were animal bones strapped to the feet
+[[Friction]] :: Everyday force whose microscopic origins remain surprisingly subtle
+[[Jungfraujoch]] :: A mountain saddle with a railway station and high laboratory
+[[Surface premelting]] :: Solids can loosen at the skin before they melt
+[[Hydrogen bond]] :: The weak link behind many of water's oddities
+[[Atomic force microscope]] :: Feels surfaces with a tip fine enough to sense atoms
+[[Curling]] :: Stones curl opposite to what a spinning upturned glass does
+[[Glacier]] :: Solid ice that flows downhill under its own weight
+[[Antarctica]] :: An ice sheet kilometres thick hides mountains and lakes
+[[Lake Vostok]] :: A huge lake sealed under nearly four kilometres of ice

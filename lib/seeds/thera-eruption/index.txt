@@ -1,0 +1,76 @@
+# The Thera eruption :: event
+> A Bronze Age island blew apart, burying a town so well that its wall paintings kept their colour.
+!!!
+Where :: Santorini, southern Aegean Sea
+When :: around 1600 BC, still debated
+Buried town :: Akrotiri, with multi-storey houses
++++
+[[Akrotiri]] :: place
+[[Santorini]] :: place
+[[Volcanoes]] :: phenomenon
+[[Caldera]] :: phenomenon
+[[Plinian eruption]] :: phenomenon
+[[Pumice]] :: thing
+[[Pyroclastic flow]] :: phenomenon
+[[Tsunamis]] :: phenomenon
+[[Minoan civilisation]] :: era
+[[Radiocarbon dating]] :: technique
+[[Ice core]] :: thing
+[[Fresco]] :: technique
+[[Atlantis]] :: mystery
+---
+Thera, the island now usually called [[Santorini]], was a busy stop on the sea routes of the Bronze Age Aegean. Ships from its southern harbour town traded with Crete, mainland Greece, Cyprus and the Levant. Then, in the late seventeenth or sixteenth century BC, the volcano beneath the island produced one of the biggest explosions of the last ten thousand years. It threw out tens of cubic kilometres of molten rock and ash, and what had been farmland and streets disappeared under deposits that in places are tens of metres deep.
+
+## A town that had time to leave
+
+At [[Akrotiri]], on the south coast, excavations begun by Spyridon Marinatos in 1967 uncovered paved streets, drains and houses two or three storeys high. Rooms, many of them upstairs, held [[wall paintings|Fresco]] of swallows among lilies, women gathering saffron, blue monkeys and a fleet sailing between ports. The ash preserved hollows where wooden beds had rotted, so archaeologists could pour in plaster and recover their shapes. No human remains have been found in the town, and very little portable gold, which suggests that people had warning and took their valuables with them.
+
+^ One gold object did turn up: a small ibex, found in 1999 in a box beside a heap of animal horns.
+
+The warning seems to have come in stages. An earthquake damaged buildings, and people returned to clear rubble and stack salvaged furniture. A light first fall of ash followed, early enough for anyone still there to get away from the houses, although where they went is unknown. Only then did the main eruption begin, sending a column of gas and [[pumice|Pumice]] more than thirty kilometres into the sky.
+
+::: steps
+Precursors :: Earthquakes and a thin first ashfall unsettle the island
+Pumice fall :: A [[Plinian eruption]] column rains stones across the town
+Surges :: Seawater reaches the vent, driving violent ground-hugging blasts
+Flows :: Thick, hot [[pyroclastic flows|Pyroclastic flow]] bury the landscape
+Collapse :: The emptied magma chamber's roof sinks, enlarging the [[caldera|Caldera]]
+:::
+
+## Beyond the island
+
+Today's cliffs ring a flooded basin more than ten kilometres long, the work of several eruptions by one of the most closely studied [[volcanoes|Volcanoes]] on Earth. A smaller ringed bay already existed before the Bronze Age blast, which destroyed much of the land inside it and deepened the hole. Ash drifted east over Rhodes and into Turkey. [[Tsunamis]] struck the north coast of Crete and left jumbled debris at Palaikastro, at the island's eastern end, and at Çeşme on the Turkish coast excavators found the skeleton of a young man in what they identified as tsunami wreckage.
+
+Marinatos had proposed in 1939 that the eruption destroyed the [[Minoan civilisation]] of Crete. The excavated record does not bear this out, since Minoan palaces and towns carried on for generations, and the great wave of destruction there came around 1450 BC. He and others also argued that the catastrophe lay behind Plato's story of [[Atlantis]]. Most scholars today do not accept that link: Plato, writing some twelve centuries later, describes an island far larger, older and outside the Mediterranean, and he appears to have shaped the tale to make a philosophical point.
+
+## The argument over the year
+
+Pottery styles tied to Egyptian chronology once placed the eruption near 1500 BC. [[Radiocarbon dating]] of material from Akrotiri, and of an olive branch buried alive elsewhere on the island, points instead to about 1600 BC or a little later, though the branch's reliability has itself been questioned. Tree rings and Greenland [[ice cores|Ice core]] have each offered candidate years, and none is yet agreed. The difference matters because this single ash layer, found across the eastern Mediterranean, could pin the histories of several cultures to one moment.
+
+^ In the 1860s, quarrymen digging volcanic ash for Suez Canal cement came upon ancient walls on neighbouring Therasia.
+===
+Keep exploring:
+- [[Pompeii]] :: another buried town, where many people did not get out :: place
+- [[Linear A]] :: the Minoan script nobody can yet read :: mystery
+- [[Krakatoa]] :: an island collapse whose pressure wave circled the globe :: event
+- [[Tyrian purple]] :: the ancient world's luxury dye, wrung from thousands of sea snails :: thing
+- [[Year Without a Summer]] :: volcanic sulphur that helped ruin harvests in 1816 :: event
+- [[Timaeus and Critias]] :: the two dialogues where a philosopher invents a drowned power :: work
+???
+How did people at Akrotiri know to leave before the Thera eruption?
+Could the Santorini volcano erupt on the same scale again?
+What happened to the Minoan civilisation after the Thera eruption?
+&&&
+[[Akrotiri]] :: Streets, drains and painted rooms sealed under volcanic ash
+[[Santorini]] :: White villages perched on the rim of a drowned crater
+[[Volcanoes]] :: Where the planet's interior breaks out into the open
+[[Caldera]] :: Craters made by the ground falling into emptied chambers
+[[Plinian eruption]] :: Stratospheric columns named for a Roman who watched one
+[[Pumice]] :: Rock so full of bubbles that it floats
+[[Pyroclastic flow]] :: Avalanches of hot gas and ash outrunning any runner
+[[Tsunamis]] :: Waves that move the whole depth of the sea
+[[Minoan civilisation]] :: Palace builders of Crete whose writing still resists reading
+[[Radiocarbon dating]] :: A clock that starts ticking when a living thing dies
+[[Ice core]] :: Ancient snowfall holding the fallout of forgotten eruptions
+[[Fresco]] :: Pigment locked into wet plaster, bright after millennia
+[[Atlantis]] :: A philosopher's parable that generations have tried to locate

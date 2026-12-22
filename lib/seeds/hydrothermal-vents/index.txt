@@ -1,0 +1,73 @@
+# Hydrothermal vents :: phenomenon
+> Cracks in the sea floor pour out scalding, metal-laden water, and animals crowd around them to feed.
+!!!
+First seen :: 1977, near the Galápagos Islands
+Hottest fluid :: About 400 °C
+Food source :: Microbes running on chemical energy
++++
+[[Mid-ocean ridge]] :: place
+[[Volcanoes]] :: phenomenon
+[[Geysers]] :: phenomenon
+[[Black smoker]] :: phenomenon
+[[Alvin (submersible)]] :: thing
+[[Chemosynthesis]] :: mechanism
+[[Giant tube worm]] :: creature
+[[Pompeii worm]] :: creature
+[[Rimicaris exoculata]] :: creature
+[[Scaly-foot snail]] :: creature
+[[Lost City Hydrothermal Field]] :: place
+[[Abiogenesis]] :: mystery
+[[Volcanogenic massive sulfide deposit]] :: thing
+---
+Two or three kilometres down, where the water is black and barely above freezing, a chimney of rock can stand taller than a house and gush like an industrial flue. Around its base are thickets of red-plumed worms, beds of clams and mussels, and pale crabs picking through them. These are [[hot springs on the sea floor|Geysers]], fed by seawater that has sunk into the crust, met hot rock and come back up. The pressure at such depths lets the water pass far beyond its surface boiling point without turning to steam.
+
+## The plumbing
+
+Most vents sit along the [[mid-ocean ridges|Mid-ocean ridge]], the chain of [[volcanoes|Volcanoes]] where plates pull apart and molten rock lies close beneath the floor. Cold seawater seeps down through fractures over a wide area, and on its way it gives up magnesium and gathers iron, copper, zinc and hydrogen sulphide from the rock. It then rushes back up through narrow openings. When the hottest fluid hits the cold ocean, dissolved metals drop out at once as a cloud of dark particles, which is why such a vent is called a [[black smoker|Black smoker]].
+
+^ Ancient versions of these chimneys, later lifted onto land, form [[copper-rich ore bodies|Volcanogenic massive sulfide deposit]]. Cyprus, a source of copper since antiquity, has many.
+
+::: steps
+Seeping :: Cold seawater sinks through cracks in young crust.
+Heating :: Rock above a magma source raises it to hundreds of degrees.
+Leaching :: The hot water strips metals and sulphur from the surrounding rock.
+Venting :: Buoyant fluid shoots back into the ocean.
+Precipitating :: Sudden chilling drops minerals that build the chimney.
+:::
+
+## A surprise for geologists
+
+In February 1977 an expedition went to the Galápagos Rift looking for warm springs that theory had predicted, and Jack Corliss and colleagues descended in the submersible [[Alvin|Alvin (submersible)]]. They found the springs and also a dense oasis of animals, with no biologists aboard to study it. The explanation was [[chemosynthesis|Chemosynthesis]]: microbes get energy by reacting chemicals such as hydrogen sulphide with oxygen, and use it to build food from carbon dioxide. The oxygen still comes mostly from photosynthesis far above, so these communities are not wholly cut off from the Sun.
+
+## Living on the chimney
+
+The [[giant tube worm|Giant tube worm]] can exceed two metres in length and has neither mouth nor gut. Its red plume collects sulphide and oxygen and delivers them to bacteria packed inside its body, which feed it in return. In the eastern Pacific the [[Pompeii worm|Pompeii worm]] lives in tubes on the chimney walls, wearing a fleece of bacteria on its back and tolerating heat that would kill most animals. Atlantic shrimp of the species [[Rimicaris exoculata|Rimicaris exoculata]] have no ordinary eyes, but carry light-sensing patches on their backs. In the Indian Ocean the [[scaly-foot snail|Scaly-foot snail]] covers its foot with scales that can contain iron sulphide.
+
+^ A vent field can be short-lived. After an eruption on the East Pacific Rise in 1991 buried one community, tube worms had returned within a few years.
+
+Not every vent is black or fiercely hot. In 2000 scientists came upon the [[Lost City|Lost City Hydrothermal Field]] beside the Mid-Atlantic Ridge, where white carbonate towers up to 60 m high release warm, alkaline water produced by reactions between seawater and mantle rock. Those reactions make hydrogen and simple organic compounds without any help from living things. For that reason some researchers argue that [[life itself began|Abiogenesis]] in a setting like this, though others favour shallow pools on land, and the question remains open.
+===
+- [[Whale falls]] :: Sunken carcasses may serve vent animals' relatives as stepping stones. :: phenomenon
+- [[Enceladus]] :: Grains sprayed from a Saturnian moon hint at hot water below. :: place
+- [[Cold seep]] :: Methane feeds similar communities without any volcanic heat. :: phenomenon
+- [[Deep-sea mining]] :: The metals that build chimneys have attracted prospectors. :: technique
+- [[Endosymbiosis]] :: Tube worms house bacteria much as your cells house mitochondria. :: concept
+- [[Great Oxidation Event]] :: The oxygen vent animals breathe was once almost absent. :: event
+???
+How do Pompeii worms survive so close to a hydrothermal vent?
+How do animals find new hydrothermal vents after old ones die?
+Could life on Earth have started at a hydrothermal vent?
+&&&
+[[Mid-ocean ridge]] :: A volcanic mountain chain winding round the planet, mostly unseen.
+[[Volcanoes]] :: Most of Earth's eruptions happen quietly under water.
+[[Geysers]] :: Plumbing that turns underground heat into sudden eruptions.
+[[Black smoker]] :: Chimneys that grow from metal smoke in cold water.
+[[Alvin (submersible)]] :: A small submarine that has been rebuilt piece by piece.
+[[Chemosynthesis]] :: Making food from chemical reactions instead of sunlight.
+[[Giant tube worm]] :: No mouth, no gut, and very fast growth.
+[[Pompeii worm]] :: A shaggy worm with its tail in very warm water.
+[[Rimicaris exoculata]] :: Swarming shrimp that may sense the faint glow of vents.
+[[Scaly-foot snail]] :: A snail wearing armour containing iron minerals.
+[[Lost City Hydrothermal Field]] :: Ghostly white towers running on rock and seawater.
+[[Abiogenesis]] :: How chemistry became biology is still unsolved.
+[[Volcanogenic massive sulfide deposit]] :: Fossil sea-floor chimneys now mined on land.

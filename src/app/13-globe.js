@@ -33,11 +33,12 @@ const fib = (n, i, lo = -1, hi = 1) => { const y = lo + (i + .5) * (hi - lo) / n
 
 /* the topics the heading names as a visit starts (13-landing.js), and the spots they take: all four face the reader then,
    clear of the box, the first and the last on a phone too */
-const FIRST_YAW = 2.8, SEATS = { 'Black holes': 0, Atlantis: 9, 'Time travel': 10, DNA: 1 };
+const FIRST_YAW = 2.8, SEATS = Object.fromEntries(Object.entries({ 'Black holes': 0, Atlantis: 9, 'Time travel': 10, DNA: 1 }).map(([n, i]) => [n, fib(34, i, -.93, .25)]));
 /* each other topic's spot: swapped in pairs for as long as that draws tied topics nearer to each other */
 function seat(names, tied, spots) {
   const at = names.map((_, i) => i), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), swap = (i, j) => { [at[i], at[j]] = [at[j], at[i]]; };
-  names.forEach((n, i) => { if (n in SEATS) swap(i, at.indexOf(SEATS[n])); });
+  /* the spot nearest to where each of the four should be, however many topics there are */
+  const taken = new Set(); for (const [n, v] of Object.entries(SEATS)) { const i = names.indexOf(n); if (i < 0) continue; const s = spots.map((p, k) => [taken.has(k) ? 9 : far(p, v), k]).sort((a, b) => a[0] - b[0])[0][1]; taken.add(s); swap(i, at.indexOf(s)); }
   const cost = i => tied[i].reduce((sum, j) => sum + far(spots[at[i]], spots[at[j]]), 0), free = at.map((_, i) => i).filter(i => !(names[i] in SEATS));
   for (let pass = 0; pass < 6; pass++) for (const i of free) for (const j of free) {
     if (j <= i) continue; const before = cost(i) + cost(j); swap(i, j); if (cost(i) + cost(j) >= before - .01) swap(i, j);

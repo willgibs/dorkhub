@@ -7,8 +7,9 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
 - **Refining the front page on the live site.** The globe, the one-line composer, the theme's change and the index at the foot
   shipped on 2026-12-22. Will: "while not perfect". The globe came first: a world at night, its lights gathered around the
   topics and along their threads. Then the composer: lit by the globe, one colour at a time, with a plain dice; then
-  suggestions as you type, from a deep list of topics. Next there: more pages written ahead of time, in true neighbourhoods, so
-  the globe's threads are ones a reader would follow ("it feels like we're forcing a lot of the connections").
+  suggestions as you type, from a deep list of topics. Then 35 more pages, in
+  true neighbourhoods, so the globe's threads are ones a reader would follow ("it feels like we're forcing a lot of the
+  connections"). Next there: covers and cards for the strongest of them.
 - **The order of the suggestions** is judged by rules: Wikipedia's importance, 2026's most-read lists and each subject. Marking
   all 49,550 with Haiku 5.5 would cost about $0.20 and sharpen both order and kinds; it needs a working key in `.env.local`.
 
@@ -29,7 +30,8 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
 
 ## Waiting on Will
 
-- **Newer models.** Opus 5.6 and Sonnet 5.6 for readers' keys, and Sonnet 5.6 for the pages written ahead of time.
+- **Newer models.** Opus 5.6 and Sonnet 5.6 for readers' keys. Sonnet 5.6 writes the pages kept ready, since they moved to the
+  subscription (2026-12-22); 40 of the 80 are its work, and the 40 from before are Sonnet 5.5's.
 - **Upstash Redis** (free, one click in Vercel's Marketplace): exact counts for the free pages, and a place to keep every
   finished page for good (`DH_LIBRARY=redis`). The code is ready but has only met a stand-in.
 - **Pro**: pricing, accounts at checkout, a page allowance.
