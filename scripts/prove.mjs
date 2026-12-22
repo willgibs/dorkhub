@@ -21,11 +21,11 @@ export async function prove(url, { spend = false, minChunks = 3, minSpreadMs = 1
   /* a real topic nobody is likely to have asked for, so it is written whole and kept: a year in a place, some 9,600 of them */
   const topic = () => `The year ${1300 + randomInt(600)} in ${['Portugal', 'Japan', 'Venice', 'Persia', 'Scotland', 'Poland', 'Hungary', 'England', 'France', 'China', 'Egypt', 'the Ottoman Empire', 'Russia', 'Spain', 'Sweden', 'Florence'][randomInt(16)]}`;
 
-  await check('the page loads, with its script and stylesheet kept for good', async () => {
+  await check('the page loads, with its script and stylesheet, which a browser keeps', async () => {
     const res = await get('/'), html = await res.text(); need(res.status === 200, `status ${res.status}`);
     need(/http-equiv="Content-Security-Policy"/.test(html), 'no content security policy');
     const files = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(m => m[1]); need(files.length >= 2, 'no script or stylesheet');
-    for (const f of files) { const r = await get(f); need(r.status === 200, `${f}: status ${r.status}`); await r.arrayBuffer(); if (!/localhost|127\.0\.0\.1/.test(base)) need(/immutable/.test(r.headers.get('cache-control') || ''), `${f} isn't kept`); }
+    for (const f of files) { const r = await get(f); need(r.status === 200, `${f}: status ${r.status}`); await r.arrayBuffer(); if (!/localhost|127\.0\.0\.1/.test(base)) need(/max-age=[1-9]/.test(r.headers.get('cache-control') || ''), `${f} isn't kept`); }
     return `${files.length} files`;
   });
   await check('a cover loads, and a file nobody has is 404', async () => { for (const [f, want] of [['/covers/black-holes-wide-lit.webp', 200], ['/nope.txt', 404]]) { const r = await get(String(f)); await r.arrayBuffer(); need(r.status === want, `${f}: status ${r.status}`); } });

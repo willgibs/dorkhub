@@ -2,7 +2,7 @@
 import { TRIAL_PAGES } from 'dorkhub:build';
 import { looseJSON } from '../shared/article.js';
 import { PROVIDERS, modelsFor } from '../shared/models.js';
-import { mergeTrails, textsToDrop } from '../shared/world.js';
+import { isNewer, mergeTrails, settled, textsToDrop } from '../shared/world.js';
 import { LENSES } from './01-data.js';
 import { ACTIVE, CUR } from './04-pages.js';
 import { renderKeyBtn } from './15-keys.js';
@@ -74,40 +74,72 @@ export function settle(el) { for (const [e, l] of [...LEAVING]) if (!el || e ===
 export const WORLD_KEY = 'dorkhub:world:v1';
 export let store;
 let saveTimer = 0;
-/* pages being written again, as they were: what is saved, and put back, unless the rewrite comes through */
+/* What is saved for a page in place of what this tab shows: the page being written again, as it was (put back unless the
+   rewrite comes through), and a newer copy from another tab, which waits until the reader leaves the one on screen */
 export const KEPT = new Map();
+/* the world as this tab last read or wrote it, and its settings then */
+let seen = null, set = '';
 /* Saving drops the oldest page texts first when the browser runs out of room: never a saved page or
    the one being read. A dropped page stays in Your world and is fetched again when it's opened. */
 export function save(now) {
   clearTimeout(saveTimer);
   const doSave = () => {
+    takeIn(true); saveTimer = 0;
     const protect = [CUR, store.current].filter(Boolean);
     for (const id of textsToDrop(store.pages, { keep: 200, protect })) store.pages[id].text = null;
-    saveTimer = 0;
     for (let keep = 160; keep >= 0; keep -= 40) {
-      try { localStorage.setItem(WORLD_KEY, JSON.stringify(KEPT.size ? { ...store, pages: { ...store.pages, ...Object.fromEntries(KEPT) } } : store)); return; }
+      try { const json = JSON.stringify(KEPT.size ? { ...store, pages: { ...store.pages, ...Object.fromEntries(KEPT) } } : store); localStorage.setItem(WORLD_KEY, json); seen = json; return; }
       catch (e) { for (const id of textsToDrop(store.pages, { keep, protect })) store.pages[id].text = null; }
     }
   };
   if (now) doSave(); else saveTimer = setTimeout(doSave, 400);
 }
-/* Every tab keeps the whole world and saves the whole of it, so each takes in what another has saved: else the last to
-   save would drop what the others read. What this tab is writing, or showing, stays its own. */
-/** @param {string | null} json the world as another tab saved it @returns {boolean} whether there was one to take in */
-export function takeIn(json) {
-  let j = null; try { j = JSON.parse(json || 'null'); } catch (e) { /* not ours */ }
-  if (!j || j.v !== 1 || !j.pages) return false;
-  for (const [id, theirs] of Object.entries(j.pages)) {
-    const ours = store.pages[id];
-    if (!ours) store.pages[id] = theirs;
-    else if (ACTIVE.has(id)) continue;
-    else if (id === CUR) { if (!saveTimer) ours.saved = theirs.saved; }
-    else { for (const k of Object.keys(ours)) if (!(k in theirs)) delete ours[k]; Object.assign(ours, theirs); }
+/** this page changed here (its words, its star, what a tool made of it), so it is the copy to keep @param {any} p */
+export function changed(p) {
+  p.at = Date.now(); const k = KEPT.get(p.id);
+  if (k && k.text === p.text) KEPT.delete(p.id); else if (k) Object.assign(k, { saved: p.saved, at: p.at });
+  save();
+}
+/** a page becomes another copy of itself, in place @param {any} p @param {any} copy */
+export function become(p, copy) { for (const k of Object.keys(p)) if (!(k in copy)) delete p[k]; Object.assign(p, copy); }
+/* Every tab saves the whole world, so each takes in what another has saved, before it saves and when it hears of it. Else
+   the last to save would undo what the others did. A page being written is left to the tab writing it. */
+/** @param {boolean} [mine] this tab has changes still to save, which stand @returns {boolean} whether there was anything new */
+export function takeIn(mine = !!saveTimer) {
+  if (JSON.stringify(store.settings) !== set) store.settings.at = Date.now();
+  let j = null;
+  try { const json = localStorage.getItem(WORLD_KEY); if (json !== seen) { seen = json; j = JSON.parse(json || 'null'); } } catch (e) { /* storage is off, or not ours */ }
+  if (j && (j.v !== 1 || !j.pages)) j = null;
+  for (const [id, theirs] of Object.entries(j ? j.pages : {})) {
+    if (!theirs || !theirs.req || theirs.status === 'digging') continue;
+    const ours = store.pages[id]; settled(theirs);
+    if (!ours) { store.pages[id] = theirs; continue; }
+    theirs.last = ours.last = Math.max(ours.last || 0, theirs.last || 0);
+    if (!isNewer(theirs, KEPT.get(id) || ours)) continue;
+    ours.saved = theirs.saved;
+    if (ACTIVE.has(id) || (id === CUR && ours.text)) KEPT.set(id, theirs); else become(ours, theirs);
   }
-  mergeTrails(store.trails, Array.isArray(j.trails) ? j.trails : []);
-  store.pos = { ...store.pos, ...j.pos };
-  if (!saveTimer) { store.settings = { ...store.settings, ...j.settings }; applyTheme(); }
-  return true;
+  if (j) {
+    mergeTrails(store.trails, Array.isArray(j.trails) ? j.trails : [], mine);
+    /* in place: the map in Your world may be holding it */
+    Object.assign(store.pos, mine ? { ...j.pos, ...store.pos } : j.pos);
+    if ((j.settings?.at || 0) > (store.settings.at || 0)) { store.settings = readSettings(j.settings); applyTheme(); }
+  }
+  set = JSON.stringify(store.settings);
+  return !!j;
+}
+/** the settings a world was saved with, or how they start @param {any} s */
+function readSettings(s) {
+  /** @type {Record<string, any>} */ const out = { lens: 'encyclopedic', side: 'rail' };
+  if (!s || typeof s !== 'object') return out;
+  if (s.side === 'open' || s.side === 'rail') out.side = s.side;
+  if (s.tipped) out.tipped = true;
+  if (s.theme === 'light' || s.theme === 'dark') out.theme = s.theme;
+  if (LENSES[s.lens]) out.lens = s.lens;
+  /* when Your world was last looked at, so what grew since springs in, and when these were last changed: times, never one
+     still to come */
+  for (const k of ['worldSeen', 'at']) if (Number.isFinite(s[k]) && s[k] > 0 && s[k] <= Date.now()) out[k] = s[k];
+  return out;
 }
 
 /* ================= writing: the server writes, this page streams it in =================
@@ -187,20 +219,11 @@ export function readAuth() {
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {
 store = (() => {
-  const base = { v: 1, pages: {}, trails: [], pos: {}, current: '', settings: { lens: 'encyclopedic', side: 'rail' } };
-  const settings = s => {
-    if (!s || typeof s !== 'object') return;
-    if (s.side === 'open' || s.side === 'rail') base.settings.side = s.side;
-    if (s.tipped) base.settings.tipped = true;
-    if (s.theme === 'light' || s.theme === 'dark') base.settings.theme = s.theme;
-    if (LENSES[s.lens]) base.settings.lens = s.lens;
-    /* when Your world was last looked at, so what grew since springs in: a time, never one still to come */
-    if (Number.isFinite(s.worldSeen) && s.worldSeen > 0 && s.worldSeen <= Date.now()) base.settings.worldSeen = s.worldSeen;
-  };
+  /** @type {any} */ const base = { v: 1, pages: {}, trails: [], pos: {}, current: '', settings: readSettings(null) };
   try {
-    const j = JSON.parse(localStorage.getItem(WORLD_KEY) || 'null');
+    seen = localStorage.getItem(WORLD_KEY); const j = JSON.parse(seen || 'null');
     if (j && j.v === 1) {
-      settings(j.settings);
+      base.settings = readSettings(j.settings);
       if (j.pages && typeof j.pages === 'object') base.pages = j.pages;
       if (Array.isArray(j.trails)) base.trails = j.trails.filter(t => t && t.id && Array.isArray(t.steps));
       if (j.pos && typeof j.pos === 'object') base.pos = j.pos;
@@ -209,12 +232,13 @@ store = (() => {
   } catch (e) { /* start fresh */ }
   for (const [id, p] of Object.entries(base.pages)) {
     if (!p || !p.req || typeof p.title !== 'string') { delete base.pages[id]; continue; }
-    p.id = id; if (p.status === 'digging') p.status = p.text ? 'partial' : 'empty';
+    settled(p).id = id;
     /* a page kept in a format from before 2026-10-15 is asked for again (they were all written ahead of time) */
     if (p.text && /^(?:>>>$|%%%$|@ drift)/m.test(p.text)) p.text = null;
   }
   return base;
 })();
+set = JSON.stringify(store.settings);
 readAuth();
 applyTheme();
 /* a save still waiting (they gather for 400 ms) is made as the page goes, so a page that has just finished is never

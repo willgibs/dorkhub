@@ -380,6 +380,9 @@ body.at-start .side,body.at-world .side{display:none!important}
 .ink{animation:ink var(--d-slow) var(--ease-out) both}
 @keyframes ink{from{opacity:0;filter:blur(1px)}}
 /* a truthful status, only while there is a real wait */
+/* in the page as it is served, for when its script never comes: the script takes its place long before it shows */
+.late{padding:30vh 24px;text-align:center;color:var(--faint);visibility:hidden;animation:late 0s 5s forwards}
+@keyframes late{to{visibility:visible}}
 .status-line{margin:2px 0 26px;font:500 14px var(--f-ui);color:var(--faint)}
 /* a wait that has ended fades where it stood, out of the flow, as the state's text arrives (liftWaits in 05-render.js) */
 .status-line.leaving{animation:fadeout var(--d-quick) var(--ease-out) both;pointer-events:none}

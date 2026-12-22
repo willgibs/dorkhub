@@ -3,7 +3,7 @@ import { capFirst, cardsOf, clip, emphasis, hookOf, inlineHTML, keyOf, parseArti
 import { routeOf, topicKey } from '../shared/world.js';
 import { nodeKeyOf } from '../shared/graph.js';
 import { LENS_PHRASE, kattr, kindOf } from './01-data.js';
-import { $, $$, KEPT, afterMotion, announce, errText, esc, fitWord, leave, minWidth, reducedMotion, save, store, toast, tokenMs, write } from './02-util.js';
+import { $, $$, KEPT, afterMotion, announce, become, changed, errText, esc, fitWord, leave, minWidth, reducedMotion, save, store, toast, tokenMs, write } from './02-util.js';
 import { ic } from './03-icons.js';
 import { orbHTML, waitHTML } from './03-orbs.js';
 import { ACTIVE, CUR, REV, curTrail, isLive, linksFrom, pageInput, pageOf, parsed, shownTitle, titleLocked } from './04-pages.js';
@@ -109,7 +109,7 @@ function pastQuiet(r, at, max) {
 export const secFor = id => { const s = $('.chamber'); return s && s.dataset.pid === id ? s : null; };
 /* text that arrived whole (written ahead of time, or already written for someone) still reveals the way a live page does */
 export function fill(p, text) {
-  p.text = text; p.status = 'done'; p.error = null; p.errorCode = null; finalize(p); save();
+  p.text = text; p.status = 'done'; p.error = null; p.errorCode = null; finalize(p); changed(p);
   reveal(p, 0); paint(p); if (!REV.has(p.id)) pageDone(p);
 }
 export async function generate(p, { fresh = false } = {}) {
@@ -121,25 +121,26 @@ export async function generate(p, { fresh = false } = {}) {
   reveal(p, 0); paint(p);
   const ctl = new AbortController(); ACTIVE.set(p.id, ctl);
   if (ACTIVE.size > 2) { const [oldId, oldCtl] = ACTIVE.entries().next().value; if (oldId !== p.id) oldCtl.abort(); }
-  let queued = false;
+  let queued = false, whole = false;
   try {
     const input = pageInput(p); p.wlens = input.lens; /* the voice this text is in */
     const res = await write('page', input, {
       signal: ctl.signal, fresh,
       onText: ({ text }) => { p.text = text; if (!REV.has(p.id) && !queued) { queued = true; requestAnimationFrame(() => { queued = false; paint(p, true); }); } },
     });
-    p.text = res.text; p.status = res.truncated ? 'partial' : 'done'; finalize(p);
+    p.text = res.text; p.status = res.truncated ? 'partial' : 'done'; whole = true; finalize(p);
   } catch (e) {
     const code = (e && e.code) || 'upstream_error';
     p.text = typeof e?.text === 'string' ? e.text : '';
     if (code === 'refused') p.text = '';
     if (code === 'cancelled') p.status = p.text ? 'partial' : 'empty';
     else { p.status = p.text ? 'partial' : 'error'; p.error = errText(code); p.errorCode = code; }
-    if (had) { for (const k of Object.keys(p)) if (!(k in had)) delete p[k]; Object.assign(p, had); if (code !== 'cancelled') toast(`${errText(code)} The page you had is still here.`, 6000); }
+    const kept = KEPT.get(p.id);   /* what it was, or what another tab has written since */
+    if (kept) { become(p, kept); if (had && code !== 'cancelled') toast(`${errText(code)} The page you had is still here.`, 6000); }
     else if (p.text) finalize(p);
     REV.delete(p.id);
   } finally {
-    ACTIVE.delete(p.id); KEPT.delete(p.id); save();
+    ACTIVE.delete(p.id); if (KEPT.delete(p.id) && !whole) save(); else changed(p);
     if (!REV.has(p.id)) { paint(p); pageDone(p); }
   }
 }

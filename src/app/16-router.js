@@ -7,7 +7,7 @@
 import { clip, plain } from '../shared/article.js';
 import { addStep, pageId, parseRoute, topicKey } from '../shared/world.js';
 import { LENSES } from './01-data.js';
-import { $, $$, AUTH_KEY, WORLD_KEY, esc, isLeaving, leave, readAuth, save, settle, shut, stay, store, takeIn, toast, write } from './02-util.js';
+import { $, $$, AUTH_KEY, WORLD_KEY, changed, esc, isLeaving, leave, readAuth, save, settle, shut, stay, store, takeIn, toast, write } from './02-util.js';
 import { orbHTML, rethemeOrbs } from './03-orbs.js';
 import { ACTIVE, CUR, HERO, OPENED, PLATE, STEP, canVT, cleanTitle, curMove, curPage, curTrail, ensurePage, go, inView, nameFor, openTopic, pageInput, pageOf, prepMove, setCUR, startTransition, setSTEP, trailPages } from './04-pages.js';
 import { nodeKeyOf } from '../shared/graph.js';
@@ -18,7 +18,7 @@ import { exportTrail, fileSlug, recapTrail, saveFile, sheet, sheetTrail, trailSh
 import { renderVoice, setLens } from './09-start.js';
 import { IDXKIND, applySide, bridgeSheet, landSheet, listen, makeBridge, narrow, openIndexEntry, recall, renderIndex, renderIndexList, renderQuiz, renderSide, setIDXKIND, setIDXSORT, setSIDE, stopListening, toggleSide } from './10-tools.js';
 import { MINI, WORLD, leaveWorld, showWorld } from './11-world.js';
-import { closeMenu, omni, openOmni, openPage, renderWorldBtn, setFab, syncFab } from './12-chrome.js';
+import { closeMenu, omni, openOmni, openPage, renderThemeBtn, renderWorldBtn, setFab, syncFab } from './12-chrome.js';
 import { homeEnd, mountPlate, rethemeLanding, seedMirror, shufflePresets, startLanding, stopLanding, stopPlate, surprise, viewStart } from './13-landing.js';
 import { forgetKey, keysSheet, renderKeyBtn, saveKey } from './15-keys.js';
 import { showTrail, walked } from './17-share.js';
@@ -134,11 +134,14 @@ function showPage(input) {
   const pf = PF.got.get(p.id); if (pf) { letIn(p); fill(p, pf.text); return; }
   if (p.status === 'error') return;
   if ((p.status === 'done' || p.status === 'partial') && !p.text) { guard(p, 'cleared'); return; }
-  if (OPENED.has(p.id) || known || (FIRST && fromHere())) { letIn(p); if (!OPENED.has(p.id)) { addStep(store.trails, p.id, { from: null, via: FIRST && fromHere() ? 'link' : 'start' }); OPENED.add(p.id); } generate(p); return; }
+  if (OPENED.has(p.id) || known || (FIRST && fromHere())) { letIn(p); if (!OPENED.has(p.id)) { addStep(store.trails, p.id, came(p)); OPENED.add(p.id); } generate(p); return; }
   p.guarded = true; guard(p, 'ask');
 }
-/* a page reached from outside that is already written: it joins the trail and opens */
-function arrive(p, text) { letIn(p); if (!OPENED.has(p.id)) { addStep(store.trails, p.id, walked(p)); OPENED.add(p.id); } fill(p, text); }
+/* how the reader came to a page they opened by its address: along a shared trail, by a link here opened in a new tab (it
+   goes on with the trail they were on), or from outside, which starts one */
+const came = p => { const w = walked(p); return w.via === 'start' && FIRST && fromHere() ? { from: null, via: 'link' } : w; };
+/* a page that is already written joins the trail and opens */
+function arrive(p, text) { letIn(p); if (!OPENED.has(p.id)) { addStep(store.trails, p.id, came(p)); OPENED.add(p.id); } fill(p, text); }
 /* the page no longer waits for the reader's word */
 function letIn(p) { GUARD.delete(p.id); delete p.guarded; }
 /* A page arrived at from outside Dorkhub: free if it is already written, otherwise written only
@@ -184,9 +187,14 @@ const here = $('#here'), at = parseRoute(location.pathname); if (here && at.view
 addEventListener('popstate', e => { POP = true; if (canVT() && !e.hasUAVisualTransition) travel(); else route(); });
 /* another tab saved: this one takes in what it read, and the key or the count it changed. A tab the browser had put to
    sleep hears nothing, so it looks for itself when it is shown again */
-const grown = json => { if (takeIn(json)) { touchWorld(); renderWorldBtn(); } };
-addEventListener('storage', e => { if (e.key === WORLD_KEY) grown(e.newValue); else if (e.key === AUTH_KEY) { readAuth(); renderKeyBtn(); } });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { try { grown(localStorage.getItem(WORLD_KEY)); } catch (e) { /* storage is off */ } } });
+const grown = () => {
+  const p = curPage(), had = !!(p && p.text); if (!takeIn()) return;
+  touchWorld(); renderWorldBtn(); renderThemeBtn();
+  /* the page this tab was asking about, or could not get, is there now */
+  if (p && !had && p.text && !ACTIVE.has(p.id)) { letIn(p); paint(p); }
+};
+addEventListener('storage', e => { if (e.key === WORLD_KEY) grown(); else if (e.key === AUTH_KEY) { readAuth(); renderKeyBtn(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') grown(); });
 document.addEventListener('click', e => {
   /* a popover's own button closes it the way it opened, and opens it again if it is still leaving */
   const sm = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('details.voice > summary, details.more > summary'));
@@ -214,10 +222,10 @@ document.addEventListener('click', e => {
   const tr = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-trail]')); if (tr) { const t = store.trails.find(x => x.id === tr.dataset.trail); if (t) trailSheet(t); return; }
   const br = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-bridge]')); if (br) { makeBridge(br.dataset.bridge); return; }
   const gs = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-guess]'));
-  if (gs) { const p = curPage(); if (p) { p.reveals = { ...p.reveals, [gs.dataset.guess]: true }; save(); paint(p, true); const sec = secFor(p.id); const ans = sec && $(`.panel [data-k="a"] .pn-a`, sec); if (ans) { ans.tabIndex = -1; ans.focus({ preventScroll: true }); } } return; }
+  if (gs) { const p = curPage(); if (p) { p.reveals = { ...p.reveals, [gs.dataset.guess]: true }; changed(p); paint(p, true); const sec = secFor(p.id); const ans = sec && $(`.panel [data-k="a"] .pn-a`, sec); if (ans) { ans.tabIndex = -1; ans.focus({ preventScroll: true }); } } return; }
   /* an expansion or a peek closes the way it opened, then leaves the page */
-  const fold = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-fold]')); if (fold) { const p = curPage(); if (p && p.unfolds) leave(fold.closest('.xp'), () => { delete p.unfolds[fold.dataset.fold]; save(); paint(p); }); return; }
-  const pc = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-peek-close]')); if (pc) { const p = curPage(); const x = p && (p.peeks || []).find(y => y.key === pc.dataset.peekClose); if (x) leave(pc.closest('.xp'), () => { x.open = false; save(); paint(p); }); return; }
+  const fold = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-fold]')); if (fold) { const p = curPage(); if (p && p.unfolds) leave(fold.closest('.xp'), () => { delete p.unfolds[fold.dataset.fold]; changed(p); paint(p); }); return; }
+  const pc = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-peek-close]')); if (pc) { const p = curPage(); const x = p && (p.peeks || []).find(y => y.key === pc.dataset.peekClose); if (x) leave(pc.closest('.xp'), () => { x.open = false; changed(p); paint(p); }); return; }
   const pd = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-peek-dig]')); if (pd) { const p = curPage(); const x = p && (p.peeks || []).find(y => y.target === pd.dataset.peekDig); openTopic(pd.dataset.peekDig, { via: 'peek', hint: x && x.text ? { gloss: clip(plain(x.text), 120), kind: '' } : null }); return; }
   /* a card's title travels; from the panel beside the map of threads, the panel's title */
   const wy = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('a[data-way]')); if (wy) { if (!plainClick(e)) return; e.preventDefault(); openTopic(wy.dataset.way, { via: 'start', src: wy.closest('.wc-t') ? wy : wy.closest('.th-body') ? $('.th-t', wy.closest('.th-body')) : null, plate: wy.closest('.wc[data-card]'), hint: { kind: wy.dataset.fk || '', gloss: wy.dataset.h || '' } }); return; }

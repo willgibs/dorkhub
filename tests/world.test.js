@@ -37,7 +37,7 @@ test('a connecting page is one page whichever side the reader starts from', () =
 });
 
 /* ---------- links ---------- */
-import { addStep, mergeTrails, parseRoute, routeOf, slugOf, textsToDrop, titleOfSlug, TRAIL_GAP } from '../src/shared/world.js';
+import { addStep, isNewer, mergeTrails, parseRoute, routeOf, settled, slugOf, textsToDrop, titleOfSlug, TRAIL_GAP } from '../src/shared/world.js';
 
 test('a topic lives at its key with hyphens, and the address reads back as the same page', () => {
   assert.equal(routeOf({ title: 'Black holes' }), '/black-holes');
@@ -92,6 +92,21 @@ test('two tabs keep one record of the way you went', () => {
   assert.deepEqual(ours[1].steps.map((/** @type {any} */ s) => s[0]), ['a', 'b', 'c'], 'a step both tabs have counts once');
   mergeTrails(ours, structuredClone(ours));
   assert.deepEqual(ours[1].steps.map((/** @type {any} */ s) => s[0]), ['a', 'b', 'c'], 'and merging again changes nothing');
+});
+
+test('two tabs keep the whole copy of a page, then the one changed last', () => {
+  const page = (/** @type {string} */ status, at = 0, text = 'words') => ({ status, at, text });
+  assert.ok(isNewer(page('done'), page('digging')) && isNewer(page('done', 1), page('partial', 9)) && isNewer(page('partial'), page('empty', 0, '')), 'more of it wins');
+  assert.ok(!isNewer(page('partial', 9), page('done', 1)) && !isNewer(page('digging', 9), page('partial', 1)) && !isNewer(page('error', 9, ''), page('done')), 'and is never lost to less');
+  assert.ok(isNewer(page('done', 2), page('done', 1)) && !isNewer(page('done', 1), page('done', 2)) && !isNewer(page('done'), page('done')), 'a tab with an old copy changes nothing');
+  const p = settled({ ...page('digging'), doubts: 'loading', peeks: [{ status: 'digging' }, { status: 'done' }], unfolds: { 1: { status: 'digging' }, 2: { status: 'done' } } });
+  assert.deepEqual([p.status, p.doubts, p.peeks.length, Object.keys(p.unfolds)], ['partial', null, 1, ['2']], 'nothing is left waiting for a tab that is gone');
+});
+
+test('a trail’s quiz is as the last tab to answer left it', () => {
+  const trail = (/** @type {number} */ i) => ({ id: 'one', steps: /** @type {any} */ ([['a', 1, null, 'start']]), recall: { i } });
+  const ours = [trail(1)]; mergeTrails(ours, [trail(2)]); assert.equal(ours[0].recall.i, 2);
+  mergeTrails(ours, [trail(1)], true); assert.equal(ours[0].recall.i, 2, 'unless this one has an answer still to save');
 });
 
 test('when the browser is full, the oldest unsaved texts go first, never the page being read', () => {

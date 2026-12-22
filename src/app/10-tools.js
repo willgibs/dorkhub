@@ -3,7 +3,7 @@ import { KINDS, clip, keyOf, panelLines, plain, timeOf } from '../shared/article
 import { routeOf, topicKey } from '../shared/world.js';
 import { nodeKeyOf } from '../shared/graph.js';
 import { KIND_LABEL, kattr, kindOf } from './01-data.js';
-import { $, $$, esc, reducedMotion, relTime, save, store, toast, writeError, writeJSON } from './02-util.js';
+import { $, $$, changed, esc, reducedMotion, relTime, save, store, toast, writeError, writeJSON } from './02-util.js';
 import { waitHTML } from './03-orbs.js';
 import { CUR, cleanTitle, ctxInput, curPage, curTrail, openTopic, pageOf, parsed, shownTitle, trailPages } from './04-pages.js';
 import { buildIndex, secFor, worldIndex } from './05-render.js';
@@ -125,7 +125,7 @@ export async function landSheet(p = curPage()) {
     /* a name is kept whole (it is the page it opens); only the map shortens it, to the room its label has */
     const list = (Array.isArray(out) ? out : []).filter(o => o && o.name && !read.has(topicKey(String(o.name)))).slice(0, 8).map(o => ({ name: cleanTitle(o.name), relation: String(o.relation || ''), kind: KINDS.includes(o.kind) ? o.kind : '', bearing: BEARINGS[o.bearing] != null ? o.bearing : 'elsewhere', distance: Math.max(1, Math.min(3, parseInt(o.distance, 10) || 2)) }));
     if (!list.length) throw writeError('bad_output');
-    p.land = list; save(); if (sheet.open && sheetCtl === ctl) openSheet('Around this page', landHTML(p));
+    p.land = list; changed(p); if (sheet.open && sheetCtl === ctl) openSheet('Around this page', landHTML(p));
   } catch (e) { if (sheet.open && sheetCtl === ctl && e?.code !== 'cancelled') $('#sheetBody').innerHTML = toolStateHTML(e?.code || 'dropped', { full: true, retry: 'land' }); }
 }
 /* The map's labels are placed, not just drawn: nearest topics first, each tries the side away from the centre, then

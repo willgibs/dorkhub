@@ -149,9 +149,10 @@ function renderFront() {
   B.innerHTML = later.map(c => wayHTML(c)).join('') + (mine ? worldCardHTML(last) : '');
   for (const on of ['pointerover', 'focusin']) $('#ways').addEventListener(on, warm);
   nearPics();
-  /* the maps and the footer's board are drawn below the fold, so on arriving they wait for the first screen to be shown */
+  /* the maps and the footer's board are drawn below the fold, so on arriving at the top they wait for the first screen to be
+     shown; coming back to a place further down, everything above it is there first */
   const below = () => { if (!A.isConnected) return; mountFoot(); renderThreads(); if (mine) mountWorldCard(); startFx(); };
-  if (FIRST) requestAnimationFrame(() => setTimeout(below)); else below();
+  if (FIRST && !(history.state && history.state.y)) requestAnimationFrame(() => setTimeout(below)); else below();
 }
 /* the map of threads: every planned topic, and why each one leads to the next */
 function renderThreads() {

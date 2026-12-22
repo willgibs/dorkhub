@@ -78,8 +78,8 @@ const journeys = {
     await page.goto(base); await ask(page, 'Sourdough'); await done(page, 'Sourdough'); const text = await words(page);
     let how = 'refuse'; await intercept(page, b => (b.fresh && how === 'refuse' ? refusal(402, 'trial_over') : null));
     await page.keyboard.press('r'); await page.locator('.toast', { hasText: 'still here' }).waitFor(); await done(page, 'Sourdough'); need(await words(page) === text, 'the page changed');
-    how = 'stop'; await page.keyboard.press('r'); await page.locator('[data-act="stop"]').first().click(); await done(page, 'Sourdough'); need(await words(page) === text, 'stopping changed the page');
-    await page.reload(); await done(page, 'Sourdough'); need(await words(page) === text, 'a reload lost the page');
+    how = 'stop'; await page.keyboard.press('r'); await page.locator('[data-act="stop"]').first().waitFor(); await page.keyboard.press('s'); await page.locator('[data-act="stop"]').first().click(); await done(page, 'Sourdough'); need(await words(page) === text, 'stopping changed the page');
+    await page.reload(); await done(page, 'Sourdough'); need(await words(page) === text, 'a reload lost the page'); need(await page.locator('.tool.save').getAttribute('aria-pressed') === 'true', 'a star given while it was rewritten is gone');
   },
   'two tabs keep what each one read': async (page, { context }) => {
     const other = await context.newPage(); await Promise.all([page.goto(`${base}/black-holes`), other.goto(`${base}/dna`)]); await Promise.all([done(page), done(other)]);
@@ -87,6 +87,33 @@ const journeys = {
     await page.keyboard.press('s'); await page.waitForFunction(() => document.querySelector('.tool.save')?.getAttribute('aria-pressed') === 'true'); await page.waitForTimeout(600);
     need((await kept(page)).join() === 'Black holes,DNA,Fingerprints,Supernovas', `kept: ${await kept(page)}`);
     await page.reload(); await page.keyboard.press('g'); await page.locator('.wp-sum', { hasText: '4 topics read' }).waitFor();
+  },
+  'two tabs on one page: the whole copy and the newest are kept': async (page, { context }) => {
+    const other = await context.newPage(), stored = () => page.evaluate(() => { const w = JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}'), p = /** @type {any} */ (Object.values(w.pages).find((/** @type {any} */ p) => p.title === 'Sourdough')); return { text: String(p.text), saved: !!p.saved, status: p.status, theme: w.settings.theme }; });
+    /* both ask for a page before either has it: both get it whole */
+    await Promise.all([page.goto(base), other.goto(base)]); await ask(page, 'Sourdough'); await page.waitForTimeout(700); await ask(other, 'Sourdough'); await Promise.all([done(page, 'Sourdough'), done(other, 'Sourdough')]);
+    await page.waitForTimeout(600); need((await stored()).status === 'done', 'kept half written'); const was = await words(other);
+    /* one writes it again while the other still shows the old one, and changes something else */
+    await page.route('**/api/write', async r => { const a = await r.fetch(), t = await a.text(); await r.fulfill({ response: a, body: t.replace(/\bmock\b/g, 'second mock') }); });
+    await page.keyboard.press('r'); await page.waitForFunction(() => /second mock/.test(document.querySelector('.a-body')?.textContent || '')); await done(page, 'Sourdough'); await page.waitForTimeout(600);
+    await other.locator('#themeBtn').click(); await other.locator('#themeBtn').click(); await other.locator('.a-title').click(); await other.keyboard.press('s'); await other.waitForTimeout(600);
+    need(await words(other) === was, 'the page being read changed'); const now = await stored(); need(/second mock/.test(now.text) && now.saved && now.theme === 'dark', `kept: ${/second mock/.test(now.text)}, ${now.saved}, ${now.theme}`);
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); await other.locator('#themeBtn').click(); await page.waitForFunction(() => !document.documentElement.dataset.theme);
+    /* the newer one is there once the old one is left */
+    await other.locator('.logo').click(); await other.waitForSelector('.hero'); await other.goBack(); await done(other, 'Sourdough'); need(/second mock/.test(await words(other)), 'the old one came back');
+  },
+  'a tab left and come back to: the trail goes on, the map keeps its places, and the front page its place': async (page, { context }) => {
+    await page.goto(`${base}/tide-pools`); if (await page.locator('.guard [data-act="write-page"]').count()) await page.locator('.guard [data-act="write-page"]').click(); await done(page); await page.waitForTimeout(600);
+    const [next] = await Promise.all([context.waitForEvent('page'), page.evaluate(() => { open('/pompeii'); })]); await done(next, 'Pompeii'); await next.waitForTimeout(600);
+    const steps = await page.evaluate(() => JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').trails.map((/** @type {any} */ t) => t.steps.map((/** @type {any} */ s) => s[3]).join()).join(' | ')); need(steps === 'start,link', `trails: ${steps}`);
+    await next.keyboard.press('g'); await next.waitForSelector('#wpStage canvas'); await page.keyboard.press('s'); await page.waitForTimeout(600); await next.waitForTimeout(3000);
+    need(await next.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').pos).length) > 2, 'the places on the map were lost');
+    await page.goto(base); await page.locator('[data-card="enigma-machine"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); const top = () => page.locator('[data-card="enigma-machine"]').evaluate(e => Math.round(e.getBoundingClientRect().top)), at = await top();
+    await page.reload(); await page.waitForSelector('#ways .wc'); await page.waitForTimeout(800); need(Math.abs(await top() - at) < 5, `the card was at ${at}, now ${await top()}`);
+  },
+  'a page whose script never comes says so': async page => {
+    await page.route('**/assets/app-*.js', r => r.fulfill({ status: 404, body: '' })); await page.goto(`${base}/black-holes`); await page.locator('.late').waitFor({ timeout: 8000 });
+    await page.unroute('**/assets/app-*.js'); await page.locator('.late a').click(); await done(page, 'Black holes');
   },
   'the tools: expand, double-check, around this, quiz, recap': async page => {
     await page.goto(`${base}/black-holes`); await done(page); await ask(page, 'Supernovas'); await done(page, 'Supernovas');

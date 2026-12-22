@@ -123,16 +123,32 @@ export function addStep(trails, pid, { at = Date.now(), from = null, via = '', i
   return t;
 }
 
+/* ---------- two tabs, one world ----------
+   Every open tab holds the whole world and saves the whole of it, so each takes in what the others kept. */
+const rank = (/** @type {any} */ p) => (p.status === 'done' ? 2 : p.status === 'partial' && p.text ? 1 : 0);
+/** Which copy of a page to keep: a whole one over one cut off, then the one that changed last (its `at`).
+    @param {any} theirs @param {any} ours */
+export const isNewer = (theirs, ours) => (rank(theirs) !== rank(ours) ? rank(theirs) > rank(ours) : rank(ours) > 0 && (theirs.at || 0) > (ours.at || 0));
+/** A page as it was kept, by another tab or an earlier visit: whatever was being written into it then is not being written
+    here. @param {any} p */
+export function settled(p) {
+  if (p.status === 'digging') p.status = p.text ? 'partial' : 'empty';
+  if (p.doubts === 'loading') p.doubts = null;
+  if (Array.isArray(p.peeks)) p.peeks = p.peeks.filter((/** @type {any} */ x) => x.status !== 'digging');
+  for (const [i, u] of Object.entries(p.unfolds || {})) if (u.status === 'digging') delete p.unfolds[i];
+  return p;
+}
 /** Takes another tab's trails into these, in place: the same trail becomes one with the steps of both, in the order they
-    were taken. @param {Trail[]} ours @param {Trail[]} theirs */
-export function mergeTrails(ours, theirs) {
+    were taken. Its recap and quiz are theirs, unless `mine` says this tab has something still to save.
+    @param {Trail[]} ours @param {Trail[]} theirs @param {boolean} [mine] */
+export function mergeTrails(ours, theirs, mine = false) {
   for (const t of theirs) {
     if (!t || !t.id || !Array.isArray(t.steps) || !t.steps.length) continue;
-    const mine = ours.find(o => o.id === t.id); if (!mine) { ours.push(t); continue; }
-    const all = [...mine.steps, ...t.steps].sort((a, b) => a[1] - b[1]);
+    const same = ours.find(o => o.id === t.id); if (!same) { ours.push(t); continue; }
+    const all = [...same.steps, ...t.steps].sort((a, b) => a[1] - b[1]);
     /* a page still on screen has its time moved on, so the same step can come twice */
     const steps = all.filter((s, i) => !i || s[0] !== all[i - 1][0]).slice(-MAX_STEPS);
-    Object.assign(mine, { ...t, ...mine, steps });
+    Object.assign(same, mine ? { ...t, ...same } : t, { steps });
   }
   const last = (/** @type {Trail} */ t) => t.steps[t.steps.length - 1][1];
   ours.sort((a, b) => last(b) - last(a)); if (ours.length > MAX_TRAILS) ours.length = MAX_TRAILS;
