@@ -980,56 +980,41 @@ body.at-start:not(.scrolled) .top{background:none;-webkit-backdrop-filter:none;b
 .lw-w.in{animation:lwin var(--d-medium) var(--ease-out) both}
 @keyframes lwin{from{opacity:0;filter:blur(var(--blur-m));transform:translateY(.18em)}}
 .lw-m{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none}
-/* the composer: one raised surface, one line tall until what is typed needs more, with a glow riding its edge */
+/* the composer: one raised surface, one line tall until what is typed needs more, lit by the globe behind it */
 .composer{position:relative;z-index:5;text-align:left}
-.cbox{--cedge:color-mix(in srgb,var(--ink) 9%,transparent);position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:4px;padding:9px 9px 9px 24px;border-radius:var(--cg-r,31px);background:var(--surface);box-shadow:inset 0 0 0 1px var(--cedge),0 1px 2px rgba(16,17,20,.04),0 18px 44px -24px rgba(16,17,20,.3);transition:box-shadow var(--d-fast) var(--ease-out)}
+.cbox{--cedge:color-mix(in srgb,var(--ink) 9%,transparent);position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:4px;padding:9px 9px 9px 24px;border-radius:31px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--cedge),0 1px 2px rgba(16,17,20,.04),0 18px 44px -24px rgba(16,17,20,.3);transition:box-shadow var(--d-fast) var(--ease-out)}
 .composer:focus-within .cbox{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent),0 1px 2px rgba(16,17,20,.05),0 22px 52px -24px rgba(16,17,20,.36)}
 .cbox>:not(.cglow):not(.cmirror){position:relative;z-index:4}
-/* the glow (after border-beam, https://libraries.dev/beam, MIT: see /licenses.txt). The eight kinds' colours stand still
-   around the edge while a cone of light turns over them once every four seconds, lighting each as it passes, with a
-   bright bead at its head. It is as strong as the moment: .7 at rest, 1 while the composer has focus, 1.5 as a page is
-   asked for (.cbox.go).
-   It costs the main thread nothing: only transform and opacity move, on layers painted once. What turns is a square as
-   wide as the box's diagonal, about the box's centre, its cone a mask that turns with it. The colours ride a box-sized
-   layer inside it that turns back as it turns on, so they stand still while the cone passes over them. The one-pixel
-   ring at the edge and the band inside it are masks on layers that never move, so they stay sharp. The bloom is the
-   bead clipped to the box and then blurred, by the compositor, as the original's was. Off screen it pauses
-   (13-landing.js); with reduced motion it stands still, lit, at its resting strength */
-.cglow{--cg-r:31px;--cg-s:.7;--cg-hl:0 0 0;--cg-ha:.6;--cg-1:.7;--cg-2:.5;--cg-3:.25;--cg-sh:rgba(0,0,0,.08);--cg-cone:conic-gradient(transparent 30%,rgb(255 255 255 / .1) 36%,rgb(255 255 255 / .35) 44%,#fff 52%,#fff 80%,rgb(255 255 255 / .35) 86%,rgb(255 255 255 / .1) 92%,transparent 95%);position:absolute;inset:0;z-index:1;overflow:hidden;clip-path:inset(0 round var(--cg-r));container-type:size;pointer-events:none;animation:cg-on .6s ease both}
-@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .cglow{--cg-hl:255 255 255;--cg-ha:1;--cg-1:.85;--cg-2:.75;--cg-3:.4;--cg-sh:rgba(255,255,255,.16)} }
-:root[data-theme="dark"] .cglow{--cg-hl:255 255 255;--cg-ha:1;--cg-1:.85;--cg-2:.75;--cg-3:.4;--cg-sh:rgba(255,255,255,.16)}
-.cbox.go .cglow{--cg-s:1.5}
-.composer:focus-within .cbox .cglow{--cg-s:1}
-.cglow i{position:absolute}
-/* three layers, each as strong as the moment: the inner glow, the stroke, the bloom */
-.cg-in,.cg-edge,.cg-bloom{inset:0;transition:opacity var(--d-slow) var(--ease-out)}
-/* the inner glow: the colours, softer, and a faint shadow, within 18 px of the edge */
-.cg-in{--cg-band:linear-gradient(#fff,transparent 18px,transparent calc(100% - 18px),#fff),linear-gradient(to right,#fff,transparent 18px,transparent calc(100% - 18px),#fff);opacity:calc(var(--cg-2) * var(--cg-s));-webkit-mask:var(--cg-band);mask:var(--cg-band)}
-/* the stroke and the bloom: each a one-pixel ring at the edge */
-.cg-edge,.cg-bloom{border-radius:calc(var(--cg-r) - 1px);padding:1px;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
-.cg-edge{opacity:calc(var(--cg-1) * var(--cg-s))}
-.cg-bloom{opacity:calc(var(--cg-3) * var(--cg-s))}
-/* what turns: squares as wide as the box's diagonal, about its centre. The cone is the mask of the square that carries
-   the colours */
-.cg-turn,.cg-hl,.cg-bead{left:50%;top:50%;width:calc(100cqw + 100cqh);width:hypot(100cqw,100cqh);aspect-ratio:1;margin:calc((100cqw + 100cqh) / -2);margin:calc(hypot(100cqw,100cqh) / -2);animation:cg-turn 4s linear infinite}
-.cg-turn{-webkit-mask:var(--cg-cone);mask:var(--cg-cone)}
-/* the colours, on the box's own shape, turning back as the square turns on, so they stand still: the eight link colours
-   at glow strength, placed around the edge. The layer reaches a pixel past the box on every side, so the box's last
-   row of pixels is coloured even where the compositor puts a moving layer a fraction of a pixel off */
-.cg-fix{left:50%;top:50%;width:calc(100cqw + 2px);height:calc(100cqh + 2px);margin:calc(-50cqh - 1px) 0 0 calc(-50cqw - 1px);animation:cg-turn 4s linear infinite reverse}
-.cg-in .cg-fix{border-radius:calc(var(--cg-r) + 1px);box-shadow:inset 0 0 9px 2px var(--cg-sh);background:radial-gradient(ellipse 54px 32px at 12% -5%,rgb(59 130 246 / .45),transparent),radial-gradient(ellipse 63px 36px at 33% -7.4%,rgb(244 63 94 / .45),transparent),radial-gradient(ellipse 67px 29px at 93.9% 0%,rgb(249 115 22 / .45),transparent),radial-gradient(ellipse 47px 43px at 100% 27.1%,rgb(245 158 11 / .45),transparent),radial-gradient(ellipse 23px 38px at 100% 27.1%,rgb(217 70 239 / .45),transparent),radial-gradient(ellipse 162px 29px at 74.4% 100%,rgb(139 92 246 / .45),transparent),radial-gradient(ellipse 77px 23px at 55% 100%,rgb(59 130 246 / .45),transparent),radial-gradient(ellipse 36px 63px at 2.1% 68.3%,rgb(34 197 94 / .45),transparent),radial-gradient(ellipse 18px 32px at 2.1% 68.3%,rgb(20 184 166 / .45),transparent)}
-.cg-edge .cg-fix{background:radial-gradient(ellipse 60px 35px at 12% -5%,rgb(59 130 246),transparent),radial-gradient(ellipse 70px 40px at 33% -7.4%,rgb(244 63 94),transparent),radial-gradient(ellipse 74px 32px at 93.9% 0%,rgb(249 115 22),transparent),radial-gradient(ellipse 52px 48px at 100% 27.1%,rgb(245 158 11),transparent),radial-gradient(ellipse 26px 42px at 100% 27.1%,rgb(217 70 239),transparent),radial-gradient(ellipse 180px 32px at 74.4% 100%,rgb(139 92 246),transparent),radial-gradient(ellipse 85px 26px at 55% 100%,rgb(59 130 246),transparent),radial-gradient(ellipse 40px 70px at 2.1% 68.3%,rgb(34 197 94),transparent),radial-gradient(ellipse 20px 35px at 2.1% 68.3%,rgb(20 184 166),transparent)}
-/* the light at the cone's head: ink on paper, light on dark */
-.cg-hl{background:conic-gradient(transparent 54%,rgb(var(--cg-hl) / calc(.1 * var(--cg-ha))) 57%,rgb(var(--cg-hl) / calc(.3 * var(--cg-ha))) 60%,rgb(var(--cg-hl) / calc(.6 * var(--cg-ha))) 63%,rgb(var(--cg-hl) / calc(.75 * var(--cg-ha))) 66%,rgb(var(--cg-hl) / calc(.6 * var(--cg-ha))) 69%,rgb(var(--cg-hl) / calc(.3 * var(--cg-ha))) 72%,rgb(var(--cg-hl) / calc(.1 * var(--cg-ha))) 75%,transparent 78%)}
-/* the bloom: a bead of light where the cone is brightest, clipped to the box, then blurred */
-.cg-blur{inset:0;overflow:hidden;border-radius:calc(var(--cg-r) - 1px);filter:blur(8px)}
-.cg-bead{background:conic-gradient(transparent 58%,rgb(var(--cg-hl) / calc(.03 * var(--cg-ha))) 62%,rgb(var(--cg-hl) / calc(.08 * var(--cg-ha))) 65%,rgb(var(--cg-hl) / calc(.2 * var(--cg-ha))) 67%,rgb(var(--cg-hl) / calc(.45 * var(--cg-ha))) 69%,rgb(var(--cg-hl) / calc(.85 * var(--cg-ha))) 70%,rgb(var(--cg-hl) / calc(.85 * var(--cg-ha))) 70.5%,rgb(var(--cg-hl) / calc(.45 * var(--cg-ha))) 71.5%,rgb(var(--cg-hl) / calc(.2 * var(--cg-ha))) 73%,rgb(var(--cg-hl) / calc(.08 * var(--cg-ha))) 75%,rgb(var(--cg-hl) / calc(.03 * var(--cg-ha))) 78%,transparent 82%)}
-/* both ends are written out: with only an end, Chromium takes the start from the layer's own style and, every time it
-   looks again, starts the turn over on the compositor, which wakes the main thread every frame */
-@keyframes cg-turn{from{transform:rotate(0deg)}to{transform:rotate(1turn)}}
-@keyframes cg-on{from{opacity:0}to{opacity:1}}
-.cglow:is(.off,.rest),.cglow:is(.off,.rest) i{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){ .cglow,.cglow i{animation:none} .cglow{--cg-s:.7!important} .cg-turn,.cg-hl,.cg-bead{transform:rotate(150deg)} .cg-fix{transform:rotate(-150deg)} }
+/* the light on it comes from the globe behind (13-globe.js shine): whatever is lit there, a topic the heading names, a light
+   on its road, the one you point at or type, lights the edge nearest to it, in its colour. Two layers that never
+   move, a hairline at the edge and a softer band inside it (the box's own surface, blurred, laid over the middle), and in
+   each a pool of light that glides round the edge, its colour turning as it goes. As a page is asked for the whole edge lights */
+@property --glow{syntax:'<color>';inherits:true;initial-value:transparent}
+.cglow{--glow:var(--kc,transparent);transition:--glow .9s var(--ease-in-out);position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:inherit;pointer-events:none}
+.cglow>i{position:absolute;inset:0;border-radius:inherit;transition:background-color var(--d-medium) var(--ease-out)}
+.cg-edge{padding:1px;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
+.cg-in{opacity:.36}
+.cg-in::after{content:"";position:absolute;inset:7px;border-radius:24px;background:var(--surface);filter:blur(7px)}
+.cglow b{position:absolute;left:-380px;top:-130px;width:760px;height:260px;opacity:0;background:radial-gradient(closest-side,var(--glow),color-mix(in srgb,var(--glow) 55%,transparent) 34%,color-mix(in srgb,var(--glow) 14%,transparent) 68%,transparent)}
+.cbox.go .cg-edge{background:var(--glow)}
+.cbox.go .cglow:not([data-kind]){--glow:var(--ink)}
+/* suggestions, inside the box: it opens downward over what is under it, and its form gives the room back below, so nothing
+   moves. What was typed stands back; what each would add is what is read */
+@property --sug{syntax:'<length>';inherits:true;initial-value:0px}
+.composer{--sug:0px;transition:--sug var(--d-medium) var(--ease-out);margin-bottom:calc(-1 * var(--sug))}
+.sug{grid-column:1/-1;height:var(--sug);margin:0 -9px -9px -24px;padding:0 9px;overflow:hidden;list-style:none;background:linear-gradient(var(--line),var(--line)) 24px 0/calc(100% - 48px) 1px no-repeat}
+.composer.open .sug{margin-top:5px}
+.sg{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:14px;height:42px;padding:0 15px;border-radius:12px;font:400 15.5px/1.3 var(--f-ui);color:var(--ink);cursor:pointer}
+.sg:first-child{margin-top:1px}
+.sg[aria-selected="true"]{background:color-mix(in srgb,var(--kc,var(--ink)) 9%,transparent)}
+.sg:last-child[aria-selected="true"]{border-radius:12px 12px 23px 23px}
+.sg-dot{width:7px;height:7px;border-radius:50%;background:var(--kc,var(--faint))}
+.sg-t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sg-was{color:var(--mute)}
+.sg-s{margin-left:3px;color:var(--faint)}
+.sg-tag{font:500 12px/1 var(--f-ui);color:var(--faint)}
+.hero-foot{transition:opacity var(--d-quick) var(--ease-out)}
+.composer.open + .hero-foot{opacity:0;pointer-events:none}
 #seedIn{display:block;width:100%;height:44px;max-height:168px;margin:0;padding:8.5px 8px 8.5px 0;border:0;background:transparent;resize:none;font:400 18px/1.5 var(--f-ui);letter-spacing:-.008em;color:var(--ink);outline:none;overflow-y:auto;scrollbar-width:none}
 #seedIn::placeholder{color:var(--faint);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmirror{position:absolute;left:24px;top:17.5px;z-index:5;max-width:calc(100% - 48px);overflow:hidden;font:400 18px/1.5 var(--f-ui);letter-spacing:-.008em;color:var(--ink);white-space:nowrap;text-overflow:ellipsis;pointer-events:none}
@@ -1045,10 +1030,15 @@ body.at-start:not(.scrolled) .top{background:none;-webkit-backdrop-filter:none;b
 /* a popover (the voice, More) shrinks back the way it grew, and takes no clicks while it goes */
 details.leaving>.pop,details.leaving>.more-pop{animation:popout var(--d-quick) var(--ease-out) both;pointer-events:none}
 @keyframes popout{to{opacity:0;transform:scale(var(--scale-m))}}
-/* send is an arrow once there is something to read about, and a dice (Surprise me) until then: one slot, two icons, a blur-and-scale swap */
-.send{position:relative;display:inline-grid;width:44px;height:44px;border-radius:var(--r-pill);background:var(--ink);color:var(--base)}
-.send:hover{background:color-mix(in srgb,var(--ink) 84%,var(--base))}
-.send .sw{grid-area:1/1;display:grid;place-items:center;transition:opacity var(--d-fast) var(--ease-in-out),filter var(--d-fast) var(--ease-in-out),transform var(--d-fast) var(--ease-in-out)}
+/* send is an arrow on a disc once there is something to read about, the one solid thing in the box; until then the slot
+   holds a dice (Surprise me), as plain as the voice beside it. The disc grows in under the icons as they swap */
+.send{position:relative;display:inline-grid;width:44px;height:44px;border-radius:var(--r-pill);background:transparent;color:var(--mute)}
+.send::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ink);opacity:0;transform:scale(.5);transition:opacity var(--d-fast) var(--ease-out),transform var(--d-fast) var(--ease-out),background-color var(--d-quick) var(--ease-out)}
+.send[data-mode="dice"]:hover{background:var(--sunken);color:var(--ink)}
+.send[data-mode="go"]{color:var(--base)}
+.send[data-mode="go"]::before{opacity:1;transform:none}
+.send[data-mode="go"]:hover::before{background:color-mix(in srgb,var(--ink) 84%,var(--base))}
+.send .sw{position:relative;grid-area:1/1;display:grid;place-items:center;transition:opacity var(--d-fast) var(--ease-in-out),filter var(--d-fast) var(--ease-in-out),transform var(--d-fast) var(--ease-in-out)}
 .send .ic{width:20px;height:20px;stroke-width:1.9}
 .send[data-mode="dice"] .sw[data-icon="go"],.send[data-mode="go"] .sw[data-icon="dice"]{opacity:0;filter:blur(var(--blur-s));transform:scale(.25)}
 .seed-err{font-size:13.5px;color:var(--acc);text-align:center}

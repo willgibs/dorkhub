@@ -6,7 +6,11 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
 
 - **Refining the front page on the live site.** The globe, the one-line composer, the theme's change and the index at the foot
   shipped on 2026-12-22. Will: "while not perfect". The globe came first: a world at night, its lights gathered around the
-  topics and along their threads. The composer is next.
+  topics and along their threads. Then the composer: lit by the globe, one colour at a time, with a plain dice; then
+  suggestions as you type, from a deep list of topics. Next there: more pages written ahead of time, in true neighbourhoods, so
+  the globe's threads are ones a reader would follow ("it feels like we're forcing a lot of the connections").
+- **The order of the suggestions** is judged by rules: Wikipedia's importance, 2026's most-read lists and each subject. Marking
+  all 49,550 with Haiku 5.5 would cost about $0.20 and sharpen both order and kinds; it needs a working key in `.env.local`.
 
 ## Next
 

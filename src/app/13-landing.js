@@ -17,6 +17,7 @@ import { worldIndex } from './05-render.js';
 import { renderVoice, trialLine } from './09-start.js';
 import { globeName, mountGlobe, rethemeGlobe, stopGlobe, tellGlobe } from './13-globe.js';
 import { makeGraph, worldLabel } from './11-graph.js';
+import { closeOffers } from './13-suggest.js';
 import { MINI_POS, oneClickAway, worldGraph } from './11-world.js';
 import { tipAttrs } from './14-map-tips.js';
 import { renderKeyBtn } from './15-keys.js';
@@ -24,7 +25,7 @@ import { FIRST } from './16-router.js';
 export let DOORS;
 /* Surprise me opens a page written ahead of time, so it's free and instant */
 export function surprise() {
-  /* the composer's glow comes up: a page is asked for */
+  /* the composer's whole edge lights: a page is asked for */
   $('#seedBox')?.classList.add('go');
   openTopic(DOORS[Math.floor(Math.random() * DOORS.length)].t, { via: 'start' });
 }
@@ -199,7 +200,7 @@ function stopStage() { if (STAGE) { STAGE.stop(); STAGE = null; } }
 /* the voice's button names the voice once it is one the reader chose */
 export const voiceName = () => (store.settings.lens === 'encyclopedic' ? '' : LENSES[store.settings.lens][0]);
 /* send doubles as Surprise me: a dice while the box is empty, an arrow once there is something to read about */
-function syncSend() {
+export function syncSend() {
   const b = $('#seedGo'), i = $('#seedIn'); if (!b || !i) return;
   const go = !!i.value.trim(); if (b.dataset.mode === (go ? 'go' : 'dice')) return;
   b.dataset.mode = go ? 'go' : 'dice'; b.type = go ? 'submit' : 'button';
@@ -207,7 +208,7 @@ function syncSend() {
   const label = go ? 'Start reading' : 'Surprise me'; b.dataset.tip = label; b.setAttribute('aria-label', label);
   if (go) { b.dataset.key = '↵'; } else delete b.dataset.key;
 }
-function growSeed() { const i = $('#seedIn'); if (!i) return; i.style.height = 'auto'; i.style.height = `${Math.min(i.scrollHeight, 168)}px`; }
+export function growSeed() { const i = $('#seedIn'); if (!i) return; i.style.height = 'auto'; i.style.height = `${Math.min(i.scrollHeight, 168)}px`; }
 /* what you typed becomes the page title: a copy of it takes the title's place in the page transition */
 export function seedMirror(v) {
   const box = $('#seedBox'), i = $('#seedIn'); if (!box || !i) return null;
@@ -253,12 +254,13 @@ export function viewStart() {
   <h1 class="s-h rise" style="--i:0" id="startH" tabindex="-1">Learn about <span class="sr">anything</span>${livingHTML(intro)}</h1>
   <form class="composer rise" style="--i:1" id="seedForm" autocomplete="off">
     <div class="cbox" id="seedBox">
-      <textarea id="seedIn" rows="1" maxlength="160" aria-labelledby="startH" placeholder="${innerWidth < 360 ? 'Ask anything…' : 'A topic, question, or idea…'}" enterkeyhint="go"></textarea>
+      <textarea id="seedIn" rows="1" maxlength="160" aria-labelledby="startH" aria-autocomplete="list" placeholder="${innerWidth < 360 ? 'Ask anything…' : 'A topic, question, or idea…'}" enterkeyhint="go"></textarea>
       <details class="voice cvoice"><summary class="ctool"${tipAttrs('Voice')}>${ic('voice')}<b id="seedVoice">${esc(voiceName())}</b></summary><div class="pop voice-pop"></div></details>
       <button class="send" type="button" id="seedGo" data-mode="dice" data-act="surprise"${tipAttrs('Surprise me')}><span class="sw" data-icon="dice">${ic('dice')}</span><span class="sw" data-icon="go">${ic('send')}</span></button>
-      <span class="cglow" aria-hidden="true"><i class="cg-in"><i class="cg-turn"><i class="cg-fix"></i></i></i><i class="cg-edge"><i class="cg-turn"><i class="cg-fix"></i></i><i class="cg-hl"></i></i><i class="cg-bloom"><i class="cg-blur"><i class="cg-bead"></i></i></i></span>
+      <ul class="sug" id="seedSug" role="listbox" aria-label="Suggestions" hidden></ul>
+      <span class="cglow" aria-hidden="true"><i class="cg-in"><b></b></i><i class="cg-edge"><b></b></i></span>
     </div>
-    <p class="seed-err" id="seedErr" aria-live="polite"></p>
+    <p class="seed-err" id="seedErr" aria-live="polite"></p><p class="sr" id="seedSay" aria-live="polite"></p>
   </form>
   <div class="hero-foot rise" style="--i:2">${cont ? contHTML(cont) : ''}<div id="statusSlot">${trialLine()}</div></div>
   </div>
@@ -281,20 +283,6 @@ function footHTML() {
   <div class="lf-base"><span class="lf-mark" aria-hidden="true">dorkhub</span><div class="lf-fine"><p class="credit">Every page is written by AI and can contain mistakes, so check anything you plan to repeat. Your world stays in this browser, and nothing you read is tracked.</p><a class="lf-cr" href="/licenses.txt">Credits</a></div></div>
 </footer>`;
 }
-/* the composer's glow turns only while someone can see it: off screen, its layers hold where they are */
-let GLOW_IO = null, GLOW_T = 0;
-/* the glow turns while the composer is on screen and someone is near it: a few turns as the page arrives, again when
-   the pointer comes to it or the reader types, then it holds still where it is, still lit (a board rests: running on
-   at idle it kept the compositor busy, ~45% of a core in a software-rendered audit) */
-const GLOW_REST = 12000;
-function watchGlow() {
-  if (GLOW_IO) GLOW_IO.disconnect(); clearTimeout(GLOW_T);
-  const g = $('#seedBox .cglow'), box = $('#seedBox'); if (!g || typeof IntersectionObserver !== 'function') return;
-  GLOW_IO = new IntersectionObserver(([e]) => g.classList.toggle('off', !e.isIntersecting)); GLOW_IO.observe(g);
-  const wake = () => { g.classList.remove('rest'); clearTimeout(GLOW_T); GLOW_T = setTimeout(() => g.classList.add('rest'), GLOW_REST); };
-  if (box) for (const ev of ['pointerenter', 'input', 'focusin']) box.addEventListener(ev, wake);
-  wake();
-}
 /* with a mouse, the caret is already waiting in the composer; a phone keeps its keyboard down until asked */
 /** @param {boolean} [popped] shown by Back or Forward: only then does the composer get the reader's words back */
 export function startLanding(popped = false) {
@@ -302,10 +290,10 @@ export function startLanding(popped = false) {
      entry (the wordmark, say) starts empty */
   AT = (history.state && history.state.at) || null; const i = $('#seedIn');
   if (popped && AT && AT.k === 'seed' && i) { i.value = AT.t; growSeed(); syncSend(); }
-  watchGlow(); livingWord(); renderVoice(); renderKeyBtn(); syncSend(); renderFront(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
+  livingWord(); renderVoice(); renderKeyBtn(); syncSend(); renderFront(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
 /* the theme changed: the globe and the world card redraw in its colours (the magnet's filings follow it themselves) */
 export function rethemeLanding() { rethemeGlobe(); if (WORLDCARD) WORLDCARD.retheme(); }
-export function stopLanding() { stopLiving(); clearTimeout(GLOW_T); if (GLOW_IO) { GLOW_IO.disconnect(); GLOW_IO = null; } stopStage(); stopGlobe(); if (WORLDCARD) WORLDCARD.destroy(); WORLDCARD = null; }
+export function stopLanding() { closeOffers(); stopLiving(); stopStage(); stopGlobe(); if (WORLDCARD) WORLDCARD.destroy(); WORLDCARD = null; }
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {

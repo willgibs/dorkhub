@@ -58,8 +58,8 @@ band. The wordmark is always ink.
 
 **Motion says what changed and where it came from.** What you click travels to where it goes, and travels home on Back:
 "people are going back and forth often, so we should not expect tunneling only." What opens also closes. Nothing loops while
-nothing is happening, apart from the composer's glow, which rests when nobody is near it. Reduced motion turns all of it off. The theme
-changes as one picture, daylight coming down over the page behind one soft edge.
+nothing is happening, apart from the globe, which turns slowly. Reduced motion turns all of it off. The theme changes as one
+picture, daylight coming down over the page behind one soft edge.
 
 **Streaming never surprises.** Nothing appears above where the reader already is, and nothing shown changes.
 
@@ -67,11 +67,23 @@ changes as one picture, daylight coming down over the page behind one soft edge.
 
 The composer stands in the middle of the first screen, under "Learn about anything", whose last word steps once through a few
 topics on a first visit. It is one line tall until what is typed needs more, and one line under it says what reading costs and
-opens keys. Nothing else stands there: Will hated the gap a hook once left between the two.
+opens keys. Nothing else stands there: Will hated the gap a hook once left between the two. Its one solid thing is the arrow, there
+once there is something to send; until then the slot holds a dice, as plain as the voice beside it.
 
-Behind it is a dark world of fine points under one light, its edge bright at the crown, its face dark where the words are. It is
-connected knowledge as a visual, never a rival to the box: ink only, turning slowly, fading down into the cards that peek in
-below. One thread at a time a light runs from topic to topic, and where it lands, the topic is named with what ties the two.
+As someone types, the box opens downward and offers what the words may become: "the suggested search as someone begins typing
+would be incredible", and "a deep range of suggested topics over trying to force the relatively incredibly small pool of
+existing written topics". Some fifty thousand topics people read about, and five hundred questions and rabbit holes picked by
+hand, one of which is always among them where there is one. A page that is ready comes first and says so. The point beside each is
+its kind's colour; pick one and the box, and the globe if the topic is on it, light in it. Enter with none picked asks for exactly
+what was typed. It is all searched in the browser: nothing typed is sent until a page is asked for. Sex, suicide and slurs are
+never suggested, and atrocities only when typed in earnest; anyone may still ask.
+
+Behind it is a world at night: its lights gather around the topics and run along the threads between them, and its face is dark
+where the words are. It is connected knowledge as a visual, never a rival to the box: ink, but for what is lit, turning slowly,
+fading down into the cards that peek in below. As the heading names a topic, its lights come up there. Then one at a time a light
+runs from topic to topic, and where it lands, the topic is named with what ties the two. The composer has no glow of its own: the
+edge nearest to whatever is lit takes its colour, so heading, globe and box always say one thing. It is one light: it glides
+round the edge to where it is wanted, never out in one place and on in another.
 Words on it are always whole and legible, in that one form, clear of the box and of every line; faint labels scattered along the
 threads were "can't say I love this".
 

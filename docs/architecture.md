@@ -15,6 +15,7 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
 | how a page's text is read | `src/shared/article.js` |
 | what makes two pages the same page, and addresses | `src/shared/world.js` |
 | the front page's topics, cards and threads | `lib/front.js`, by hand, each claim with its source |
+| what the composer suggests | `lib/topics/`: `curious.txt` by hand, `topics.txt` from Wikipedia (CC BY-SA); searched by `src/shared/suggest.js`, in the browser only |
 | the reading page | `src/app/04-pages.js` (moves), `05-render.js` (painting), `06-page-end.js` |
 | Your world and every map | `src/shared/graph.js`, `src/app/11-*.js` |
 
