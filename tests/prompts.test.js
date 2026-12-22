@@ -2,7 +2,7 @@
 // The wording itself is judged by reading pages, not here.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BadInput, FORMAT, TASKS, pageInput, pageParts, pagePrompt } from '../lib/prompts.js';
+import { BadInput, FORMAT, TASKS, bodyParts, headParts, pageInput, pageParts, pagePrompt, planParts, waysParts } from '../lib/prompts.js';
 import { PANELS } from '../src/shared/article.js';
 
 const page = (/** @type {Record<string, unknown>} */ o) => pagePrompt(pageInput({ title: 'Tardigrades', ...o }));
@@ -31,6 +31,13 @@ test('the format asks for the sections and panels the parser reads', () => {
   const at = ['!!!', '+++', '---', '===', '???', '&&&'].map(m => FORMAT.indexOf(`\n${m}\n`));
   assert.ok(at.every((x, i) => x > 0 && (!i || x > at[i - 1])), `in the order they are read: ${at}`);
   for (const t of PANELS) assert.match(FORMAT, new RegExp(`^::: ${t}\\b`, 'm'), t);
+});
+
+/* a call shown its lines writes them: the body's asked for headings in words alone, and 23 of 24 live pages had none (2026-12-22) */
+test('each of the four calls is shown the lines it should write', () => {
+  const p = pageInput({ title: 'Geysers' }), f = { title: 'Geysers', kind: 'phenomenon', deck: 'd', facts: [], links: [] };
+  /** @type {[{ fixed: string }, RegExp][]} */ const calls = [[headParts(p), /^# Title :: kind\n> deck\n!!!\n/m], [planParts(p), /^# Title :: kind\n\+\+\+\n\[\[Topic\]\] :: kind$/m], [bodyParts(p, f, []), /^…\n\n## …\n\n…\n/m], [waysParts('Geysers', f, [], 'b'), /^===\n- \[\[Topic\]\] :: hook :: kind\n\?\?\?\n/m]];
+  for (const [call, lines] of calls) assert.match(call.fixed, lines);
 });
 
 test('inputs are clipped and checked, never trusted', () => {
