@@ -4,7 +4,7 @@
 // Each starts from a fresh browser and none needs another, so they run side by side and all of them run even when one
 // fails. A failure leaves its picture in .e2e/, and a few pictures of the healthy site are left there to look at.
 import { spawn } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -166,4 +166,5 @@ await Promise.all(Array.from({ length: 4 }, async () => {
   }
 }));
 console.log(`${names.length - failed} of ${names.length} journeys, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-await browser.close(); server.kill(); process.exit(failed ? 1 : 0);
+await browser.close(); server.kill(); rmSync(fileURLToPath(new URL(`../node_modules/.cache/dorkhub-${port}`, import.meta.url)), { recursive: true, force: true });
+process.exit(failed ? 1 : 0);
