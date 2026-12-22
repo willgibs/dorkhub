@@ -69,12 +69,13 @@ function globe(stage, data, read) {
   $$('.globe-dot', host).forEach((el, i) => { nodes[i].el = el; nodes[i].tag = el.firstChild; });
   const why = $('.globe-why', host), line = { of: -1, text: '', a: 0, was: 0, want: 0, w: 0, h: 0 };
 
-  const motion = !reducedMotion();
+  /* `turns`: the ball itself moves, not only the light on its threads */
+  const motion = !reducedMotion(), turns = motion && !body?.soft;
   let W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, R = 0, cx = 0, cy = 0;
   let ink = '', tint = [1, 1, 1], dark = true;
   let { yaw, pitch } = LEFT || { yaw: .6, pitch: TILT }, spin = 0, B = held(yaw, pitch), drag = null;
   let hover = -1, seek = -1, near = -1, hits = [], mouse = null, kept = -1, keptTill = 0;
-  let alive = true, seen = true, raf = 0, last = 0, beat = 0, sunX = -.42, come = motion && !RISEN && stage.classList.contains('intro') ? 0 : 1; RISEN = true;
+  let alive = true, seen = true, raf = 0, last = 0, beat = 0, drawn = '', sunX = -.42, come = turns && !RISEN && stage.classList.contains('intro') ? 0 : 1; RISEN = true;
 
   const project = (v, basis = B) => { const p = see(basis, v); return { x: cx + p[0] * R, y: cy + p[1] * R, z: p[2], r: Math.hypot(p[0], p[1]) }; };
   /* how far out of the box's clearing a point is: under 1 is inside it */
@@ -127,7 +128,7 @@ function globe(stage, data, read) {
   function next() {
     /* worth lighting: both ends face you now and will once its words have been read, the line is long enough to watch,
        and it runs clear of the box */
-    const both = [B, held(yaw + (motion ? TURN * (RUN + HOLD) : 0), pitch)];
+    const both = [B, held(yaw + (turns ? TURN * (RUN + HOLD) : 0), pitch)];
     const good = o => both.every(b => {
       const pts = o.e.arc.map(v => project(v, b)), a = pts[0], z = pts[PLACES - 1];
       return [a, z].every(p => p.z > .02 && p.y > 76 && p.y < H * (narrow ? .92 : .86) && p.x > 10 && p.x < W - 10) && Math.hypot(a.x - z.x, a.y - z.y) > (narrow ? 60 : 110) && !pts.some(p => inBox(p, 14));
@@ -192,15 +193,17 @@ function globe(stage, data, read) {
     } else if (!drag && motion && performance.now() > keptTill) {
       /* it holds still as the pointer closes on a point, so that one can be caught (and, above, while a title is on its
          way out of a point or home to it) */
-      if (hover < 0 && near < 0) { yaw += dt * TURN + spin; pitch += (TILT - pitch) * .01; }
+      if (hover < 0 && near < 0) { yaw += (turns ? dt * TURN : 0) + spin; pitch += (TILT - pitch) * .01; }
       spin *= .93;
     }
     B = held(yaw, pitch);
     if (come < 1) come = Math.min(1, come + dt / 1500);
     /* the light leans the way the pointer is */
-    sunX += ((mouse && motion ? clamp(mouse.x / W * 2 - 1, -1, 1) * .8 : -.42) - sunX) * Math.min(1, dt / 700);
+    sunX += ((mouse && turns ? clamp(mouse.x / W * 2 - 1, -1, 1) * .8 : -.42) - sunX) * Math.min(1, dt / 700);
     const sun = unit([sunX, -1, -.12]);
-    body?.draw({ turn: B.flat(), ball: [cx, cy, R], sun, ink: tint, room: [W, H], calm: [core.x, core.y, core.rx, core.ry], ...quiet(), dpr: D, gain: dark ? 1 : .82, paper: dark ? 0 : 1, come: smooth(come) });
+    /* its body is drawn again only when something about it has changed */
+    const veil = body?.soft ? { words: [0, 0, 1, 1], said: 0 } : quiet(), now = [yaw, pitch, sunX].map(v => v.toFixed(4)).concat(String(come), ...veil.words.map(v => v.toFixed(1)), veil.said.toFixed(3), ink).join();
+    if (body && (body.stale || now !== drawn)) { drawn = now; body.draw({ turn: B.flat(), ball: [cx, cy, R], sun, ink: tint, room: [W, H], calm: [core.x, core.y, core.rx, core.ry], ...veil, dpr: D, gain: dark ? 1 : .82, paper: dark ? 0 : 1, come: smooth(come) }); }
     /* a topic's link sits on its point; one behind the ball, or off the stage, is out of the pointer's reach */
     const edge = narrow ? 10 : 24; beat++;
     nodes.forEach((n, i) => {

@@ -3,7 +3,8 @@
    The light stands above and behind it: its edge is bright at the crown and gives out down the sides, the points gather
    along it, and the face turned to the reader stays dark, which is what leaves the composer in the quiet. The points
    are denser over some parts than others, so there is something to see turning. It is all in the page's ink; colour
-   belongs to the threads and topics (13-globe.js). Without a graphics card there is only the topics and their threads. */
+   belongs to the threads and topics (13-globe.js). Where a browser draws with the processor instead (`soft`: no graphics
+   card, or acceleration turned off), one moving globe would take five cores, so there it is drawn once and holds still. */
 const COUNT = 15000;
 const HEAD = 'precision highp float;uniform mat3 turn;uniform vec3 ball,sun,ink;uniform vec2 room;uniform vec4 calm,words;uniform float dpr,gain,paper,come,said;';
 /* how much of the light reaches a point facing n: all of it at the crown, a little of it along the whole edge */
@@ -66,6 +67,10 @@ export function globeBody(stage) {
 function make() {
   const canvas = document.createElement('canvas'); canvas.className = 'globe globe-body'; canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' }); if (!gl) return null;
+  /* Chromium names its real renderer only through the extension */
+  const plain = String(gl.getParameter(gl.RENDERER)), ext = plain === 'WebKit WebGL' && gl.getExtension('WEBGL_debug_renderer_info');
+  const soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : plain);
+  let stale = true;
   let kit = /** @type {Record<string, any> | null} */ (null), arcs = /** @type {Float32Array<ArrayBuffer>} */ (new Float32Array(0)), step = 1;
   /** @param {string[]} src */
   const program = src => {
@@ -79,21 +84,23 @@ function make() {
     const made = { air: program(SHADERS.air), points: program(SHADERS.points), threads: program(SHADERS.threads) };
     if (!made.air || !made.points || !made.threads) return;
     kit = { ...made, quad: buffer(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1])), dust: buffer(points()), lines: buffer(arcs) };
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    stale = true; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   };
   /* the graphics card can be taken away (a laptop asleep, a phone short of memory) and given back */
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); kit = null; });
   canvas.addEventListener('webglcontextrestored', build);
   build(); if (!kit) return null;
   return {
-    canvas,
+    canvas, soft,
+    /** what is on it is no longer what was drawn */
+    get stale() { return stale; },
     /** @param {number} w @param {number} h @param {number} d pixels to a CSS pixel */
-    size(w, h, d) { canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); },
+    size(w, h, d) { canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); stale = true; },
     /** the threads, each `n` places long: x, y, z and how far along it is @param {Float32Array<ArrayBuffer>} data @param {number} n */
-    threads(data, n) { arcs = data; step = n; if (kit) kit.lines = buffer(arcs); },
+    threads(data, n) { arcs = data; step = n; if (kit) kit.lines = buffer(arcs); stale = true; },
     /** @param {{ turn: number[], ball: number[], sun: number[], ink: number[], room: number[], calm: number[], words: number[], said: number, dpr: number, gain: number, paper: number, come: number }} o */
     draw(o) {
-      if (!kit) return;
+      if (!kit) return; stale = false;
       gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       const pen = (prog, buf, size) => {
         const { u } = prog; gl.useProgram(prog.p); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(prog.at); gl.vertexAttribPointer(prog.at, size, gl.FLOAT, false, 0, 0);
