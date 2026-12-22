@@ -166,11 +166,11 @@ function globe(stage, data, read) {
     if (motion && !paused) t += dt;
     const pts = run(leg), to = nodes[leg.to], s = smooth(t / RUN), stay = (1 - smooth((t - RUN - HOLD) / FADE)) * much;
     /* it runs with a tail behind it, and once it has landed the whole of the road settles to an even light */
-    const settled = smooth((t - RUN * .8) / 900), head = stretch(pts, 0, s, to.c, x => (.16 + .84 * clamp(1 - (s - x) / .42) ** 2 * (1 - settled) + .4 * settled) * stay * line_, 1.2);
+    const settled = smooth((t - RUN * .8) / 900), head = stretch(pts, 0, s, to.c, x => (.16 + .84 * clamp(1 - (s - x) / .42) ** 2 * (1 - settled) + .4 * settled) * stay * hair, 1.2);
     if (s < 1) { dot(head, 1.9, to.c, much); dot(head, 5.5, to.c, .16 * much); }
     /* the ground takes its light as it goes by; where it lands the topic's own lights come up, and a ripple goes out over the land */
     const land = smooth((t - RUN * .86) / 1000), ring = (t - RUN * .94) / 1700;
-    glow = { spark: [...at_(leg.e, leg.e.a === leg.from ? s : 1 - s), (.75 + .25 * land) * stay], hue: [...rgb(to.c), 700 - 590 * land], wave: ripple(ring, .5 * much), road: [leg.from, leg.to, s, (1 - .3 * settled) * stay], tail: 6 * (1 - settled) };
+    glow = { spark: [...along(leg.e, leg.e.a === leg.from ? s : 1 - s), (.75 + .25 * land) * stay], hue: [...rgb(to.c), 700 - 590 * land], wave: ripple(ring, .5 * much), road: [leg.from, leg.to, s, (1 - .3 * settled) * stay], tail: 6 * (1 - settled) };
     nodes[leg.from].want = leg.named ? .72 * stay * smooth(t / 500) : 0;
     if (s > .9) { to.want = stay; say(leg.to, leg.e.l, stay); }
     if (motion && t > RUN + HOLD + FADE) { recent = [...recent, leg.from].slice(-5); from = leg.to; leg = null; rest = REST; }
@@ -183,12 +183,12 @@ function globe(stage, data, read) {
     since += dt; const s = motion ? smooth(since / 800) : 1, one = lit.length === 1 ? lit[0] : -1;
     if (!naming) edges.forEach(e => {
       const a = lit.includes(e.a), b = lit.includes(e.b); if (one >= 0 ? !(a || b) : !(a && b)) return;
-      const pts = e.arc.map(v => project(v)); stretch(a ? pts : pts.reverse(), 0, one >= 0 ? s : 1, ground && one >= 0 ? nodes[one].c : nodes[a ? e.b : e.a].c, () => .62 * heat * (one >= 0 ? line_ : 1), 1.2);
+      const pts = e.arc.map(v => project(v)); stretch(a ? pts : pts.reverse(), 0, one >= 0 ? s : 1, ground && one >= 0 ? nodes[one].c : nodes[a ? e.b : e.a].c, () => .62 * heat * (one >= 0 ? hair : 1), 1.2);
     });
     if (one >= 0) glow = { spark: [...see(B, home[one]), heat], hue: [...rgb(nodes[one].c), 110], wave: naming ? ripple(since / 1700, .4 * heat) : [0, 0], road: naming ? DARK.road : [one, -1, s, .8 * heat], tail: 2 * (1 - s) };
   }
   /* how strong a line over a road is: a hair, where the road's own lights light */
-  const line_ = ground ? .5 : 1;
+  const hair = ground ? .5 : 1;
   const rgb = c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16) / 255);
   const along = (e, s) => { const f = clamp(s) * (PLACES - 1), i = Math.min(PLACES - 2, f | 0); return see(B, unit(e.arc[i].map((x, d) => x + (e.arc[i + 1][d] - x) * (f - i)))); };
   const say = (i, text, a) => { if (line.of !== i || line.text !== text) { line.of = i; line.text = text; why.textContent = text; line.a = 0; line.w = why.offsetWidth; line.h = why.offsetHeight; } line.want = a; };
