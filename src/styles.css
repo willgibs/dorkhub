@@ -1052,9 +1052,6 @@ details.leaving>.pop,details.leaving>.more-pop{animation:popout var(--d-quick) v
 /* the footer: the fine print and the key to the eight colours, then the wordmark set in lamps across the page, as wide
    as the cards above it. The board takes its shape from its grid (03-lamps.js), and its canvas reaches a little past
    it, for a lamp at the edge that swells */
-/* until the cards arrive (front.json), their place holds a screen's height, so the footer waits below the fold instead
-   of showing under the composer and then jumping away (a layout shift of 0.057 on a phone) */
-#bentoA:empty{min-height:100vh}
 .land-foot{max-width:1180px;margin:clamp(72px,9vw,128px) auto 0;padding:36px 28px 48px;border-top:1px solid var(--line)}
 .credit{max-width:62ch;font-size:12.5px;line-height:1.55;color:var(--faint)}
 .credit a{display:inline-block;margin:-6px 0;padding:6px 0;color:inherit}
