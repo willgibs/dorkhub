@@ -11,7 +11,7 @@ import { cachedPrompt, writerSettings } from '../lib/ai.js';
 import { CARDS, DOORS, FRONT, THREADS } from '../lib/front.js';
 import { TASKS, pageInput, pageParts, pagePrompt } from '../lib/prompts.js';
 import { seedOf } from '../lib/seeds.js';
-import { SEED_MODEL, batchCost, readResult, seedProblems, seedPrompt, seedRequest } from '../scripts/seeds.mjs';
+import { SEED_MODEL, batchCost, readResult, seedProblems, seedPrompt, seedRequest, threadsOf } from '../scripts/seeds.mjs';
 import { directId } from '../src/shared/models.js';
 import { asksQuestion, topicKey } from '../src/shared/world.js';
 import { KEY, client, pageBody } from './helpers.js';
@@ -41,9 +41,12 @@ test('the endpoint serves one free, to keys too and while the trial is paused, b
 test('every page written ahead is there, whole, under its topic, and keeps what the front page promises', async () => {
   const { pages } = JSON.parse(readFileSync(new URL('index.json', REAL), 'utf8'));
   assert.deepEqual(Object.keys(pages).sort(), DOORS.map(d => topicKey(d.t)).sort(), 'one for every topic offered');
+  /* a thread is there for a reader from one of its two ends at least: a page written before a thread was drawn leaves it to the other */
+  const all = await Promise.all(DOORS.map(async d => [d.t, await seedOf(pageInput({ title: d.t }), REAL) || ''])), carries = (/** @type {string} */ text, /** @type {string} */ to) => !seedProblems('', text, []).length && [...text.matchAll(/\[\[([^\]]+)\]\]/g)].some(m => topicKey(m[1].split('|').at(-1)) === topicKey(to));
+  const words = new Map(/** @type {[string, string][]} */ (all)); for (const x of THREADS) assert.ok(carries(words.get(x.a) || '', x.b) || carries(words.get(x.b) || '', x.a), `${x.a} – ${x.b}: neither page links the other`);
   for (const [k, p] of Object.entries(/** @type {Record<string, any>} */ (pages))) {
     assert.equal(topicKey(p.title), k); assert.equal(!!p.question, asksQuestion(p.title), p.title); assert.ok(existsSync(new URL(p.file, REAL)), p.title);
-    assert.deepEqual(seedProblems(p.title, await seedOf(pageInput({ title: p.title }), REAL) || ''), [], p.title);
+    assert.deepEqual(seedProblems(p.title, await seedOf(pageInput({ title: p.title }), REAL) || '', threadsOf(p.title).filter(x => !carries(words.get(x.to) || '', p.title))), [], p.title);
   }
 });
 
@@ -65,9 +68,9 @@ test('a batch asks for a page as production asks that model for one', async () =
   /** @type {any} */ let live = null;
   const fetch = /** @type {any} */ (async (/** @type {any} */ _url, /** @type {any} */ init) => { live = JSON.parse(init.body); return new Response('{"type":"error","error":{"type":"invalid_request_error","message":"a test"}}', { status: 400 }); });
   const { room, options } = writerSettings(SEED_MODEL);
-  const r = streamText({ model: createAnthropic({ apiKey: 'sk-ant-test', fetch })(directId(SEED_MODEL)), prompt: cachedPrompt(pageParts(pageInput({ title: 'Tardigrades' }))), maxOutputTokens: TASKS.page.maxTokens + room, maxRetries: 0, ...(options ? { providerOptions: options } : {}), onError: () => {} });
+  const r = streamText({ model: createAnthropic({ apiKey: 'sk-ant-test', fetch })(directId(SEED_MODEL)), prompt: cachedPrompt(pageParts(pageInput({ title: 'Umami' }))), maxOutputTokens: TASKS.page.maxTokens + room, maxRetries: 0, ...(options ? { providerOptions: options } : {}), onError: () => {} });
   try { for await (const _ of r.textStream) { /* nothing comes */ } } catch { /* refused, as asked */ }
-  const { params } = seedRequest('p0', 'Tardigrades'), words = (/** @type {any} */ b) => b.messages[0].content.map((/** @type {any} */ c) => c.text).join('');
+  const { params } = seedRequest('p0', 'Umami'), words = (/** @type {any} */ b) => b.messages[0].content.map((/** @type {any} */ c) => c.text).join('');
   assert.deepEqual([params.model, params.max_tokens, params.thinking, params.output_config, words(params)], [live.model, live.max_tokens, live.thinking, live.output_config, words(live)]);
   assert.deepEqual(params.messages[0].content.map((/** @type {any} */ c) => c.cache_control?.ttl), ['1h', undefined], 'what every page shares is cached for the hour a batch may take');
 });

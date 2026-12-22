@@ -1,0 +1,70 @@
+# Geysers :: phenomenon
+> A few hundred metres of crooked, leaky rock can turn steady underground heat into sudden fountains.
+!!!
+Worldwide :: roughly 1,000 active geysers
+In Yellowstone :: about half of them
+Name from :: Geysir, a spring in Iceland
++++
+[[Volcanoes]] :: phenomenon
+[[Superheating]] :: phenomenon
+[[Geyserite]] :: thing
+[[Old Faithful]] :: place
+[[Steamboat Geyser]] :: place
+[[Robert Bunsen]] :: person
+[[Waimangu Geyser]] :: place
+[[Valley of Geysers]] :: place
+[[Thermus aquaticus]] :: creature
+[[Polymerase chain reaction]] :: technique
+[[Hydrothermal vents]] :: place
+[[Cryovolcano]] :: phenomenon
+---
+A geyser is a hot spring that cannot let off its heat quietly. For minutes, hours or even years it may show little more than a steaming pool or a crusted mound, and then water and steam burst out, sometimes higher than a tall building. The display needs abundant water, a strong source of heat and a narrow, constricted channel underground that can hold pressure. Those three rarely meet, so there are only about a thousand active geysers on Earth, around half of them in Yellowstone.
+
+## The trick of the deep water
+
+Rain and snowmelt sink for hundreds of metres or more until they reach rock heated by magma, the same supply that feeds [[volcanoes|Volcanoes]]. Down there the weight of the water above raises the boiling point, so water can grow far hotter than 100 °C and stay liquid, a state of [[superheating|Superheating]] relative to the surface. As bubbles collect in the tight passages, some water spills out at the top. That lightens the load below, the hot water flashes into steam, and the steam, taking up vastly more room, drives the column into the air.
+
+::: steps
+Refill :: Cool groundwater seeps back into the empty channels
+Heating :: Hot rock warms the column well past surface boiling point
+Overflow :: Rising bubbles push water out of the vent
+Flashing :: Pressure falls and superheated water boils all at once
+Exhaustion :: Water runs out or cools, and steam hisses away
+:::
+
+[[Robert Bunsen]] measured temperatures inside Iceland's Great Geysir in 1846 and showed that boiling below ground could explain its eruptions. The plumbing is often lined with [[geyserite|Geyserite]], a form of silica dissolved from volcanic rock and laid down again as the water cools, which helps to seal it against leaks. When scientists lowered a video camera into Old Faithful in the early 1990s, they found no smooth pipe but a ragged crack with tight squeezes and wider chambers, streaming with water from its walls. Such a system is also delicate. Earthquakes, drilling and rubbish thrown into vents have all altered or silenced geysers.
+
+^ Soap lowers the surface tension of water, and visitors in Iceland once fed it to reluctant geysers to set them off.
+
+## Regulars and giants
+
+[[Old Faithful]] in Yellowstone erupts about every hour and a half, and rangers can estimate the next show from the length of the last one. Elsewhere in the park, [[Steamboat Geyser]] keeps no timetable, falling quiet for decades, yet its jets can top 90 metres. In New Zealand the short-lived [[Waimangu Geyser]], active from 1900 to 1904, hurled black water, mud and stones hundreds of metres up. Kamchatka's [[Valley of Geysers]] was partly buried by a great landslide in 2007, and some of its vents vanished under debris and a new lake.
+
+The hot pools around geysers hold life as well as heat. In the 1960s Thomas Brock found a bacterium in Yellowstone, [[Thermus aquaticus]], that thrives at about 70 °C. An enzyme from it later made the [[polymerase chain reaction|Polymerase chain reaction]] practical, and with it much of modern genetic testing. Heated water also gushes from [[hydrothermal vents|Hydrothermal vents]] on the sea floor, where the crushing pressure lets it exceed 350 °C. Far from the Sun, Saturn's moon Enceladus sprays ice and vapour from a hidden ocean, a kind of [[cryovolcanic activity|Cryovolcano]] in which water plays the part of lava.
+
+^ Voyager 2 saw dark plumes rising about eight kilometres from Neptune's moon Triton, where the surface is colder than minus 230 °C.
+===
+Keep exploring:
+- [[Mud volcano]] :: cool slurry and gas building cones that mimic eruptions :: phenomenon
+- [[Enceladus]] :: its icy spray feeds one of Saturn's rings :: place
+- [[Grand Prismatic Spring]] :: rainbow bands painted by microbes living at different temperatures :: place
+- [[Pink and White Terraces]] :: silica staircases that a New Zealand volcano destroyed in 1886 :: place
+- [[Geothermal power]] :: Iceland turns the same underground heat into electricity and warm homes :: technique
+- [[Leidenfrost effect]] :: why water droplets skate on a very hot pan :: phenomenon
+???
+Why do some geysers erupt on a regular timetable?
+Can human activity permanently destroy a natural geyser?
+Are there geysers on other planets or moons?
+&&&
+[[Volcanoes]] :: The magma furnaces that keep geyser water hot
+[[Superheating]] :: Water hotter than boiling, waiting for its moment
+[[Geyserite]] :: Stone plumbing that hot water builds for itself
+[[Old Faithful]] :: A fountain famous for keeping its appointments
+[[Steamboat Geyser]] :: A giant that may sleep for decades
+[[Robert Bunsen]] :: The burner chemist who took a geyser's temperature
+[[Waimangu Geyser]] :: Black jets that roared for four short years
+[[Valley of Geysers]] :: A remote canyon of vents, reshaped overnight
+[[Thermus aquaticus]] :: A hot-spring microbe that changed genetics
+[[Polymerase chain reaction]] :: Copying a trace of DNA into billions
+[[Hydrothermal vents]] :: Scalding springs where life runs without sunlight
+[[Cryovolcano]] :: Eruptions of ice and slush on frozen worlds

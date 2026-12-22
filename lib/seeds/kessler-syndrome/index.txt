@@ -1,78 +1,69 @@
 # Kessler syndrome :: concept
-> A runaway chain reaction in orbit, where each collision breeds debris that causes more collisions, until whole altitudes become unusable.
+> Break enough satellites in one region of space and the wreckage starts breaking the rest.
 !!!
-Key facts :: 3 lines
-Proposed :: 1978, Donald Kessler and Burton Cour-Palais
-Orbital speed :: about 7.5 km/s in low orbit
-Tracked objects :: over 30,000 pieces of debris
+Proposed :: 1978, by NASA scientists
+Impact speeds :: around 10 kilometres per second
+Main worry :: crowded bands of low orbit
 +++
-[[Donald J. Kessler]] :: person
-[[Iridium 33 and Cosmos 2251 collision]] :: event
-[[Fengyun-1C]] :: event
+[[Donald Kessler]] :: person
+[[Meteoroid]] :: thing
 [[Low Earth orbit]] :: place
-[[Space debris]] :: thing
-[[Orbital decay]] :: mechanism
-[[Atmospheric drag]] :: phenomenon
+[[Hypervelocity impact]] :: phenomenon
 [[Whipple shield]] :: thing
-[[Space Surveillance Network]] :: thing
-[[Starlink]] :: thing
-[[Active debris removal]] :: technique
-[[Cosmos 954]] :: event
-[[Chain reaction]] :: concept
-[[Sputnik 1]] :: thing
+[[Atmospheric drag]] :: mechanism
+[[Solar cycle]] :: phenomenon
+[[2007 Chinese anti-satellite missile test]] :: event
+[[2009 satellite collision]] :: event
+[[Envisat]] :: thing
+[[Space debris removal]] :: technique
+[[Graveyard orbit]] :: place
+[[Geostationary orbit]] :: place
 ---
-In 1978, NASA scientist [[Donald J. Kessler]] and his colleague Burton Cour-Palais published a paper that asked an uncomfortable question: what happens when there is so much junk in orbit that it begins to make more junk by itself? Their answer was that past a certain density, collisions between objects would shatter them into fragments, and those fragments would collide with other objects, in a cascade that feeds on its own products. The resulting shell of debris could make some orbits unusable for generations. The phenomenon was later named after Kessler, though he did not coin the term himself.
+In 1983 the space shuttle Challenger came home with a small pit in one of its windows, gouged by what analysis showed to be a fleck of paint. At orbital speeds a crumb carries the punch of something far heavier, and a marble-sized lump of metal can wreck a spacecraft. The Kessler syndrome is the fear that such collisions could begin to feed themselves. Each smash makes a cloud of fragments, each fragment can cause another smash, and past a certain crowding the debris multiplies faster than nature removes it.
 
-The danger comes from speed. In [[Low Earth orbit]], objects travel at roughly 7.5 kilometres per second, so two satellites meeting at an angle can close at over 10 km/s, more than ten times the speed of a rifle bullet. At those energies, a one-centimetre fragment of aluminium can carry the punch of a hand grenade, and a paint fleck has cracked a space shuttle window. Spacecraft armour such as the [[Whipple shield]], a thin outer sheet that vaporizes the impactor before it reaches the hull, can stop millimetre-scale particles but not anything much larger.
+## From asteroids to satellites
 
-^ A "collision" in orbit needs no head-on crash: debris in one orbit crosses another's path from a different angle, and the closing speed does the damage.
+[[Donald Kessler]] had been studying how collisions among asteroids produce streams of [[meteoroids|Meteoroid]] when he turned the same mathematics on satellites. His 1978 paper with Burton Cour-Palais, both at NASA in Houston, predicted that around the turn of the century collisions could become an important source of new debris. In [[low Earth orbit|Low Earth orbit]], objects circle at nearly 8 kilometres per second and often cross paths at steep angles. A [[hypervelocity impact|Hypervelocity impact]] of that kind shatters metal into thousands of pieces. Thin outer layers called [[Whipple shields|Whipple shield]] can break up the smallest ones before they reach a hull, but nothing practical stops a large fragment.
 
-## The numbers behind the fear
-
-The [[Space Surveillance Network]], run by the United States, catalogues objects larger than about ten centimetres, and the count of tracked pieces exceeds 30,000. Estimates for fragments between one and ten centimetres run to around a million, and for those over a millimetre, well over a hundred million. Most are too small to track but still lethal to a satellite.
-
-Real collisions have turned theory into data. In 2007 China destroyed its own weather satellite, [[Fengyun-1C]], in an anti-satellite missile test, producing more than 3,000 trackable fragments in one of the most heavily used altitude bands. Then in February 2009 the defunct Russian [[Iridium 33 and Cosmos 2251 collision|Cosmos 2251]] struck an operational Iridium communications satellite about 790 km above Siberia, the first known accidental hypervelocity collision between two intact satellites. Together these two events added thousands of tracked pieces, many of which will persist for decades.
-
-::: timeline
-1957 :: [[Sputnik 1]] begins the era of objects left in orbit
-1978 :: Kessler and Cour-Palais publish their paper on collisional cascades
-2007 :: Chinese anti-satellite test destroys Fengyun-1C
-2009 :: Iridium 33 and Cosmos 2251 collide
+::: myth
+Myth :: A cascade would wreck every orbit within hours
+Actually :: It would unfold over years to centuries, region by region
 :::
 
-## Why it is a slow-motion disaster
+## Why height matters
 
-Kessler syndrome is not an explosion but a process that unfolds over years or centuries, and that is what makes it hard to see. The cleanup mechanism is [[Atmospheric drag]]: wisps of upper atmosphere slow orbiting objects until they sink and burn up, a process called [[Orbital decay]]. Below roughly 400 km this happens within years. Higher up, around 800 to 1,000 km, the air is so thin that debris can linger for centuries, which is why these altitudes are the most worrying. Fragments from a collision there are effectively permanent on human timescales.
+The only large natural cleaner is [[atmospheric drag|Atmospheric drag]], the faint resistance of the uppermost air. Debris a few hundred kilometres up usually falls within years, especially when an active phase of the [[solar cycle|Solar cycle]] heats and swells the atmosphere. Near 800 kilometres it can linger for more than a century, and above 1,000 kilometres for far longer. That is why the [[2007 Chinese anti-satellite missile test|2007 Chinese anti-satellite missile test]], which destroyed an ageing weather satellite at about 865 kilometres, was so damaging. It added more than 3,000 trackable fragments, many of which are still circling.
 
-The cascade is therefore a race between creation and decay. If launches and collisions add debris faster than drag removes it, the population grows exponentially, as in any [[Chain reaction]]. Some modelling suggests parts of low orbit may already be unstable, in the sense that collisions alone could keep growing the debris population even if all launching stopped, though this is debated and depends heavily on assumptions about future launches.
+^ A Russian missile test in 2021 forced astronauts on the International Space Station to shelter in their docked capsules.
 
-The popular image from the 2013 film Gravity, of a debris storm wiping out everything in minutes, is wrong in both speed and geometry. A real cascade would be gradual, concentrated in particular altitude shells, and would cost satellites one by one. Still, the arrival of mega-constellations such as [[Starlink]], with thousands of spacecraft, raises the stakes, and operators now rely on automated collision-avoidance manoeuvres and rapid deorbiting of dead satellites. Proposals for [[Active debris removal]], including nets, harpoons and robotic arms, aim to pluck out the largest derelicts before they collide, since a few hundred big objects are responsible for most of the future risk.
+Two years later, in February 2009, the working Iridium 33 satellite and the defunct Russian Cosmos 2251 met over Siberia. The [[2009 satellite collision]] was the first time two intact satellites are known to have destroyed each other by accident, and it left about 2,000 trackable pieces. In 2006 J.-C. Liou and Nicholas Johnson of NASA had already concluded that debris in some bands would keep growing even if nothing more were launched.
 
-^ Kessler himself has said a cascade may already have begun in some altitude bands, but unfolding so slowly that it is hard to observe directly.
+## Holding the line
+
+Operators now dodge tracked objects and are expected to bring dead craft down, but old heavy bodies remain the greatest reservoir of future fragments. [[Envisat]], a European Earth observer of some 8 tonnes, fell silent in 2012 in a busy orbit where it may stay for well over a century. Engineers are testing [[space debris removal|Space debris removal]] with nets, robotic arms and magnetic docking plates, and the Japanese company Astroscale flew a probe close to an abandoned rocket stage in 2024. Far higher, in [[geostationary orbit|Geostationary orbit]], drag is absent altogether, so retiring satellites are pushed a few hundred kilometres further out into a [[graveyard orbit|Graveyard orbit]].
 
 ===
-- [[Cosmos 954]] :: A Soviet reactor satellite scattered radioactive debris across northern Canada in 1978 :: event
-- [[Whipple shield]] :: How a sacrificial sheet of metal stops a bullet-fast pebble :: thing
-- [[Atmospheric drag]] :: Why the same debris vanishes in years at 400 km, lingers for centuries at 900 :: phenomenon
-- [[Chain reaction]] :: The same runaway logic that drives nuclear fission and epidemics :: concept
-- [[Starlink]] :: Thousands of satellites that dodge debris automatically, and add to the crowd :: thing
-- [[Active debris removal]] :: Harpoons, nets and robot arms designed to snatch dead satellites from orbit :: technique
+- [[The Carrington Event]] :: An 1859 solar storm; today's storms can drag satellites down :: event
+- [[Tragedy of the commons]] :: Shared orbits pose the same puzzle as overgrazed village pasture :: concept
+- [[Nuclear chain reaction]] :: Fission shows when one breakup sets off more than one :: mechanism
+- [[Point Nemo]] :: The remote ocean spot where large spacecraft are sent to die :: place
+- [[Barringer Crater]] :: Hypervelocity impact on a grand scale, preserved in Arizona desert :: place
+- [[Satellite constellation]] :: Thousands of coordinated spacecraft are filling low orbit fast :: technique
 ???
-How long does debris stay in orbit before burning up?
-Has a Kessler cascade already started?
-Could a Kessler cascade trap humanity on Earth?
+How can anyone remove large pieces of junk from orbit?
+Which countries have destroyed their own satellites with missiles?
+Could a huge solar storm make satellite collisions more likely?
 &&&
-[[Donald J. Kessler]] :: The NASA scientist who foresaw the cascade decades before it mattered.
-[[Iridium 33 and Cosmos 2251 collision]] :: Two satellites collided at 11 km/s, a first for intact spacecraft.
-[[Fengyun-1C]] :: One missile test created thousands of fragments that will last decades.
-[[Low Earth orbit]] :: Crowded shell where speeds near 7.5 km/s make every fragment lethal.
-[[Space debris]] :: Millions of fragments, from paint flecks to dead rocket stages.
-[[Orbital decay]] :: The slow spiral that eventually clears junk from low orbits.
-[[Atmospheric drag]] :: Thin air that cleans low orbits but barely touches high ones.
-[[Whipple shield]] :: Thin sacrificial armour that vaporizes impactors before they reach the hull.
-[[Space Surveillance Network]] :: Radars and telescopes tracking tens of thousands of orbiting objects.
-[[Starlink]] :: Mega-constellation testing how well automation can avoid collisions.
-[[Active debris removal]] :: Engineering schemes to harpoon, net or grapple dead satellites.
-[[Cosmos 954]] :: Nuclear-powered satellite whose 1978 crash spread debris across Canada.
-[[Chain reaction]] :: Runaway feedback where each event triggers more events.
-[[Sputnik 1]] :: The 1957 beep that began humanity's orbital litter.
+[[Donald Kessler]] :: The scientist whose orbital warning took his own name
+[[Meteoroid]] :: Grains of rock that flash into shooting stars
+[[Low Earth orbit]] :: A thin, busy shell where astronauts and most satellites live
+[[Hypervelocity impact]] :: So fast that solid metal briefly behaves like fluid
+[[Whipple shield]] :: A thin sacrificial skin that turns bullets into spray
+[[Atmospheric drag]] :: Wisps of air that slowly pull satellites home
+[[Solar cycle]] :: The Sun's roughly eleven-year swing between calm and fury
+[[2007 Chinese anti-satellite missile test]] :: One missile, thousands of fragments, decades of consequences
+[[2009 satellite collision]] :: A working spacecraft and a dead one, suddenly debris
+[[Envisat]] :: A bus-sized silent giant that trackers watch closely
+[[Space debris removal]] :: Catching a tumbling object is harder than it sounds
+[[Graveyard orbit]] :: Where elderly satellites are parked, more or less forever
+[[Geostationary orbit]] :: A ring where satellites appear to hang motionless overhead

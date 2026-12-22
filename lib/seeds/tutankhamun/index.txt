@@ -1,0 +1,75 @@
+# Tutankhamun :: person
+> A minor king who died young left the fullest royal burial that archaeologists have recovered in Egypt.
+!!!
+Reigned :: About 1332 to 1323 BC
+Died aged :: About 18 or 19
+Tomb found :: 1922, Valley of the Kings
++++
+[[Akhenaten]] :: person
+[[Amarna]] :: place
+[[Restoration Stela]] :: work
+[[Valley of the Kings]] :: place
+[[The pyramids of Giza]] :: place
+[[Howard Carter]] :: person
+[[Mask of Tutankhamun]] :: work
+[[Tutankhamun's meteoric iron dagger]] :: thing
+[[Libyan desert glass]] :: thing
+[[Ushabti]] :: thing
+[[Terracotta Army]] :: place
+[[Boomerangs]] :: thing
+[[Curse of the pharaohs]] :: mystery
+---
+In a small rock-cut tomb in the [[Valley of the Kings]], furniture, chariots, chests of linen, jars of wine and gilded shrines lay packed almost to the ceiling. Their owner had come to the throne as a boy of about nine and was dead within roughly ten years. Tutankhamun achieved little that later Egyptians cared to remember, and his successors left him off their lists of kings. His fame comes from the survival of his burial, which shows what went into the ground with a pharaoh.
+
+## A child in a revolution's wake
+
+He was born Tutankhaten, probably at [[Amarna]], the new capital built by [[Akhenaten]]. That king had raised the sun disc, the Aten, above the old gods and closed or starved many of their temples. DNA tests published in 2010 pointed to Akhenaten as the boy's father, though that identification is still debated. Early in the reign the court abandoned the experiment, and the king's name changed to honour the god Amun. The [[Restoration Stela]] describes temples fallen into ruin and announces their repair, decisions surely steered by older officials.
+
+::: timeline
+c. 1332 BC :: Takes the throne as a young child
+c. 1323 BC :: Dies and is buried in a modest tomb
+1922 :: Carter's team finds the sealed entrance
+1925 :: The coffins and body are first examined
+2010 :: DNA study of royal mummies is published
+:::
+
+## What the tomb held
+
+[[Howard Carter]], backed by Lord Carnarvon, found the first step of the tomb in November 1922. Thieves had broken in twice in antiquity, but officials had resealed it, and debris from later work nearby hid the entrance. Carter's team took about ten years to record and remove more than 5,000 objects. Inside three nested coffins, the innermost of solid gold, the body wore the famous [[gold mask|Mask of Tutankhamun]]. Carnarvon's death in 1923 fed talk of a [[curse of the pharaohs|Curse of the pharaohs]], although Carter himself lived until 1939.
+
+Wrapped against the king's thigh was a gold-handled blade that had not rusted. Egyptians of the time rarely worked iron, and in 2016 an Italian and Egyptian team analysed the [[iron dagger|Tutankhamun's meteoric iron dagger]] with X-rays, without cutting it. Its high nickel content, with a trace of cobalt, matched iron from a meteorite. A jewelled chest ornament holds another oddity, a scarab carved from [[Libyan desert glass]], formed about 29 million years ago by intense heat in the western desert.
+
+^ Among the smallest burials in the tomb were two baby girls in little coffins, very probably the king's daughters, stillborn or dead soon after birth.
+
+## Equipped for eternity
+
+The goods were meant to be used. More than 400 [[ushabti|Ushabti]] figurines stood ready to do any labour the king was called on to perform in the next world, an idea of service after death that China's first emperor, quite separately, later pursued at life size with the [[Terracotta Army]]. There were board games, bows, well over 100 walking sticks and a set of curved throwing sticks, often called [[boomerangs|Boomerangs]], of a kind used for hunting birds. By then Egyptian kings had long given up pyramids for hidden tombs, and [[the pyramids of Giza|The pyramids of Giza]] were already more than a thousand years old.
+
+^ Two trumpets from the tomb, one of silver, were played for a BBC broadcast in 1939, more than 3,000 years after they were made.
+
+Why he died is still unknown. Scans show a broken left leg, and genetic work found traces of malaria, so infection after an injury is one possibility. An older theory of murder by a blow to the head has lost support, because the loose bone in the skull appears to date from the handling of the body after death.
+===
+- [[Nefertiti]] :: Akhenaten's queen, whose painted bust is as famous as the golden mask. :: person
+- [[Opening of the mouth ceremony]] :: The rite that restored a mummy's senses, painted on the tomb wall. :: technique
+- [[KV55]] :: A wrecked tomb holding a disputed mummy, perhaps Tutankhamun's father. :: mystery
+- [[Cairo Toe]] :: An Egyptian false toe that shows real wear from walking. :: thing
+- [[Willamette Meteorite]] :: Sky iron like the dagger's, in a pitted block of over 14 tonnes. :: thing
+- [[Radiocarbon dating]] :: Objects of known Egyptian reigns helped test the new atomic clock. :: technique
+???
+How do scientists tell meteoritic iron from smelted iron?
+Why did Akhenaten's religious revolution fail so quickly?
+What happened to the objects from Tutankhamun's tomb?
+&&&
+[[Akhenaten]] :: The pharaoh who tried to eclipse the old gods
+[[Amarna]] :: A capital raised from bare desert and soon abandoned
+[[Restoration Stela]] :: A royal announcement that the gods could come home
+[[Valley of the Kings]] :: Hidden tombs that robbers still managed to find
+[[The pyramids of Giza]] :: Monuments so old that pharaohs restored their surroundings
+[[Howard Carter]] :: An artist turned excavator who refused to give up
+[[Mask of Tutankhamun]] :: Around 10 kilograms of gold around a young face
+[[Tutankhamun's meteoric iron dagger]] :: A blade whose metal fell from space
+[[Libyan desert glass]] :: Yellow glass born in violent heat, its exact origin argued
+[[Ushabti]] :: Small servants who answer when the dead are summoned to work
+[[Terracotta Army]] :: Thousands of clay soldiers, each finished to look distinct
+[[Boomerangs]] :: A curved stick whose flight can bring it back
+[[Curse of the pharaohs]] :: A newspaper sensation that outlived the facts

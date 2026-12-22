@@ -1,0 +1,75 @@
+# The Voyager probes :: thing
+> Launched in 1977 to visit planets, two ageing machines are still reporting from among the stars.
+!!!
+Launched :: August and September 1977
+Builder :: NASA's Jet Propulsion Laboratory
+Signal delay :: about a day, Voyager 1
++++
+[[Gravity assist]] :: technique
+[[Io (moon)]] :: place
+[[Europa (moon)]] :: place
+[[Titan (moon)]] :: place
+[[Triton (moon)]] :: place
+[[Pale Blue Dot]] :: work
+[[Voyager Golden Record]] :: work
+[[Morse code]] :: technique
+[[The Sun]] :: thing
+[[Heliopause]] :: place
+[[Radioisotope thermoelectric generator]] :: mechanism
+[[Deep Space Network]] :: thing
+[[Oort cloud]] :: place
+---
+Voyager 1 and Voyager 2 are a pair of spacecraft, each with a dish 3.7 metres wide, a few long booms and computers feebler than the chip in a modern car key. They left Florida a few weeks apart in 1977 and have been travelling outwards ever since. Voyager 1 is now the most distant object people have made, so far off that a radio command takes about a day to arrive. Its transmitter puts out around 20 watts, roughly the power of a dim light bulb, and Earth can still hear it.
+
+## A line-up worth waiting for
+
+In the late 1970s the outer planets were arranged so that one craft could swing from each to the next, a chance that comes round about every 175 years. Gary Flandro, working at the Jet Propulsion Laboratory in 1965, saw the opportunity. The trick is [[gravity assist|Gravity assist]]: by passing behind a moving planet, a probe steals a minute amount of its orbital momentum and leaves much faster. Voyager 2 used it to reach Jupiter, Saturn, Uranus and Neptune, and it is still the only spacecraft to have visited the last two.
+
+^ Voyager 2 launched first. Voyager 1 took its name because its faster path would get it to Jupiter sooner.
+
+::: timeline
+1977 :: Both spacecraft launch from Cape Canaveral
+1979 :: Both fly past Jupiter
+1980 to 1981 :: Voyager 1, then Voyager 2, passes Saturn
+1986 :: Voyager 2 visits Uranus
+1989 :: Voyager 2 passes Neptune
+2012 :: Voyager 1 enters interstellar space
+2018 :: Voyager 2 follows
+:::
+
+The moons stole the show. In 1979 the navigation engineer Linda Morabito spotted a plume rising from [[Io|Io (moon)]], the first active volcanism seen beyond Earth. Images of [[Europa|Europa (moon)]] showed a cracked shell of ice that hinted at an ocean beneath. Voyager 1 gave up any further planets to pass close to [[Titan|Titan (moon)]], whose haze proved impenetrable to its cameras, and Voyager 2 found dark geyser-like plumes on [[Triton|Triton (moon)]].
+
+## A portrait and a message
+
+On 14 February 1990 Voyager 1 turned its camera back towards home at the urging of the astronomer Carl Sagan. Earth appears in the resulting [[Pale Blue Dot]] as a speck smaller than a pixel, caught in a band of scattered sunlight. Bolted to each craft is the [[Voyager Golden Record]], a gold-plated copper disc with pictures, natural sounds, music and instructions for playing it. Among the greetings, whale song and Chuck Berry is a message tapped in [[Morse code]], the Latin phrase "ad astra per aspera", through hardships to the stars.
+
+## Beyond the solar wind
+
+[[The Sun]] blows a constant stream of charged particles that inflates a vast bubble around the planets. Its edge is the [[heliopause|Heliopause]], and each probe knew it had crossed when its surroundings changed, most tellingly in the density of the thin gas around it. Power comes from a [[radioisotope thermoelectric generator|Radioisotope thermoelectric generator]], which turns the heat of decaying plutonium into electricity and loses about 4 watts a year. Engineers have been switching off instruments and heaters one by one to keep the rest alive.
+
+The craft also need patient listeners, the giant dishes of the [[Deep Space Network]] in California, Spain and Australia. In late 2023 Voyager 1 began sending nonsense, traced to a failed memory chip, and by April 2024 the team had restored contact by moving the affected code elsewhere. Even silent, the probes will coast on for a very long time. It will take roughly 300 years to reach the inner edge of the [[Oort cloud]], the distant reservoir of comets, and perhaps 30,000 to get through it.
+===
+- [[Pulsar]] :: The record's cover locates the Sun using fourteen of these beacons :: thing
+- [[Pioneer plaque]] :: The earlier message, with two human figures that caused a stir :: work
+- [[Whale song]] :: Humpbacks compose phrases that spread and change across oceans :: phenomenon
+- [[Enceladus]] :: A small Saturnian moon later found spraying its ocean into space :: place
+- [[Arecibo message]] :: Humanity's 1974 radio postcard, built from 1,679 bits :: event
+- [[Rosetta Stone]] :: Another key for readers who do not share your language :: thing
+???
+What else is recorded on the Voyager Golden Record?
+When will the Voyager probes stop sending data?
+Could any spacecraft ever catch up with Voyager 1?
+&&&
+[[Gravity assist]] :: Borrowing a planet's momentum for free speed
+[[Io (moon)]] :: A moon kneaded by gravity until it erupts
+[[Europa (moon)]] :: A hidden ocean under cracked ice
+[[Titan (moon)]] :: Rivers and lakes of liquid methane under orange skies
+[[Triton (moon)]] :: A captured world orbiting Neptune backwards
+[[Pale Blue Dot]] :: Everyone you have heard of, in less than a pixel
+[[Voyager Golden Record]] :: A mixtape for strangers who may never exist
+[[Morse code]] :: Short and long pulses that crossed continents and now space
+[[The Sun]] :: Its wind carves out the bubble we live in
+[[Heliopause]] :: The frontier where the solar wind gives up
+[[Radioisotope thermoelectric generator]] :: Nuclear warmth turned quietly into decades of electricity
+[[Deep Space Network]] :: Enormous ears straining for whispers from far away
+[[Oort cloud]] :: A vast comet swarm nobody has directly seen

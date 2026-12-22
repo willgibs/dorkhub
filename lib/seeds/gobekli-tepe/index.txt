@@ -1,0 +1,72 @@
+# Göbekli Tepe :: place
+> On a Turkish ridge, people without metal or pottery raised rings of giant carved pillars.
+!!!
+Where :: Near Şanlıurfa, southeastern Turkey
+Built from :: About 9500 BC
+Tallest pillars :: About 5.5 metres
++++
+[[Klaus Schmidt]] :: person
+[[Ice ages]] :: era
+[[Younger Dryas]] :: event
+[[Radiocarbon dating]] :: technique
+[[Stonehenge]] :: place
+[[Aurochs]] :: creature
+[[Vulture Stone]] :: thing
+[[Skull cult]] :: concept
+[[Neolithic Revolution]] :: event
+[[Einkorn wheat]] :: thing
+[[Karahan Tepe]] :: place
+[[Çatalhöyük]] :: place
+---
+The name means something like "Potbelly Hill", and from a distance it is just that, a rounded mound on a bare limestone ridge. Inside it are roughly circular enclosures, their walls set with T-shaped pillars that face inward towards a taller pair at the centre. Foxes, snakes, boars, cranes and scorpions are carved across the stone. The people who made these things had no metal tools, no wheels, no pottery and no writing.
+
+A survey team from Istanbul and Chicago walked over the mound in 1963, noted its worked flint and took some of the broken slabs for later grave markers. In 1994 the German archaeologist [[Klaus Schmidt]] visited, recognised how old the flint was, and began excavating the following year. He led the work until his death in 2014. [[Radiocarbon dating]] places the early building in the tenth millennium BC, just as the [[Younger Dryas]], a last sharp cold snap of the [[ice ages|Ice ages]], was giving way to a warmer world.
+
+::: timeline
+c. 9500 BC :: Building begins on the ridge
+c. 8000 BC :: The site falls out of use
+c. 3000 BC :: Work begins at [[Stonehenge]]
+1963 :: Survey records the mound and its flints
+1995 :: Klaus Schmidt's excavations start
+2018 :: Added to the UNESCO World Heritage List
+:::
+
+## Stone people
+
+The central pillars seem to be more than supports. Some have arms carved in low relief down their sides, with long fingers meeting above a belt, and in Enclosure D a fox pelt hangs from each belt. They have no faces, yet the horizontal top of the T reads as a head. The builders cut the pillars from the surrounding limestone with stone tools, and an unfinished one still lying in a quarry nearby would have stood about as high as a two-storey house.
+
+^ Another carving in Enclosure D, the [[Vulture Stone]], includes a headless man among birds and a scorpion. Claims that it records a comet strike are widely disputed.
+
+Fragments of human skulls from the site carry deliberately cut grooves, which suggests some form of [[skull cult|Skull cult]] in which the heads of certain people were treated and perhaps displayed. No clear formal graves have explained who those people were. The animal bones are plentiful and come from wild species, especially gazelle and [[aurochs|Aurochs]]. Large numbers of grinding stones show that wild cereals were being processed in quantity too.
+
+## Temple or village
+
+Schmidt argued that nobody lived on the hill and that scattered bands gathered there to build and to feast. If so, the need to feed those crowds might have pushed people towards farming, reversing the old assumption that monuments came after agriculture. The idea drew force from genetic work tracing domesticated [[einkorn wheat|Einkorn wheat]] to the Karacadağ mountains, in the same region. It made the site a star witness in debates about the [[Neolithic Revolution]].
+
+^ Some of the large stone troughs may have held a fermenting cereal drink, though the chemical evidence is far from conclusive.
+
+Later excavation has complicated the picture. Archaeologists have found remains of houses and cisterns for catching rainwater, so people probably did live there, at least for part of the site's history. The enclosures were once thought to have been deliberately buried, but much of the fill may have slid in from the slopes above. Nor is the hill alone, since [[Karahan Tepe]] and other sites in the region have their own T-shaped pillars. Like the later town of [[Çatalhöyük]] to the west, it shows people binding daily life and ritual closely together, and much of it still lies unexcavated.
+===
+- [[Karahan Tepe]] :: a sister site where a human face stares from the rock :: place
+- [[Stonehenge]] :: another great stone ring, over 6,000 years younger :: place
+- [[Aurochs]] :: the giant wild ox behind every cow alive today :: creature
+- [[Ice ages]] :: the builders inherited a world just thawing out :: era
+- [[Lascaux]] :: from carved animals to painted ones deep underground :: place
+- [[Archaeogenetics]] :: from wild einkorn to the DNA that traces ancient migrations :: technique
+???
+Did farming begin because of monuments like Göbekli Tepe?
+How did people move huge stones without wheels?
+What do the animals carved at Göbekli Tepe mean?
+&&&
+[[Klaus Schmidt]] :: saw a temple where others had seen a graveyard
+[[Ice ages]] :: ice sheets advancing and retreating across continents for millennia
+[[Younger Dryas]] :: a sudden return to near-glacial cold, then rapid warming
+[[Radiocarbon dating]] :: a clock ticking inside everything that once lived
+[[Stonehenge]] :: some of its stones travelled astonishing distances
+[[Aurochs]] :: huge wild cattle that survived in Poland until 1627
+[[Vulture Stone]] :: a crowded carving that has inspired bold theories
+[[Skull cult]] :: heads kept, carved and painted long after death
+[[Neolithic Revolution]] :: the slow turn from foraging to farming
+[[Einkorn wheat]] :: one of the first crops people ever tamed
+[[Karahan Tepe]] :: carved heads and pillars cut from living bedrock
+[[Çatalhöyük]] :: a town without streets, entered through the roof

@@ -4,7 +4,10 @@
 //   node scripts/seeds.mjs plan ["<title>" …]    what a batch would write (every page, or those), and its likely cost
 //   node scripts/seeds.mjs send ["<title>" …]    send it: this spends, on the Console workspace "Dorkhub"
 //   node scripts/seeds.mjs take [<batch id>]     wait for the newest batch, or that one, and keep each page that passes
+//   node scripts/seeds.mjs keep <folder> <model> keep each page that passes from a folder of <slug>.txt, written without the API
 //
+// Will, 2026-12-22: "Could we write all of these using our Claude subscription tokens rather than the API?" So an agent in Claude
+// Code writes a page from the prompt that `prompt` prints, and nothing else about it changes: `keep` holds it to the same bar.
 // A page is asked for as production asks SEED_MODEL for one, in one pass, with what the front page says about it added
 // (seedBrief). A batch costs half a live page and takes up to an hour. What a page gets wrong is fixed in the prompt, for
 // every page, not by hand in one. After `take`: npm run verify, then node scripts/share.mjs for the links' pictures.
@@ -26,7 +29,7 @@ const root = fileURLToPath(new URL('..', import.meta.url)), dir = join(root, 'li
 const slug = (/** @type {string} */ t) => keyOf(t).replace(/\s+/g, '-');
 const frontTopic = (/** @type {string} */ t) => FRONT.find(f => topicKey(f.t) === topicKey(t));
 /** the topics a front-page topic is tied to @param {string} t */
-const threadsOf = t => THREADS.filter(x => x.a === t || x.b === t).map(x => ({ to: x.a === t ? x.b : x.a, label: x.l, src: x.src }));
+export const threadsOf = t => THREADS.filter(x => x.a === t || x.b === t).map(x => ({ to: x.a === t ? x.b : x.a, label: x.l, src: x.src }));
 
 /* ---------- asking ---------- */
 /** What the front page says about a topic, for its writer: its line, its card's or drawing's, what the picture over its
@@ -69,8 +72,9 @@ export function readResult({ result: r }) {
 /* words only these pages could say: their brief answered ("The front-page claim holds up"), and the format's own label */
 const BRIEFED = /^\W*keep exploring\b|\bfront[- ]page(?:'s)? (?:claim|hook|card|points|says|shows|links)\b|\bsources for this page\b/i;
 /** What keeps a page from being kept: the bar any page meets, then what the front page promises of it. None, and it can be.
-    @param {string} title @param {string} text @returns {string[]} */
-export function seedProblems(title, text) {
+    `threads`: the ones it has to carry; a page kept from before a thread was drawn leaves it to the page at the other end.
+    @param {string} title @param {string} text @param {{ to: string }[]} [threads] @returns {string[]} */
+export function seedProblems(title, text, threads = threadsOf(title)) {
   const A = parseArticle(text, false), t = frontTopic(title); /** @type {string[]} */ const P = [];
   if (!wholePage(text)) P.push('not a whole page');
   if (!(A.title && A.deck && A.blocks.filter(b => b.t === 'p').length >= 3 && cardsOf(A).length >= 5 && A.questions.length === 3)) P.push('incomplete: a deck, three paragraphs, five cards and three questions');
@@ -80,7 +84,7 @@ export function seedProblems(title, text) {
   const kind = parseArticle(`# x :: ${t.k}\n`, false).kind;
   if (A.kind !== kind) P.push(`a ${A.kind || 'missing'} kind, not the front page's ${kind}`);
   const linked = new Set([...Object.keys(A.gloss), ...cardsOf(A).map(c => keyOf(c.target)), ...A.blocks.flatMap(b => [...b.s.matchAll(/\[\[([^\]]+)\]\]/g)].map(m => keyOf(splitLink(m[1])[1])))]);
-  for (const { to } of threadsOf(t.t)) if (!linked.has(keyOf(to))) P.push(`no link to ${to}, its thread on the front page`);
+  for (const { to } of threads) if (!linked.has(keyOf(to))) P.push(`no link to ${to}, its thread on the front page`);
   if (A.keyFacts.length !== 3) P.push(`${A.keyFacts.length} key facts, not three`);
   return P;
 }
@@ -96,7 +100,15 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const fail = (/** @type {string} */ why) => { console.error(why); process.exit(1); };
   const [cmd = 'list', ...named] = process.argv.slice(2);
   /** @type {Record<string, any>} */ const index = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')).pages;
-  const titles = named.length && cmd !== 'take' ? named.map(n => DOORS.find(d => topicKey(d.t) === topicKey(n))?.t ?? n) : DOORS.map(d => d.t);
+  const titles = named.length && cmd !== 'take' && cmd !== 'keep' ? named.map(n => DOORS.find(d => topicKey(d.t) === topicKey(n))?.t ?? n) : DOORS.map(d => d.t);
+  /** saves a page if it passes, and says why if it doesn't @param {string} title @param {string} text @param {string} model @param {string} prompt */
+  const keep = (title, text, model, prompt) => {
+    const problems = seedProblems(title, text); if (problems.length) { console.log(`Not kept, ${title}: ${problems.join('; ')}`); return 0; }
+    const file = `${slug(title)}/index.txt`; mkdirSync(join(dir, slug(title)), { recursive: true }); writeFileSync(join(dir, file), `${text.trimEnd()}\n`);
+    index[topicKey(title)] = { title, file, ...(isQuestion(title) ? { question: true } : {}), model, prompt }; return 1;
+  };
+  /* in the front page's order, without a page that is no longer one of them */
+  const saveIndex = () => writeFileSync(join(dir, 'index.json'), `${JSON.stringify({ pages: Object.fromEntries(DOORS.map(d => [topicKey(d.t), index[topicKey(d.t)]]).filter(([, p]) => p)) }, null, 1)}\n`);
   const client = async () => {
     /* Dorkhub's key and nothing else that may be in the shell, so a batch is always spent on its workspace */
     if (existsSync(join(root, '.env.local'))) process.loadEnvFile(join(root, '.env.local'));
@@ -133,16 +145,19 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     /** @type {any[]} */ const usages = []; let kept = 0;
     for await (const r of await api.messages.batches.results(run.id)) {
       const title = run.titles[Number(r.custom_id.slice(1))], { text, why, usage } = readResult(r); usages.push(usage);
-      const problems = text ? seedProblems(title, text) : [why];
       /* every answer is saved, kept or not, to read again for free */
       if (text) { mkdirSync(join(runs, run.id), { recursive: true }); writeFileSync(join(runs, run.id, `${slug(title)}.txt`), text); }
-      if (problems.length) { console.log(`Not kept, ${title}: ${problems.join('; ')}`); continue; }
-      const file = `${slug(title)}/index.txt`; mkdirSync(join(dir, slug(title)), { recursive: true }); writeFileSync(join(dir, file), `${text.trimEnd()}\n`);
-      index[topicKey(title)] = { title, file, ...(isQuestion(title) ? { question: true } : {}), model: run.model, prompt: run.prompt }; kept++;
+      if (text) kept += keep(title, text, run.model, run.prompt); else console.log(`Not kept, ${title}: ${why}`);
     }
-    /* in the front page's order, without a page that is no longer one of them */
-    const pages = Object.fromEntries(DOORS.map(d => [topicKey(d.t), index[topicKey(d.t)]]).filter(([, p]) => p));
-    writeFileSync(join(dir, 'index.json'), `${JSON.stringify({ pages }, null, 1)}\n`);
+    saveIndex();
     console.log(`Kept ${kept} of ${run.titles.length}, for about $${batchCost(usages).toFixed(2)}. The page before each one not kept stays.`);
+  } else if (cmd === 'keep') {
+    const [from, model] = named; if (!from || !existsSync(from) || !/^[a-z]+\/[a-z0-9.-]+$/.test(model || '')) fail('Which folder, and which model wrote them? For example: anthropic/claude-sonnet-5.5');
+    const files = readdirSync(from).filter(f => f.endsWith('.txt')); let kept = 0;
+    for (const f of files) {
+      const title = DOORS.find(d => slug(d.t) === f.slice(0, -4))?.t; if (!title) { console.log(`Not kept, ${f}: no topic of that name`); continue; }
+      kept += keep(title, readFileSync(join(from, f), 'utf8').replace(/\u0000/g, '').trim(), model, PROMPT_VERSION);
+    }
+    saveIndex(); console.log(`Kept ${kept} of ${files.length}.`);
   } else fail('usage: see the top of scripts/seeds.mjs');
 }

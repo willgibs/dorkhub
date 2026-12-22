@@ -1,0 +1,83 @@
+# The Big Bang :: event
+> Everything you can see was once hotter and denser than the core of any star, and the leftover glow still reaches us.
+!!!
+Time since :: about 13.8 billion years
+First light :: released after about 380,000 years
+Glow today :: 2.7 K, mostly microwaves
++++
+[[Expansion of the universe]] :: phenomenon
+[[Georges Lemaître]] :: person
+[[Redshift]] :: phenomenon
+[[Cosmic inflation]] :: concept
+[[Big Bang nucleosynthesis]] :: event
+[[Deuterium]] :: thing
+[[Cosmological lithium problem]] :: mystery
+[[The Sun]] :: thing
+[[Supernovas]] :: phenomenon
+[[Cosmic microwave background]] :: phenomenon
+[[Holmdel Horn Antenna]] :: thing
+[[Baryon asymmetry]] :: mystery
+[[Steady-state model]] :: concept
+[[Infinity]] :: concept
+---
+The Big Bang is the name for the hot, dense beginning from which the universe has been expanding and cooling for about 13.8 billion years. It was nothing like a bomb going off in an empty room, because matter and light filled space everywhere, and the distances within it have been stretching ever since. There is no central spot to visit, and every galaxy sees the distant others receding as though it stood in the middle.
+
+## Running the film backwards
+
+The idea grew out of the [[expansion of the universe|Expansion of the universe]]. In 1927 the Belgian priest and physicist [[Georges Lemaître]] showed that general relativity allowed a growing cosmos and that galaxy measurements pointed to one, two years before Edwin Hubble published his relation between distance and speed. Light from a far galaxy arrives with a [[redshift|Redshift]], its waves drawn out while they cross swelling space. Lemaître followed the logic back and in 1931 proposed that everything began in a "primeval atom".
+
+^ The name "Big Bang" was popularised in a 1949 BBC radio talk by Fred Hoyle, who championed a rival theory.
+
+General relativity, taken all the way back, gives infinite density, which most physicists read as a sign that the theory has stopped working. The firm account therefore starts a fraction of a second later. Many cosmologists think that even earlier a burst of [[cosmic inflation|Cosmic inflation]] enlarged space enormously, smoothing it and planting the slight unevenness that later grew into galaxies. Inflation explains a great deal, but it has not been confirmed in the way the later history has.
+
+::: timeline
+1 microsecond :: Quarks bind into protons and neutrons
+1 second :: Neutrinos break free and stream through everything
+3 minutes :: Protons and neutrons are fusing into light nuclei
+380,000 years :: Atoms form and light travels freely
+100 to 200 million years :: The first stars begin to shine
+:::
+
+## A kitchen that closed early
+
+For a few minutes the whole universe was hot enough for nuclear fusion, an episode called [[Big Bang nucleosynthesis]]. It left about three quarters of ordinary matter by mass as hydrogen and about a quarter as helium, with traces of [[deuterium|Deuterium]] and lithium. The predicted deuterium matches what astronomers measure in ancient gas, yet old stars show only about a third of the expected lithium, a gap known as the [[cosmological lithium problem|Cosmological lithium problem]]. Then expansion cooled and thinned the mixture too quickly to build much else.
+
+Most of the hydrogen in [[the Sun|The Sun]], and in the water you drink, has therefore existed since those first minutes. Carbon, oxygen and iron came much later, forged inside stars and scattered by their deaths, including [[supernovas|Supernovas]].
+
+## The glow in the static
+
+For some 380,000 years the universe was an opaque fog, because light kept scattering off loose electrons. When it cooled to about 3,000 K, electrons settled into atoms and the fog cleared. That released light, stretched about a thousandfold, is now the [[cosmic microwave background|Cosmic microwave background]]. A small share of the snow on an old untuned television came from it.
+
+In 1964 Arno Penzias and Robert Wilson found an unexplained hiss in Bell Labs' [[Holmdel Horn Antenna]] in New Jersey. They removed nesting pigeons and scraped out their droppings, but the noise stayed, equally strong from every direction. A Princeton group led by Robert Dicke, then preparing to search for exactly this signal, supplied the explanation. It was a severe blow to the [[steady-state model|Steady-state model]], in which the universe had always looked much as it does now.
+
+^ Ralph Alpher and Robert Herman had predicted a leftover glow of about 5 K in 1948.
+
+## What remains open
+
+The theory describes how the universe evolved and leaves open why there was a universe to evolve. Matter and antimatter should have been made in equal amounts and destroyed each other, yet roughly one extra particle in a billion survived, a puzzle called [[baryon asymmetry|Baryon asymmetry]]. We also see only a finite region, about 46 billion light years in radius. Measurements find space very nearly flat, which leaves open the possibility that it goes on to [[infinity|Infinity]]. If it does, it was already infinite when it was hot and dense.
+===
+- [[Olbers' paradox]] :: The darkness of the night sky is a clue to cosmic history :: mystery
+- [[Dark energy]] :: In 1998, exploding stars revealed that expansion is speeding up :: mystery
+- [[Dark matter]] :: Unseen mass gave the first galaxies somewhere to gather :: mystery
+- [[Neutrino]] :: Relics from the first second are passing through your thumb now :: thing
+- [[Homing pigeon]] :: Cosmology's most famous evictees, and their uncanny sense of direction :: creature
+- [[Cathode-ray tube]] :: The television technology that put the afterglow in living rooms :: thing
+???
+What happened during cosmic inflation, if inflation happened at all?
+How do astronomers know the universe is 13.8 billion years old?
+Will the expansion of the universe ever stop or reverse?
+&&&
+[[Expansion of the universe]] :: Galaxies ride apart as the space between them grows
+[[Georges Lemaître]] :: The priest who kept his physics and theology carefully apart
+[[Redshift]] :: Stretched light that turns colour into a record of distance
+[[Cosmic inflation]] :: A sudden enlargement that may have seeded every galaxy
+[[Big Bang nucleosynthesis]] :: A few minutes of fusion that set the cosmic recipe
+[[Deuterium]] :: Fragile heavy hydrogen that stars destroy far more than make
+[[Cosmological lithium problem]] :: A successful theory's stubborn threefold miss
+[[The Sun]] :: A star built largely from hydrogen older than itself
+[[Supernovas]] :: Stellar explosions that scatter the ingredients of planets
+[[Cosmic microwave background]] :: A baby picture of the universe, taken in every direction
+[[Holmdel Horn Antenna]] :: A giant ear trumpet that heard the early universe
+[[Baryon asymmetry]] :: Why anything at all survived the great annihilation
+[[Steady-state model]] :: An elegant eternal universe that the evidence overruled
+[[Infinity]] :: A mathematical idea that space itself might embody

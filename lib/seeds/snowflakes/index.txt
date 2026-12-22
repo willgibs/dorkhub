@@ -1,0 +1,70 @@
+# Snowflakes :: thing
+> Each one carries, in its branches, a record of the cloud it fell through.
+!!!
+Material :: ice grown from water vapour
+Symmetry :: usually six-sided
+Fall speed :: around 1 metre per second
++++
+[[Ice nucleation]] :: mechanism
+[[Supercooling]] :: phenomenon
+[[Hydrogen bonds]] :: concept
+[[Johannes Kepler]] :: person
+[[Wilson Bentley]] :: person
+[[Photomicrography]] :: technique
+[[Ukichiro Nakaya]] :: person
+[[Dendrites]] :: phenomenon
+[[Fractals]] :: concept
+[[Graupel]] :: thing
+[[Ice ages]] :: era
+[[Ice cores]] :: thing
+---
+Catch a few snowflakes on a dark woollen sleeve and look closely. Some are flat six-armed stars as fine as lace, others are tiny hexagonal plates, stubby columns or needles, and many are broken or clumped together. Strictly, a single ice crystal is a snow crystal, while a snowflake can be one crystal or a fluffy tangle of many. Though made of clear ice, they look white in a heap because their countless surfaces scatter light of every colour.
+
+## Born around a speck
+
+A flake usually begins when a droplet in a cloud freezes around a particle of dust or other matter, a step called [[ice nucleation|Ice nucleation]]. Without such a seed, pure water droplets can stay liquid to nearly minus 40 degrees Celsius, a state known as [[supercooling|Supercooling]]. Once ice has formed, water vapour condenses onto it more readily than onto the liquid droplets around it. The droplets evaporate to keep supplying the vapour, and the crystal grows molecule by molecule as it falls.
+
+The six sides come from the way water molecules join. In ordinary ice, [[hydrogen bonds|Hydrogen bonds]] hold them in an open lattice with a hexagonal pattern. [[Johannes Kepler]] puzzled over that shape in a little book of 1611, written as a New Year's present for a patron, and guessed it had to do with how tiny units pack together. He had no way of seeing the molecules that would have settled the question.
+
+^ Some bacteria make proteins that trigger freezing unusually well, and ski resorts use them to make artificial snow.
+
+## Weather written in ice
+
+[[Wilson Bentley]], a farmer in Jericho, Vermont, joined a camera to a microscope and in January 1885 took a photograph of a single snow crystal. He went on to make more than 5,000 such pictures, a feat of [[photomicrography|Photomicrography]] done in an unheated shed, and argued that no two were alike. In the 1930s the physicist [[Ukichiro Nakaya]] began growing crystals in a cold laboratory in Hokkaido, each hanging from a rabbit hair. He showed that temperature and moisture decide the shape, and called snow a letter sent from the sky.
+
+::: facts
+Near minus 2 °C :: thin plates
+Near minus 5 °C :: needles
+Near minus 8 °C :: columns
+Near minus 15 °C :: plates and branching stars
+:::
+
+## Why they differ
+
+The branching arms are [[dendrites|Dendrites]]. A bump on a corner reaches further into moist air, gathers vapour faster and so grows faster still. All six arms of one crystal ride through nearly the same changes of temperature and humidity, so they can develop in similar ways, although perfect symmetry is rare. No two falling crystals follow quite the same path, which makes identical complex stars wildly improbable. Simple little prisms are another matter, and in the laboratory physicists can grow near twins side by side.
+
+The mathematician Helge von Koch gave his name to a curve built by adding ever smaller triangles to a triangle's sides. This Koch snowflake, one of the classic [[fractals|Fractals]], has an endless perimeter around a finite area, something real crystals only hint at. Real snow can also collect frozen droplets until it becomes soft pellets of [[graupel|Graupel]]. Where snow survives summer after summer, its weight squeezes it into glacier ice, the process that built the great sheets of the [[ice ages|Ice ages]]. Scientists now drill [[ice cores|Ice cores]] from such layers to read the climate of the distant past.
+===
+- [[Fractals]] :: The Koch snowflake fits an endless edge into a finite space. :: concept
+- [[Ice ages]] :: Snow that outlasts summer can bury continents under ice. :: era
+- [[Wilson Bentley]] :: A Vermont farmer who spent winters photographing vanishing things. :: person
+- [[Supercooling]] :: Water can stay liquid far below freezing, then flash solid. :: phenomenon
+- [[Avalanches]] :: Buried crystals reshape into weak layers that can suddenly give way. :: phenomenon
+- [[Protein crystallography]] :: The same ordered packing lets X-rays reveal the molecules of life. :: technique
+???
+Why is fresh snow so quiet?
+How do snow machines make snow without clouds?
+Have any two natural snowflakes ever been found looking identical?
+&&&
+[[Ice nucleation]] :: Every flake needs something to start freezing on.
+[[Supercooling]] :: Liquid water lingering well below its freezing point.
+[[Hydrogen bonds]] :: The weak links that give ice its hexagons.
+[[Johannes Kepler]] :: Took a break from planets to ponder snow.
+[[Wilson Bentley]] :: He caught thousands of crystals before they melted.
+[[Photomicrography]] :: Cameras joined to microscopes, fixing tiny vanishing worlds.
+[[Ukichiro Nakaya]] :: The first person to grow snow to order.
+[[Dendrites]] :: Tree shapes that appear in ice, metals and minerals.
+[[Fractals]] :: Patterns that keep their detail however far you zoom.
+[[Graupel]] :: Soft white pellets made when droplets coat a crystal.
+[[Ice ages]] :: Times when unmelted snow grew into continental ice.
+[[Ice cores]] :: Ancient air trapped in bubbles beneath the polar surface.

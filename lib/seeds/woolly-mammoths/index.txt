@@ -1,0 +1,75 @@
+# Woolly mammoths :: creature
+> They endured ice age winters, and a last island herd was still alive after Egypt raised its pyramids.
+!!!
+Shoulder height :: about 3 m in large males
+Range :: northern Eurasia and North America
+Last survivors :: Wrangel Island, about 4,000 years ago
++++
+[[Ice ages]] :: era
+[[Mammoth steppe]] :: place
+[[Asian elephant]] :: creature
+[[Rouffignac Cave]] :: place
+[[Mezhyrich]] :: place
+[[Permafrost]] :: phenomenon
+[[Lyuba]] :: creature
+[[Isotope analysis]] :: technique
+[[Georges Cuvier]] :: person
+[[Wrangel Island]] :: place
+[[The pyramids of Giza]] :: place
+[[DNA]] :: thing
+[[De-extinction]] :: technique
+---
+Picture an elephant under a coat of coarse hair as long as your forearm, with dense wool beneath it, a domed head, a humped shoulder and a sloping back. Its ears were small and its tail short, which kept down the loss of heat, and its curving tusks could grow to about four metres. The woolly mammoth was close in size to an African elephant of today, yet its nearest living relative is the [[Asian elephant]]. It spent much of the day eating, grinding grasses and sedges with ridged molars that were replaced in sequence, six sets in a lifetime.
+
+## A grassland in the cold
+
+During the [[ice ages|Ice ages]], a dry, grassy plain ran from western Europe across Siberia into North America, joined by land where the Bering Strait now lies. This [[mammoth steppe|Mammoth steppe]] fed horses, bison and woolly rhinoceroses as well as mammoths. People who lived there knew the animals closely, and artists drew scores of them on the walls of [[Rouffignac Cave]] in France. At [[Mezhyrich]] in Ukraine others built dwellings from mammoth skulls, jaws and tusks, one of them recently redated to about 18,000 years ago.
+
+^ A tusk adds layers as a tree adds rings, preserving a record of its owner's life that can be read almost day by day.
+
+In 2021 a team led by Matthew Wooller in Alaska used [[isotope analysis|Isotope analysis]] on one split tusk to trace a male that lived about 17,000 years ago. Over 28 years he covered enough ground to have nearly circled the Earth twice. His range narrowed abruptly in his final year and a half, and the chemistry of the tusk suggests that he starved.
+
+## Bodies in the ice
+
+Much of what we know comes from [[permafrost|Permafrost]], ground that stays frozen year after year and can hold skin, hair and stomach contents. In 1796 [[Georges Cuvier]] had argued from bones and teeth that mammoths were a vanished species, at a time when many doubted that any creature could become extinct. In 2007 a Nenets herder, Yuri Khudi, found a month-old female on the Yamal Peninsula in Siberia. Named [[Lyuba]], she still had her mother's milk in her stomach, and silt in her airways showed she had probably suffocated in mud some 40,000 years earlier.
+
+## The long goodbye
+
+As the climate warmed, forest and boggy tundra replaced the steppe while human hunters spread, and how much each contributed is still argued. Most mainland herds were gone by about 10,000 years ago. Cut off by rising seas, one population lived on [[Wrangel Island]] in the Arctic Ocean for some 6,000 years more. A genetic study published in 2024 found that it grew from very few founders to a few hundred animals and stayed stable, despite inbreeding, so its end seems to have been fairly sudden.
+
+::: timeline
+About 25,000 years ago :: Mammoths range widely across the northern steppe
+About 10,000 years ago :: Rising seas isolate Wrangel Island; mainland herds dwindle
+About 2560 BC :: The Great Pyramid is completed in Egypt
+About 2000 BC :: The Wrangel Island mammoths die out
+1796 :: Cuvier argues that mammoths are an extinct species
+:::
+
+So the builders of [[the pyramids of Giza|The pyramids of Giza]] shared the world with living mammoths, though they could not have known it. Cold preserved enough [[DNA]] for scientists to publish a largely complete genome in 2015, showing changes linked to hair, fat and haemoglobin that releases oxygen more readily in the cold. A company called Colossal Biosciences, founded in 2021, aims to edit such changes into Asian elephant cells and produce a cold-tolerant animal. This kind of [[de-extinction|De-extinction]] would yield an altered elephant rather than a true mammoth, and whether it should be done is disputed.
+
+^ An elephant pregnancy lasts about 22 months, so even a successful embryo would be a long wait.
+===
+- [[Woolly rhinoceros]] :: A shaggy neighbour whose frozen remains still turn up in Siberia :: creature
+- [[Pleistocene Park]] :: A Siberian experiment restoring grazers to protect frozen ground :: place
+- [[Mammoth ivory]] :: Thawing tusks have fuelled a hazardous trade in Siberia :: thing
+- [[Dwarf elephant]] :: Mediterranean islands shrank elephants to the size of ponies :: creature
+- [[Radiocarbon dating]] :: The atomic clock that tells when a mammoth died :: technique
+- [[Cyclops]] :: Fossil elephant skulls may have inspired the one-eyed giant :: creature
+???
+Why did the Wrangel Island mammoths finally die out?
+Could scientists really bring woolly mammoths back to life?
+What did ice age people do with mammoth bones and tusks?
+&&&
+[[Ice ages]] :: Why ice sheets have repeatedly advanced and retreated
+[[Mammoth steppe]] :: A vast cold grassland with no exact equivalent today
+[[Asian elephant]] :: A closer relative of mammoths than African elephants are
+[[Rouffignac Cave]] :: Kilometres of darkness decorated with mammoths
+[[Mezhyrich]] :: Ice age houses walled with the bones of giants
+[[Permafrost]] :: Frozen ground that is starting to give up its contents
+[[Lyuba]] :: A baby mammoth preserved almost whole
+[[Isotope analysis]] :: Reading where an animal walked from its chemistry
+[[Georges Cuvier]] :: The anatomist who made extinction impossible to ignore
+[[Wrangel Island]] :: An Arctic refuge that outlasted the ice age
+[[The pyramids of Giza]] :: Millions of blocks, raised while mammoths still lived
+[[DNA]] :: A molecule that can survive far beyond its owner
+[[De-extinction]] :: The disputed effort to revive lost species

@@ -1,0 +1,73 @@
+# Möbius strips :: thing
+> Give a strip of paper half a twist, join the ends, and one of its two sides vanishes.
+!!!
+Described :: 1858, Möbius and Listing independently
+Sides and edges :: one of each
+Made from :: a strip with half a twist
++++
+[[Infinity]] :: concept
+[[August Ferdinand Möbius]] :: person
+[[Johann Benedict Listing]] :: person
+[[Topology]] :: concept
+[[Orientability]] :: concept
+[[Linking number]] :: concept
+[[Klein bottle]] :: thing
+[[M. C. Escher]] :: person
+[[Optical illusions]] :: phenomenon
+[[Recycling symbol]] :: thing
+[[Möbius aromaticity]] :: concept
+[[Paper folding]] :: technique
+---
+Take a long strip of paper, turn one end over, and tape it to the other. Now draw a line along the middle without lifting your pen, and you will arrive back at your starting point having marked what looked like both faces of the paper. Run a finger along the rim and the same thing happens, because the two edges of the strip have been joined into a single one. An ant walking along this band could carry on towards [[infinity|Infinity]] without ever crossing an edge or meeting an end.
+
+## Two discoverers in one year
+
+In 1858 two German mathematicians came upon the shape separately. [[Johann Benedict Listing]] recorded it that July and published first, in 1861, while [[August Ferdinand Möbius]], an astronomer at Leipzig, described it in notes that September. Both were feeling their way into what became [[topology|Topology]], the study of properties that survive stretching and bending but not tearing or gluing. Listing had already given that subject its name, yet the strip took Möbius's.
+
+^ Twisted bands appear in Roman mosaics, including one from Sentinum, though whether their makers noticed the single side is unknown.
+
+What Möbius and Listing had found is the simplest surface with no consistent way to tell left from right. A flat drawing of a right hand, slid once round a band made of perfectly transparent film, returns to its start as a left hand. Mathematicians call such a surface non-orientable, and [[orientability|Orientability]] turns out to be one of the few facts needed to classify every closed surface. Glue two Möbius strips together along their edges and you get a [[Klein bottle]], which cannot be built in three dimensions without passing through itself.
+
+## Put scissors to it
+
+Cut along the centre line and the strip refuses to fall into two. You get one loop, twice as long and half as wide, with two sides and two edges. Starting a third of the way in from the edge gives a stranger result, because the scissors go round twice before meeting their own track. The two loops you end up with are caught in each other like links of a chain, a relationship that knot theorists measure with the [[linking number|Linking number]].
+
+::: compare Cut down the middle | Cut a third in
+Times round :: once | twice
+Pieces :: one long loop | two linked loops
+Short Möbius strip :: none left | one, from the centre
+:::
+
+A paper strip also has to be long enough. A short, wide rectangle cannot be twisted into a smooth band without creasing or passing through itself, and in 2023 Richard Schwartz of Brown University proved the limit. The length must be more than the square root of three, about 1.73, times the width, as Benjamin Halpern and Charles Weaver had conjectured in 1977. Such questions connect the geometry of [[paper folding|Paper folding]] with some surprisingly hard mathematics.
+
+## Out of the notebook
+
+[[M. C. Escher]] set red ants marching round an open lattice version in his 1963 woodcut Möbius Strip II, where each can be followed onto what seemed to be the other side. He was equally drawn to [[optical illusions|Optical illusions]], drawing buildings and waterfalls that look sound in every corner and are impossible as a whole. The Möbius strip is the reverse case, a thing that sounds impossible and can be made in a minute. In 1970 a student named Gary Anderson used its folded form for a competition entry that became the universal [[recycling symbol|Recycling symbol]].
+
+^ The B. F. Goodrich company patented a half-twisted conveyor belt, so that both faces would share the wear.
+
+Chemists have built the twist into molecules. In 1964 Edgar Heilbronner predicted that a ring of atoms with half a twist in its electron orbitals would follow the reverse of the usual rule for which rings are unusually stable. This idea, [[Möbius aromaticity|Möbius aromaticity]], waited until 2003 for a first stable example, made by Rainer Herges and colleagues at Kiel, though how aromatic that molecule really is has been disputed.
+===
+- [[Real projective plane]] :: Sew a disc onto a Möbius strip's edge and space misbehaves :: concept
+- [[Penrose triangle]] :: An object every corner of which makes sense :: thing
+- [[Four colour theorem]] :: On a Möbius strip, some maps need six colours :: concept
+- [[Chirality]] :: Mirror-image molecules, like left and right hands, can act very differently :: concept
+- [[Ouroboros]] :: The serpent eating its tail, an older emblem of endless return :: thing
+- [[Trefoil knot]] :: A strip with three half-twists, cut down the middle, ties one :: thing
+???
+Why does a Klein bottle have to pass through itself?
+What happens if a paper strip gets two or three half-twists?
+How did M. C. Escher draw objects that could never be built?
+&&&
+[[Infinity]] :: A walk without end on a very small object
+[[August Ferdinand Möbius]] :: A quiet astronomer whose name outgrew his observatory work
+[[Johann Benedict Listing]] :: He named topology and lost the naming of the strip
+[[Topology]] :: Where a mug and a doughnut count as the same
+[[Orientability]] :: Whether a surface can keep left and right apart
+[[Linking number]] :: Counting how thoroughly two loops are caught together
+[[Klein bottle]] :: A bottle whose inside is also its outside
+[[M. C. Escher]] :: A printmaker mathematicians adopted as one of their own
+[[Optical illusions]] :: What the eye insists on, against all the evidence
+[[Recycling symbol]] :: A student's design now printed on billions of packages
+[[Möbius aromaticity]] :: A twist in a molecule rewrites the stability rules
+[[Paper folding]] :: A single sheet can solve problems ruler and compass cannot

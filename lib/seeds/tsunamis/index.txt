@@ -1,0 +1,69 @@
+# Tsunamis :: phenomenon
+> A wave that can slip unnoticed under a ship may arrive at the shore as a flood.
+!!!
+Open-ocean speed :: about 700 km per hour
+Usual cause :: earthquakes beneath the sea floor
+Name :: Japanese for "harbour wave"
++++
+[[Earthquakes]] :: phenomenon
+[[Subduction zone]] :: place
+[[Wave shoaling]] :: phenomenon
+[[1958 Lituya Bay megatsunami]] :: event
+[[The Thera eruption]] :: event
+[[Storegga Slide]] :: event
+[[2004 Indian Ocean tsunami]] :: event
+[[Tilly Smith]] :: person
+[[Tsunami stone]] :: thing
+[[Orphan tsunami of 1700]] :: mystery
+[[DART buoy]] :: thing
+---
+An ordinary wave is a ripple raised by the wind, moving only the water near the surface. A tsunami moves the whole depth of the ocean, from the surface to the bed, because something has suddenly displaced an enormous volume of it. Out at sea the result may be a swell less than a metre high and more than a hundred kilometres from crest to crest. A ship can ride over it without anyone aboard feeling a thing, although it is travelling about as fast as a jet airliner.
+
+## Why deep water is fast
+
+Because a tsunami is so long compared with the depth of the sea, it behaves as a shallow-water wave even over an abyss. Its speed depends almost entirely on how deep the water is. In 4,000 metres it covers about 200 metres every second and can cross an ocean in less than a day, losing surprisingly little energy on the way.
+
+::: formula
+Equation :: v = √(g d)
+v :: speed of the wave
+g :: acceleration due to gravity
+d :: depth of the water
+:::
+
+Near land the front of the wave slows while the water behind is still coming on quickly. The energy is squeezed into a shorter, taller shape, a process called [[wave shoaling|Wave shoaling]]. What reaches the beach is often less like a breaker than a tide that rises in minutes and keeps coming, carrying cars, boats and timber with it. Several waves may follow, tens of minutes apart, and the first is not always the biggest.
+
+## What sets them off
+
+Most begin with [[earthquakes|Earthquakes]] at a [[subduction zone|Subduction zone]], where the overriding plate springs upward and lifts the sea above it. Landslides and volcanoes can do it too. During [[the Thera eruption|The Thera eruption]] waves struck the coast of Crete, and about 8,200 years ago the [[Storegga Slide]], a collapse of the seabed off Norway, sent water far up the shores of Scotland. In the narrow confines of an Alaskan inlet, the [[1958 Lituya Bay megatsunami]] stripped forest to a height of 524 metres after a mass of rock fell into the water.
+
+^ At Lituya Bay a father and son rode the wave in their fishing boat and lived.
+
+## Reading the warning
+
+If the trough arrives first, the sea may drain away and leave fish flapping on bare sand. In Thailand during the [[2004 Indian Ocean tsunami]], a ten-year-old English girl named [[Tilly Smith]] recognised the signs from a school geography lesson and helped get people off Maikhao Beach. Coastal Japan holds older warnings in its [[tsunami stones|Tsunami stone]], and one at Aneyoshi told residents not to build below it; the water in 2011 stopped short of that point. Japanese records also date a great North American earthquake to January 1700, because they describe an [[unexplained flood|Orphan tsunami of 1700]] that no local shaking had preceded.
+
+Modern warning centres combine seismic readings with [[DART buoys|DART buoy]], which relay the tiny pressure changes felt by sensors on the ocean floor. That can give a distant coast hours of notice. Close to the source there may be only minutes, so a long or violent shake near the sea is itself the signal to head for high ground.
+===
+Keep exploring:
+- [[Meteotsunami]] :: tsunami-like waves raised by a fast-moving jump in air pressure :: phenomenon
+- [[Krakatoa]] :: most of its dead drowned, far from the exploding island :: event
+- [[Tidal bore]] :: a single wave that travels up a river :: phenomenon
+- [[Ghost forest]] :: dead cedars whose rings help date a vanished earthquake :: place
+- [[Moken people]] :: sea nomads whose lore told them to flee a retreating tide :: concept
+- [[Chicxulub crater]] :: the asteroid strike that sloshed an entire gulf :: place
+???
+Why can ships at sea fail to notice a passing tsunami?
+How much warning can a coast get before a tsunami arrives?
+Could an asteroid strike raise a tsunami across an ocean?
+&&&
+[[Earthquakes]] :: Stored strain released, sometimes heaving the sea itself
+[[Subduction zone]] :: Where one plate dives and the other springs back
+[[Wave shoaling]] :: How shallow water turns a low swell into a wall
+[[1958 Lituya Bay megatsunami]] :: A splash that reached higher than most skyscrapers
+[[The Thera eruption]] :: A Bronze Age blast that sent the sea ashore
+[[Storegga Slide]] :: A seabed collapse that drowned Stone Age shores
+[[2004 Indian Ocean tsunami]] :: One rupture that struck coasts an ocean apart
+[[Tilly Smith]] :: A geography lesson remembered at exactly the right moment
+[[Tsunami stone]] :: Carved advice from people who had seen the water
+[[Orphan tsunami of 1700]] :: A flood in Japan that solved an American puzzle
+[[DART buoy]] :: Sentinels feeling the weight of passing water

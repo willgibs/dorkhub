@@ -1,0 +1,67 @@
+# Synaesthesia :: phenomenon
+> For some people Tuesday is yellow or a word tastes of bacon, and it has been that way for years.
+!!!
+How common :: Roughly 4 in 100 people
+Familiar form :: Letters and numbers with colours
+Key test :: Same pairings, reported years apart
++++
+[[Vladimir Nabokov]] :: person
+[[Olivier Messiaen]] :: person
+[[Chromaesthesia]] :: phenomenon
+[[Mirror-touch synaesthesia]] :: phenomenon
+[[Number forms]] :: phenomenon
+[[Stroop effect]] :: phenomenon
+[[Fusiform gyrus]] :: thing
+[[Synaptic pruning]] :: mechanism
+[[Bouba/kiki effect]] :: phenomenon
+[[Optical illusions]] :: phenomenon
+[[Solomon Shereshevsky]] :: person
+[[Memory palaces]] :: technique
+---
+Ask a certain kind of person what colour the letter R is and they will not treat it as a riddle. It might be a dark, rubbery green, and S a pale lemon, and they are surprised to learn that yours are neither. The black ink still looks black, but a colour comes with it, either seen out on the page or vividly present in the mind's eye. Synaesthesia is this reliable crossing, in which one kind of experience brings a second one along unasked.
+
+The pairings are personal, automatic and remarkably stable. In tests developed by Simon Baron-Cohen and colleagues, synaesthetes asked about long lists of words more than a year later gave overwhelmingly the same colours, while other people inventing associations did far worse after only a week. The novelist [[Vladimir Nabokov]] described his coloured alphabet in fine detail in his memoir, and recalled that his mother had coloured letters too, some of them the same tint as his.
+
+^ Patterns still show up across people: A tends to be red more often than chance would predict.
+
+## More than coloured letters
+
+Dozens of varieties have been described. In [[chromaesthesia|Chromaesthesia]], sounds evoke colours and shapes, and the French composer [[Olivier Messiaen]] wrote about the colours of his chords. James Wannerton, a British man with a rare taste-word form, experiences flavours when he hears or reads words, and has mapped the London Underground by the taste of its station names. People with [[mirror-touch synaesthesia|Mirror-touch synaesthesia]] feel on their own bodies a touch they watch someone else receive. Others see [[number forms|Number forms]], fixed spatial layouts in which numbers or months loop and climb around them, which Francis Galton collected and drew in the 1880s.
+
+The colours can get in the way, which is one sign that they are not merely claimed. In a version of the [[Stroop effect]], a synaesthete for whom 7 is blue is slower to name the ink of a 7 printed in red. Childhood objects can also leave their mark. In 2013 Nathan Witthoft and Jonathan Winawer described eleven Americans whose letter colours closely matched a popular set of Fisher-Price fridge magnets, although such toys cannot explain why the people became synaesthetes in the first place.
+
+## Why the wires cross
+
+The condition runs in families, but no single gene has been shown to cause it, and relatives may have quite different forms. One idea starts from anatomy: a region important for recognising letters lies in the [[fusiform gyrus|Fusiform gyrus]], close to areas that process colour. Another holds that all infants begin with extra connections and that synaesthetes keep more of them, through differences in [[synaptic pruning|Synaptic pruning]].
+
+::: theories
+Cross-activation :: Neighbouring brain areas are unusually well connected :: partly
+Disinhibited feedback :: Ordinary connections are less strongly held in check :: partly
+Learned association :: Childhood pairings explain which colours some people get :: partly
+:::
+
+Everyone links the senses to some degree. Shown a spiky shape and a rounded one, most people call the spiky one "kiki" and the round one "bouba", the [[Bouba/kiki effect]]. The brain also adds colours and edges that are not on the page in many [[optical illusions|Optical illusions]], though those fool nearly everybody alike, while a synaesthete's colours are private. The Russian mnemonist [[Solomon Shereshevsky]] had synaesthesia so pervasive that voices and words arrived with colours and textures. He used those impressions, together with image-filled walks like [[memory palaces|Memory palaces]], to recall enormous lists, and struggled at times to make the images go away.
+===
+- [[Memory palaces]] :: one man's vast memory paired vivid senses with imagined walks :: technique
+- [[Bouba/kiki effect]] :: why nonsense words already have shapes for most of us :: phenomenon
+- [[Phantom limbs]] :: from borrowed touch to felt hands that are no longer there :: phenomenon
+- [[Colour organ]] :: inventors tried to play light from a keyboard :: thing
+- [[Vladimir Nabokov]] :: from coloured alphabets to a second life chasing blue butterflies :: person
+- [[Aphantasia]] :: some minds cannot picture anything at all :: phenomenon
+???
+How do scientists check that synaesthesia is real?
+Can adults train themselves to have synaesthesia?
+Why does synaesthesia run in families?
+&&&
+[[Vladimir Nabokov]] :: novelist, butterfly expert and owner of a coloured alphabet
+[[Olivier Messiaen]] :: composed with birdsong and with chords he saw as colours
+[[Chromaesthesia]] :: a door slam or a violin arrives with colour
+[[Mirror-touch synaesthesia]] :: watching a slap and feeling it on your cheek
+[[Number forms]] :: private maps where the calendar bends around the body
+[[Stroop effect]] :: try naming the ink when the word disagrees
+[[Fusiform gyrus]] :: a fold of brain busy with faces and written words
+[[Synaptic pruning]] :: growing up partly means throwing connections away
+[[Bouba/kiki effect]] :: made-up words that seem to have a shape
+[[Optical illusions]] :: your eyes report one thing, the ruler another
+[[Solomon Shereshevsky]] :: a man who found forgetting harder than remembering
+[[Memory palaces]] :: storing lists along an imagined walk

@@ -198,6 +198,12 @@
    "model": "anthropic/claude-sonnet-5.5",
    "prompt": "2026-10-19-v3.1"
   },
+  "optical illusions": {
+   "title": "Optical illusions",
+   "file": "optical-illusions/index.txt",
+   "model": "anthropic/claude-sonnet-5.5",
+   "prompt": "2026-10-19-v3.1"
+  },
   "carrington event": {
    "title": "The Carrington Event",
    "file": "carrington-event/index.txt",
@@ -207,13 +213,13 @@
   "tardigrades": {
    "title": "Tardigrades",
    "file": "tardigrades/index.txt",
-   "model": "anthropic/claude-sonnet-5.5",
+   "model": "anthropic/claude-sonnet-5.6",
    "prompt": "2026-10-19-v3.1"
   },
   "whale falls": {
    "title": "Whale falls",
    "file": "whale-falls/index.txt",
-   "model": "anthropic/claude-sonnet-5.5",
+   "model": "anthropic/claude-sonnet-5.6",
    "prompt": "2026-10-19-v3.1"
   },
   "antikythera mechanism": {
@@ -225,7 +231,230 @@
   "voynich manuscript": {
    "title": "The Voynich manuscript",
    "file": "voynich-manuscript/index.txt",
-   "model": "anthropic/claude-sonnet-5.5",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "why is ice slippery": {
+   "title": "Why is ice slippery?",
+   "file": "why-is-ice-slippery/index.txt",
+   "question": true,
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "kessler syndrome": {
+   "title": "Kessler syndrome",
+   "file": "kessler-syndrome/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "big bang": {
+   "title": "The Big Bang",
+   "file": "big-bang/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "neutron stars": {
+   "title": "Neutron stars",
+   "file": "neutron-stars/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "gravitational waves": {
+   "title": "Gravitational waves",
+   "file": "gravitational-waves/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "wormholes": {
+   "title": "Wormholes",
+   "file": "wormholes/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "sun": {
+   "title": "The Sun",
+   "file": "sun/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "solar eclipses": {
+   "title": "Solar eclipses",
+   "file": "solar-eclipses/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "thera eruption": {
+   "title": "The Thera eruption",
+   "file": "thera-eruption/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "earthquakes": {
+   "title": "Earthquakes",
+   "file": "earthquakes/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "tsunamis": {
+   "title": "Tsunamis",
+   "file": "tsunamis/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "geysers": {
+   "title": "Geysers",
+   "file": "geysers/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "mariana trench": {
+   "title": "The Mariana Trench",
+   "file": "mariana-trench/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "hydrothermal vents": {
+   "title": "Hydrothermal vents",
+   "file": "hydrothermal-vents/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "anglerfish": {
+   "title": "Anglerfish",
+   "file": "anglerfish/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "woolly mammoths": {
+   "title": "Woolly mammoths",
+   "file": "woolly-mammoths/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "snowflakes": {
+   "title": "Snowflakes",
+   "file": "snowflakes/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "rosetta stone": {
+   "title": "The Rosetta Stone",
+   "file": "rosetta-stone/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "alan turing": {
+   "title": "Alan Turing",
+   "file": "alan-turing/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "morse code": {
+   "title": "Morse code",
+   "file": "morse-code/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "pyramids of giza": {
+   "title": "The pyramids of Giza",
+   "file": "pyramids-of-giza/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "tutankhamun": {
+   "title": "Tutankhamun",
+   "file": "tutankhamun/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "gobekli tepe": {
+   "title": "Göbekli Tepe",
+   "file": "gobekli-tepe/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "roman concrete": {
+   "title": "Roman concrete",
+   "file": "roman-concrete/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "deja vu": {
+   "title": "Déjà vu",
+   "file": "deja-vu/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "memory palaces": {
+   "title": "Memory palaces",
+   "file": "memory-palaces/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "synaesthesia": {
+   "title": "Synaesthesia",
+   "file": "synaesthesia/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "placebo effect": {
+   "title": "The placebo effect",
+   "file": "placebo-effect/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "slime moulds": {
+   "title": "Slime moulds",
+   "file": "slime-moulds/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "axolotls": {
+   "title": "Axolotls",
+   "file": "axolotls/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "fungal networks": {
+   "title": "Fungal networks",
+   "file": "fungal-networks/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "fractals": {
+   "title": "Fractals",
+   "file": "fractals/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "golden ratio": {
+   "title": "The golden ratio",
+   "file": "golden-ratio/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "mobius strips": {
+   "title": "Möbius strips",
+   "file": "mobius-strips/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "moon": {
+   "title": "The Moon",
+   "file": "moon/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "mars": {
+   "title": "Mars",
+   "file": "mars/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
+   "prompt": "2026-10-19-v3.1"
+  },
+  "voyager probes": {
+   "title": "The Voyager probes",
+   "file": "voyager-probes/index.txt",
+   "model": "anthropic/claude-sonnet-5.6",
    "prompt": "2026-10-19-v3.1"
   },
   "umami": {
@@ -234,22 +463,9 @@
    "model": "anthropic/claude-sonnet-5.5",
    "prompt": "2026-10-19-v3.1"
   },
-  "why is ice slippery": {
-   "title": "Why is ice slippery?",
-   "file": "why-is-ice-slippery/index.txt",
-   "question": true,
-   "model": "anthropic/claude-sonnet-5.5",
-   "prompt": "2026-10-19-v3.1"
-  },
   "great emu war": {
    "title": "The Great Emu War",
    "file": "great-emu-war/index.txt",
-   "model": "anthropic/claude-sonnet-5.5",
-   "prompt": "2026-10-19-v3.1"
-  },
-  "kessler syndrome": {
-   "title": "Kessler syndrome",
-   "file": "kessler-syndrome/index.txt",
    "model": "anthropic/claude-sonnet-5.5",
    "prompt": "2026-10-19-v3.1"
   },
@@ -262,12 +478,6 @@
   "tulip mania": {
    "title": "Tulip mania",
    "file": "tulip-mania/index.txt",
-   "model": "anthropic/claude-sonnet-5.5",
-   "prompt": "2026-10-19-v3.1"
-  },
-  "optical illusions": {
-   "title": "Optical illusions",
-   "file": "optical-illusions/index.txt",
    "model": "anthropic/claude-sonnet-5.5",
    "prompt": "2026-10-19-v3.1"
   }

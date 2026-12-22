@@ -1,0 +1,79 @@
+# Neutron stars :: thing
+> Crush more than a Sun's worth of matter into a ball the size of a city, and physics gets strange.
+!!!
+Typical mass :: about 1.4 Suns
+Diameter :: about 20 to 25 km
+A teaspoonful :: a few billion tonnes
++++
+[[Supernovas]] :: phenomenon
+[[Degenerate matter]] :: concept
+[[Tolman–Oppenheimer–Volkoff limit]] :: concept
+[[Black holes]] :: thing
+[[Nuclear pasta]] :: thing
+[[Superfluidity]] :: phenomenon
+[[Jocelyn Bell Burnell]] :: person
+[[Pulsar]] :: thing
+[[Crab Nebula]] :: place
+[[Pulsar planets]] :: thing
+[[Magnetar]] :: thing
+[[Magnets]] :: thing
+[[Gravitational waves]] :: phenomenon
+[[Kilonova]] :: event
+---
+Set a neutron star down beside a map and it would cover no more ground than a large city. Inside that ball is more matter than the whole Sun holds, packed so tightly that the densest parts exceed the density of an atomic nucleus. Gravity at the surface is more than a hundred billion times stronger than on Earth, and an object dropped from a metre up would land at well over a thousand kilometres a second. The star has no fusion left to power it, and shines with the heat and spin it was born with.
+
+## Born in under a second
+
+A star of roughly eight or more times the Sun's mass ends its life by building a core of iron, which releases no energy when fused. Once that core grows too heavy to support itself, it falls inwards at a sizeable fraction of the speed of light. What follows is one of the [[supernovas|Supernovas]] that can briefly rival a galaxy in brightness. Walter Baade and Fritz Zwicky proposed in 1934, only two years after the neutron was discovered, that such explosions leave neutron stars behind.
+
+::: steps
+Iron piles up :: The core grows until its electrons can no longer support it
+Collapse :: Electrons are forced into protons, making neutrons and neutrinos
+Bounce :: The inner core reaches nuclear density, stiffens and rebounds
+Blast :: A shock wave, reheated by neutrinos, tears the star apart
+Remnant :: A hot neutron star remains, shrinking and cooling
+:::
+
+What holds the remnant up is partly the pressure of [[degenerate matter|Degenerate matter]], a quantum refusal of neutrons to share the same state, and largely the fierce repulsion between them at short range. There is a ceiling, the [[Tolman–Oppenheimer–Volkoff limit]], thought to lie a little above two solar masses. Heavier than that, nothing known can resist gravity, and the collapse continues to form one of the [[black holes|Black holes]].
+
+## Crust, pasta and a frictionless sea
+
+The outer crust is a rigid lattice of atomic nuclei, many billions of times stronger than steel by computer estimates. Deeper down, the nuclei are squeezed until they may merge into rods, sheets and tubes that physicists call [[nuclear pasta|Nuclear pasta]]. Below that, neutrons are expected to flow with [[superfluidity|Superfluidity]], without any resistance. Nobody knows what occupies the very centre, where exotic particles or free quarks are both possible.
+
+^ Some pulsars suddenly spin a little faster. These "glitches" are thought to be the inner superfluid handing momentum to the crust.
+
+## Lighthouses and collisions
+
+In 1967 [[Jocelyn Bell Burnell]], a research student at Cambridge, noticed a scruffy signal on her chart recordings that proved to pulse every 1.34 seconds. It was the first [[pulsar|Pulsar]], a spinning neutron star sweeping a beam of radio waves past Earth like a lighthouse. The one in the [[Crab Nebula]], left by an explosion that Chinese astronomers recorded in 1054, turns about 30 times a second. Pulses this regular let Aleksander Wolszczan and Dale Frail detect [[pulsar planets|Pulsar planets]] in 1992, the first confirmed worlds beyond our solar system.
+
+A [[magnetar|Magnetar]] is a neutron star with a field up to about a thousand trillion times Earth's, far beyond any [[magnets|Magnets]] that people can build. In December 2004 a flare from one, tens of thousands of light years away, measurably disturbed Earth's upper atmosphere. Such a field would distort the very shapes of atoms, stretching them into thin needles.
+
+On 17 August 2017 the LIGO and Virgo detectors caught [[gravitational waves|Gravitational waves]] from two neutron stars spiralling together about 130 million light years away. A burst of gamma rays arrived less than two seconds later, and telescopes then watched a glowing cloud of debris called a [[kilonova|Kilonova]]. Its light showed that heavy elements were being made there, which makes such mergers a leading source of the universe's gold and platinum.
+
+^ The arrival times showed that gravity and light travel at the same speed to within a few parts in a quadrillion.
+===
+- [[Hulse–Taylor binary]] :: Two dead stars whose shrinking orbit vindicated Einstein :: thing
+- [[White dwarf]] :: The gentler stellar corpse, about as wide as Earth :: thing
+- [[Quark star]] :: A denser, stranger possibility that nobody has confirmed :: mystery
+- [[Atomic clock]] :: The human timekeeper that the steadiest pulsars can be measured against :: mechanism
+- [[Gold]] :: Jewellery whose atoms may date from colliding dead stars :: thing
+- [[Little green men]] :: Bell Burnell's first signal was jokingly labelled for aliens :: concept
+???
+What would happen to a person who approached a neutron star?
+How do astronomers weigh and measure neutron stars so far away?
+Could quarks roam freely at the centre of a neutron star?
+&&&
+[[Supernovas]] :: Explosions that forge a city-sized star in their wreckage
+[[Degenerate matter]] :: Pressure that persists even without heat
+[[Tolman–Oppenheimer–Volkoff limit]] :: The weight past which no neutron star survives
+[[Black holes]] :: What gravity makes when nothing can push back
+[[Nuclear pasta]] :: Possibly the strongest material anywhere, shaped like lasagne
+[[Superfluidity]] :: Liquid that flows forever once set swirling
+[[Jocelyn Bell Burnell]] :: The student who refused to ignore a smudge of signal
+[[Pulsar]] :: A cosmic lighthouse that keeps astonishingly good time
+[[Crab Nebula]] :: The wreck of a star seen exploding in 1054
+[[Pulsar planets]] :: Worlds circling a dead star, bathed in radiation
+[[Magnetar]] :: A magnet strong enough to warp atoms
+[[Magnets]] :: From fridge doors to fields that reshape matter
+[[Gravitational waves]] :: Ripples in space that announced a golden collision
+[[Kilonova]] :: The fading glow of freshly made heavy elements

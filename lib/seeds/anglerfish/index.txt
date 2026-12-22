@@ -1,0 +1,69 @@
+# Anglerfish :: creature
+> These fish carry their own fishing rods, and some males spend their lives grafted onto a mate.
+!!!
+Kinds :: Several hundred species
+Home :: Shallows to several kilometres down
+Deep-sea females :: Some exceed 1 m long
++++
+[[Frogfish]] :: creature
+[[Monkfish]] :: creature
+[[Suction feeding]] :: mechanism
+[[Aggressive mimicry]] :: technique
+[[Bathypelagic zone]] :: place
+[[Bioluminescence]] :: phenomenon
+[[Symbiosis]] :: concept
+[[Sexual dimorphism]] :: concept
+[[Pheromone]] :: thing
+[[Sexual parasitism]] :: phenomenon
+[[Adaptive immune system]] :: mechanism
+[[Major histocompatibility complex]] :: thing
+---
+An anglerfish catches its dinner by persuading it to come closer. The first spine of the back fin has moved forward over the snout to form a rod, tipped with a flap or bulb that the fish can wave like a worm or a small shrimp. When something investigates, the huge mouth snaps open and the water rushes in, carrying the victim with it. The family tree holds far more variety than the famous black, fanged face suggests, from lumpy reef dwellers to broad, flat fish lying on the sea bed.
+
+## Ambush in many forms
+
+In warm shallow water the [[frogfishes|Frogfish]] pass for sponges or algae-covered rocks, and walk about on fins that bend like elbows. Their strike takes only a few thousandths of a second, a feat of [[suction feeding|Suction feeding]] too quick for the eye to follow. The [[monkfish|Monkfish]] of fishmongers' slabs is also an angler, a wide-headed ambusher that rests half buried in sand and gravel. All of them practise [[aggressive mimicry|Aggressive mimicry]], in which a predator imitates something its prey wants.
+
+^ A monkfish is often sold as tail meat only. The head, which makes up much of the animal, is usually removed before it reaches the shop.
+
+## Fishing in the dark
+
+The deep-sea anglers live mostly in the [[bathypelagic zone|Bathypelagic zone]], below about 1,000 m, where sunlight never arrives and meals may be far apart. Here the lure glows. Its [[bioluminescence|Bioluminescence]] comes from bacteria housed inside the bulb, a partnership of [[symbiosis|Symbiosis]] in which the microbes get food and shelter and the fish gets bait. Young anglers appear to pick up their bacteria from the surrounding water, instead of inheriting them from their mothers. A stretchable stomach lets a female take prey that is very large for her size, which matters when the next chance may be a long way off.
+
+## The disappearing male
+
+In many deep-sea species the sexes look so unlike that they were once classified separately, an extreme case of [[sexual dimorphism|Sexual dimorphism]]. A male may be a tiny fraction of the female's length, with no lure, and in several families he has large eyes or nostrils suited to finding her, probably by following a [[pheromone|Pheromone]]. In 1922 the Icelandic biologist Bjarni Sæmundsson found two small fish attached to a large female and took them for her young. Three years later Charles Tate Regan in London showed that such passengers were adult males.
+
+::: compare Female | Male
+Size :: Up to about a metre | Often a few centimetres
+Lure :: Glowing bait on a rod | None
+Main business :: Hunting and producing eggs | Finding a female
+:::
+
+In the species that practise [[sexual parasitism|Sexual parasitism]], the male bites the female and never lets go. Their skin grows together, their blood vessels join, and he draws nourishment from her while supplying sperm, with some females carrying several males at once. Such a graft between two individuals should provoke rejection. A 2020 study led by Thomas Boehm in Freiburg, with Theodore Pietsch in Seattle, found that these fish have lost key genes of the [[adaptive immune system|Adaptive immune system]], including in some species those for making mature antibodies. Genes of the [[major histocompatibility complex|Major histocompatibility complex]], which help the body tell its own tissue from another's, are also altered or missing.
+
+^ Not every species goes this far. In some, males hold on only for a while and then swim away.
+===
+- [[Siphonophore]] :: Another deep-sea hunter that dangles glowing or wriggling lures. :: creature
+- [[Hawaiian bobtail squid]] :: A squid recruits glowing bacteria from seawater to hide its shadow. :: creature
+- [[Seahorse]] :: Another fish that rewrote parenthood, with pregnant males. :: creature
+- [[Organ transplant]] :: Surgeons suppress the rejection that some anglerfish simply evade. :: technique
+- [[Alligator snapping turtle]] :: A river reptile fishes with a pink lure on its tongue. :: creature
+- [[Counterillumination]] :: Glowing bellies that erase a swimmer's silhouette from below. :: technique
+???
+How do male anglerfish find females in the dark deep sea?
+How do anglerfish survive infections without a full adaptive immune system?
+How do frogfishes change colour to match their surroundings?
+&&&
+[[Frogfish]] :: Walking ambushers that look like sponges and strike almost instantly.
+[[Monkfish]] :: An unlovely face behind a prized tail of meat.
+[[Suction feeding]] :: Swallowing prey by suddenly expanding the mouth.
+[[Aggressive mimicry]] :: Disguise used to attract victims instead of avoiding enemies.
+[[Bathypelagic zone]] :: A vast, cold, lightless layer of open ocean.
+[[Bioluminescence]] :: Cold light made by living chemistry.
+[[Symbiosis]] :: Partnerships so close that neither partner looks complete.
+[[Sexual dimorphism]] :: When males and females look like different animals.
+[[Pheromone]] :: Chemical messages that can carry across great distances.
+[[Sexual parasitism]] :: A mate reduced to a permanent attachment.
+[[Adaptive immune system]] :: The body's memory of past invaders, which some fish abandoned.
+[[Major histocompatibility complex]] :: Molecular name badges that make transplants so difficult.

@@ -1,0 +1,77 @@
+# Fungal networks :: phenomenon
+> Most of a fungus lives out of sight, as a mesh of threads that feeds forests and dismantles them.
+!!!
+Basic thread :: hypha, a few micrometres wide
+Giant example :: Armillaria in Oregon, 9.6 km²
+Plant partnerships :: over 400 million years old
++++
+[[Hypha]] :: thing
+[[Chitin]] :: thing
+[[Lignin]] :: thing
+[[Armillaria]] :: creature
+[[Malheur National Forest]] :: place
+[[Mycorrhiza]] :: phenomenon
+[[Rhynie chert]] :: place
+[[Fly agaric]] :: creature
+[[Truffle]] :: thing
+[[Suzanne Simard]] :: person
+[[Mycorrhizal network]] :: phenomenon
+[[Ghost pipe]] :: creature
+[[Nematode-trapping fungus]] :: creature
+[[Leafcutter ant]] :: creature
+---
+Lift a rotting log and you will often find white threads fanned across the wood and running off into the soil. These are the working body of a fungus, and a mushroom is only the structure it raises now and then to scatter spores. Each thread, called a [[hypha|Hypha]], grows at its tip, branching and fusing with others into a web called a mycelium. A handful of healthy soil can hold many metres of it, far too fine to see strand by strand.
+
+## A stomach turned outwards
+
+Fungi do not swallow their food. A hypha releases enzymes into whatever surrounds it and absorbs what they break loose, so the fungus lives inside its meal. Its walls are stiffened with [[chitin|Chitin]], the material of insect skeletons, and fungi are in fact closer relatives of animals than of plants. Some can dismantle [[lignin|Lignin]], the tough polymer that holds wood rigid, which makes them essential to returning dead trees to the soil and air. Others hunt, and a [[nematode-trapping fungus|Nematode-trapping fungus]] snares tiny worms with sticky knobs or tightening loops before growing into them.
+
+^ Pressure inside the growing tip lets some fungi force their way into leaves and other tough surfaces.
+
+The same habit can reach an enormous scale. In the [[Malheur National Forest]] in eastern Oregon, genetic testing showed that samples of [[Armillaria]] taken far apart belonged to one individual, covering about 9.6 square kilometres. It spreads by dark, bootlace-like cords that carry it from root to root, killing trees as it goes, and is estimated to be thousands of years old.
+
+## Trading with roots
+
+Most land plants live in partnership with fungi through their roots, an arrangement called [[mycorrhiza|Mycorrhiza]]. The plant supplies sugars and fats made by photosynthesis, while the fungus, whose threads reach into pores too small for roots, returns phosphorus, nitrogen and water. Fossils in the [[Rhynie chert]] of Scotland, about 407 million years old, already show fungi inside the tissues of early plants. Plants and fungi have since arrived at this bargain several times over, with different fungi and different ways of joining the root.
+
+::: compare Arbuscular | Ectomycorrhiza
+Where the fungus goes :: inside root cells | around and between cells
+Typical plants :: grasses and most crops | pines, oaks, birches, beeches
+Visible mushrooms :: generally none | often, including many woodland species
+:::
+
+Many familiar woodland fungi belong to the second group, including the [[fly agaric|Fly agaric]] and the prized [[truffle|Truffle]]. Insects have struck fungal bargains of their own, and a [[leafcutter ant|Leafcutter ant]] colony cuts fresh leaves to feed an underground fungus garden, then eats from the garden.
+
+## What the trees are not known to say
+
+Because one fungus can join the roots of several trees, forests may contain a [[mycorrhizal network|Mycorrhizal network]] linking them. In 1997 [[Suzanne Simard]] and colleagues reported in Nature that carbon moved in both directions between paper birch and Douglas fir seedlings, and the journal's cover popularised the phrase "wood wide web". Later accounts described old trees feeding their young and warning neighbours of attack. A 2023 review led by Justine Karst concluded that field evidence for these broader claims is thin, since carbon can also travel through soil and linked seedlings do not reliably do better.
+
+^ The pale, leafless [[ghost pipe|Ghost pipe]] makes no sugar of its own and takes its carbon from fungi that are fed by neighbouring trees.
+
+Some transfer through shared fungi is certain, as that ghostly plant shows. How much passes between ordinary green trees, whether it matters to their survival, and whether anything resembling a message is sent remain open questions. Answering them means tracing labelled carbon while separating the routes through fungus, soil and tangled roots, which is painstaking work in a living forest.
+===
+- [[Slime moulds]] :: Once filed with fungi, yet they crawl and solve mazes :: creature
+- [[Coral reefs]] :: Another partnership paid in sugar, this time by algae :: place
+- [[Lichen]] :: A fungus and a photosynthesiser living as one body :: creature
+- [[Ophiocordyceps unilateralis]] :: A fungus that steers ants to their final perch :: creature
+- [[Penicillin]] :: A stray mould on a culture plate changed medicine :: thing
+- [[Carboniferous]] :: The age of coal, and a dispute over whether fungi ended it :: era
+???
+How do fungi digest wood that few other organisms can break down?
+Do trees really share food through underground fungal networks?
+How did one Armillaria fungus grow to cover nearly 10 square kilometres?
+&&&
+[[Hypha]] :: A thread that lengthens only at its very tip
+[[Chitin]] :: Beetle armour and mushroom walls share this material
+[[Lignin]] :: The stubborn glue that makes wood so hard to rot
+[[Armillaria]] :: A tree killer whose threads can faintly glow
+[[Malheur National Forest]] :: Home to one of the largest known organisms
+[[Mycorrhiza]] :: The ancient trade beneath nearly every meadow and forest
+[[Rhynie chert]] :: An early land ecosystem sealed in silica
+[[Fly agaric]] :: The red and white toadstool of fairy tales
+[[Truffle]] :: A buried fruit that relies on scent to travel
+[[Suzanne Simard]] :: The forester whose seedlings started the wood wide web
+[[Mycorrhizal network]] :: Real connections, with much-debated consequences
+[[Ghost pipe]] :: A white flowering plant that gave up photosynthesis
+[[Nematode-trapping fungus]] :: Microscopic nooses that close on passing worms
+[[Leafcutter ant]] :: Farmers that took up agriculture millions of years before us

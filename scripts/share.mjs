@@ -26,8 +26,9 @@ const pub = join(root, 'node_modules', '.cache', 'dorkhub-share'), dir = join(ro
 const args = process.argv.slice(2); const all = args.includes('--all'); const asked = new Set(args.filter(a => !a.startsWith('--')).map(topicKey));
 
 /* Pages whose lead picture shouldn't travel on a link: the Great Emu War's is a dead emu (it is kept off the dice for
-   that too). They get the words alone. */
-const NO_PICTURE = new Set(['great emu war'].map(topicKey));
+   that too), Tsunamis' is people running from the wave of 2004, and the rest are diagrams and maps this frame would cut
+   through the words of. They get the words alone. */
+const NO_PICTURE = new Set(['great emu war', 'tsunamis', 'big bang', 'earthquakes', 'fungal networks', 'wormholes', 'mariana trench'].map(topicKey));
 /* A cover fills the frame with its article's wide picture, whose subject stands to the right, dark behind the words. How
    anything else sits there is set by eye: the Enigma and Stonehenge, their light beside the words, and the drawings five pages open with,
    with anything of their own that only works on the page (a control, a reading) left out. */

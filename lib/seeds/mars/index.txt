@@ -1,0 +1,70 @@
+# Mars :: place
+> A cold desert with giant volcanoes and dry river deltas, where the sunsets turn blue.
+!!!
+Day length :: about 24 hours 40 minutes
+Year :: 687 Earth days
+Gravity :: about 38% of Earth's
++++
+[[Olympus Mons]] :: place
+[[Volcanoes]] :: phenomenon
+[[Valles Marineris]] :: place
+[[Jezero crater]] :: place
+[[Perseverance rover]] :: thing
+[[Curiosity rover]] :: thing
+[[Ingenuity helicopter]] :: thing
+[[Dust storms on Mars]] :: phenomenon
+[[Dry ice]] :: thing
+[[Antarctica]] :: place
+[[Allan Hills 84001]] :: mystery
+[[Martian canals]] :: mystery
+---
+Stand on Mars and you would see rust-coloured plains strewn with dark rock under a sky the shade of butterscotch. The Sun looks about two thirds as wide as it does from home, and near sunset the glow around it turns blue. Both colours come from fine dust hanging in the air, which scatters and filters light quite differently from the gas molecules that paint Earth's sky. The planet is about half as wide as ours, yet having no oceans, it has nearly as much dry land as Earth.
+
+## Built on a grand scale
+
+The largest of the Martian [[volcanoes|Volcanoes]], [[Olympus Mons]], rises about 22 kilometres and spreads across an area comparable to Poland. Mars has no shifting plates like Earth's, so a source of magma could keep feeding the same spot for an immense span of time. Nearby, the canyon system of [[Valles Marineris]] runs for some 4,000 kilometres and in places drops 7 kilometres. It began largely as the crust cracked and pulled apart, and landslides and perhaps water widened it later.
+
+^ Olympus Mons is so broad and gently sloped that a climber near the middle could not see its foot.
+
+## Where the water went
+
+Today the air is mostly carbon dioxide at less than one per cent of Earth's surface pressure, so liquid water quickly boils away or freezes. Billions of years ago things were different, as valley networks, deltas and water-laid minerals show. The [[Curiosity rover]] found the mudstones of an old lake in Gale crater. The [[Perseverance rover]], which landed in [[Jezero crater]] in 2021, has been coring rocks from an ancient river delta and lake bed. One of them carries spotted patterns that microbes could have made, though chemistry without life might explain them too.
+
+## A restless thin air
+
+The seasons still move a great deal of material. Each winter, roughly a quarter of the atmosphere freezes onto the pole in darkness as [[dry ice|Dry ice]], then returns to gas in spring. Some years, local squalls merge into [[dust storms on Mars|Dust storms on Mars]] that veil the whole planet, and one in 2018 cut off the solar power of the Opportunity rover for good. Flying in such thin air is hard, yet the small [[Ingenuity helicopter]] made 72 flights after its first in April 2021.
+
+::: compare Mars | Earth
+Diameter :: about 6,800 km | about 12,700 km
+Average temperature :: about minus 60 °C | about 15 °C
+Main gas :: carbon dioxide | nitrogen
+Moons :: two small ones | one large one
+:::
+
+## Imagined and delivered
+
+People have long read life into Mars. After Giovanni Schiaparelli mapped lines he called canali in 1877, Percival Lowell argued that they were [[Martian canals]] dug by a thirsty civilisation, but sharper views dissolved them. Actual pieces of the planet, knocked into space by impacts, have also landed here. One, [[Allan Hills 84001]], was collected in [[Antarctica]] in 1984, and in 1996 a NASA team proposed that it held traces of fossil microbes. Most scientists now think those features can be explained without life.
+===
+- [[Allan Hills 84001]] :: A potato-sized rock that prompted a presidential statement about life. :: mystery
+- [[Volcanoes]] :: Why Mars grew a mountain that dwarfs Everest. :: phenomenon
+- [[Phobos]] :: A doomed moon spiralling slowly towards the planet it circles. :: place
+- [[Sky crane]] :: Lowering a car-sized rover on cables from a rocket pack. :: technique
+- [[Atacama Desert]] :: Earth's parched rehearsal ground for instruments hunting Martian life. :: place
+- [[The War of the Worlds]] :: Talk of canals helped inspire Wells's invaders from Mars. :: work
+???
+Why did Mars lose most of its atmosphere?
+Is there liquid water anywhere on Mars today?
+How would rock samples from Mars be brought to Earth?
+&&&
+[[Olympus Mons]] :: A volcano about two and a half Everests high.
+[[Volcanoes]] :: Molten rock building mountains on more than one world.
+[[Valles Marineris]] :: A canyon that would span the United States.
+[[Jezero crater]] :: A dry lake where ancient mud may remember life.
+[[Perseverance rover]] :: Sealing rock cores in tubes for a possible return.
+[[Curiosity rover]] :: A laboratory on wheels climbing through Martian history.
+[[Ingenuity helicopter]] :: Carried a scrap of the Wright brothers' plane.
+[[Dust storms on Mars]] :: Squalls that can swallow an entire planet.
+[[Dry ice]] :: Frozen gas that makes Martian slopes erupt in spring.
+[[Antarctica]] :: White ice where dark stones from space stand out.
+[[Allan Hills 84001]] :: Four billion years old and still argued over.
+[[Martian canals]] :: An entire civilisation conjured from blurry telescope views.

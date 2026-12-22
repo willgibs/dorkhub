@@ -1,0 +1,73 @@
+# Déjà vu :: phenomenon
+> A moment feels remembered while you know it cannot be, and the brain catches itself erring.
+!!!
+How common :: About two in three people
+Peak years :: Roughly 15 to 25
+Name means :: "Already seen" in French
++++
+[[Recognition memory]] :: concept
+[[Tip of the tongue]] :: phenomenon
+[[Jamais vu]] :: phenomenon
+[[Temporal lobe epilepsy]] :: phenomenon
+[[John Hughlings Jackson]] :: person
+[[Wilder Penfield]] :: person
+[[Entorhinal cortex]] :: thing
+[[Hippocampus]] :: thing
+[[Gestalt psychology]] :: concept
+[[Dreams]] :: phenomenon
+[[Memory palaces]] :: technique
+[[Cryptomnesia]] :: phenomenon
+[[Confabulation]] :: phenomenon
+---
+You step into a café in a town you have never visited, and the angle of the counter, the clink of a spoon and the sentence your companion is halfway through all seem to have happened before. You may even feel you know what comes next. A few seconds later the sensation drains away, leaving nothing you can point to. Its oddest feature is the double judgement: the scene feels familiar, and at the same time you are certain that the familiarity is wrong.
+
+About two in three people report having had déjà vu. It is most frequent from the mid-teens to the mid-twenties and grows rarer with age, and people often report it when tired or stressed. The French philosopher Émile Boirac used the phrase in a letter of 1876, though writers had described the experience before it had a settled name. Charles Dickens gave it to the narrator of David Copperfield, who feels that the words being spoken around him have all been said before.
+
+^ Frequent travellers report it more often than people who stay at home, perhaps because they meet more places that half resemble others.
+
+## A match without a source
+
+Psychologists divide [[recognition memory|Recognition memory]] into two abilities. Recollection retrieves the episode itself, with its time and place, while familiarity is the bare sense of having met something before, as when you know a face on a bus but cannot say whose it is. Déjà vu looks like familiarity arriving with no recollection to back it, and with another part of the mind objecting. It is a close relative of the [[tip of the tongue|Tip of the tongue]] state, where you are sure of knowing a word that will not come.
+
+One explanation borrows from [[Gestalt psychology]]: a new scene is arranged like an old one that you have forgotten. At Colorado State University, Anne Cleary's team walked volunteers through virtual scenes, some of which secretly shared the floor plan of earlier ones. Déjà vu was reported more often in these matching scenes when people could not recall the original. Many also felt they knew which way the path would turn next, yet in a study published in 2018 their guesses were no better than chance.
+
+^ A practitioner of [[memory palaces|Memory palaces]] puts our good memory for layouts to deliberate use, hanging new facts on the rooms of a building already known by heart.
+
+People often explain the feeling as something from [[dreams|Dreams]] coming true. A forgotten dream could in principle supply the resemblance, but that is very hard to test, since the dream in question is by definition poorly remembered. A related slip, [[cryptomnesia|Cryptomnesia]], runs the opposite way: an old memory returns without any familiarity, and its owner takes it for a new idea.
+
+## Clues from the temporal lobe
+
+Some people with [[temporal lobe epilepsy|Temporal lobe epilepsy]] feel intense déjà vu just before or during a seizure. In the nineteenth century the London neurologist [[John Hughlings Jackson]] described the "dreamy state" that could accompany such attacks. The Montreal surgeon [[Wilder Penfield]] later stimulated the temporal lobes of conscious patients and sometimes drew out vivid, strangely familiar experiences. In 2004 Fabrice Bartolomei's group in Marseille, working with epilepsy patients, found that current applied to the [[entorhinal cortex|Entorhinal cortex]] and neighbouring tissue produced déjà vu more often than stimulating the [[hippocampus|Hippocampus]] or amygdala.
+
+::: compare Déjà vu | Jamais vu
+The feeling :: The new seems familiar | The familiar seems strange
+Everyday trigger :: A novel scene or moment | Repeating one word many times
+Awareness :: Known to be false | Known to be odd
+:::
+
+Healthy déjà vu may be the brain's checking system at work, noticing a false signal of familiarity and overruling it. That would help explain why it is commoner in the young, whose monitoring may be sharper, though this remains a hypothesis. Its mirror image, [[jamais vu|Jamais vu]], can be coaxed out in a laboratory by having people write a familiar word again and again until it looks wrong. When the check fails altogether, the result is very different. Chris Moulin and colleagues described patients with dementia who stopped watching television or reading newspapers because they were sure they had seen it all before, and some offered [[confabulated|Confabulation]] reasons to explain how.
+===
+- [[Jamais vu]] :: write one word until your own language turns foreign :: phenomenon
+- [[Capgras delusion]] :: a loved face without the warmth, so it must be an impostor :: phenomenon
+- [[Wilder Penfield]] :: the surgeon who mapped the brain while patients talked back :: person
+- [[Memory palaces]] :: memory trained on purpose, one imagined room at a time :: technique
+- [[Mere-exposure effect]] :: from memory to advertising: why the merely familiar becomes likeable :: phenomenon
+- [[Phantom vibration syndrome]] :: from brains to phones: false alarms your pocket never sent :: phenomenon
+???
+Why do some epileptic seizures begin with déjà vu?
+Can déjà vu be triggered on purpose in a laboratory?
+What separates the feeling of familiarity from actually remembering?
+&&&
+[[Recognition memory]] :: knowing you know, without knowing how or where from
+[[Tip of the tongue]] :: the word is missing but its first letter often survives
+[[Jamais vu]] :: a familiar word or place suddenly turns alien
+[[Temporal lobe epilepsy]] :: seizures that can arrive as smells, fear or memories
+[[John Hughlings Jackson]] :: read the brain's layout from the march of seizures
+[[Wilder Penfield]] :: touched living brains and heard patients report the past
+[[Entorhinal cortex]] :: home of grid cells that tile space in hexagons
+[[Hippocampus]] :: lose it on both sides and new memories of events stop forming
+[[Gestalt psychology]] :: why scattered dots snap into shapes before you think
+[[Dreams]] :: nightly stories that evaporate minutes after waking
+[[Memory palaces]] :: ancient orators stored whole speeches in imaginary buildings
+[[Cryptomnesia]] :: how honest writers plagiarise without knowing it
+[[Confabulation]] :: confident, detailed memories of things that never happened

@@ -1,0 +1,75 @@
+# Solar eclipses :: phenomenon
+> For a few minutes the day goes dark, stars appear and the Sun grows a pale crown.
+!!!
+Cause :: Moon passing between Earth and Sun
+Frequency :: 2 to 5 a year
+Longest totality :: about 7.5 minutes
++++
+[[The Moon]] :: place
+[[The Sun]] :: place
+[[Baily's beads]] :: phenomenon
+[[Shadow bands]] :: phenomenon
+[[Saros cycle]] :: concept
+[[The Antikythera mechanism]] :: thing
+[[Assyrian eclipse]] :: event
+[[Helium]] :: thing
+[[Arthur Eddington]] :: person
+[[General relativity]] :: concept
+[[Lunar laser ranging]] :: technique
+[[Solar corona]] :: phenomenon
+---
+A total solar eclipse begins quietly, with a small dark notch in the edge of [[the Sun|The Sun]]. Over more than an hour the notch deepens, the light turns thin and sharp, and the air cools. Then the last sliver vanishes and a black disc hangs in a deep blue sky, ringed by white streamers. Planets come out, birds may settle to roost, and along the horizon there is a band of sunset colour in every direction.
+
+## A borrowed fit
+
+The whole spectacle rests on a coincidence. The Sun is about 400 times wider than [[the Moon|The Moon]] and also about 400 times farther away, so the two look almost exactly the same size in our sky. The Moon's orbit is slightly oval, though, and when it passes in front while near its farthest point it looks too small to cover the disc. The result is an annular eclipse, which leaves a blazing ring and never gets properly dark.
+
+Eclipses do not happen at every new moon, because the Moon's orbit is tilted about five degrees to Earth's path around the Sun. Usually its shadow passes above or below us. Only when new moon falls near one of the two points where the orbits cross can the shadow reach the ground. The dark core of that shadow is typically no more than a couple of hundred kilometres wide, and it races across the map faster than sound.
+
+## What appears at the edges
+
+Just before totality, sunlight squeezing through lunar valleys breaks into [[Baily's beads]], named after the astronomer Francis Baily, who described them in 1836. Faint ripples called [[shadow bands|Shadow bands]] may slither over pale ground, caused by turbulent air acting on the last thread of light. Once the beads are gone, pink loops of gas can stand out from the rim, surrounded by the [[solar corona|Solar corona]]. Only during totality is it safe to look without a proper solar filter.
+
+^ Francis Baily was a retired stockbroker when he described the beads that carry his name.
+
+## Predicting the dark
+
+Eclipses repeat in a pattern called the [[Saros cycle]], lasting 18 years, 11 days and about 8 hours. The extra third of a day turns Earth so that each repeat falls roughly 120 degrees of longitude farther west. Babylonian astronomers knew the cycle, and the Greek bronze gearwork of [[the Antikythera mechanism|The Antikythera mechanism]] carried a spiral dial marked with likely eclipses. Records work backwards too: the [[Assyrian eclipse]] of 763 BC gives historians a fixed date on which to hang the chronology of the ancient Near East.
+
+## Laboratory in the shadow
+
+Totality has repeatedly let scientists see what glare conceals. At the eclipse of 1868, observers studying the Sun's prominences set off the line of work that uncovered [[helium|Helium]]. On 29 May 1919, expeditions led from Britain photographed stars near the darkened Sun from Príncipe and from Sobral in Brazil. [[Arthur Eddington]] and his colleagues reported that the starlight had been bent as [[general relativity|General relativity]] predicted, and Albert Einstein became famous almost overnight.
+
+::: timeline
+763 BC :: Assyrian scribes record an eclipse
+1836 :: Francis Baily describes the beads of light
+1868 :: Eclipse observations lead towards the discovery of helium
+1919 :: Starlight measured bending past the Sun
+2027 :: On 2 August, over six minutes of totality near Luxor
+:::
+
+The perfect fit will not last. [[Lunar laser ranging]], which times pulses bounced off reflectors on the surface, shows the Moon retreating by nearly four centimetres a year. In perhaps 600 million years or more it will look too small ever to cover the Sun completely. Annular rings will still occur, but the sudden darkness and the pale crown will have gone from Earth.
+===
+- [[General relativity]] :: Starlight bending beside a black Sun made Einstein a celebrity. :: concept
+- [[The Antikythera mechanism]] :: Ancient Greek gears whose dials foretold eclipses. :: thing
+- [[Solar corona]] :: A thin halo far hotter than the surface below it. :: phenomenon
+- [[Transit of Venus]] :: The smaller silhouette that helped measure the solar system. :: event
+- [[Animal behaviour during eclipses]] :: Noon dusk tricks bees, birds and spiders into night routines. :: phenomenon
+- [[Cuneiform]] :: Wedge marks in clay preserved eclipse omens for millennia. :: technique
+???
+Where can the next total solar eclipses be seen?
+Why is looking at a partial solar eclipse dangerous?
+How did Babylonians predict solar eclipses without knowing the orbits?
+&&&
+[[The Moon]] :: A neighbour just the right size to hide a star.
+[[The Sun]] :: A star whose glare normally hides its own atmosphere.
+[[Baily's beads]] :: Lunar mountains chopping the last sunlight into pearls.
+[[Shadow bands]] :: Ghostly stripes that wriggle across the ground.
+[[Saros cycle]] :: An 18-year rhythm hidden in the sky.
+[[The Antikythera mechanism]] :: A geared computer recovered from an ancient shipwreck.
+[[Assyrian eclipse]] :: One dark day that anchors centuries of ancient dates.
+[[Helium]] :: First noticed in sunlight, later found underground.
+[[Arthur Eddington]] :: The astronomer who took Einstein's idea to an eclipse.
+[[General relativity]] :: Mass bends space, and light follows the curve.
+[[Lunar laser ranging]] :: Timing laser pulses bounced off mirrors on the Moon.
+[[Solar corona]] :: Its million-degree heat is still being explained.

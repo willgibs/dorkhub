@@ -1,0 +1,74 @@
+# The golden ratio :: concept
+> A number near 1.618 turns up in pentagons and sunflower heads, and in many places it never was.
+!!!
+Value :: about 1.618
+Early definition :: Euclid's Elements, around 300 BC
+Symbol :: the Greek letter phi
++++
+[[Euclid's Elements]] :: work
+[[Pentagram]] :: thing
+[[Infinity]] :: concept
+[[Continued fraction]] :: concept
+[[Fibonacci sequence]] :: concept
+[[Phyllotaxis]] :: phenomenon
+[[Golden angle]] :: concept
+[[Luca Pacioli]] :: person
+[[Parthenon]] :: place
+[[Mona Lisa]] :: work
+[[Modulor]] :: work
+[[Nautilus]] :: creature
+[[Penrose tiling]] :: thing
+[[Quasicrystal]] :: thing
+---
+Cut a stick so that the whole is to the longer piece as the longer piece is to the shorter, and you have divided it in the golden ratio. The longer part is then about 1.618 times the shorter. [[Euclid's Elements]] called this division "extreme and mean ratio" and used it to construct a regular pentagon. Draw all the diagonals of that pentagon and a [[pentagram|Pentagram]] appears, in which line after line is cut in exactly this proportion, with a smaller pentagon waiting in the middle to start again.
+
+## A number that resists fractions
+
+The ratio is usually written with the Greek letter phi, and it equals one plus the square root of five, all divided by two. Its square is exactly itself plus one, and its reciprocal is exactly itself minus one. The digits after the decimal point run on to [[infinity|Infinity]] without settling into a repeating pattern, because phi cannot be written as a fraction of whole numbers. Written as a [[continued fraction|Continued fraction]], it is nothing but ones, nested without end, which makes it in a precise sense the hardest irrational number to approximate with simple fractions.
+
+^ A rectangle with sides in this ratio can have a square cut from it, leaving a smaller rectangle of the same shape.
+
+The closest approximations come from the [[Fibonacci sequence]], in which each number is the sum of the two before. Dividing each term by the one before gives 1.5, then 1.667, then 1.6, then 1.625, landing alternately above and below phi and closing in. Johannes Kepler noticed this link in the early seventeenth century. Any sequence built by the same adding rule, from almost any two starting numbers, drifts towards the same ratio.
+
+## Why sunflowers care
+
+A growing plant tip often produces each new seed or leaf at a fixed turn from the last, a pattern studied as [[phyllotaxis|Phyllotaxis]]. A turn of about 137.5 degrees, the [[golden angle|Golden angle]], divides the circle in the golden ratio. Because no simple fraction comes close to it, new seeds never line up into spokes with wide gaps between them. The packed head shows interlocking spirals whose counts are often neighbouring Fibonacci numbers, such as 34 and 55. In 1992 the French physicists Stéphane Douady and Yves Couder reproduced these patterns with magnetised droplets repelling one another, though real sunflowers do not all obey.
+
+## Beauty, claimed and real
+
+[[Luca Pacioli]] praised the ratio in a book called On the Divine Proportion, printed in 1509 with drawings of solids by Leonardo da Vinci. The idea that it governs beauty grew mainly in the nineteenth century, when the German writer Adolf Zeising found it almost everywhere he looked. The [[Parthenon]] is the favourite example, yet no surviving Greek source says its builders used it, and the match depends on where you choose to measure. The same applies to the golden rectangles drawn over the face of the [[Mona Lisa]]. Some moderns did use it deliberately, among them Le Corbusier, whose [[Modulor]] was a scale of architectural measurements built from the ratio and the human body.
+
+::: myth
+Myth :: The nautilus shell is a golden spiral
+Actually :: Its spiral grows by a noticeably smaller ratio, and individual shells vary
+:::
+
+The shell of the [[nautilus|Nautilus]] is a fine logarithmic spiral, but being one says nothing about phi. Where the ratio does appear unexpectedly is in the [[Penrose tiling]], devised by Roger Penrose in the 1970s, which covers a flat surface with two shapes in a pattern that never repeats periodically. Over larger and larger areas, one shape outnumbers the other by a factor approaching phi. In 1982 Dan Shechtman found a metal alloy with a related kind of order, a [[quasicrystal|Quasicrystal]], and received the 2011 Nobel Prize in Chemistry for it.
+
+^ Shechtman's diffraction pattern showed tenfold symmetry, which the textbooks of the time held to be impossible in a crystal.
+===
+- [[Logarithmic spiral]] :: The curve shared by shells, hawk flights and galaxies' arms :: concept
+- [[Irrational number]] :: A discovery that troubled the followers of Pythagoras, according to legend :: concept
+- [[Girih tiles]] :: Medieval Islamic craftsmen approached patterns mathematicians described centuries later :: technique
+- [[Vitruvian Man]] :: Leonardo's ideal body uses whole-number fractions instead of phi :: work
+- [[Alan Turing]] :: The codebreaker spent his last years puzzling over sunflower spirals :: person
+- [[Musical temperament]] :: Another awkward ratio problem: twelve perfect fifths overshoot seven octaves :: concept
+???
+Which claims about the golden ratio in art hold up?
+How does a sunflower head decide where each seed goes?
+Why did Penrose tilings matter to the study of crystals?
+&&&
+[[Euclid's Elements]] :: A textbook that shaped mathematics for two thousand years
+[[Pentagram]] :: A five-pointed star with self-similar proportions inside
+[[Infinity]] :: Never-ending digits, and a surprising hierarchy of sizes
+[[Continued fraction]] :: A staircase of fractions that exposes a number's character
+[[Fibonacci sequence]] :: A rabbit puzzle that keeps turning up in plants
+[[Phyllotaxis]] :: Why leaves and seeds arrange themselves in spirals
+[[Golden angle]] :: The turn that keeps growing things from crowding
+[[Luca Pacioli]] :: The friar who taught both bookkeeping and Leonardo's geometry
+[[Parthenon]] :: Subtle curves hide in its apparently straight lines
+[[Mona Lisa]] :: A portrait buried under theories its maker never recorded
+[[Modulor]] :: Le Corbusier's attempt to size buildings from one body
+[[Nautilus]] :: A living submarine that builds itself ever larger rooms
+[[Penrose tiling]] :: Perfect order that never repeats
+[[Quasicrystal]] :: A forbidden symmetry that turned out to exist
