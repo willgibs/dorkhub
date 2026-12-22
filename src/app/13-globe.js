@@ -1,16 +1,17 @@
 /* ================= the globe behind the composer =================
    Will (2026-12-17): the box in the middle, and the connected topics a quiet visual behind it that fills the hero and
-   fades down into the cards. A dark world under one light (13-globe-body.js), which turns slowly. The front page's
-   topics are points on it, their threads arcs over it. Now and then a light runs one thread and lands, and where it
-   lands the topic is named, with what ties it to the one it left. Then on, from there. One thread at a time, well clear of
-   the box, and the words always in one place and one form: a name, and a line under it. Every topic is a link, an unseen
-   anchor on its point; with attention it is named the same way, with its hook for the line. */
+   fades down into the cards. A world at night (13-globe-body.js), which turns slowly. The front page's topics are its
+   towns, their threads the roads between them. As a visit starts, each topic the heading names has its lights come up; then
+   a light runs one road and lands, and where it lands the topic is named, with what ties it to the one it left. Then on,
+   from there; with no road in view to light, the globe turns to the nearest. One at a time, well clear of the box, and the
+   words always in one place and one form: a name, and a line under it. Every topic is a link, an unseen anchor on its point;
+   with attention it is named the same way, with its hook for the line, and light runs out along all its roads. */
 import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { kattr } from './01-data.js';
 import { $, $$, esc, isDark, reducedMotion } from './02-util.js';
 import { globeBody } from './13-globe-body.js';
 
-const TAU = 6.283185307179586, TILT = -.42, PLACES = 41;
+const TAU = 6.283185307179586, TILT = -.42, PLACES = 41, SUN = -.58;
 /* a thread's light runs, is held with its words, and lets go; then a breath before the next (ms) */
 const RUN = 2400, HOLD = 4600, FADE = 1100, REST = 1500, TURN = .000024;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -30,23 +31,31 @@ const see = (B, v) => [B[0][0] * v[0] + B[1][0] * v[1] + B[2][0] * v[2], B[0][1]
 /* the i-th of n points spread evenly between two heights */
 const fib = (n, i, lo = -1, hi = 1) => { const y = lo + (i + .5) * (hi - lo) / n, r = Math.sqrt(1 - y * y); return [Math.cos(i * 2.39996) * r, y, Math.sin(i * 2.39996) * r]; };
 
-/* each topic's spot: swapped in pairs for as long as that draws tied topics nearer to each other */
-function seat(tied, spots) {
-  const at = tied.map((_, i) => i), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-  const cost = i => tied[i].reduce((sum, j) => sum + far(spots[at[i]], spots[at[j]]), 0);
-  for (let pass = 0; pass < 6; pass++) for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) {
-    const before = cost(i) + cost(j); [at[i], at[j]] = [at[j], at[i]]; if (cost(i) + cost(j) >= before - .01) [at[i], at[j]] = [at[j], at[i]];
+/* the topics the heading names as a visit starts (13-landing.js), and the spots they take: all four face the reader then,
+   clear of the box, the first and the last on a phone too */
+const FIRST_YAW = 2.8, SEATS = { 'Black holes': 0, Atlantis: 9, 'Time travel': 10, DNA: 1 };
+/* each other topic's spot: swapped in pairs for as long as that draws tied topics nearer to each other */
+function seat(names, tied, spots) {
+  const at = names.map((_, i) => i), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), swap = (i, j) => { [at[i], at[j]] = [at[j], at[i]]; };
+  names.forEach((n, i) => { if (n in SEATS) swap(i, at.indexOf(SEATS[n])); });
+  const cost = i => tied[i].reduce((sum, j) => sum + far(spots[at[i]], spots[at[j]]), 0), free = at.map((_, i) => i).filter(i => !(names[i] in SEATS));
+  for (let pass = 0; pass < 6; pass++) for (const i of free) for (const j of free) {
+    if (j <= i) continue; const before = cost(i) + cost(j); swap(i, j); if (cost(i) + cost(j) >= before - .01) swap(i, j);
   }
   return at.map(i => spots[i]);
 }
-/* the shortest way over the ball between two places, lifted off it in the middle, the further the higher */
+/* the shortest way over the ball between two places */
 function arcOf(a, b) {
-  const span = Math.acos(clamp(dot3(a, b), -1, 1)), lift = .012 + .055 * span;
-  return Array.from({ length: PLACES }, (_, i) => { const s = i / (PLACES - 1), v = unit(a.map((p, k) => (p * Math.sin((1 - s) * span) + b[k] * Math.sin(s * span)))); return v.map(p => p * (1 + Math.sin(s * Math.PI) * lift)); });
+  const span = Math.acos(clamp(dot3(a, b), -1, 1));
+  return Array.from({ length: PLACES }, (_, i) => { const s = i / (PLACES - 1); return unit(a.map((p, k) => (p * Math.sin((1 - s) * span) + b[k] * Math.sin(s * span)))); });
 }
 
 /* where the globe was left, so a page's title can come home to the point it left from */
 let LEFT = null, LIVE = null, RISEN = false;
+/* the topic the heading is naming; '' once it has named them all; null where it names none */
+let TOLD = /** @type {string | null} */ (null);
+/** @param {string} title the topic the heading has come to, or '' */
+export const tellGlobe = title => { TOLD = title; };
 
 /** @param {HTMLElement | null} stage the front page's hero @param {{ topics: { t: string, k: string, h: string }[], threads: { a: string, b: string, l: string }[] }} front @param {Set<string>} read topics read, by key */
 export function mountGlobe(stage, front, read) { stopGlobe(); if (stage) LIVE = globe(stage, front, read); }
@@ -62,9 +71,9 @@ function globe(stage, data, read) {
   const at = new Map(nodes.map((n, i) => [n.t, i]));
   const edges = data.threads.filter(e => at.has(e.a) && at.has(e.b)).map(e => ({ a: at.get(e.a), b: at.get(e.b), l: e.l, arc: [] }));
   const touching = i => edges.filter(e => e.a === i || e.b === i);
-  const home = seat(nodes.map((_, i) => touching(i).map(e => (e.a === i ? e.b : e.a))), nodes.map((_, i) => fib(nodes.length, i, -.93, .25)));
+  const home = seat(nodes.map(n => n.t), nodes.map((_, i) => touching(i).map(e => (e.a === i ? e.b : e.a))), nodes.map((_, i) => fib(nodes.length, i, -.93, .25)));
   edges.forEach(e => { e.arc = arcOf(home[e.a], home[e.b]); });
-  body?.threads(new Float32Array(edges.flatMap(e => e.arc.flatMap((v, i) => [...v, i / (PLACES - 1)]))), PLACES);
+  body?.world(home, edges);
   host.innerHTML = nodes.map((n, i) => `<a class="globe-dot" ${wayAttrs(n)}${kattr(n.k)} aria-label="${esc(n.t)}: ${esc(n.h)}" tabindex="${i ? -1 : 0}"><span>${esc(n.t)}</span></a>`).join('') + '<p class="globe-why" aria-hidden="true"></p>';
   $$('.globe-dot', host).forEach((el, i) => { nodes[i].el = el; nodes[i].tag = el.firstChild; });
   const why = $('.globe-why', host), line = { of: -1, text: '', a: 0, was: 0, want: 0, w: 0, h: 0 };
@@ -73,13 +82,15 @@ function globe(stage, data, read) {
   const motion = !reducedMotion(), turns = motion && !body?.soft;
   let W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, R = 0, cx = 0, cy = 0;
   let ink = '', tint = [1, 1, 1], dark = true;
-  let { yaw, pitch } = LEFT || { yaw: .6, pitch: TILT }, spin = 0, B = held(yaw, pitch), drag = null;
+  /* what is lit on the ground (13-globe-body.js); where the body can't show it, the line drawn over it says it all */
+  const ground = !!body && !body.soft, DARK = { spark: [0, 0, 0, 0], hue: [1, 1, 1, 90], wave: [0, 0], road: [-5, -5, 0, 0], tail: 0 }; let glow = DARK;
+  let { yaw, pitch } = LEFT || { yaw: FIRST_YAW, pitch: TILT }, spin = 0, B = held(yaw, pitch), drag = null;
   let hover = -1, seek = -1, near = -1, hits = [], mouse = null, kept = -1, keptTill = 0;
-  let alive = true, seen = true, raf = 0, last = 0, beat = 0, drawn = '', sunX = -.42, come = turns && !RISEN && stage.classList.contains('intro') ? 0 : 1; RISEN = true;
+  let alive = true, seen = true, raf = 0, last = 0, beat = 0, drawn = '', sunX = SUN, come = turns && !RISEN && stage.classList.contains('intro') ? 0 : 1; RISEN = true;
 
   const project = (v, basis = B) => { const p = see(basis, v); return { x: cx + p[0] * R, y: cy + p[1] * R, z: p[2], r: Math.hypot(p[0], p[1]) }; };
   /* how far out of the box's clearing a point is: under 1 is inside it */
-  const q = p => Math.hypot((p.x - core.x) / core.rx, (p.y - core.y) / core.ry);
+  const q = p => (((p.x - core.x) / core.rx) ** 4 + ((p.y - core.y) / core.ry) ** 4) ** .25;
   /* behind the ball, where it can't be seen */
   const hidden = p => p.z < 0 && p.r < 1;
 
@@ -92,7 +103,7 @@ function globe(stage, data, read) {
     ctx.lineCap = 'butt';
     for (let s = from; s < to - .0001; s += 1 / n) {
       const p = spot(s), o = spot(Math.min(to, s + 1 / n)); if (hidden(p) || hidden(o)) continue;
-      set(c, a(s), w); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(o.x, o.y); ctx.stroke();
+      set(c, a(s) * clamp((q(p) - 1.02) / .38), w); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(o.x, o.y); ctx.stroke();
     }
     return spot(to);
   };
@@ -125,38 +136,61 @@ function globe(stage, data, read) {
 
   /* ---------- the lit path: one thread, then another from where it arrived ---------- */
   let leg = null, recent = [], t = 0, rest = motion ? 900 : 0, from = -1;
-  function next() {
+  /** @param {number} [y] with the globe turned so */
+  function next(y = yaw) {
     /* worth lighting: both ends face you now and will once its words have been read, the line is long enough to watch,
        and it runs clear of the box */
-    const both = [B, held(yaw + (turns ? TURN * (RUN + HOLD) : 0), pitch)];
+    const both = [held(y, pitch), held(y + (turns ? TURN * (RUN + HOLD) : 0), pitch)];
     const good = o => both.every(b => {
-      const pts = o.e.arc.map(v => project(v, b)), a = pts[0], z = pts[PLACES - 1];
-      return [a, z].every(p => p.z > .02 && p.y > 76 && p.y < H * (narrow ? .92 : .86) && p.x > 10 && p.x < W - 10) && Math.hypot(a.x - z.x, a.y - z.y) > (narrow ? 60 : 110) && !pts.some(p => inBox(p, 14));
+      const a = project(o.e.arc[0], b), z = project(o.e.arc[PLACES - 1], b);
+      return [a, z].every(p => p.z > .02 && p.y > 76 && p.y < H * (narrow ? .92 : .86) && p.x > 10 && p.x < W - 10) && Math.hypot(a.x - z.x, a.y - z.y) > (narrow ? 60 : 110) && !o.e.arc.some(v => inBox(project(v, b), 14));
     });
     const lit = edges.filter(e => good({ e })), ways = lit.flatMap(e => [{ e, from: e.a, to: e.b }, { e, from: e.b, to: e.a }]).filter(o => !recent.includes(o.to));
     const on = ways.filter(o => o.from === from), pool = (on.length ? on : ways).sort(() => Math.random() - .5);
     /* and its words have somewhere to stand, now and then */
-    for (const o of pool) { if (placeSaid(o.to, o.e.l, [o.e], both[1]) < 9 && placeSaid(o.to, o.e.l, [o.e]) < 9) { o.named = placeName(o.from, [o.e]) < 9; return o; } }
-    recent = recent.slice(1); return null;
+    for (const o of pool) { if (placeSaid(o.to, o.e.l, [o.e], both[1]) < 9 && placeSaid(o.to, o.e.l, [o.e], both[0]) < 9) { o.named = placeName(o.from, [o.e], both[0]) < 9; return o; } }
+    return null;
   }
+  /* with none to light from here, the least turn, either way, that brings one round; `aim` is that turn on its way */
+  let aim = null;
+  const ready = () => { for (let k = 1; k < 24; k++) for (const y of [yaw + k * .13, yaw - k * .13]) if (next(y)) return y; return null; };
   const run = o => { const pts = o.e.arc.map(v => project(v)); return o.e.a === o.from ? pts : pts.reverse(); };
-  function lightPath(dt, paused) {
+  /** @param {number} much how much of it shows, while a topic's attention comes or goes */
+  function lightPath(dt, paused, much) {
     if (!leg) {
       if (rest > 0) { if (!paused) rest -= dt; return; }
-      leg = come < .98 ? null : next(); if (!leg) { rest = 500; return; }
+      leg = come < .98 || aim ? null : next();
+      if (!leg) { rest = 160; if (come < .98 || aim) return; recent = recent.slice(1); const y = turns ? ready() : null; if (y !== null) aim = { from: yaw, by: y - yaw, t: 0, of: 1100 + 900 * Math.abs(y - yaw) }; else rest = 900; return; }
       t = motion ? 0 : RUN + 900;
     }
     if (motion && !paused) t += dt;
-    const pts = run(leg), to = nodes[leg.to], s = smooth(t / RUN), gone = smooth((t - RUN - HOLD) / FADE), stay = 1 - gone;
-    /* it runs with a tail behind it, and once it has landed the whole of the line settles to an even light */
-    const settled = smooth((t - RUN * .8) / 900), head = stretch(pts, 0, s, to.c, x => (.16 + .84 * clamp(1 - (s - x) / .42) ** 2 * (1 - settled) + .4 * settled) * stay, 1.4);
-    if (s < 1) { dot(head, 2.1, to.c, 1); dot(head, 6, to.c, .14); }
-    /* a ring goes out from where it lands, once */
-    const ring = (t - RUN * .94) / 1100; if (motion && ring > 0 && ring < 1) { set(to.c, .5 * (1 - ring) ** 2, 1); ctx.beginPath(); ctx.arc(to.x, to.y, 4 + 15 * out(ring), 0, TAU); ctx.stroke(); }
+    const pts = run(leg), to = nodes[leg.to], s = smooth(t / RUN), stay = (1 - smooth((t - RUN - HOLD) / FADE)) * much;
+    /* it runs with a tail behind it, and once it has landed the whole of the road settles to an even light */
+    const settled = smooth((t - RUN * .8) / 900), head = stretch(pts, 0, s, to.c, x => (.16 + .84 * clamp(1 - (s - x) / .42) ** 2 * (1 - settled) + .4 * settled) * stay * line_, 1.2);
+    if (s < 1) { dot(head, 1.9, to.c, much); dot(head, 5.5, to.c, .16 * much); }
+    /* the ground takes its light as it goes by; where it lands the topic's own lights come up, and a ripple goes out over the land */
+    const land = smooth((t - RUN * .86) / 1000), ring = (t - RUN * .94) / 1700;
+    glow = { spark: [...at_(leg.e, leg.e.a === leg.from ? s : 1 - s), (.75 + .25 * land) * stay], hue: [...rgb(to.c), 700 - 590 * land], wave: ripple(ring, .5 * much), road: [leg.from, leg.to, s, (1 - .3 * settled) * stay], tail: 6 * (1 - settled) };
     nodes[leg.from].want = leg.named ? .72 * stay * smooth(t / 500) : 0;
     if (s > .9) { to.want = stay; say(leg.to, leg.e.l, stay); }
     if (motion && t > RUN + HOLD + FADE) { recent = [...recent, leg.from].slice(-5); from = leg.to; leg = null; rest = REST; }
   }
+  /* a ripple over the land, `x` of the way through */
+  const ripple = (x, a) => (x > 0 && x < 1 ? [.03 + .42 * out(x), a * (1 - x) ** 2] : [0, 0]);
+  /* a topic with attention: its lights come up, and light runs out from it along every road it is on */
+  let heat = 0, share = 1, since = 0, lit = [], naming = false;
+  function lightTopic(dt) {
+    since += dt; const s = motion ? smooth(since / 800) : 1, one = lit.length === 1 ? lit[0] : -1;
+    if (!naming) edges.forEach(e => {
+      const a = lit.includes(e.a), b = lit.includes(e.b); if (one >= 0 ? !(a || b) : !(a && b)) return;
+      const pts = e.arc.map(v => project(v)); stretch(a ? pts : pts.reverse(), 0, one >= 0 ? s : 1, ground && one >= 0 ? nodes[one].c : nodes[a ? e.b : e.a].c, () => .62 * heat * (one >= 0 ? line_ : 1), 1.2);
+    });
+    if (one >= 0) glow = { spark: [...see(B, home[one]), heat], hue: [...rgb(nodes[one].c), 110], wave: naming ? ripple(since / 1700, .4 * heat) : [0, 0], road: naming ? DARK.road : [one, -1, s, .8 * heat], tail: 2 * (1 - s) };
+  }
+  /* how strong a line over a road is: a hair, where the road's own lights light */
+  const line_ = ground ? .5 : 1;
+  const rgb = c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16) / 255);
+  const along = (e, s) => { const f = clamp(s) * (PLACES - 1), i = Math.min(PLACES - 2, f | 0); return see(B, unit(e.arc[i].map((x, d) => x + (e.arc[i + 1][d] - x) * (f - i)))); };
   const say = (i, text, a) => { if (line.of !== i || line.text !== text) { line.of = i; line.text = text; why.textContent = text; line.a = 0; line.w = why.offsetWidth; line.h = why.offsetHeight; } line.want = a; };
 
   /* how the ball is held to show a topic: to one side of the box, or over it on a phone */
@@ -184,8 +218,14 @@ function globe(stage, data, read) {
     return { words: [p.x + (n.flip ? -1 : 1) * (14 + w), p.y + n.dy + line.h / 2, w + 22, 20 + line.h / 2], said: line.a };
   };
 
+  /* its body is drawn again only when something about it has changed */
+  const show = sun => {
+    const veil = ground ? { ...quiet(), ...glow } : { words: [0, 0, 1, 1], said: 0, ...DARK }, now = [yaw, pitch, sunX, ...(ground ? Object.values(glow).flat() : [])].map(v => v.toFixed(4)).concat(String(come), ...veil.words.map(v => v.toFixed(1)), veil.said.toFixed(3), ink).join();
+    if (body && (body.stale || now !== drawn)) { drawn = now; body.draw({ turn: B.flat(), ball: [cx, cy, R], sun, ink: tint, room: [W, H], calm: [core.x, core.y, core.rx, core.ry], ...veil, dpr: D, paper: dark ? 0 : 1, come: smooth(come) }); }
+  };
+
   function draw(dt) {
-    const found = hits.length ? hits[0] : seek, goal = home[found];
+    const found = hits.length ? hits[0] : seek, goal = home[found]; if (goal || drag || hover >= 0) aim = null;
     if (goal) {
       /* bring it up above the box, a little to the side it is already on, where it and its words can be seen */
       const k = motion ? .08 : 1, to = shows(found), turn = to.yaw - yaw;
@@ -193,17 +233,15 @@ function globe(stage, data, read) {
     } else if (!drag && motion && performance.now() > keptTill) {
       /* it holds still as the pointer closes on a point, so that one can be caught (and, above, while a title is on its
          way out of a point or home to it) */
-      if (hover < 0 && near < 0) { yaw += (turns ? dt * TURN : 0) + spin; pitch += (TILT - pitch) * .01; }
+      if (aim) { aim.t += dt; yaw = aim.from + aim.by * smooth(aim.t / aim.of); if (aim.t >= aim.of) aim = null; }
+      else if (hover < 0 && near < 0) { yaw += (turns ? dt * TURN : 0) + spin; pitch += (TILT - pitch) * .01; }
       spin *= .93;
     }
     B = held(yaw, pitch);
     if (come < 1) come = Math.min(1, come + dt / 1500);
     /* the light leans the way the pointer is */
-    sunX += ((mouse && turns ? clamp(mouse.x / W * 2 - 1, -1, 1) * .8 : -.42) - sunX) * Math.min(1, dt / 700);
+    sunX += ((mouse && turns ? clamp(mouse.x / W * 2 - 1, -1, 1) * .8 : SUN) - sunX) * Math.min(1, dt / 700);
     const sun = unit([sunX, -1, -.12]);
-    /* its body is drawn again only when something about it has changed */
-    const veil = body?.soft ? { words: [0, 0, 1, 1], said: 0 } : quiet(), now = [yaw, pitch, sunX].map(v => v.toFixed(4)).concat(String(come), ...veil.words.map(v => v.toFixed(1)), veil.said.toFixed(3), ink).join();
-    if (body && (body.stale || now !== drawn)) { drawn = now; body.draw({ turn: B.flat(), ball: [cx, cy, R], sun, ink: tint, room: [W, H], calm: [core.x, core.y, core.rx, core.ry], ...veil, dpr: D, gain: dark ? 1 : .82, paper: dark ? 0 : 1, come: smooth(come) }); }
     /* a topic's link sits on its point; one behind the ball, or off the stage, is out of the pointer's reach */
     const edge = narrow ? 10 : 24; beat++;
     nodes.forEach((n, i) => {
@@ -213,29 +251,34 @@ function globe(stage, data, read) {
       if (n.a || n.want || n.at < beat || (mouse && Math.hypot(n.x - mouse.x, n.y - mouse.y) < 120)) { n.at = beat + 12; n.el.style.transform = `translate(${clamp(n.x, 0, W).toFixed(1)}px,${clamp(n.y, 0, H).toFixed(1)}px)`; }
     });
     line.want = 0;
-    /* what you are on, or typing, has the stage to itself: its threads light, and its hook is its line */
-    const ids = hover >= 0 ? [hover] : hits;
-    if (ids.length) {
-      if (ids.length === 1) say(ids[0], nodes[ids[0]].h, 1);
-      edges.forEach(e => {
-        const a = ids.includes(e.a), b = ids.includes(e.b); if (ids.length === 1 ? !(a || b) : !(a && b)) return;
-        stretch(e.arc.map(v => project(v)), 0, 1, nodes[a ? e.b : e.a].c, () => .62, 1.2);
-      });
-    } else lightPath(dt, !!drag || near >= 0);
+    /* what you are on, or typing, has the stage to itself: its roads light, and its hook is its line. Whatever was lit
+       gives way before it comes up, and the same when it is let go */
+    const ids = hover >= 0 ? [hover] : hits, on = ids.length > 0, soon = ms => (motion ? Math.min(1, dt / ms) : 1);
+    /* with nothing else to look at, the topic the heading names has its lights up while it is named, if it is in view; the
+       first light to run leaves from the last of them */
+    const told = TOLD ? at.get(TOLD) : -1; if (told >= 0) { from = told; rest = 200; }
+    const want = on ? ids : told >= 0 && !nodes[told].back && q(nodes[told]) > 1.3 ? [told] : [], same = want.join() === lit.join();
+    if (!same || !want.length) { heat = heat < .06 ? 0 : heat * (1 - soon(on || told >= 0 ? 45 : 90)); if (!heat) { lit = want; since = 0; naming = !on; } }
+    else { share = share < .06 ? 0 : share * (1 - soon(60)); if (!share) heat += (1 - heat) * soon(150); }
+    if (!heat && !want.length && told < 0) share += (1 - share) * soon(220);
+    if (on && ids.length === 1) say(ids[0], nodes[ids[0]].h, 1);
+    glow = DARK; if (heat && lit.length) lightTopic(dt); else if (told < 0) lightPath(dt, on || !!drag || near >= 0, share);
+    show(sun);
     /* no thread runs through the words */
     const { words, said } = quiet(); if (said) fade(words, said, .72);
     /* a point for every topic: ink until it has attention or has been read */
     nodes.forEach((n, i) => {
       if (n.z < 0) return;
-      const on = i === hover || hits.includes(i), lit = n.a > .3, rise = smooth((come - .55) / .45), a = (.3 + .5 * n.z) * clamp((q(n) - .8) / .5) * rise;
-      dot(n, (on ? 3.4 : lit ? 2.8 : 1.5 + .8 * n.z), on || lit || n.read ? n.c : ink, on || lit ? rise : a);
-      if (on) dot(n, 9, n.c, .16);
+      const on = i === hover || hits.includes(i), bright = n.a > .3 || (heat > .3 && lit.includes(i)), rise = smooth((come - .55) / .45), a = (.3 + .5 * n.z) * clamp((q(n) - .8) / .5) * rise;
+      dot(n, (on ? 3.4 : bright ? 2.8 : 1.5 + .8 * n.z), on || bright || n.read ? n.c : ink, on || bright ? rise : a);
+      if (on && !ground) dot(n, 9, n.c, .16);
     });
   }
   /* names: only for what has attention, what sits under the pointer, and the two ends of the lit thread */
   const names = (now, dt) => {
     let closest = -1, best = 44;
-    if (mouse) nodes.forEach((n, i) => { const d = Math.hypot(n.x - mouse.x, n.y - mouse.y); if (!n.back && d < best) { best = d; closest = i; } });
+    /* a pointer left lying near a point lets go of it */
+    if (mouse && now - mouse.at < 3000) nodes.forEach((n, i) => { const d = Math.hypot(n.x - mouse.x, n.y - mouse.y); if (!n.back && d < best) { best = d; closest = i; } });
     near = closest;
     const one = hover >= 0 ? hover : hits.length === 1 ? hits[0] : -1, tied = one >= 0 ? new Set(touching(one).flatMap(e => [e.a, e.b])) : null, ease = motion ? Math.min(1, dt / 170) : 1;
     nodes.forEach((n, i) => {
@@ -259,7 +302,7 @@ function globe(stage, data, read) {
     if (a !== line.was) { line.was = a; why.style.opacity = a.toFixed(2); }
   };
 
-  const picture = dt => { ctx.clearRect(0, 0, W, H); nodes.forEach(n => { n.want = 0; }); draw(dt); fade([core.x, core.y, core.rx * 1.12, core.ry * 1.2], 1, .78); names(performance.now(), dt); };
+  const picture = dt => { ctx.clearRect(0, 0, W, H); nodes.forEach(n => { n.want = 0; }); draw(dt); names(performance.now(), dt); };
   const frame = now => {
     raf = 0; if (!alive) return;
     /* left alone it moves slowly enough for thirty frames a second, which spares the battery; under a hand, sixty */
@@ -319,7 +362,7 @@ function globe(stage, data, read) {
   listen(stage, 'pointerdown', e => { if (e.target !== canvas) return; if (tapped >= 0) { tapped = -1; hover = -1; } drag = e; spin = 0; wake(); });
   listen(stage, 'pointermove', e => {
     if (drag) { const dx = e.clientX - drag.clientX, dy = e.clientY - drag.clientY; drag = e; yaw += dx / R; pitch = clamp(pitch - dy / R, -1.1, .6); spin = dx / R; leg = null; rest = REST; wake(); }
-    if (e.pointerType === 'touch') return; const s = stage.getBoundingClientRect(); mouse = { x: e.clientX - s.left, y: e.clientY - s.top }; kept = -1; wake();
+    if (e.pointerType === 'touch') return; const s = stage.getBoundingClientRect(); mouse = { x: e.clientX - s.left, y: e.clientY - s.top, at: performance.now() }; kept = -1; wake();
   });
   listen(stage, 'pointerleave', () => { mouse = null; drop(); wake(); });
   listen(window, 'pointerup', drop); listen(window, 'pointercancel', drop);
@@ -331,8 +374,8 @@ function globe(stage, data, read) {
   const ro = new ResizeObserver(size); ro.observe(stage); ro.observe($('.composer', stage));
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }); io.observe(stage);
   paint(); size();
-  /* a first visit finds it turned to where a thread is ready to light, whatever the screen */
-  if (!LEFT && W) { for (let k = 0; k < 30 && !next(); k++) { yaw += .21; B = held(yaw, pitch); } recent = []; picture(0); }
+  /* a globe that can't turn to a thread starts where one is ready */
+  if (!LEFT && W && !turns && !next()) { yaw = ready() ?? yaw; B = held(yaw, pitch); picture(0); }
 
   return {
     stop() { alive = false; LEFT = { yaw, pitch }; cancelAnimationFrame(raf); off.forEach(f => f()); ro.disconnect(); io.disconnect(); },
