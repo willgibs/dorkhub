@@ -32,7 +32,7 @@ function rowsBlock(el, heading, rows) {
    (Will, 2026-10-19). A topic you've read is solid; one that your other pages lead to too says which. The threads draw
    in once, the first time the end of a page comes into view, and this page pings as it joins your world. On a phone
    the threads hang from one stem. */
-function fanBlock(el, items, p, complete) {
+export function fanBlock(el, items, p, complete) {
   if (!el._built) { el.innerHTML = `<h2 class="eh">Where it leads</h2><div class="fan"><svg class="fan-svg" aria-hidden="true"></svg><div class="fan-in" aria-hidden="true"></div><div class="fan-out"></div></div>`; el._built = true; watchFan(el, p); }
   patch($('.fan-out', el), items);
   /* the point and the threads wait until all six ways on are there, so nothing moves while they arrive */
@@ -44,7 +44,7 @@ function fanBlock(el, items, p, complete) {
 const fanNarrow = () => matchMedia('(max-width: 560px)').matches;
 /* the middle of a dot in the map, read from the layout: a card still rising into place must not bend its thread, as a
    reading off the screen would (it includes the rise, and a thread drawn mid-rise lands below its ring) */
-function fanAt(d, fan) { let x = d.offsetWidth / 2, y = d.offsetHeight / 2; for (let n = d; n && n !== fan; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return [x, y]; }
+export function fanAt(d, fan) { let x = d.offsetWidth / 2, y = d.offsetHeight / 2; for (let n = d; n && n !== fan; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return [x, y]; }
 /* the threads are drawn once: when the last has landed (its delay and the draw, read from the tokens), a redraw no longer
    replays them */
 export function settleFan(el) { const n = $$('.fan-t', el).length; setTimeout(() => el.classList.add('fan-settled'), tokenMs('--d-stagger') * (3 + n) + tokenMs('--d-draw')); }
@@ -206,6 +206,7 @@ export function paintTools(p, sec) {
   if (TTS) more.push(mi('listen', SPEAK.id === p.id ? 'Stop listening' : 'Listen', 'P', ready, ' tn'));
   more.push(mi('trail', 'How did I get here?', 'T', true));
   more.push(mi('doubt', 'Check against Wikipedia', 'D', ready));
+  more.push(mi('recap', 'Recap this trail', 'F', true));
   more.push(mi('recall', 'What stuck? A quick quiz', 'Q', true));
   more.push(mi('rewrite', `Rewrite as ${esc(LENSES[store.settings.lens][0].toLowerCase())}`, 'R', p.status !== 'digging'));
   more.push(`<button class="mi keys-mi" type="button" data-act="help">All shortcuts <kbd>?</kbd></button>`);

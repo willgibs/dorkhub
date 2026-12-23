@@ -116,7 +116,7 @@ export async function generate(p, { fresh = false } = {}) {
   /* a page written again keeps what it had until the new one is in: running out of free pages, a dropped connection or
      Stop leaves the reader the page they were reading */
   const had = p.text ? { ...p } : null; if (had) KEPT.set(p.id, had);
-  p.status = 'digging'; p.text = ''; p.error = null; p.errorCode = null; p.doubts = null; p.peeks = []; p.unfolds = {}; p.reveals = null;
+  p.status = 'digging'; p.text = ''; p.error = null; p.errorCode = null; p.doubts = null; p.keep = ''; p.peeks = []; p.unfolds = {}; p.reveals = null;
   reveal(p, 0); paint(p);
   const ctl = new AbortController(); ACTIVE.set(p.id, ctl);
   if (ACTIVE.size > 2) { const [oldId, oldCtl] = ACTIVE.entries().next().value; if (oldId !== p.id) oldCtl.abort(); }

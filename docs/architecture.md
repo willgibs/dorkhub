@@ -72,6 +72,11 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
   called a date that agreed a contradiction. Asked for the ten claims that matter most it missed real slips half the time, so it goes
   through every sentence: of 95 claims on six pages it called four different, two of them real slips and two arguable. Two cents;
   the first row in 2 s, the last in 7.
+- **A recap is the trail's own page** (`17-share.js`): one line worth keeping from each page, then the topics its pages lead to that
+  aren't read, those several of them share first (no model: the links are known). The report it replaced told of "the journey" and
+  forced a connection. `kept` in `lib/evidence.js` drops a line with a number or a name its page hasn't, or too few of its words:
+  given eleven pages, the writer once lost count and set one's story under another. A line is stored with its page, so a longer
+  trail asks only for the new ones. One cent for three pages, three for twelve; all of it in 3 to 6 s.
 - **A topic the writer has never heard of gets no page.** It answers `unknown` in about a second rather than make one up: nonsense, a
   slip of the keyboard, a private person. The reader is told so and keeps the free page.
 - **A link is written where it belongs, as `[[words|Topic|kind]]`,** and passes one check as it streams: never the page's own topic, under

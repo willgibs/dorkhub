@@ -146,7 +146,7 @@ const journeys = {
   'the tools: expand, check against Wikipedia, quiz, recap': async page => {
     await page.goto(`${base}/black-holes`); await done(page); await ask(page, 'Supernovas'); await done(page, 'Supernovas');
     await page.locator('.pb').first().hover(); await page.locator('.ptool').first().click(); await page.locator('[data-uf="simpler"]').click(); await page.locator('.xp', { hasText: /mock/ }).waitFor();
-    for (const [key, there] of [['d', '.doubt .dq-r > div'], ['q', '.qz-o button'], ['f', '#sheetBody h3']]) { await page.keyboard.press(key); await page.locator(there).first().waitFor(); if (key !== 'd') { await page.keyboard.press('Escape'); await page.locator('#sheet').waitFor({ state: 'hidden' }); } }
+    for (const [key, there] of [['d', '.doubt .dq-r > div'], ['q', '.qz-o button']]) { await page.keyboard.press(key); await page.locator(there).first().waitFor(); if (key !== 'd') { await page.keyboard.press('Escape'); await page.locator('#sheet').waitFor({ state: 'hidden' }); } }
     /* closed before its questions are all written, the quiz has them all the same */
     await page.keyboard.press('q'); await page.locator('.qz-n', { hasText: '1 of 5' }).waitFor(); await page.keyboard.press('Escape'); await page.locator('#sheet').waitFor({ state: 'hidden' });
     /* the line at the page's foot offers the check too, and asked for again it is only shown again */
@@ -159,8 +159,22 @@ const journeys = {
     await page.goto(`${base}/robots.txt`); await page.evaluate(() => localStorage.setItem('dorkhub:world:v1', String(sessionStorage.getItem('w'))));
     await page.goto(`${base}/fingerprints`); await done(page); await page.locator('#sideBtn').click(); await page.locator('[data-tab="trails"]').click(); await page.locator('.trails [data-trail="then"], .trails li:nth-child(2) button').first().click();
     await page.locator('.trail-list', { hasText: 'Black holes' }).waitFor();
-    const asked = page.waitForRequest(r => r.url().endsWith('/api/write') && r.postDataJSON()?.task === 'recap'); await page.locator('[data-act="recap"]').click();
-    const about = (await asked).postDataJSON().input.pages.map((/** @type {any} */ p) => p.title).join(); need(about === 'Black holes,Supernovas', `the recap is about ${about}`);
+    const [asked] = await Promise.all([page.waitForRequest(r => r.url().endsWith('/api/write') && r.postDataJSON()?.task === 'recap'), page.locator('#sheetFoot [data-act="recap"]').click()]);
+    const about = asked.postDataJSON().input.pages.map((/** @type {any} */ p) => p.title).join(); need(about === 'Black holes,Supernovas', `the recap is about ${about}`);
+  },
+  'a recap is the trail with a line from each page, and grows by the new ones': async page => {
+    /** @type {number[]} */ const asked = []; page.on('request', r => { if (r.url().endsWith('/api/write') && r.postDataJSON()?.task === 'recap') asked.push(r.postDataJSON().input.pages.length); });
+    const recap = async () => { await page.evaluate(() => /** @type {HTMLElement} */ (document.activeElement)?.blur()); await page.keyboard.press('f'); await page.locator('.tr-on .card').first().waitFor(); };
+    await page.goto(`${base}/black-holes`); await done(page); await ask(page, 'Supernovas'); await done(page, 'Supernovas'); await page.evaluate(() => scrollTo(0, 500));
+    await recap(); need(page.url() === `${base}/trail/black-holes/supernovas`, page.url()); need(await page.locator('.cd-k').count() === 2 && await page.locator('.tr-wait > *').count() === 0, 'two lines, and nothing still coming'); await page.screenshot({ path: `${shots}/recap.png`, fullPage: true });
+    /* what it leads to are topics not opened yet, and Back is where the reader was */
+    const ways = await page.locator('.tr-on .cd-t').allInnerTexts(); need(ways.length === 4 && !ways.some(t => /^(black holes|supernovas)$/i.test(t)), ways.join());
+    await page.goBack(); await done(page, 'Supernovas'); await page.waitForFunction(() => Math.abs(scrollY - 500) < 5); await page.goForward(); await page.locator('.cd-k').nth(1).waitFor();
+    await page.locator('.tr-on .card').first().click(); await done(page, ways[0]); await recap(); need(await page.locator('.cd-k').count() === 3 && asked.join() === '2,1', `asked for ${asked}`);
+    /* a line that can't be written leaves the trail as it is, says why, and can be asked for again */
+    await page.goBack(); await done(page, ways[0]); await ask(page, 'Quicksand'); await done(page, 'Quicksand'); await page.route('**/api/write', r => (r.request().postDataJSON()?.task === 'recap' ? r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"trial_paused"}' }) : r.continue()));
+    await recap(); await page.locator('.tr-wait .tstate').waitFor(); need(await page.locator('.cd-k').count() === 3 && await page.locator('.fan-door[data-walk]').count() === 4, 'the trail is whole');
+    await page.unroute('**/api/write'); await page.locator('[data-act="recap-again"]').click(); await page.locator('.cd-k').nth(3).waitFor(); need(await page.locator('.tr-wait > *').count() === 0, 'and nothing is left to say');
   },
   'your world: saved, found, opened, and walked by keyboard': async page => {
     for (const t of ['black-holes', 'supernovas']) { await page.goto(`${base}/${t}`); await done(page); }

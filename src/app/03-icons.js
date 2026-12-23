@@ -33,6 +33,7 @@ const ICON_PATHS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   /* share: the page's address, out of the box it is in */
   share: '<path d="M12 14.5V4M8 7.8 12 4l4 3.8"/><path d="M8.5 10.5h-2a1.5 1.5 0 0 0-1.5 1.5v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-2"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15.5 9V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h3"/>',
   /* checked: a page written ahead of time, its facts checked against sources */
   check: '<path d="m5.5 12.5 4 4 9-9"/>',
   theme: '<circle cx="12" cy="12" r="8"/><path class="f" d="M12 4a8 8 0 0 1 0 16z"/>',
