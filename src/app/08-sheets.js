@@ -1,16 +1,12 @@
-import { capFirst, cardsOf, clip, emphasis, keyOf, panelLines, parseArticle, plain, typeset } from '../shared/article.js';
-import { routeOf, topicKey } from '../shared/world.js';
+import { capFirst, clip, keyOf, panelLines, parseArticle, plain } from '../shared/article.js';
+import { routeOf } from '../shared/world.js';
 import { kattr } from './01-data.js';
-import { $, esc, relTime, save, toast, write } from './02-util.js';
-import { waitHTML } from './03-orbs.js';
-import { curTrail, pageOf, parsed, trailPages } from './04-pages.js';
-import { toolStateHTML } from './06-page-end.js';
+import { $, esc, relTime, toast } from './02-util.js';
+import { curTrail, pageOf, trailPages } from './04-pages.js';
 
 export let sheet;
-/* Opening a sheet replaces whatever was in it, so anything still being written for the old one stops. */
-export function openSheet(title, bodyHTML, footHTML = '') { if (sheetCtl) { sheetCtl.abort(); sheetCtl = null; } $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = bodyHTML; $('#sheetFoot').innerHTML = footHTML; $('#sheetFoot').hidden = !footHTML; $('#sheetBody').removeAttribute('aria-busy'); if (!sheet.open) sheet.showModal(); }
-let sheetCtl = null;
-/* the trail the sheet is about: its Recap, Share and Download act on that one, which may be an older trail than yours now */
+export function openSheet(title, bodyHTML, footHTML = '') { $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = bodyHTML; $('#sheetFoot').innerHTML = footHTML; $('#sheetFoot').hidden = !footHTML; if (!sheet.open) sheet.showModal(); }
+/* the trail the sheet is about: its Recap and Share act on that one, which may be an older trail than yours now */
 let ABOUT = null;
 export const sheetTrail = () => (sheet.open && ABOUT) || curTrail();
 
@@ -31,47 +27,11 @@ export function trailSheet(t = curTrail()) {
   openSheet('How you got here', trailHTML(t), `<a class="btn glow" href="/world?trail=${esc(t.id)}">See it in Your world</a><button class="btn ghost" type="button" data-act="recap">Recap this trail</button><button class="btn ghost" type="button" data-act="share-trail">Share this trail</button>`);
 }
 
-/* ================= recap: what you found on this trail ================= */
-function mdToHTML(md) {
-  let h = '', list = false;
-  for (const raw of md.split('\n')) {
-    const l = raw.trim(); let m;
-    if (!/^[-*]\s/.test(l) && list) { h += '</ul>'; list = false; }
-    if (!l) continue;
-    /* under the sheet's own title (an h2), the recap's headings go one and two levels down */
-    if ((m = /^#\s+(.+)/.exec(l))) h += `<h3>${esc(m[1])}</h3>`;
-    else if ((m = /^#{2,3}\s+(.+)/.exec(l))) h += `<h4>${esc(m[1])}</h4>`;
-    else if ((m = /^[-*]\s+(.+)/.exec(l))) { if (!list) { h += '<ul>'; list = true; } h += `<li>${emphasis(esc(m[1]))}</li>`; }
-    else h += `<p>${emphasis(esc(l))}</p>`;
-  }
-  return h + (list ? '</ul>' : '');
-}
-/* the sheet is already called Recap, so the recap's own title leads without saying it again */
-const notesHTML = md => mdToHTML(typeset(md).replace(/^#\s+Recap:\s*(\S)/m, (_, c) => `# ${c.toUpperCase()}`));
-function notesFoot() { return `<button class="btn glow" type="button" data-act="save-notes">Download recap (.md)</button><button class="btn ghost" type="button" data-act="copy-notes">Copy</button><button class="btn ghost" type="button" data-act="renotes">Write it again</button>`; }
-export async function recapTrail(fresh, t = curTrail()) {
-  ABOUT = t; if (!t) { toast('Read at least two pages first. A recap needs a trail.'); return; }
-  if (t.notes && !fresh) { openSheet('Recap', notesHTML(t.notes), notesFoot()); return; }
-  const done = trailPages(t).filter(p => p.text && p.status === 'done');
-  if (done.length < 2) { toast('Read at least two pages first. A recap needs a trail.'); return; }
-  openSheet('Recap', `<p class="digging">${waitHTML('composing', 'Gathering what you found')}</p>`);
-  /* the sheet's body is a live region: silent while the recap streams in, heard once when it is ready (openSheet clears it) */
-  $('#sheetBody').setAttribute('aria-busy', 'true');
-  const read = new Set(done.map(p => topicKey(p.title)));
-  const untaken = [...new Set(done.flatMap(p => cardsOf(parseArticle(p.text)).map(c => c.target)).filter(x => !read.has(topicKey(x))))].slice(0, 14);
-  const ctl = sheetCtl = new AbortController();
-  try {
-    const said = p => { const A = parsed(p); return clip([...panelLines(A), ...A.blocks.filter(b => b.t === 'p').slice(0, 2).map(b => b.s)].map(plain).join(' '), 420); };
-    const { text } = await write('recap', { pages: done.slice(-12).map(p => ({ title: p.title, deck: p.deck ? clip(p.deck, 400) : '', text: said(p) })), untaken }, { signal: ctl.signal, fresh, onText: ({ text }) => { if (sheetCtl === ctl) $('#sheetBody').innerHTML = notesHTML(text); } });
-    t.notes = text; save(); if (sheetCtl === ctl) openSheet('Recap', notesHTML(text), notesFoot());
-  } catch (e) { if (sheetCtl === ctl && e?.code !== 'cancelled') { $('#sheetBody').innerHTML = toolStateHTML(e?.code || 'dropped', { full: true, retry: 'renotes' }); $('#sheetBody').removeAttribute('aria-busy'); } }
-}
-
 /* ================= export: the trail you're on, as Markdown ================= */
 function trailMarkdown(t = curTrail()) {
   const pages = trailPages(t).filter(p => p.text && (p.status === 'done' || p.status === 'partial'));
   const out = [`# Dorkhub: ${pages.length ? pages[0].title : 'a trail'}`, '', `${pages.length} page${pages.length === 1 ? '' : 's'}, ${new Date(t ? t.steps[0][1] : Date.now()).toDateString()}. Written by AI; verify before quoting.`, ''];
-  if (t && t.notes) out.push(t.notes.trim(), '', '---', '');
+  const kept = pages.filter(p => p.keep); if (kept.length) out.push(...kept.map(p => `- **${p.title}**: ${p.keep}`), '');
   for (const p of pages) {
     const A = parseArticle(p.text);
     out.push(`## ${A.title || p.title}`, '');
@@ -98,6 +58,6 @@ export function exportTrail() {
 export function init() {
 sheet = $('#sheet');
 /* The close event is queued, so it can arrive after the sheet was already reopened for something new. */
-sheet.addEventListener('close', () => { if (sheet.open) return; ABOUT = null; if (sheetCtl) sheetCtl.abort(); sheetCtl = null; });
+sheet.addEventListener('close', () => { if (!sheet.open) ABOUT = null; });
 $('#sheetX').addEventListener('click', () => sheet.close());
 }

@@ -12,6 +12,7 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
   connections"), and ten covers for the strongest of them, so 23 cards in all (`scripts/covers`).
 - **The tools around a page, held to real answers** (2026-12-23): they read the article, "Skeptic mode" became a check against
   Wikipedia with both sides in their own words, and "Around this" came out, as its topics repeated the page's links.
+  The recap became the trail's own page: a line worth keeping from each page, then where they lead.
 - **No more pages written ahead, and no tuning of the suggestions.** Eighty pages and the suggestions as they stand are enough
   (`docs/vision.md`). If the suggestions make trouble, make them simpler.
 
@@ -21,11 +22,10 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
    slips, and a page on a question following its nearest article off the subject; and a call that falls silent partway (one page of
    six took 16 s): the log's `silence` says how often.
 2. **Opus for readers' own keys** writes in parts too, now: read a few of its pages.
-3. **The recap, on real pages.** It is true and tidy, and still reads like a school report: give it the shape the other tools have now.
-4. **The first screen in the HTML.** On a slow phone the heading or title shows at about 0.75 s, once the script has run. Written
+3. **The first screen in the HTML.** On a slow phone the heading or title shows at about 0.75 s, once the script has run. Written
    into the page at build time it could show at about 0.35 s. It needs a page of its own for every other address, so the front
    page never flashes there, and the reader's theme known before anything is drawn.
-5. **Lighter painting.** The page is parsed and compared again on every frame while text arrives; only its last block changes.
+4. **Lighter painting.** The page is parsed and compared again on every frame while text arrives; only its last block changes.
 
 ## Waiting on Will
 

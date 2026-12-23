@@ -56,7 +56,7 @@ test('inputs are clipped and checked, never trusted', () => {
   assert.equal(pageInput({ title: 'Curie temperature|phenomenon' }).title, 'Curie temperature', 'a link followed in a tab from before links said their kind');
   assert.throws(() => TASKS.unfold.input({ title: 'A', paragraph: 'p', mode: 'louder' }), BadInput);
   assert.throws(() => TASKS.quiz.input({ pages: [{ title: 'only one', text: 't' }] }), BadInput);
-  assert.equal(TASKS.recap.input({ pages: [{ title: 'A' }, { title: 'B', text: 'x'.repeat(900) }] }).pages[1].text.length, 420);
+  assert.deepEqual(TASKS.recap.input({ pages: [{ title: 'A' }, { title: 'B', text: 'x'.repeat(9000) }] }).pages.map((/** @type {any} */ p) => [p.title, p.text.length]), [['B', 3200]]); assert.throws(() => TASKS.recap.input({ pages: [{ title: 'A' }] }));
 });
 
 test('quick tools name only the page, so a repeat is the same request for everyone', () => {

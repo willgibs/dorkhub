@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
-import { claims, sentencesOf, sides } from '../lib/evidence.js';
+import { claims, heldBy, kept, sentencesOf, sides } from '../lib/evidence.js';
 import { TASKS } from '../lib/prompts.js';
 import { jsonLines, parseArticle, plain, typeset } from '../src/shared/article.js';
 import { client } from './helpers.js';
@@ -41,6 +41,18 @@ test('a check goes to the reader as lines of claims, and one with nothing to hol
   assert.equal(r.status, 200); assert.deepEqual(jsonLines(r.text, true).map(c => c.rating || c.tally), ['same', 'differs', 'silent', { same: 1, differs: 1, silent: 1 }]); assert.match(asked[0], /w2\. Max Perutz gave Crick/);
   const none = await client({ writer: says('1 ?'), wiki: has([]) }).call(ask);
   assert.equal(none.status, 422); assert.deepEqual(none.json(), { error: 'no_source' }); assert.equal(none.headers.get('x-dh-trial'), 'pages=10; extras=50');
+});
+
+test('a recap keeps from each page only what the page says, under its own name', async () => {
+  const honey = 'Honey was found in the tomb of Tutankhamun, 3,000 years old and still good to eat. Nothing lives in something so dry. Étienne Leblanc weighed 1.5 kilograms of it.';
+  for (const s of ['Honey from Tutankhamun’s tomb was still good to eat after 3000 years, because nothing lives in something so dry.', 'Étienne Leblanc weighed 1.5 kilograms of honey from the tomb.', 'On Earth nothing lives in something as dry as honey.']) assert.ok(heldBy(s, honey), s);
+  for (const s of ['Honey found in the tomb of Tutankhamun was 5,000 years old and good to eat.', 'Honey found in the tomb by Howard Carter was still good to eat.', 'Leblanc weighed 5 kilograms of the honey found.', 'Sharks can smell blood across whole oceans, then vanish without ever attacking anybody.']) assert.ok(!heldBy(s, honey), s);
+  const pages = [{ title: 'Honey', text: honey }, { title: 'Sharks', text: 'Sharks are older than trees, by some fifty million years.' }];
+  /* the name says whose it is, where the number is wrong; one that is no page's, another's or said twice is left out */
+  const say = kept(pages); assert.deepEqual(JSON.parse(say('1. Sharks :: Sharks are older than trees, by fifty million years.')), { n: 2, line: 'Sharks are older than trees, by fifty million years.' });
+  for (const l of ['2. Sharks :: Sharks are older than trees.', '1. Honey :: Sharks are older than trees, by some fifty million years.', '3. Moss :: Moss has no roots.', 'Here are the lines:', '', null]) assert.equal(say(l), '');
+  const r = await client({ writer: says('1. Honey :: Honey from a tomb was still good to eat after 3,000 years.\n2. Sharks :: Sharks were older than trees, says Darwin.') }).call({ task: 'recap', input: { pages } });
+  assert.deepEqual(jsonLines(r.text, true), [{ n: 1, line: 'Honey from a tomb was still good to eat after 3,000 years.' }]);
 });
 
 test('a peek is told from its article, in one paragraph without a word to itself', async () => {

@@ -7,21 +7,21 @@
 import { clip, plain } from '../shared/article.js';
 import { addStep, pageId, parseRoute, topicKey } from '../shared/world.js';
 import { LENSES } from './01-data.js';
-import { $, $$, AUTH_KEY, WORLD_KEY, atOnce, changed, esc, isLeaving, leave, readAuth, save, settle, shut, stay, store, takeIn, toast, write } from './02-util.js';
+import { $, $$, AUTH_KEY, WORLD_KEY, atOnce, changed, esc, isLeaving, leave, readAuth, save, settle, shut, stay, store, takeIn, write } from './02-util.js';
 import { orbHTML, rethemeOrbs } from './03-orbs.js';
-import { ACTIVE, CUR, HERO, OPENED, PLATE, STEP, canVT, cleanTitle, curMove, curPage, curTrail, ensurePage, go, inView, nameFor, openTopic, pageInput, pageOf, prepMove, setCUR, startTransition, setSTEP, trailPages } from './04-pages.js';
+import { ACTIVE, CUR, HERO, OPENED, PLATE, STEP, canVT, cleanTitle, curMove, curPage, curTrail, ensurePage, go, inView, nameFor, openTopic, pageInput, pageOf, prepMove, setCUR, startTransition, setSTEP } from './04-pages.js';
 import { nodeKeyOf } from '../shared/graph.js';
 import { backfillLinks, chamberHTML, fill, generate, paint, rethemePics, secFor, setACC, touchWorld, wakePics } from './05-render.js';
 import { doubtPage, stateBodyHTML, stateOf, toggleSave } from './06-page-end.js';
 import { PF, closePMenu, hc, hcard, hideCard, hideSel, keepsSheet, lastTouch, openPMenu, pm, showCard, syncTopTitle, tapPara, updateProg } from './07-reading.js';
-import { exportTrail, fileSlug, recapTrail, saveFile, sheet, sheetTrail, trailSheet } from './08-sheets.js';
+import { exportTrail, sheet, sheetTrail, trailSheet } from './08-sheets.js';
 import { renderVoice } from './09-start.js';
 import { IDXKIND, applySide, bridgeSheet, listen, makeBridge, narrow, openIndexEntry, recall, renderIndex, renderIndexList, renderQuiz, renderSide, setIDXKIND, setIDXSORT, setSIDE, stopListening, toggleSide } from './10-tools.js';
 import { MINI, WORLD, leaveWorld, showWorld } from './11-world.js';
 import { closeMenu, omni, openOmni, openPage, renderThemeBtn, renderWorldBtn, setFab, syncFab } from './12-chrome.js';
 import { homeEnd, mountPlate, rethemeLanding, seedMirror, startLanding, stopLanding, stopPlate, surprise, viewStart } from './13-landing.js';
 import { forgetKey, keysSheet, renderKeyBtn, saveKey } from './15-keys.js';
-import { showTrail, walked } from './17-share.js';
+import { keepOf, recapTrail, showTrail, walked } from './17-share.js';
 import { count } from './18-count.js';
 export let VIEW = '', FIRST = true;
 /* pages that wait for the reader's word before they are written: id -> 'checking', 'ask' or 'cleared' */
@@ -261,13 +261,11 @@ document.addEventListener('click', e => {
   else if (x === 'listen') listen(p);
   else if (x === 'help') $('#help').showModal();
   else if (x === 'side-toggle') toggleSide();
-  else if (x === 'recap') recapTrail(false, sheetTrail());
-  else if (x === 'save-notes') { const t = sheetTrail(); if (t && t.notes) saveFile(`${fileSlug((trailPages(t)[0] || {}).title || 'trail')}-recap.md`, t.notes); }
-  else if (x === 'copy-notes') { const t = sheetTrail(); if (t && t.notes) navigator.clipboard?.writeText(t.notes).then(() => toast('Copied.'), () => toast('Copy isn’t allowed here. Select the text instead.')); }
-  else if (x === 'renotes') recapTrail(true, sheetTrail());
+  else if (x === 'recap') recapTrail(sheetTrail());
+  else if (x === 'recap-again') keepOf();
 });
 $('#helpX').addEventListener('click', () => $('#help').close());
-$('#notesBtn').addEventListener('click', () => recapTrail(false));
+$('#notesBtn').addEventListener('click', () => recapTrail());
 $('#exportBtn').addEventListener('click', exportTrail);
 document.addEventListener('submit', e => {
   if (/** @type {HTMLElement} */ (e.target).id === 'seedForm') {
@@ -291,6 +289,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '/') { e.preventDefault(); openOmni(); return; }
   if (k === 'n') { e.preventDefault(); go('/'); return; }
   if (k === 'g') { if (VIEW !== 'world') toWorld(); return; }
+  if (VIEW === 'trail') { if (k === 't') trailSheet(); else if (k === 'f') recapTrail(); return; }
   const p = curPage(); if (VIEW !== 'page' || !p) return;
   const sec = secFor(p.id);
   if (/^[1-6]$/.test(e.key)) { const c = sec && $(`.card[data-n="${e.key}"]`, sec); if (c) { e.preventDefault(); c.click(); } }
@@ -302,7 +301,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'p') listen(p);
   else if (k === 'i') { setSIDE('index'); if (narrow()) toWorld(); else toggleSide(true); setTimeout(() => $('#ixq')?.focus(), 50); }
   else if (k === 'r' && p.status !== 'digging') rewrite(p);
-  else if (k === 'f') recapTrail(false);
+  else if (k === 'f') recapTrail();
   else if (k === 'a') { e.preventDefault(); sec && $('.ask input', sec)?.focus(); }
   else if (k === 'm') toggleSide();
 });
