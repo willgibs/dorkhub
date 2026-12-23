@@ -13,8 +13,8 @@ import { toggleSave } from './06-page-end.js';
 import { closePMenu, hideCard } from './07-reading.js';
 import { exportTrail, openSheet } from './08-sheets.js';
 import { renderVoice } from './09-start.js';
-import { landSheet } from './10-tools.js';
 import { keysSheet, modelName } from './15-keys.js';
+import { shareHere } from './17-share.js';
 let WCOUNT = -1;
 export function setDigits(group, str) {
   const prev = group.textContent.replace(/\s+/g, ''); let same = 0;
@@ -110,10 +110,10 @@ export function closeMenu(refocus, now = false) {
 
 /*! ================= on a phone, the learning tools in one gooey button =================
    transitions.dev's Pro "Gooey plus menu", used under Will's licence and fitted to a corner: four
-   droplets (search, Your world, save, around this) split from the button along an arc up and to the
+   droplets (search, Your world, save, share) split from the button along an arc up and to the
    left, and merge back on close. The goo is an SVG filter over plain circles that mirror the buttons;
    the buttons above it stay crisp. Its four dots are the four things inside. */
-const FAB_SAT = [['ask', 'search', 'Search or ask anything'], ['world', 'world', 'Your world'], ['save', 'star', 'Save this page'], ['land', 'around', 'Around this: the topics nearby']];
+const FAB_SAT = [['ask', 'search', 'Search or ask anything'], ['world', 'world', 'Your world'], ['save', 'star', 'Save this page'], ['share', 'share', 'Share this page']];
 /* an arc of radius 104 from straight left to straight up: wide enough that open droplets stand apart */
 let FAB_AT;
 function fabHTML() {
@@ -139,11 +139,9 @@ export function setFab(open, refocus) {
   /* closing dips the button into the returning droplets' momentum, once; opening never bounces back */
   if (!open) { fab.classList.remove('nudge'); void fab.offsetWidth; fab.classList.add('nudge'); afterMotion(main, () => fab.classList.remove('nudge')); if (refocus) main.focus(); }
 }
-/* the save droplet shows whether this page is saved; save and around wait for a finished page */
+/* the save droplet shows whether this page is saved */
 export function syncFab() {
-  const p = curPage(); const ready = !!p && p.status === 'done';
-  const s = $('[data-fab="save"]', fab); s.classList.toggle('on', !!(p && p.saved)); s.setAttribute('aria-pressed', String(!!(p && p.saved))); s.setAttribute('aria-label', p && p.saved ? 'Saved. Tap to unsave' : 'Save this page'); s.disabled = !p || p.status === 'empty';
-  $('[data-fab="land"]', fab).disabled = !ready;
+  const p = curPage(), s = $('[data-fab="save"]', fab); s.classList.toggle('on', !!(p && p.saved)); s.setAttribute('aria-pressed', String(!!(p && p.saved))); s.setAttribute('aria-label', p && p.saved ? 'Saved. Tap to unsave' : 'Save this page'); s.disabled = !p || p.status === 'empty';
 }
 
 /* ================= the theme switch: the top bar on every page, and the phone menu ================= */
@@ -208,7 +206,7 @@ fab.addEventListener('click', e => {
   if (a === 'ask') openOmni();
   else if (a === 'world') toWorld();
   else if (a === 'save') toggleSave(curPage());
-  else if (a === 'land') landSheet(curPage());
+  else if (a === 'share') shareHere();
 });
 document.addEventListener('click', e => { if (fab.dataset.open === 'true' && !fab.contains(e.target)) setFab(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && fab.dataset.open === 'true') setFab(false, true); });

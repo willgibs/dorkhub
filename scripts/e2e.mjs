@@ -143,10 +143,10 @@ const journeys = {
     await page.route('**/assets/app-*.js', r => r.fulfill({ status: 404, body: '' })); await page.goto(`${base}/black-holes`); await page.locator('.late').waitFor({ timeout: 8000 });
     await page.unroute('**/assets/app-*.js'); await page.locator('.late a').click(); await done(page, 'Black holes');
   },
-  'the tools: expand, double-check, around this, quiz, recap': async page => {
+  'the tools: expand, skeptic mode, quiz, recap': async page => {
     await page.goto(`${base}/black-holes`); await done(page); await ask(page, 'Supernovas'); await done(page, 'Supernovas');
     await page.locator('.pb').first().hover(); await page.locator('.ptool').first().click(); await page.locator('[data-uf="simpler"]').click(); await page.locator('.xp', { hasText: /mock/ }).waitFor();
-    for (const [key, there] of [['d', '.doubt .dq-r > div'], ['l', '.land-list li'], ['q', '.qz-o button'], ['f', '#sheetBody h3']]) { await page.keyboard.press(key); await page.locator(there).first().waitFor(); if (key !== 'd') { await page.keyboard.press('Escape'); await page.locator('#sheet').waitFor({ state: 'hidden' }); } }
+    for (const [key, there] of [['d', '.doubt .dq-r > div'], ['q', '.qz-o button'], ['f', '#sheetBody h3']]) { await page.keyboard.press(key); await page.locator(there).first().waitFor(); if (key !== 'd') { await page.keyboard.press('Escape'); await page.locator('#sheet').waitFor({ state: 'hidden' }); } }
     /* asked twice, the claims are marked once */
     await page.keyboard.press('d'); await page.waitForTimeout(300); need(await page.locator('mark mark, .dq-m .dq-m').count() === 0, 'a mark inside a mark');
   },

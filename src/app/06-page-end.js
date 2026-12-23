@@ -131,7 +131,7 @@ export function stateOf(p) {
 }
 const actsHTML = acts => `<div class="st-a">${acts.map(a => a.href ? `<a class="btn${a.ink ? ' glow' : ' ghost'}" href="${esc(a.href)}">${esc(a.label)}</a>` : `<button class="btn${a.ink ? ' glow' : ' ghost'}" type="button" data-act="${a.act}">${esc(a.label)}</button>`).join('')}</div>`;
 /* ================= a quick tool that didn't come through =================
-   Peek, expand, skeptic mode, around this, the quiz and the recap each say so in their own place, as a state does: the
+   Peek, expand, skeptic mode, the quiz and the recap each say so in their own place, as a state does: the
    state named in small capitals, one sentence of what is true, readings of what the app knows (in a sheet, which has the
    room), and the way past it. A tool keeps only the sentence it was given, so its code is read back from that. */
 const TOOL_CODES = ['tools_over', 'trial_over', 'trial_paused', 'bad_key', 'key_limit', 'model_unavailable', 'rate_limited', 'too_large', 'refused', 'offline', 'bad_output', 'upstream_error', 'dropped'];
@@ -199,10 +199,9 @@ export function paintTools(p, sec) {
   t.push(b('save', 'star', p.saved ? 'Saved. Click to unsave' : 'Save this page', 'S', p.status !== 'empty', ` aria-pressed="${!!p.saved}"`, ' save'));
   t.push(b('share', 'share', 'Share this page', '', p.status !== 'empty'));
   const connect = worldIndex().read.size > 1;
-  t.push(b('land', 'around', 'Around this: the topics nearby', 'L', ready, '', ' tw'));
   if (connect) t.push(b('bridge', 'connect', 'Connect to another topic you’ve read', 'C', ready, '', ' tw'));
   if (TTS) t.push(b('listen', SPEAK.id === p.id ? 'stop' : 'listen', SPEAK.id === p.id ? 'Stop listening' : 'Listen', 'P', ready, ` aria-pressed="${SPEAK.id === p.id}"`, ' tw'));
-  const more = [mi('land', 'Around this', 'L', ready, ' tn')];
+  const more = [];
   if (connect) more.push(mi('bridge', 'Connect to another topic', 'C', ready, ' tn'));
   if (TTS) more.push(mi('listen', SPEAK.id === p.id ? 'Stop listening' : 'Listen', 'P', ready, ' tn'));
   more.push(mi('trail', 'How did I get here?', 'T', true));

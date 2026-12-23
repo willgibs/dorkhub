@@ -16,7 +16,7 @@ import { doubtPage, stateBodyHTML, stateOf, toggleSave } from './06-page-end.js'
 import { PF, closePMenu, hc, hcard, hideCard, hideSel, keepsSheet, lastTouch, openPMenu, pm, showCard, syncTopTitle, tapPara, updateProg } from './07-reading.js';
 import { exportTrail, fileSlug, recapTrail, saveFile, sheet, sheetTrail, trailSheet } from './08-sheets.js';
 import { renderVoice } from './09-start.js';
-import { IDXKIND, applySide, bridgeSheet, landSheet, listen, makeBridge, narrow, openIndexEntry, recall, renderIndex, renderIndexList, renderQuiz, renderSide, setIDXKIND, setIDXSORT, setSIDE, stopListening, toggleSide } from './10-tools.js';
+import { IDXKIND, applySide, bridgeSheet, listen, makeBridge, narrow, openIndexEntry, recall, renderIndex, renderIndexList, renderQuiz, renderSide, setIDXKIND, setIDXSORT, setSIDE, stopListening, toggleSide } from './10-tools.js';
 import { MINI, WORLD, leaveWorld, showWorld } from './11-world.js';
 import { closeMenu, omni, openOmni, openPage, renderThemeBtn, renderWorldBtn, setFab, syncFab } from './12-chrome.js';
 import { homeEnd, mountPlate, rethemeLanding, seedMirror, startLanding, stopLanding, stopPlate, surprise, viewStart } from './13-landing.js';
@@ -213,7 +213,6 @@ document.addEventListener('click', e => {
   const card = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('a.card[data-t]')); if (card) { if (!plainClick(e)) return; e.preventDefault(); openTopic(card.dataset.t, { via: 'card', src: $('.cd-t', card) }); return; }
   const q = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-q]')); if (q) { if (!plainClick(e)) return; e.preventDefault(); openTopic(q.dataset.q, { via: 'question', q: true, src: $('.rt', q) }); return; }
   const gt = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-goto]')); if (gt) { const p = pageOf(gt.dataset.goto); if (p && plainClick(e)) { e.preventDefault(); if (sheet.open) sheet.close(); openPage(p, gt.closest('.trail-list,.trails,.from') ? 'trail' : gt.closest('.wpage') ? 'world' : gt.closest('.hero') ? 'start' : 'index'); } return; }
-  const ld = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-land]')); if (ld) { if (!plainClick(e)) return; e.preventDefault(); const p = curPage(); const o = p && p.land && p.land[+ld.dataset.land]; if (o) { sheet.close(); openTopic(o.name, { via: 'around', hint: { gloss: o.relation, kind: o.kind } }); } return; }
   const qz = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-qz]')); if (qz) { const t = curTrail(); const R = t && t.recall; if (R && R.picked == null) { R.picked = +qz.dataset.qz; if (R.picked === R.qs[R.i].answer) R.score++; save(); renderQuiz(); } return; }
   if (!/** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('.more'))) $$('details.more[open]').forEach(d => shut(/** @type {HTMLDetailsElement} */ (d)));
   const tab = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-tab]')); if (tab) { setSIDE(tab.dataset.tab); renderSide(); return; }
@@ -251,7 +250,6 @@ document.addEventListener('click', e => {
   else if (x === 'save') toggleSave(p);
   else if (x === 'trail') trailSheet();
   else if (x === 'doubt') doubtPage(p);
-  else if (x === 'land') landSheet(p);
   else if (x === 'recall') recall(false);
   else if (x === 'recall-new') recall(true);
   else if (x === 'qz-next') { const t = curTrail(); if (t && t.recall) { t.recall.i++; t.recall.picked = null; save(); renderQuiz(); } }
@@ -299,7 +297,6 @@ document.addEventListener('keydown', e => {
   else if (k === 's') toggleSave(p);
   else if (k === 't') trailSheet();
   else if (k === 'd') doubtPage(p);
-  else if (k === 'l') landSheet(p);
   else if (k === 'q') recall(false);
   else if (k === 'c') bridgeSheet(p);
   else if (k === 'p') listen(p);

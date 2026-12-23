@@ -766,21 +766,7 @@ dialog[open]::backdrop{animation:fade var(--d-fast) var(--ease-out)}
 .bridge-list button:hover{background:var(--panel)}
 .bridge-list .lbl{white-space:nowrap}
 .bl-d{width:9px;height:9px;border-radius:50%;background:var(--kc,var(--acc))}
-.land{margin:8px 0 0}
-.land svg{display:block;width:100%;height:auto}
-.land a{cursor:pointer}
-.land-list{list-style:none;margin:14px 0 0;padding:0;display:grid;border-top:1px solid var(--line-2)}
-.land-list a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;width:100%;padding:9px 6px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font:600 15px var(--f-ui)}
-.land-list a:hover{background:var(--panel)}
-.land{color:var(--ink)}
-/* the dot hangs beside the name's first line, so a long name wraps under itself */
-.land-list b{position:relative;padding-left:16px}
 .kdot3{position:absolute;left:0;top:.45em;display:block;width:8px;height:8px;border-radius:50%;background:var(--kc,var(--line-2))}
-@media (max-width:560px){ .land,.land-hint{display:none} }
-.ll-r{grid-column:1;font:400 14px/1.4 var(--f-ui);color:var(--mute)}
-.ll-b{grid-column:2;grid-row:1/span 2;align-self:center}
-/* on a phone the bearing goes under its topic, so a long name has the whole width */
-@media (max-width:560px){ .land-list a{grid-template-columns:minmax(0,1fr)} .ll-b{grid-column:1;grid-row:auto;align-self:start} }
 .sh-body .qz-n{margin:2px 0 8px}
 .sh-body .qz-q{margin:0;font:700 22px/1.3 var(--f-ui);letter-spacing:-.015em;text-wrap:pretty}
 .qz-o{display:grid;margin:18px 0 8px;border-top:1px solid var(--line-2)}
@@ -885,7 +871,7 @@ body.at-start .omni-btn{display:none}
 :root[data-theme="dark"] .fab-sh,:root[data-theme="dark"] .fab-sh2{flood-opacity:.5}
 @media (prefers-reduced-motion:reduce){ body.hc-docked .fab{transform:none} .fab-blob,.fab-item,.fab-item .ic,.fab-sw>span{transition:none!important} .fab.nudge .fab-goo,.fab.nudge .fab-main{animation:none} }
 /* phones and narrow windows: the gooey button holds the learning tools (search, Your world, save,
-   around this) while a page is open; the top bar keeps the wordmark and a plain menu for everything else */
+   share) while a page is open; the top bar keeps the wordmark and a plain menu for everything else */
 @media (max-width:900px){
   body:not(.at-start):not(.at-world) .fab{display:block}
   /* while a link's card is docked at the bottom, the button steps aside: one thing leads at a time */

@@ -73,17 +73,3 @@ Is ${VILLAGE} really the longest place name in Europe?
 [[Dana expeditions]] :: Danish voyages that brought up the first fused males from the deep
 [[Tate Regan]] :: The ichthyologist who named the fused males parasites in 1925
 `;
-
-/** Around this, for any page: ten neighbours, some with names and relations far longer than the task asks for. */
-export const OUTLIER_AROUND = JSON.stringify([
-  { name: VILLAGE, relation: 'A name stretched to 58 letters in the 1860s to draw tourists off the railway and onto the platform', kind: 'place', bearing: 'elsewhere', distance: 3 },
-  { name: RULES, relation: 'How a species can be named from a single preserved female with a male still fused to her side', kind: 'idea', bearing: 'science', distance: 2 },
-  { name: LAW, relation: 'A German law about labelling beef, named in one word', kind: 'thing', bearing: 'culture', distance: 3 },
-  { name: DISEASE, relation: 'The longest word in a major English dictionary', kind: 'idea', bearing: 'elsewhere', distance: 3 },
-  { name: 'Sexual parasitism', relation: 'The mating system itself', kind: 'idea', bearing: 'science', distance: 1 },
-  { name: 'Major histocompatibility complex', relation: 'The immune genes the fused species lost', kind: 'thing', bearing: 'mechanism', distance: 1 },
-  { name: 'Bioluminescent lure', relation: 'The glowing bait on the female\'s head', kind: 'thing', bearing: 'mechanism', distance: 1 },
-  { name: 'Dana expeditions', relation: 'The voyages that found the first fused males', kind: 'event', bearing: 'history', distance: 2 },
-  { name: 'Tate Regan', relation: 'Named the fused males parasites in 1925', kind: 'person', bearing: 'people', distance: 2 },
-  { name: 'Marine snow', relation: 'The falling food the deep lives on', kind: 'thing', bearing: 'science', distance: 2 },
-]);
