@@ -65,15 +65,15 @@
     },
     {
       "source": "/connect/:a/:b",
-      "destination": "/"
+      "destination": "/page"
     },
     {
       "source": "/trail/:steps*",
-      "destination": "/"
+      "destination": "/page"
     },
     {
       "source": "/((?!api$|fonts$)[^/.]+)",
-      "destination": "/"
+      "destination": "/page"
     }
   ],
   "headers": [

@@ -4,11 +4,12 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { build } from 'esbuild';
+import { build, transform } from 'esbuild';
 import { CARDS, EARLIER, FRONT, PLATES, THREADS } from '../lib/front.js';
 import { frontMeta, images, knownPages, metaTags, pageMeta, siteOf } from '../lib/share.js';
 import { trialConfig } from '../lib/trial.js';
 import { KIND_LETTERS } from '../src/shared/suggest.js';
+import { firstStyles, rulesOf } from './first-styles.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const src = (/** @type {string[]} */ ...p) => readFileSync(join(root, 'src', ...p), 'utf8');
@@ -37,6 +38,14 @@ const buildData = (env, topics) => Object.entries({
   EARLIER,
 }).map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};`).join('\n');
 
+/* The page arrives drawn (src/app/19-first.js): the app's own drawing code runs here once, in Node, as it would for a first
+   visitor, so what the page shows before its script has come is what the script would have drawn */
+/** @param {import('esbuild').Plugin[]} plugins @returns {Promise<typeof import('../src/app/19-first.js')>} */
+async function drawing(plugins) {
+  const { outputFiles } = await build({ entryPoints: [join(root, 'src/app/19-first.js')], bundle: true, format: 'esm', platform: 'node', write: false, minify: true, charset: 'utf8', logLevel: 'warning', plugins });
+  return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
+}
+
 /**
  * @param {string} out the folder to write, replaced whole
  * @param {Record<string, string | undefined>} [env] @returns {Promise<{ first: number, pages: number }>} what a first visit loads, in bytes
@@ -45,15 +54,15 @@ export async function buildSite(out, env = process.env) {
   rmSync(out, { recursive: true, force: true });
   cpSync(join(root, 'src', 'static'), out, { recursive: true });
   const topics = topicFiles(); mkdirSync(join(out, 'assets'), { recursive: true }); for (const f of topics) writeFileSync(join(out, f.path), f.text);
+  /** @type {import('esbuild').Plugin[]} */ const plugins = [{ name: 'dorkhub-build', setup(b) {
+    b.onResolve({ filter: /^dorkhub:build$/ }, () => ({ path: 'build', namespace: 'dorkhub' }));
+    b.onLoad({ filter: /.*/, namespace: 'dorkhub' }, () => ({ contents: buildData(env, topics), loader: 'js' }));
+  } }];
   /* names carry a hash of what is inside, so a browser keeps them for good (vercel.json). A module imported on demand
      (the drawings) is a file of its own */
   const { metafile } = await build({
     entryPoints: { app: join(root, 'src/app/main.js'), page: join(root, 'src/page.css') }, bundle: true, format: 'esm', splitting: true, minify: true, sourcemap: true,
-    outdir: join(out, 'assets'), entryNames: '[name]-[hash]', chunkNames: '[name]-[hash]', external: ['/fonts/*'], charset: 'utf8', metafile: true, logLevel: 'warning',
-    plugins: [{ name: 'dorkhub-build', setup(b) {
-      b.onResolve({ filter: /^dorkhub:build$/ }, () => ({ path: 'build', namespace: 'dorkhub' }));
-      b.onLoad({ filter: /.*/, namespace: 'dorkhub' }, () => ({ contents: buildData(env, topics), loader: 'js' }));
-    } }],
+    outdir: join(out, 'assets'), entryNames: '[name]-[hash]', chunkNames: '[name]-[hash]', external: ['/fonts/*'], charset: 'utf8', metafile: true, logLevel: 'warning', plugins,
   });
   const files = Object.entries(metafile.outputs);
   const asset = (/** @type {string} */ entry) => { const [f] = files.find(([, o]) => o.entryPoint?.endsWith(entry)) || []; if (!f) throw new Error(`nothing was built from ${entry}`); return `/assets/${basename(f)}`; };
@@ -61,24 +70,40 @@ export async function buildSite(out, env = process.env) {
   /* what the entry imports at once, fetched with it rather than after it */
   const shared = files.filter(([f]) => metafile.outputs[Object.keys(metafile.outputs).find(k => k.endsWith(basename(js))) || '']?.imports.some(i => i.path === f && i.kind === 'import-statement')).map(([f]) => `/assets/${basename(f)}`);
 
-  const site = siteOf(env);
-  const head = src('head.html').trimEnd(), body = src('body.html').trimEnd();
+  const site = siteOf(env), { firstFront, firstPage, firstTheme } = await drawing(plugins);
+  const early = (await transform(src('early.js'), { minify: true, charset: 'utf8' })).code.trim(), hash = createHash('sha256').update(early).digest('base64');
+  /* fills the marks left in head.html and body.html */
+  const fill = (/** @type {string} */ html, /** @type {Record<string, string>} */ marks) => html.trimEnd().replace(/<!--([a-z-]+)-->/g, (_, k) => { if (!(k in marks)) throw new Error(`nothing to put at <!--${k}-->`); return marks[k]; });
+  const attr = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   const link = (/** @type {string} */ rel, /** @type {string} */ href, more = '') => `<link rel="${rel}" href="${href}"${more}>`;
-  const pageHTML = (/** @type {import('../lib/share.js').Meta} */ meta, first = '', text = '') => [
-    head.replace('<!--meta-->', () => metaTags(meta, site)), ...shared.map(f => link('modulepreload', f)), link('stylesheet', css),
-    /* the page shows nothing until its script has run, so the reader's theme and view are there from the first frame */
-    `<script type="module" src="${js}" blocking="render"></script>${first}`, '</head>', body,
+  const rules = rulesOf(readFileSync(join(out, css), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+  /** @param {import('../lib/share.js').Meta} meta @param {{ at?: string, id?: string, kind?: string, view?: string, cls?: string, more?: string, text?: string }} [o] what the page arrives
+      with: the address it is drawn for, its page, and its first screen */
+  const pageHTML = (meta, { at = '', id = '', kind = 'concept', view = '', cls = '', more = '', text = '' } = {}) => {
+    const body = fill(src('body.html'), { 'view-class': cls, theme: firstTheme(), free: String(trialConfig(env).pages), view }); return [
+    fill(src('head.html'), { html: ` data-accent="${kind}"${at ? ` data-at="${attr(at)}"` : ''}${id ? ` data-here="${attr(id)}"` : ''}`, early: `sha256-${hash}`, meta: metaTags(meta, site) }),
+    ...shared.map(f => link('modulepreload', f)),
+    /* a page that arrives drawn shows at once, by the styles it needs for that; the rest are at its end, which holds up nothing
+       but the script. One that can't say yet what it will be shows nothing until its script has run */
+    ...(view ? [`<style>${firstStyles(rules, body)}</style>`, link('preload', css, ' as="style"'), `<script>${early}</script>`] : [`<script>${early}</script>`, link('stylesheet', css)]),
+    `<script type="module" src="${js}"${view ? '' : ' blocking="render"'}></script>${more}`, '</head>',
+    body, ...(view ? [link('stylesheet', css)] : []),
     /* a known page brings its own text, as data, so it opens without asking the server for it (16-router.js) */
     ...(text ? [`<script type="application/json" id="here">${JSON.stringify(text).replace(/</g, '\\u003c')}</script>`] : []), '</body>', '</html>', '',
-  ].join('\n');
-  writeFileSync(join(out, 'index.html'), pageHTML(frontMeta()));
+  ].join('\n'); };
+  writeFileSync(join(out, 'index.html'), pageHTML(frontMeta(), { at: '/', view: firstFront(), cls: 'at-start side-closed' }));
+  /* every address without a page of its own (vercel.json): the same page, with nothing drawn */
+  writeFileSync(join(out, 'page.html'), pageHTML(frontMeta(), { cls: 'side-closed' }));
   /* every page written ahead of time has its own copy of the page at its address (cleanUrls serves black-holes.html at
      /black-holes), whose head says what it is, so a link to it unfurls as itself. A card's topic fetches its cover first */
   const cover = (/** @type {string} */ word, /** @type {string} */ shape, /** @type {string} */ at) => link('preload', `/covers/${word}-${shape}-lit.webp`, ` as="image" media="(${at})"`);
   const known = await knownPages(), pics = images().pages;
   for (const p of known) {
     if (!/^[a-z0-9-]+$/.test(p.word) || existsSync(join(out, `${p.word}.html`))) throw new Error(`a known page can't take the address ${p.path}`);
-    writeFileSync(join(out, `${p.word}.html`), pageHTML(pageMeta(p), CARDS.some(c => c.t === p.title) ? cover(p.word, 'wide', 'min-width:761px') + cover(p.word, 'square', 'max-width:760px') : '', p.text));
+    const { id, html: view } = firstPage(p);
+    writeFileSync(join(out, `${p.word}.html`), pageHTML(pageMeta(p), {
+      at: p.path, id, kind: p.kind || 'concept', view, cls: 'side-closed', text: p.text, more: CARDS.some(c => c.t === p.title) ? cover(p.word, 'wide', 'min-width:761px') + cover(p.word, 'square', 'max-width:760px') : '',
+    }));
   }
   /* a link shows the front page's picture until its page has one of its own, made for the words it shows */
   const stale = known.filter(p => { const im = pics[p.word]; return !im || im.title !== p.title || im.kind !== p.kind || im.line !== p.line; }).map(p => p.title);

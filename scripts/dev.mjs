@@ -70,7 +70,7 @@ function fileOf(path, headers) {
   const at = join(out, normalize(decodeURIComponent(path))); const missing = { file: join(out, '404.html'), status: 404 };
   if (!at.startsWith(out)) return missing;
   for (const f of path === '/' ? [join(out, 'index.html')] : extname(at) ? [at] : [`${at}.html`]) if (existsSync(f)) return { file: f, status: 200 };
-  return rewriteOf(path, headers) === '/' ? { file: join(out, 'index.html'), status: 200 } : missing;
+  const to = rewriteOf(path, headers); return to && !to.startsWith('/api') ? { file: join(out, `${to}.html`), status: 200 } : missing;
 }
 
 createServer(async (req, res) => {

@@ -1,7 +1,9 @@
 /* ================= fonts: self-hosted, so no third party sees a reader (OFL: /fonts/OFL.txt) ================= */
-@font-face{font-family:"Inter";font-style:italic;font-weight:400 600;font-display:swap;src:url(/fonts/inter-italic-v20-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Inter";font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/inter-v20-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Inter";font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/inter-v20-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:italic;font-weight:400 600;font-display:swap;src:url(/fonts/inter-v20-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/inter-v20-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/inter-v20-more.woff2) format("woff2");unicode-range:U+0000-001F,U+007F-009F,U+00A1-00AF,U+00B1,U+00B4-00B5,U+00B8,U+00BA-00BF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-2012,U+2015-2017,U+201A-201B,U+201E-2025,U+2027-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* the one every page waits for: plain and accented letters, figures and the usual marks (scripts/fonts.sh) */
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/inter-v20-basic.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0,U+00B0,U+00B2-00B3,U+00B6-00B7,U+00B9,U+00C0-00FF,U+2013-2014,U+2018-2019,U+201C-201D,U+2026}
 @font-face{font-family:"Doto";font-style:normal;font-weight:900;font-display:swap;src:url(/fonts/doto-v3-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 /* ================= tokens: plain paper, one accent per kind of topic ================= */
@@ -198,6 +200,13 @@ body.at-start .top-t,body.at-world .top-t{display:none}
 .prog::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,var(--acc) 1.3px,transparent 1.8px) 0 50%/calc(100% / var(--n,1)) 100% repeat-x;clip-path:inset(0 calc(100% - 100% * var(--lit,0) / var(--n,1)) 0 0);transition:clip-path var(--d-quick) var(--ease-out)}
 body.at-start .prog,body.at-world .prog{display:none}
 @media (prefers-reduced-motion:reduce){ .prog::after{transition:none} }
+/* a page arrives drawn as a first visitor has it (src/app/19-first.js). For anyone else, what their own world and keys
+   change waits unseen until the script has it right, and then comes up; for some, all of it does */
+.top-r,.cvoice{transition:opacity var(--d-quick) var(--ease-out)}
+[data-wait="back"] :is(.top-r,.cvoice,.hero-foot){opacity:0}
+[data-wait="hold"] body{visibility:hidden}
+[data-wait]:not([data-type]) :is(.rise,.enter){animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){ [data-wait] .lw[data-live] .lw-w{display:none} [data-wait] .lw[data-live]::before{content:"anything"} }
 
 /* ================= shell & sidebar: Your world beside the page, closed by default ================= */
 .shell{display:grid;grid-template-columns:var(--side-w,288px) minmax(0,1fr);min-height:calc(100% - var(--top-h));transition:grid-template-columns var(--d-medium) var(--ease-out)}
@@ -380,8 +389,10 @@ body.at-start .side,body.at-world .side{display:none!important}
 .ink{animation:ink var(--d-slow) var(--ease-out) both}
 @keyframes ink{from{opacity:0;filter:blur(1px)}}
 /* a truthful status, only while there is a real wait */
-/* in the page as it is served, for when its script never comes: the script takes its place long before it shows */
+/* in the page as it is served, for when its script never comes: the script takes it away long before it shows. On a page
+   that arrived drawn it comes up over the foot of the screen */
 .late{padding:30vh 24px;text-align:center;color:var(--faint);visibility:hidden;animation:late 0s 5s forwards}
+:is(.land-foot,.colfoot)~.late{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:40;width:max-content;max-width:calc(100vw - 32px);padding:11px 18px;border-radius:var(--r-pill);background:var(--surface);box-shadow:var(--sh-3);font:500 14px/1.4 var(--f-ui);color:var(--ink);transform:translateX(-50%)}
 @keyframes late{to{visibility:visible}}
 .status-line{margin:2px 0 26px;font:500 14px var(--f-ui);color:var(--faint)}
 /* a wait that has ended fades where it stood, out of the flow, as the state's text arrives (liftWaits in 05-render.js) */
@@ -968,6 +979,7 @@ body.at-start:not(.scrolled) .top{background:none;-webkit-backdrop-filter:none;b
 .globe-why.flip{left:auto;right:calc(100% + 14px);text-align:right}
 .hero.intro .rise{animation:risein var(--d-vslow) var(--ease-out) both;animation-delay:calc(var(--i,0) * var(--d-stagger))}
 @keyframes risein{from{opacity:0;transform:translateY(var(--dist-medium));filter:blur(var(--blur-m))}}
+@media (prefers-reduced-motion:reduce){ .hero.intro .rise{animation:none} }
 /* the heading, set large, tight and plain */
 .s-h{font:600 clamp(48px,4.3vw,62px)/1.04 var(--f-ui);letter-spacing:-.042em;text-wrap:balance}
 /* its last word: a few of the front page's topics in their kinds' colours, once, then "anything" */

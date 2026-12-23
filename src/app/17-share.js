@@ -52,7 +52,7 @@ export function showTrail(steps) {
   setCUR(''); document.documentElement.dataset.accent = 'concept';
   const path = trailRouteOf(steps), rows = steps.map(s => {
     /* the page as you read it, in whichever voice */
-    const own = pageOf(pageId(s)), read = worldIndex().read.get(nodeKeyOf({ req: s, title: s.title })), p = written(own) ? own : read || own; const d = DOORS.find(x => topicKey(x.t) === topicKey(s.title)) || {};
+    const own = pageOf(pageId(s)), read = worldIndex().read.get(nodeKeyOf({ req: s, title: s.title })), p = written(own) ? own : read || own; const d = DOORS.find(x => topicKey(x.t) === topicKey(s.title)) || { t: '', k: '', h: '' };
     return { s, p, read, title: (p && p.status !== 'empty' && p.title) || d.t || s.title, kind: (p && p.kind) || d.k || '', hook: d.h || plain((p && p.deck) || '') };
   });
   const title = trailTitle(rows.map(x => x.title)); TRAIL = { steps, title, path, rows }; document.title = `${title}: dorkhub`;

@@ -11,7 +11,7 @@ import { $, $$, AUTH_KEY, WORLD_KEY, atOnce, changed, esc, isLeaving, leave, rea
 import { orbHTML, rethemeOrbs } from './03-orbs.js';
 import { ACTIVE, CUR, HERO, OPENED, PLATE, STEP, canVT, cleanTitle, curMove, curPage, curTrail, ensurePage, go, inView, nameFor, openTopic, pageInput, pageOf, prepMove, setCUR, startTransition, setSTEP } from './04-pages.js';
 import { nodeKeyOf } from '../shared/graph.js';
-import { backfillLinks, chamberHTML, fill, generate, paint, rethemePics, secFor, setACC, touchWorld, wakePics } from './05-render.js';
+import { backfillLinks, columnHTML, fill, generate, paint, rethemePics, secFor, setACC, touchWorld, wakePics } from './05-render.js';
 import { doubtPage, stateBodyHTML, stateOf, toggleSave } from './06-page-end.js';
 import { PF, closePMenu, hc, hcard, hideCard, hideSel, keepsSheet, lastTouch, openPMenu, pm, showCard, syncTopTitle, tapPara, updateProg } from './07-reading.js';
 import { exportTrail, sheet, sheetTrail, trailSheet } from './08-sheets.js';
@@ -19,7 +19,7 @@ import { renderVoice } from './09-start.js';
 import { IDXKIND, applySide, bridgeSheet, listen, makeBridge, narrow, openIndexEntry, recall, renderIndex, renderIndexList, renderQuiz, renderSide, setIDXKIND, setIDXSORT, setSIDE, stopListening, toggleSide } from './10-tools.js';
 import { MINI, WORLD, leaveWorld, showWorld } from './11-world.js';
 import { closeMenu, omni, openOmni, openPage, renderThemeBtn, renderWorldBtn, setFab, syncFab } from './12-chrome.js';
-import { homeEnd, mountPlate, rethemeLanding, seedMirror, startLanding, stopLanding, stopPlate, surprise, viewStart } from './13-landing.js';
+import { drawStart, homeEnd, mountPlate, rethemeLanding, seedMirror, startLanding, stopLanding, stopPlate, surprise } from './13-landing.js';
 import { forgetKey, keysSheet, renderKeyBtn, saveKey } from './15-keys.js';
 import { keepOf, recapTrail, showTrail, walked } from './17-share.js';
 import { count } from './18-count.js';
@@ -55,13 +55,15 @@ export function route() {
   setSTEP(history.state && history.state.n != null ? history.state.n : null);
   FIRST = false; POP = false;
 }
+const toPlace = y => { if (y || !FIRST) window.scrollTo(0, y); };
 function showHome() {
   setView('home'); setCUR(''); document.documentElement.dataset.accent = 'concept';
-  $('#view').innerHTML = viewStart(); startLanding(POP); document.title = 'dorkhub: learn about anything'; count('/');
-  /* back where you were; a page asked for in the composer comes home to the top, where the composer is whole under the
-     bar (where typing had scrolled to could tuck it under on a phone) */
+  drawStart(); startLanding(POP); document.title = 'dorkhub: learn about anything'; count('/');
+  /* back where you were (on a page that arrived drawn, a reader may have moved already); a page asked for in the composer
+     comes home to the top, where the composer is whole under the bar (where typing had scrolled to could tuck it under on
+     a phone) */
   const at = history.state && history.state.at;
-  window.scrollTo(0, at && at.k === 'seed' ? 0 : (history.state && history.state.y) || 0); updateProg(); renderWorldBtn();
+  toPlace(at && at.k === 'seed' ? 0 : (history.state && history.state.y) || 0); updateProg(); renderWorldBtn();
 }
 /* ================= a move runs both ways =================
    Going in, what you clicked travels: the words become the page's title, a card's drawing its plate (04-pages.js go).
@@ -117,21 +119,22 @@ function showPage(input) {
   const p = ensurePage(req);
   const arrived = CUR !== id; if (arrived && VIEW === 'page') stopPlate();
   setView('page'); setCUR(id); store.current = id; setACC(null); PF.view = 0;
-  $('#view').innerHTML = `<div class="column" id="column">${chamberHTML(p)}</div><p class="colfoot">Written by AI for this topic. It can make mistakes, so <button type="button" data-act="doubt">check it against Wikipedia</button> before you repeat it.</p>`;
+  /* a page that arrived drawn is kept as it stands, and its text goes in under its title (19-first.js) */
+  const drawn = FIRST && secFor(id), ready = HERE?.id === id && !p.text; if (!drawn) $('#view').innerHTML = columnHTML(p);
   document.title = `${p.title}: dorkhub`;
-  paint(p); mountPlate(p); renderSide(); syncFab(); renderWorldBtn();
+  if (!drawn || !ready) paint(p); mountPlate(p); renderSide(); syncFab(); renderWorldBtn();
   /* what you clicked travels as one thing: the title is named once paint has made it (before, there was none yet, so the
      clicked words faded where they were while the title rose on its own), and arrives whole, without rising as well;
      the card arrives as the plate, box and drawing together (naming only the drawing left the box to fade in with the
      page, a second picture under the travelling one) */
   if (HERO) { const t = $('.a-title'); if (t) { t.classList.remove('enter'); nameFor(curMove(), t, 'hero'); } }
   if (PLATE) { const w = $('.a-plate'); if (w) nameFor(curMove(), w, 'plate'); }
-  window.scrollTo(0, (history.state && history.state.y) || 0); updateProg(); syncTopTitle();
+  toPlace((history.state && history.state.y) || 0); updateProg(); syncTopTitle();
   if (arrived && !FIRST) { const t = $('.a-title'); if (t) t.focus({ preventScroll: true }); }
   /* what to show: the page you have, one already written, or (for an address from outside) a choice */
   if (ACTIVE.has(p.id)) return;
   if (p.text && p.status !== 'empty') { count('/page/again'); return; }
-  if (HERE?.id === p.id) { count('/page/ready'); arrive(p, HERE.text); return; }
+  if (ready) { count('/page/ready'); arrive(p, HERE.text, !!drawn); return; }
   const pf = PF.got.get(p.id); if (pf) { count('/page/ready'); letIn(p); fill(p, pf.text); return; }
   if (p.status === 'error') return;
   if ((p.status === 'done' || p.status === 'partial') && !p.text) { guard(p, 'cleared'); return; }
@@ -142,7 +145,7 @@ function showPage(input) {
    goes on with the trail they were on), or from outside, which starts one */
 const came = p => { const w = walked(p); return w.via === 'start' && FIRST && fromHere() ? { from: null, via: 'link' } : w; };
 /* a page that is already written joins the trail and opens */
-function arrive(p, text) { letIn(p); if (!OPENED.has(p.id)) { addStep(store.trails, p.id, came(p)); OPENED.add(p.id); } fill(p, text); }
+function arrive(p, text, drawn = false) { letIn(p); if (!OPENED.has(p.id)) { addStep(store.trails, p.id, came(p)); OPENED.add(p.id); } fill(p, text, drawn); }
 /* the page no longer waits for the reader's word */
 function letIn(p) { GUARD.delete(p.id); delete p.guarded; }
 /* A page arrived at from outside Dorkhub: free if it is already written, otherwise written only

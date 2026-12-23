@@ -73,7 +73,9 @@ export function settle(el) { for (const [e, l] of [...LEAVING]) if (!el || e ===
    Pages by id (pageId: topic, voice, question, sense, pair), the trails you took between them, where
    each topic sits in Your world, and settings. */
 export const WORLD_KEY = 'dorkhub:world:v1';
-export let store;
+/** a world nothing has been read in */
+function newWorld() { return { v: 1, pages: {}, trails: [], pos: {}, current: '', settings: readSettings(null) }; }
+/** @type {any} */ export let store = newWorld();
 let saveTimer = 0;
 /* What is saved for a page in place of what this tab shows: the page being written again, as it was (put back unless the
    rewrite comes through), and a newer copy from another tab, which waits until the reader leaves the one on screen */
@@ -147,7 +149,7 @@ function readSettings(s) {
    Without a key, writing spends the free trial; with one, the reader's own key (kept in this
    browser only) rides along in headers. See lib/write.js for the protocol. */
 export const AUTH_KEY = 'dorkhub:auth:v1';
-export let auth;
+/** @type {any} */ export let auth = { byok: null, trial: null };
 export function saveAuth() { try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } catch (e) { /* private mode: keys last for this visit */ } }
 export const pagesLeft = () => (auth.trial ? auth.trial.pages : TRIAL_PAGES);
 /** the free pages left, as a reading's value: the count, then a dot a page, lit while it is unspent. The keys sheet
@@ -230,7 +232,7 @@ export function readAuth() {
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {
 store = (() => {
-  /** @type {any} */ const base = { v: 1, pages: {}, trails: [], pos: {}, current: '', settings: readSettings(null) };
+  /** @type {any} */ const base = newWorld();
   try {
     seen = localStorage.getItem(WORLD_KEY); const j = JSON.parse(seen || 'null');
     if (j && j.v === 1) {

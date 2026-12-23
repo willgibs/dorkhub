@@ -71,7 +71,7 @@ test('only link previews are sent to the function, before the page catches their
   const v = JSON.parse(read('vercel.json')); const bots = v.rewrites.filter((/** @type {any} */ r) => r.has);
   assert.equal(bots.length, 3);
   for (const r of bots) { assert.equal(r.has[0].key, 'user-agent'); assert.equal(r.has[0].value.re, PREVIEW_BOTS); assert.match(r.destination, /^\/api\/share/); }
-  const firstPlain = v.rewrites.findIndex((/** @type {any} */ r) => !r.has); assert.ok(v.rewrites.slice(firstPlain).every((/** @type {any} */ r) => !r.has && r.destination === '/'), 'the page comes after');
+  const firstPlain = v.rewrites.findIndex((/** @type {any} */ r) => !r.has); assert.ok(v.rewrites.slice(firstPlain).every((/** @type {any} */ r) => !r.has && r.destination === '/page'), 'the page comes after');
   const bot = new RegExp(PREVIEW_BOTS);
   for (const ua of ['Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)', 'Twitterbot/1.0', 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', 'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)', 'LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)', 'TelegramBot (like TwitterBot)', 'WhatsApp/2.23.20.0 A',
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/601.2.4 (KHTML, like Gecko) Version/9.0.1 Safari/601.2.4 facebookexternalhit/1.1 Facebot Twitterbot/1.0']) assert.ok(bot.test(ua), ua);

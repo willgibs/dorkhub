@@ -15,6 +15,12 @@ import { init as initKeys } from './15-keys.js';
 import { init as initRouter } from './16-router.js';
 import { init as initShare } from './17-share.js';
 import { init as initCount } from './18-count.js';
+import { init as initFirst } from './19-first.js';
+
+/* a page that arrives drawn has its whole stylesheet at its end, and Safari runs the script without waiting for it. The
+   window's own load comes even if the stylesheet doesn't */
+const styles = /** @type {HTMLLinkElement | null} */ (document.querySelector('link[rel="stylesheet"]'));
+if (styles && !styles.sheet && document.readyState !== 'complete') await new Promise(done => { styles.addEventListener('load', done); addEventListener('load', done); });
 
 initUtil();
 initCount();
@@ -32,3 +38,4 @@ initMapTips();
 initKeys();
 initRouter();
 initShare();
+initFirst();
