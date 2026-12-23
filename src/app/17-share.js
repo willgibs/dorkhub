@@ -9,7 +9,7 @@
    where your pages lead that you haven't been. A report on the journey, its five facts and its "strangest connection" said
    nothing a reader would keep (2026-12-23). A line belongs to its page, so a longer trail only asks for the new ones. */
 import { capFirst, cardsOf, clip, keyOf, panelLines, plain, typeset } from '../shared/article.js';
-import { nodeKeyOf } from '../shared/graph.js';
+import { placeKeyOf } from '../shared/atlas.js';
 import { addStep, pageId, routeOf, topicKey, trailRouteOf } from '../shared/world.js';
 import { kattr, kindOf } from './01-data.js';
 import { $, $$, announce, changed, esc, reducedMotion, save, store, toast, writeList } from './02-util.js';
@@ -52,7 +52,7 @@ export function showTrail(steps) {
   setCUR(''); document.documentElement.dataset.accent = 'concept';
   const path = trailRouteOf(steps), rows = steps.map(s => {
     /* the page as you read it, in whichever voice */
-    const own = pageOf(pageId(s)), read = worldIndex().read.get(nodeKeyOf({ req: s, title: s.title })), p = written(own) ? own : read || own; const d = DOORS.find(x => topicKey(x.t) === topicKey(s.title)) || { t: '', k: '', h: '' };
+    const own = pageOf(pageId(s)), read = worldIndex().read.get(placeKeyOf({ req: s, title: s.title })), p = written(own) ? own : read || own; const d = DOORS.find(x => topicKey(x.t) === topicKey(s.title)) || { t: '', k: '', h: '' };
     return { s, p, read, title: (p && p.status !== 'empty' && p.title) || d.t || s.title, kind: (p && p.kind) || d.k || '', hook: d.h || plain((p && p.deck) || '') };
   });
   const title = trailTitle(rows.map(x => x.title)); TRAIL = { steps, title, path, rows }; document.title = `${title}: dorkhub`;

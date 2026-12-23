@@ -1,7 +1,7 @@
 /* ================= the sidebar: Your world beside the page, your index, your trails, deep time ================= */
 import { clip, keyOf, panelLines, plain, timeOf, typeset } from '../shared/article.js';
 import { routeOf } from '../shared/world.js';
-import { nodeKeyOf } from '../shared/graph.js';
+import { placeKeyOf } from '../shared/atlas.js';
 import { KIND_LABEL, kattr, kindOf } from './01-data.js';
 import { $, $$, esc, reducedMotion, relTime, save, store, toast, writeError, writeList } from './02-util.js';
 import { waitHTML } from './03-orbs.js';
@@ -99,7 +99,7 @@ function renderTime() {
 /* ================= connect this page to any topic you've read ================= */
 export function bridgeSheet(p = curPage()) {
   if (!p || p.status !== 'done') return;
-  const others = [...worldIndex().read.values()].filter(o => o.id !== p.id && !o.req.bridge && nodeKeyOf(o) !== nodeKeyOf(p)).sort((a, b) => b.last - a.last);
+  const others = [...worldIndex().read.values()].filter(o => o.id !== p.id && !o.req.bridge && placeKeyOf(o) !== placeKeyOf(p)).sort((a, b) => b.last - a.last);
   if (!others.length) { toast('Read another page first, then connect them.'); return; }
   openSheet('Connect to…', `<p>Pick another topic from your world. Dorkhub will write the page that connects <b>${esc(p.title)}</b> to it, one link in the chain at a time.</p>
 <label class="sr" for="bq">Filter your topics</label><input id="bq" class="sheet-q" type="search" placeholder="Filter your topics" autocomplete="off">

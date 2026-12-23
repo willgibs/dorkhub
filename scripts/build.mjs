@@ -105,6 +105,8 @@ export async function buildSite(out, env = process.env) {
       at: p.path, id, kind: p.kind || 'concept', view, cls: 'side-closed', text: p.text, more: CARDS.some(c => c.t === p.title) ? cover(p.word, 'wide', 'min-width:761px') + cover(p.word, 'square', 'max-width:760px') : '',
     }));
   }
+  /* somewhere to see Your world as it is after a while; never on the site itself */
+  if (env.VERCEL_ENV !== 'production') { const { SIZES, samplePage, sampleWorld } = await import('./sample-world.mjs'); mkdirSync(join(out, 'sample'), { recursive: true }); writeFileSync(join(out, 'sample.html'), samplePage()); for (const n of SIZES) writeFileSync(join(out, `sample/${n}.json`), JSON.stringify(sampleWorld(known, n))); }
   /* a link shows the front page's picture until its page has one of its own, made for the words it shows */
   const stale = known.filter(p => { const im = pics[p.word]; return !im || im.title !== p.title || im.kind !== p.kind || im.line !== p.line; }).map(p => p.title);
   if (stale.length) console.log(`link pictures missing or out of date (node scripts/share.mjs): ${stale.join(', ')}`);

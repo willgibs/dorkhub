@@ -17,8 +17,8 @@ article or diverse topic on the fly, our product core is a failure." Pages kept 
 hundreds ahead, auditing and correcting them is "fairly antithetical to the entire idea of Dorkhub", and once it charges, they
 would take the place of the pages people pay for (2026-12-22). So the work goes into the live writer.
 
-Everything you read becomes **Your world**, a map of topics joined to each other. It is what makes people want one more
-page, and it stays out of the way while you read.
+Everything you read becomes **Your world**, a place that grows as you read: each page is land, and what your pages lead to lies
+off its coast. It is what makes people want one more page, and it stays out of the way while you read.
 
 ## What matters, in order
 
@@ -127,8 +127,20 @@ GPS clocks "was just bad to read".
 
 ## Your world
 
-Drawn like an instrument: "a sleek F1 visualisation, not junior glowy". Hairlines on a faint grid, names in small capitals,
-colour only for what a topic is. It moves when something changes, then rests.
+The first one, a graph of dots and lines, was "kind of bland, unintuitive, and not a true value add", though "the core idea of
+building that world as you explore Dorkhub has tons of incredible opportunity behind it" (2026-12-23). So it is a place, and
+it has to be worth going to:
+
+- **Where things are means something.** Pages that belong together make a region with a name, regions have sea between them, and
+  what was north stays north as it grows.
+- **It says where to go next.** Topics your pages lead to lie off the coast, unread; the best are where several of your pages
+  meet. No profile, no model: it is all in what you read.
+- **It is built by reading.** At a page's end its own land comes up. Connecting two topics writes the page that joins them, and
+  raises the land between.
+
+It is the front page's globe seen from close by, the same scattered points of light. Drawn like an instrument: "a sleek F1
+visualisation, not junior glowy". Ink for the land, names in small capitals, colour only for what a topic is. One thing is lit at
+a time and the rest steps back. It moves when something changes, then rests.
 
 ## Paying for it
 

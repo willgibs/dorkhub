@@ -7,7 +7,6 @@ import { CARDS, EARLIER, FRONT, THREADS } from 'dorkhub:build';
 import { capFirst, clip } from '../shared/article.js';
 import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { cardCover, cover } from '../shared/covers.js';
-import { localGraph, nodeKeyOf } from '../shared/graph.js';
 
 import { LENSES, kattr, kindOf } from './01-data.js';
 import { $, $$, esc, isDark, reducedMotion, store } from './02-util.js';
@@ -16,9 +15,8 @@ import { CUR, curMove, inView, onMove, openTopic, pageOf, worldCount } from './0
 import { worldIndex } from './05-render.js';
 import { renderVoice, trialLine } from './09-start.js';
 import { globeName, mountGlobe, rethemeGlobe, stopGlobe, tellGlobe } from './13-globe.js';
-import { makeGraph, worldLabel } from './11-graph.js';
 import { closeOffers } from './13-suggest.js';
-import { MINI_POS, oneClickAway, worldGraph } from './11-world.js';
+import { leaveCard, mountWorldCard, worldSum } from './11-world.js';
 import { tipAttrs } from './14-map-tips.js';
 import { renderKeyBtn } from './15-keys.js';
 import { FIRST } from './16-router.js';
@@ -36,7 +34,6 @@ const contHTML = p => `<a class="door door-cont" href="${esc(routeOf(p.req))}" d
    Each card is a cover (lib/front.js): a picture, edge to edge, that leads into one topic, with only its kind and its
    title, which links to the page (Will, 2026-10-16: the pictures are the point, and a visitor clicks in to find out
    what they show). A reader's own world takes the last slot. */
-let WORLDCARD = null;
 const slugOfCard = t => topicKey(t).replace(/[^a-z0-9]+/g, '-');
 /* a card's light comes on once a visit, on its turn (see stage); without motion every card shows lit */
 const PLAYED = new Set();
@@ -72,10 +69,9 @@ function cardOf(t) {
   const name = $$('.lf-more a').find(a => topicKey(a.dataset.way) === topicKey(t)); return name ? { hero: name } : null;
 }
 /* ---------- a move runs both ways from the front page's other ways in ----------
-   A page opened from the composer, the globe or the world card keeps that on the entry it left (04-pages.js go), so
-   Back lands its title there: in the composer, on what was typed, which stays to change and send again; on the topic's
-   name on the globe or on the reader's map. Forward makes the same move out. Any other page, its card (16-router.js). */
-const FROM = [['#seedBox', 'seed'], ['.globe-dots', 'globe'], ['.wc-world', 'world']];
+   A page opened from the composer or the globe keeps that on the entry it left (04-pages.js go), so Back lands its title
+   there: in the composer, on what was typed, which stays to change and send again; on the topic's name on the globe. Forward makes the same move out. Any other page, its card (16-router.js). */
+const FROM = [['#seedBox', 'seed'], ['.globe-dots', 'globe']];
 /** @param {HTMLElement} el */
 export const homeAt = el => { const f = el.isConnected && FROM.find(([s]) => el.closest(s)); return f ? { k: f[1] } : null; };
 let AT = null;
@@ -87,7 +83,6 @@ export function homeEnd(p, title, land) {
     const m = seedMirror(i.value); onMove(curMove(), 'finish', () => { m.remove(); i.style.color = ''; }); return { hero: m };
   }
   if (k === 'globe') return globeName(title) || cardOf(title);
-  if (k === 'world') return WORLDCARD ? { hero: WORLDCARD.lift(nodeKeyOf(p), { land }) } : null;
   return cardOf(title);
 }
 let PLATE_STOP = null;
@@ -126,21 +121,12 @@ function renderFront() {
   nearPics();
   /* the globe, and what lies below the fold, wait on arriving at the top for the heading and the composer to be shown;
      coming back to a place further down, everything is there first */
-  const after = () => { if (!grid.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); mountWorldCard(); startFx(); };
+  const after = () => { if (!grid.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); const wc = $('#worldStage'); if (wc) mountWorldCard(wc); startFx(); };
   if (FIRST && !(history.state && history.state.y)) requestAnimationFrame(() => setTimeout(after)); else after();
 }
-/* a reader's world takes the last card's slot, at its size: the neighbourhood of the last page read, edge to edge, and how
-   far it reaches */
+/* a reader's world takes the last card's slot, at its size: all of it, edge to edge */
 function worldCardHTML(slot) {
-  const n = worldCount();
-  return `<article class="wc wc-${slot.size}${slot.tab ? ` wc-tab-${slot.tab}` : ''} wc-world wc-live"><div class="wc-art"><div class="ww-stage" id="worldStage"></div></div><div class="wc-cap"><p class="wc-kind"><span class="ww-you">You</span></p><h2 class="wc-t"><a href="/world">Your world</a></h2></div><p class="ww-stats"><b>${n}</b> topic${n === 1 ? '' : 's'} read · <b>${oneClickAway()}</b> one click away</p><a class="wc-open" href="/world"${tipAttrs('Open Your world')}>${ic('arrow')}</a></article>`;
-}
-function mountWorldCard() {
-  const host = $('#worldStage'); if (!host) return; if (WORLDCARD) WORLDCARD.destroy();
-  const full = worldGraph(); const last = pageOf(store.current);
-  const start = last && (last.status === 'done' || last.status === 'partial') ? nodeKeyOf(last) : (full.nodes.find(n => n.read) || {}).key || '';
-  WORLDCARD = makeGraph(host, { mini: true, still: true, positions: MINI_POS, label: g => worldLabel(g, 'Your world around your last page') });
-  WORLDCARD.setData(start ? localGraph(full, start, 24, 6) : { nodes: [], edges: [] }, { center: start });
+  return `<article class="wc wc-${slot.size}${slot.tab ? ` wc-tab-${slot.tab}` : ''} wc-world wc-night wc-live"><div class="wc-art"><div class="ww-map" id="worldStage"></div></div><div class="wc-cap"><p class="wc-kind"><span class="ww-you">${esc(worldSum())}</span></p><h2 class="wc-t"><a href="/world">Your world</a></h2></div><span class="wc-open" aria-hidden="true">${ic('arrow')}</span></article>`;
 }
 /* ---------- one card at a time ----------
    Will (2026-10-16): when everything moves at once, nothing is seen. So a card's light comes on once a
@@ -303,8 +289,8 @@ export function startLanding(popped = false) {
   if (i && innerWidth < 360) i.placeholder = 'Ask anything…';
   livingWord(); renderVoice(); renderKeyBtn(); syncSend(); renderFront(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
 /* the theme changed: the globe and the world card redraw in its colours (the magnet's filings follow it themselves) */
-export function rethemeLanding() { rethemeGlobe(); if (WORLDCARD) WORLDCARD.retheme(); }
-export function stopLanding() { closeOffers(); stopLiving(); stopStage(); stopGlobe(); if (WORLDCARD) WORLDCARD.destroy(); WORLDCARD = null; }
+export function rethemeLanding() { rethemeGlobe(); }
+export function stopLanding() { closeOffers(); stopLiving(); stopStage(); stopGlobe(); leaveCard(); }
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {

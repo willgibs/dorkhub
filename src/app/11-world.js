@@ -1,117 +1,285 @@
-/* ================= Your world: the graph of everything you've read =================
-   The data (worldGraph), the small map beside a page and the full page at /world. Each map is a graph view
-   (makeGraph, 11-graph.js), drawn like an instrument, not a light show. */
-import { clip } from '../shared/article.js';
-import { routeOf } from '../shared/world.js';
-import { buildGraph, localGraph, nodeKeyOf } from '../shared/graph.js';
-import { KIND_LABEL, kattr, kindOf } from './01-data.js';
-import { $, esc, reducedMotion, relTime, save, store, toast, tokenMs } from './02-util.js';
+/* ================= Your world: a place that everything you read adds to =================
+   Its map (11-map.js) at /world with a column beside it that says what is here and where to go from it; the strip at a
+   page's end, where the page's own land comes up; the sidebar's; and the front page's card. All of it is worked out from
+   the pages in this browser. Only a region's name is asked for: the writer is sent the titles in it, and nothing else. */
+import { clip, plain, typeset } from '../shared/article.js';
+import { buildAtlas, findRegions, layOut, leadsOf, meetings, placeKeyOf } from '../shared/atlas.js';
+import { routeOf, slugOf } from '../shared/world.js';
+import { kattr } from './01-data.js';
+import { $, $$, announce, esc, reducedMotion, relTime, save, store, toast, writeList } from './02-util.js';
 import { ic } from './03-icons.js';
-import { CUR, curPage, pageOf, trailPages, worldCount } from './04-pages.js';
-import { worldIndex } from './05-render.js';
-import { saveFile } from './08-sheets.js';
+import { CUR, canVT, curPage, go, openTopic, pageOf, trailPages } from './04-pages.js';
+import { WV } from './05-render.js';
+import { toggleSave, waysOf } from './06-page-end.js';
+import { saveFile, trailSheet } from './08-sheets.js';
 import { SIDE, sideClosed } from './10-tools.js';
-import { makeGraph, worldLabel } from './11-graph.js';
-import { waysOf } from './06-page-end.js';
+import { openPage } from './12-chrome.js';
 import { DOORS } from './13-landing.js';
 import { tipAttrs } from './14-map-tips.js';
-import { VIEW } from './16-router.js';
+import { BOOT, VIEW } from './16-router.js';
 
-/* ================= the graph data: your world, now ================= */
-export function worldGraph() { return buildGraph(store.pages, store.trails, { current: CUR, maxRead: 500, maxUnread: 300 }); }
-/* how many topics are one click away: everything your pages link to that you haven't read */
-export function oneClickAway() { const W = worldIndex(); let n = 0; for (const k of W.back.keys()) if (!W.read.has(k)) n++; return n; }
-
-/* ================= the small map beside a page ================= */
-export let MINI = null; export const MINI_POS = new Map();
-export function sleepMini() { if (MINI) MINI.sleep(); }
-export function renderMini(grow = []) {
-  const pane = $('#worldPane'); if (!pane) return;
-  if (!pane.dataset.built) { pane.innerHTML = `<div class="mini"><div class="mini-stage" id="miniStage"></div><div class="mini-stats" id="miniStats"></div><a class="mini-open" href="/world">Open Your world ${ic('right')}</a></div>`; pane.dataset.built = '1'; MINI = null; }
-  const p = curPage(); const full = worldGraph();
-  const center = p && (p.status === 'done' || p.status === 'partial') ? nodeKeyOf(p) : '';
-  const start = center || (full.nodes.find(n => n.read) || {}).key || '';
-  const local = start ? localGraph(full, start, 48, 12) : { nodes: [], edges: [] };
-  if (!MINI) MINI = makeGraph($('#miniStage'), { mini: true, positions: MINI_POS, label: g => worldLabel(g, 'Your world around this page') });
-  MINI.setData(local, { center, grow });
-  const n = worldCount(); $('#sideStats').textContent = n ? 'Your world near this page' : 'Your world starts with this page';
-  $('#miniStats').innerHTML = n ? `<dl class="readings"><div><dt>Read</dt><dd>${n}</dd></div><div><dt>One click away</dt><dd>${oneClickAway()}</dd></div></dl>` : '<p class="side-none">Every page you finish joins your world.</p>';
+/* The map itself comes when one is first wanted: a first visit has no world to draw. */
+/** @type {Promise<typeof import('./11-map.js')> | null} */ let MAPS = null;
+const maps = () => (MAPS ||= import('./11-map.js').catch(e => { MAPS = null; throw e; }));
+/** A place on screen for one map. What was in it goes first, and one that comes after the reader has moved on isn't kept. */
+function slot() {
+  let n = 0; return {
+    map: /** @type {ReturnType<typeof import('./11-map.js').makeMap> | null} */ (null), leave() { n++; this.map?.destroy(); this.map = null; },
+    /** @param {HTMLElement} host @param {Parameters<typeof import('./11-map.js').makeMap>[1]} o */
+    async put(host, o) { this.leave(); const at = n; try { const { makeMap } = await maps(); return at === n && host.isConnected ? (this.map = makeMap(host, o)) : null; } catch { return null; } },
+  };
 }
-/* a page finished: it springs into the map beside it, if that map is open; otherwise only the count moves */
-export function worldGrew(p) {
-  if (VIEW !== 'page' || sideClosed() || SIDE !== 'world' || !MINI) return;
-  renderMini([nodeKeyOf(p)]);
+const WORLD = slot(), STRIP = slot(), MINI = slot(), CARD = slot();
+
+/* ================= the atlas, as the world stands now ================= */
+let NOW = { v: -1, cur: '', /** @type {import('../shared/atlas.js').Atlas | null} */ atlas: null };
+export function atlasNow() {
+  const cur = CUR || store.current; if (NOW.atlas && NOW.v === WV && NOW.cur === cur) return NOW.atlas;
+  const atlas = findRegions(buildAtlas(store.pages, store.trails, { current: cur }), store.regions); const { places, regions } = atlas;
+  if (layOut(atlas, store.map)) { store.map = Object.fromEntries(places.map(p => [p.key, [p.x, p.y]])); save(); }
+  /* a name goes on with its region as that grows */
+  const named = regions.flatMap(r => (r.named ? [{ ...r.named, keys: r.places.map(i => places[i].key) }] : [])); if (named.length && JSON.stringify(named) !== JSON.stringify(store.regions)) { store.regions = named; save(); }
+  NOW = { v: WV, cur, atlas }; return atlas;
+}
+/** what a page leads to that isn't read, nearest first @param {import('../shared/atlas.js').Atlas} atlas @param {number} i */
+const leads = (atlas, i) => leadsOf(atlas, i, pageOf(atlas.places[i]?.pid)?.links || []);
+/** the topics off the coast of the whole world: where pages meet, and while there are few of those, the first ways on
+    @param {import('../shared/atlas.js').Atlas} atlas */
+function offTheCoast(atlas) {
+  const met = meetings(atlas, { count: 6 }), out = new Map(met.map(u => [u.key, /** @type {import('../shared/atlas.js').Ahead} */ (u)])), late = atlas.places.map((p, i) => i).sort((a, b) => atlas.places[b].last - atlas.places[a].last).slice(0, 6), want = atlas.places.length < 2 ? 6 : 7;
+  for (let n = 0; n < 6 && out.size < want; n++) for (const i of late) { const u = leads(atlas, i)[n]; if (u && out.size < want && !out.has(u.key)) out.set(u.key, u); }
+  return [...out.values()];
+}
+
+/* ---------- a region's name ----------
+   Asked for once, when a region first has three places in it, and again only when it is twice what it was. Until then, or
+   if none comes, it goes by the place it is around. */
+let ASKED = 0;
+/** @param {() => void} told */
+async function nameRegions(told) {
+  const { regions, places } = atlasNow(); const want = regions.filter(r => r.places.length > 2 && (!r.named || r.places.length >= (r.named.n || 3) * 2)).slice(0, 12); if (!want.length || Date.now() - ASKED < 60e3) return; ASKED = Date.now();
+  const sets = want.map(r => r.places.map(i => places[i].key));
+  const take = (/** @type {any[]} */ list) => {
+    let more = false; for (const x of list) { const keys = sets[x?.n - 1], name = clip(String(x?.name || ''), 32); if (!keys || !name || store.regions.some(o => o.name === name)) continue; store.regions = [...store.regions.filter(o => o.keys.filter(k => keys.includes(k)).length * 2 < keys.length), { name, keys, n: keys.length }]; more = true; }
+    if (more) { NOW.v = -1; save(); told(); }
+  };
+  try { take(await writeList('regions', { regions: want.map(r => ({ topics: r.places.map(i => places[i].title) })), taken: regions.filter(r => r.named && !want.includes(r)).map(r => r.name) })); } catch { /* they go by the place they are around */ }
 }
 
 /* ================= the full page: /world ================= */
-export let WORLD = null, WHIDE = new Set();
-function worldPageHTML() {
-  const full = worldGraph(); const read = full.nodes.filter(n => n.read);
-  /* nothing read yet: a state is a page. Its name where a kind goes, the title, one plain sentence, then ways in */
-  if (!read.length) return `<section class="wpage empty"><p class="where"><span class="lbl st-l">Nothing read yet</span></p><h1 class="a-title">Your world</h1><p class="deck">Every page you read lands here as a point, joined to the pages it leads to. Start anywhere.</p>${waysOf(DOORS.slice(0, 3))}</section>`;
-  const saved = Object.values(store.pages).filter(p => p.saved && (p.status === 'done' || p.status === 'partial')).sort((a, b) => b.saved - a.saved);
-  const kinds = {}; for (const n of read) { const k = kindOf(n.kind) || 'concept'; kinds[k] = (kinds[k] || 0) + 1; }
-  const kindList = Object.keys(KIND_LABEL).filter(k => kinds[k]);
-  const most = [...read].sort((a, b) => b.deg - a.deg)[0];
-  const trails = store.trails.filter(t => trailPages(t).length);
-  const longest = trails.reduce((m, t) => Math.max(m, trailPages(t).length), 0);
-  const since = Math.min(...read.map(n => n.first || Date.now()));
-  const s = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
-  /* the head's counts are what the instrument reads out: each its number in the dot face, its name a label */
-  const count = (n, name) => `<span class="wp-n"><b class="dotnum">${n}</b> <span class="lbl">${name}</span></span>`;
-  return `<section class="wpage">
-  <header class="wp-head"><h1>Your world</h1><p class="wp-sum">${count(read.length, read.length === 1 ? 'topic read' : 'topics read')}${count(oneClickAway(), 'one click away')}${count(saved.length, 'saved')}</p></header>
-  <div class="wp-stage" id="wpStage" role="group" aria-label="A map of the ${read.length} topics you have read and the topics they link to. The lists below hold the same topics.">
-    <div class="wp-bar">
-      <label class="wp-find"><span class="sr">Find a topic in your world</span>${ic('search')}<input id="wpFind" type="search" placeholder="Find a topic" autocomplete="off"></label>
-      <div class="wp-kinds" role="group" aria-label="Show kinds">${kindList.map(k => `<button type="button" data-wkind="${k}" data-kind="${k}" aria-pressed="${!WHIDE.has(k)}"${tipAttrs(`${KIND_LABEL[k]}: ${kinds[k]}`)}><i></i></button>`).join('')}</div>
-      <div class="wp-acts"><button class="tool ib" type="button" data-wact="fit"${tipAttrs('Fit everything')}>${ic('fit')}</button><button class="tool ib" type="button" data-wact="focus"${tipAttrs('Focus: within two links')}>${ic('focus')}</button><button class="tool ib" type="button" data-wact="replay"${tipAttrs('Replay your latest trail')}>${ic('trail')}</button><button class="tool ib" type="button" data-wact="image"${tipAttrs('Download a picture of your world')}>${ic('image')}</button></div>
-    </div>
-    <p class="wp-hint">${matchMedia('(hover: hover)').matches ? 'Drag to move, scroll to zoom, click a topic to open it. Shift-click to focus.' : 'Drag to move, pinch to zoom, tap a topic for more.'}</p>
-  </div>
-  <div class="wp-grid">
-    <section class="wp-sec wp-kindsread"><h2 class="lbl">What you read</h2><div class="wp-bars" role="img" aria-label="${kindList.map(k => `${kinds[k]} ${KIND_LABEL[k].toLowerCase()}`).join(', ')}">${kindList.map(k => `<i data-kind="${k}" style="flex:${kinds[k]}"></i>`).join('')}</div><dl class="readings wp-legend">${kindList.map(k => `<div data-kind="${k}"><dt>${KIND_LABEL[k]}</dt><dd>${kinds[k]}</dd></div>`).join('')}</dl></section>
-    <section class="wp-sec"><h2 class="lbl">So far</h2><dl class="readings wp-facts">${most && most.deg ? `<div><dt>Most connected</dt><dd><a href="${esc(routeOf(pageOf(most.pid)?.req || { title: most.title }))}" data-goto="${esc(most.pid)}">${esc(most.title)}</a><span class="wp-sub">linked to ${s(most.deg, 'topic')}</span></dd></div>` : ''}<div><dt>Longest trail</dt><dd>${s(longest, 'topic')}<span class="wp-sub">in one sitting</span></dd></div><div><dt>Since</dt><dd>${esc(new Date(since).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }))}</dd></div></dl></section>
-    <section class="wp-sec wp-saved"><h2 class="lbl">Saved</h2>${saved.length ? `<ul class="wp-list">${saved.slice(0, 12).map(p => `<li><a href="${esc(routeOf(p.req))}" data-goto="${esc(p.id)}"${kattr(p.kind)}><span class="wp-meta"><span class="lbl">${esc(p.kind || 'page')}</span><span class="lbl">${esc(relTime(p.saved))}</span></span><b>${esc(p.title)}</b></a></li>`).join('')}</ul>` : `<p class="wp-none">Press the star on any page to keep it here.</p>`}</section>
-    <section class="wp-sec wp-trails"><h2 class="lbl">Trails</h2>${trails.length ? `<ul class="wp-list">${trails.slice(0, 8).map(t => { const ps = trailPages(t); return `<li><button type="button" data-replay="${esc(t.id)}"${tipAttrs('Replay this trail')}><span class="wp-meta"><span class="lbl">${s(ps.length, 'topic')}</span><span class="lbl">${esc(relTime(t.steps[t.steps.length - 1][1]))}</span><i class="pl">${ic('play')}</i></span><b>${esc(clip(ps[0].title, 60))}${ps.length > 1 ? ` <span class="wp-to">→</span> ${esc(clip(ps[ps.length - 1].title, 60))}` : ''}</b></button></li>`; }).join('')}</ul>` : `<p class="wp-none">Each sitting you read becomes a trail here, ready to replay across the map.</p>`}</section>
-  </div>
-</section>`;
+/** what the column is on @type {{ k: 'all' | 'region' | 'place' | 'shore' | 'trail' | 'link', i?: number, key?: string, from?: string }} */ let ON = { k: 'all' };
+let QUERY = '';
+const wide = () => matchMedia('(min-width: 900px)').matches;
+const s = (/** @type {number} */ n, /** @type {string} */ one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const day = (/** @type {number} */ t) => new Date(t).toLocaleDateString(undefined, { month: 'long', day: 'numeric', ...(new Date(t).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) });
+const listed = (/** @type {string[]} */ names, most = 3) => { const n = names.slice(0, most).map(t => esc(clip(t, 34))), more = names.length - n.length; if (more > 0) return `${n.join(', ')} and ${more} more`; return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)}` : n[0] || ''; };
+/** a topic in the column: a real address, lit on the map while it is pointed at
+    @param {{ title: string, kind?: string, sub?: string, href: string, at: string, read?: boolean, end?: string }} o */
+const row = ({ title, kind = '', sub = '', href, at, read = true, end = '' }) => `<li><a class="wo-r" href="${esc(href)}" data-at="${esc(at)}"${kattr(kind)}><i class="wo-d${read ? '' : ' off'}" aria-hidden="true"></i><b>${esc(title)}</b>${end ? `<em>${end}</em>` : ''}${sub ? `<span>${sub}</span>` : ''}</a></li>`;
+const placeRow = (/** @type {import('../shared/atlas.js').Atlas} */ atlas, /** @type {number} */ i, sub = '', end = '') => { const p = atlas.places[i], pg = pageOf(p.pid); return row({ title: p.title, kind: p.kind, sub, end, href: routeOf(pg?.req || { title: p.title }), at: `p:${i}` }); };
+const shoreRow = (/** @type {any} */ u, /** @type {string} */ sub) => row({ title: u.title, kind: u.kind, sub, href: routeOf({ title: u.title, lens: store.settings.lens }), at: `u:${u.key}`, read: false });
+const regionRow = (/** @type {import('../shared/atlas.js').Atlas} */ { regions, places }, /** @type {number} */ i) => { const r = regions[i]; return `<li><button class="wo-r wo-g" type="button" data-at="g:${i}"><b>${esc(r.name)}</b><em>${r.places.length}</em>${r.places.length > 2 || r.named ? `<span class="wo-one">${esc([...r.places].sort((a, b) => places[b].deg - places[a].deg).map(p => places[p].title).join(', '))}</span>` : ''}</button></li>`; };
+const trailRow = (/** @type {any} */ t) => { const ps = trailPages(t); return `<li><button class="wo-r wo-g" type="button" data-at="t:${esc(t.id)}"><b>${esc(clip(ps[0].title, 40))}${ps.length > 1 ? ` <i class="wo-to">to</i> ${esc(clip(ps.at(-1).title, 40))}` : ''}</b><em>${ic('play')}</em><span>${s(ps.length, 'topic')}, ${esc(relTime(t.steps.at(-1)[1]))}</span></button></li>`; };
+const part = (/** @type {string} */ name, /** @type {string[]} */ rows, more = '') => (rows.length ? `<section class="wo-s"><h2 class="lbl">${name}</h2><ul>${rows.join('')}</ul>${more}</section>` : '');
+/** a list that shows its first few until asked for the rest */
+const folded = (/** @type {string} */ name, /** @type {string[]} */ rows, /** @type {number} */ most) => (rows.length > most + 1 ? part(name, rows.map((r, i) => (i < most ? r : r.replace('<li>', '<li hidden>'))), `<button class="wo-more" type="button" data-wo="more">All ${rows.length}</button>`) : part(name, rows));
+const metOn = (/** @type {import('../shared/atlas.js').Atlas} */ { places }, /** @type {any} */ u) => `On ${listed(u.from.map((/** @type {number} */ i) => places[i].title))}`;
+const backTo = (/** @type {string} */ at, /** @type {string} */ name) => `<button class="wo-back" type="button" data-at="${at}">${ic('left')}<span>${esc(name)}</span></button>`;
+
+/** what the column says, for what is chosen on the map @returns {string} */
+function columnHTML() {
+  const atlas = atlasNow(), { places, regions } = atlas;
+  if (ON.k === 'place') {
+    const p = places[/** @type {number} */ (ON.i)], pg = pageOf(p.pid), r = regions[p.region], ways = leads(atlas, /** @type {number} */ (ON.i)).slice(0, 7), near = atlas.ties.filter(t => (t.a === ON.i || t.b === ON.i) && (t.link || t.went)).sort((a, b) => b.w - a.w).map(t => (t.a === ON.i ? t.b : t.a));
+    return `${r.places.length > 2 ? backTo(`g:${p.region}`, r.name) : backTo('all', 'Your world')}
+<header class="wo-h"><p class="where"><span class="kind"${kattr(p.kind)}>${esc(p.kind || 'topic')}</span></p><h1 class="wo-t">${esc(p.title)}</h1>${pg?.deck ? `<p class="wo-deck">${esc(typeset(plain(pg.deck)))}</p>` : ''}</header>
+<div class="wo-a"><a class="btn glow" href="${esc(routeOf(pg?.req || { title: p.title }))}" data-wo="open">Open page</a>${places.length > 1 && !p.pair ? '<button class="btn" type="button" data-wo="link">Connect</button>' : ''}<button class="tool ib save" type="button" data-wo="save" aria-pressed="${!!p.saved}"${tipAttrs(p.saved ? 'Saved. Click to unsave' : 'Save this page')}>${ic('star')}</button></div>
+${part('Leads to', ways.map(u => shoreRow(u, u.hook ? esc(typeset(u.hook)) : '')))}${part('Joined to', near.slice(0, 8).map(i => placeRow(atlas, i)))}<p class="wo-fine">Read ${esc(relTime(p.last))}${p.first < p.last - 864e5 ? `, first on ${esc(day(p.first))}` : ''}.</p>`;
+  }
+  if (ON.k === 'shore') {
+    const u = atlas.ahead.get(ON.key || ''); if (u) return `${backTo(ON.from || 'all', ON.from?.startsWith('g:') ? regions[+ON.from.slice(2)].name : ON.from?.startsWith('p:') ? places[+ON.from.slice(2)].title : 'Your world')}
+<header class="wo-h"><p class="where">${u.kind ? `<span class="kind"${kattr(u.kind)}>${esc(u.kind)}</span>` : ''}<span class="lbl">Not read yet</span></p><h1 class="wo-t">${esc(u.title)}</h1>${u.hook ? `<p class="wo-deck">${esc(typeset(u.hook))}</p>` : ''}</header>
+<div class="wo-a"><a class="btn glow" href="${esc(routeOf({ title: u.title, lens: store.settings.lens }))}" data-wo="open">Open page</a></div>${part(u.from.length > 1 ? 'Where your pages meet' : 'Led here by', u.from.map(i => placeRow(atlas, i)))}`;
+  }
+  if (ON.k === 'region') {
+    const i = /** @type {number} */ (ON.i), r = regions[i], ps = [...r.places].sort((a, b) => places[b].last - places[a].last), met = meetings(atlas, { region: i, count: 7 });
+    return `${backTo('all', 'Your world')}<header class="wo-h"><h1 class="wo-t">${esc(r.name)}</h1><p class="wo-sum">${s(r.places.length, 'topic')}, begun ${esc(day(Math.min(...ps.map(p => places[p].first))))}</p></header>
+${folded('Topics', ps.map(p => placeRow(atlas, p)), 8)}${part('One page away', met.map(u => shoreRow(u, u.from.length > 1 ? metOn(atlas, u) : u.hook ? esc(typeset(u.hook)) : metOn(atlas, u))))}`;
+  }
+  if (ON.k === 'trail') {
+    const t = store.trails.find((/** @type {any} */ x) => x.id === ON.key), ps = t ? trailPages(t) : [];
+    return `${backTo('all', 'Your world')}<header class="wo-h"><h1 class="wo-t">${esc(ps[0]?.title || 'A trail')}${ps.length > 1 ? ` <i class="wo-to">to</i> ${esc(ps.at(-1).title)}` : ''}</h1><p class="wo-sum">${s(ps.length, 'topic')}, ${esc(relTime(t.steps.at(-1)[1]))}</p></header>
+<div class="wo-a">${ps.length > 1 ? `<button class="btn glow" type="button" data-wo="recap">Recap</button><button class="btn" type="button" data-wo="again">${ic('play')}Again</button>` : ''}<button class="btn" type="button" data-wo="steps">Step by step</button></div>${part('In the order you read them', ps.map(p => { const i = atlas.at.get(placeKeyOf(p)); return i == null ? '' : placeRow(atlas, i); }))}`;
+  }
+  if (ON.k === 'link') {
+    const a = places[/** @type {number} */ (ON.i)]; const others = places.map((p, i) => i).filter(i => i !== ON.i && !places[i].pair).sort((x, y) => Number(places[y].region !== a.region) - Number(places[x].region !== a.region) || places[y].last - places[x].last);
+    return `${backTo(`p:${ON.i}`, a.title)}<header class="wo-h"><h1 class="wo-t">Connect ${esc(a.title)} to…</h1><p class="wo-sum">Pick another topic, here or on the map. Dorkhub writes the page that joins the two, and the land between them comes up.</p></header>${findHTML('Filter your topics')}<div class="wo-body"><section class="wo-s"><ul>${others.map(i => placeRow(atlas, i, places[i].region === a.region ? '' : esc(regions[places[i].region].places.length > 2 ? regions[places[i].region].name : ''))).join('')}</ul></section></div>`;
+  }
+  const big = regions.filter(r => r.places.length > 1).length, alone = regions.map((r, i) => i).filter(i => regions[i].places.length === 1), since = Math.min(...places.map(p => p.first));
+  return `<header class="wo-h"><h1 class="wo-t">Your world</h1><p class="wo-sum">${s(places.length, 'topic')}${big > 1 ? ` in ${s(big, 'region')}` : ''}, since ${esc(day(since))}</p></header>${places.length > 5 ? findHTML('Find a topic') : ''}<div class="wo-body">${bodyHTML(atlas, alone)}</div>`;
 }
+const findHTML = (/** @type {string} */ hint) => `<label class="wo-find"><span class="sr">${hint}</span>${ic('search')}<input id="woFind" type="search" placeholder="${hint}" autocomplete="off" value="${esc(QUERY)}"></label>`;
+/** @param {import('../shared/atlas.js').Atlas} atlas @param {number[]} alone the places in no region */
+function bodyHTML(atlas, alone) {
+  const { places, regions } = atlas, met = meetings(atlas, { count: 3 }), saved = places.map((p, i) => i).filter(i => places[i].saved).sort((a, b) => places[b].saved - places[a].saved), trails = store.trails.filter((/** @type {any} */ t) => trailPages(t).length > 1);
+  const first = met.length ? part('Where your pages meet', met.map(u => shoreRow(u, metOn(atlas, u)))) : part('One page away', offTheCoast(atlas).slice(0, 5).map(u => shoreRow(u, u.hook ? esc(typeset(u.hook)) : metOn(atlas, u))));
+  const groups = regions.map((r, i) => i).filter(i => regions[i].places.length > 1);
+  return `${first}${part(groups.length > 1 || places.length > 8 ? 'Regions' : '', groups.length > 1 || places.length > 8 ? groups.map(i => regionRow(atlas, i)) : [])}${groups.length > 1 || places.length > 8 ? folded('On their own', alone.map(i => placeRow(atlas, regions[i].places[0])), 3) : part('Topics', places.map((p, i) => placeRow(atlas, i)).reverse())}${folded('Trails', trails.map(trailRow), 3)}${folded('Saved', saved.map(i => placeRow(atlas, i)), 4)}`;
+}
+const deckOf = (/** @type {import('../shared/atlas.js').Atlas} */ atlas, /** @type {number} */ i) => plain(pageOf(atlas.places[i].pid)?.deck || '');
+/** what is typed, looked for in what you've read and then in what your pages mention */
+function found() {
+  const atlas = atlasNow(), q = QUERY.toLowerCase(), starts = new RegExp(`(^|[^\\p{L}\\p{N}])${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'iu'), has = (/** @type {string} */ t) => t.toLowerCase().includes(q); const rank = (/** @type {string} */ t) => (t.toLowerCase().startsWith(q) ? 0 : starts.test(t) ? 1 : has(t) ? 2 : 3);
+  const read = atlas.places.map((p, i) => i).filter(i => has(atlas.places[i].title) || (q.length > 2 && starts.test(deckOf(atlas, i)))).sort((a, b) => rank(atlas.places[a].title) - rank(atlas.places[b].title) || atlas.places[b].last - atlas.places[a].last);
+  const met = [...atlas.ahead.values()].filter(u => has(u.title)).sort((a, b) => rank(a.title) - rank(b.title) || b.from.length - a.from.length); return { atlas, read, met };
+}
+function foundHTML() {
+  const { atlas, read, met } = found(); if (ON.k === 'link') return read.filter(i => i !== ON.i).length ? `<section class="wo-s"><ul>${read.filter(i => i !== ON.i).map(i => placeRow(atlas, i)).join('')}</ul></section>` : `<p class="wo-none">You haven’t read a page on “${esc(QUERY)}” yet.</p>`;
+  return `${part('Read', read.slice(0, 12).map(i => placeRow(atlas, i, atlas.places[i].title.toLowerCase().includes(QUERY.toLowerCase()) ? '' : esc(typeset(deckOf(atlas, i))))))}${part('On your pages, not read', met.slice(0, 8).map(u => shoreRow(u, metOn(atlas, u))))}` || `<p class="wo-none">Nothing in your world matches “${esc(QUERY)}”.</p><div class="wo-a"><a class="btn" href="${esc(routeOf({ title: QUERY }))}">Open a page on it</a></div>`;
+}
+
+/** what the map shows for it */
+function shownNow() {
+  const atlas = atlasNow();
+  if (ON.k === 'place') return { place: ON.i, ahead: leads(atlas, /** @type {number} */ (ON.i)).slice(0, 7) };
+  if (ON.k === 'region') return { region: ON.i, ahead: meetings(atlas, { region: ON.i, count: 7 }) };
+  if (ON.k === 'shore') { const u = atlas.ahead.get(ON.key || ''); return { shore: ON.key, ahead: u ? [u] : [] }; }
+  if (ON.k === 'link') return { link: ON.i };
+  if (ON.k === 'trail') return { trail: legsOf(store.trails.find((/** @type {any} */ t) => t.id === ON.key)) };
+  return { ahead: offTheCoast(atlas) };
+}
+/** a trail as the ground it covers: each step from the page it came from, or the one before @param {any} t */
+function legsOf(t) {
+  const { at } = atlasNow(), where = (/** @type {string} */ id) => { const p = pageOf(id); return p ? at.get(placeKeyOf(p)) : undefined; }; /** @type {{ from: number, to: number }[]} */ const out = []; let was = /** @type {number | undefined} */ (undefined); const seen = new Set();
+  for (const [pid, , from] of t?.steps || []) { const to = where(pid), a = (from && where(from)) ?? was; if (to == null) continue; if (a != null && a !== to && !seen.has(to)) out.push({ from: a, to }); seen.add(to); was = to; }
+  return out;
+}
+/** @param {string} at "all", "p:3" a place, "g:1" a region, "u:<key>" a topic off the coast, "t:<id>" a trail, "l:3" a connection from a place
+    @param {{ instant?: boolean }} [o] */
+function turnTo(at, { instant = false } = {}) {
+  const [k, ...rest] = at.split(':'), v = rest.join(':'), before = ON; QUERY = ''; WORLD.map?.stop();
+  ON = k === 'p' ? { k: 'place', i: +v } : k === 'g' ? { k: 'region', i: +v } : k === 'u' ? { k: 'shore', key: v, from: before.k === 'place' ? `p:${before.i}` : before.k === 'region' ? `g:${before.i}` : before.k === 'shore' ? before.from : 'all' } : k === 't' ? { k: 'trail', key: v } : k === 'l' ? { k: 'link', i: +v } : { k: 'all' };
+  drawColumn(!instant); WORLD.map?.show(shownNow(), { instant }); keepAddress();
+  if (!instant) { const col = $('.wo-col'); if (col) col.scrollTop = 0; if (!wide() && scrollY > 0) window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); announce($('.wo-t')?.textContent || ''); }
+}
+function drawColumn(come = false) { const el = $('.wo-in'); if (!el) return; el.innerHTML = columnHTML(); el.classList.remove('come'); if (come) { void el.offsetWidth; el.classList.add('come'); } $('.wo')?.setAttribute('data-on', ON.k); }
+/* the address says what is chosen, so Back from a page, or a reload, comes back to it */
+function keepAddress() {
+  const { places, regions } = atlasNow(), qs = new URLSearchParams(); if (ON.k === 'place' || ON.k === 'link') qs.set('at', slugOf(places[/** @type {number} */ (ON.i)].title)); else if (ON.k === 'region') qs.set('region', slugOf(places[regions[/** @type {number} */ (ON.i)].hub].title)); else if (ON.k === 'trail') qs.set('trail', ON.key || '');
+  const url = `/world${qs.size ? `?${qs}` : ''}`; if (location.pathname + location.search !== url) history.replaceState(history.state, '', url);
+}
+function fromAddress() {
+  const { places } = atlasNow(), qs = new URLSearchParams(location.search), one = (/** @type {string | null} */ slug) => (slug ? places.findIndex(p => slugOf(p.title) === slug) : -1), at = one(qs.get('at')), g = one(qs.get('region')), t = qs.get('trail');
+  return at >= 0 ? `p:${at}` : g >= 0 ? `g:${places[g].region}` : t && legsOf(store.trails.find((/** @type {any} */ x) => x.id === t)).length ? `t:${t}` : 'all';
+}
+const EMPTY = () => `<section class="wpage empty"><p class="where"><span class="lbl st-l">Nothing read yet</span></p><h1 class="a-title">Your world</h1><p class="deck">Every page you read comes up here as land. Pages that belong together make a region, and off its coast lies what to read next. Start anywhere.</p>${waysOf(DOORS.slice(0, 3))}</section>`;
 export function showWorld() {
-  const seen = store.settings.worldSeen || 0;
-  $('#view').innerHTML = worldPageHTML(); document.title = 'Your world: dorkhub';
-  const stage = $('#wpStage'); if (!stage) { WORLD = null; return; }
-  WORLD = makeGraph(stage, { positions: store.pos });
-  WORLD.setHidden(WHIDE);
-  /* what grew since you last looked springs in, newest last */
-  const full = worldGraph(); const grown = seen ? full.nodes.filter(n => n.read && n.first > seen).sort((a, b) => a.first - b.first).slice(-12).map(n => n.key) : [];
-  WORLD.setData(full, { grow: grown });
+  document.title = 'Your world: dorkhub'; const seen = store.settings.worldSeen || 0, first = !Object.keys(store.map).length, atlas = atlasNow(), { places } = atlas; QUERY = '';
+  if (!places.length) { $('#view').innerHTML = EMPTY(); return; }
+  const act = (/** @type {string} */ w, /** @type {string} */ icon, /** @type {string} */ name) => `<button class="tool ib" type="button" data-wo="${w}"${tipAttrs(name)}>${ic(icon)}</button>`;
+  $('#view').innerHTML = `<section class="wo"><div class="wo-map" id="woMap"><p class="wo-when" aria-hidden="true" hidden><b class="dotnum"></b><span class="lbl"></span></p><div class="wo-acts" role="toolbar" aria-label="The map">${act('out', 'minus', 'Further out')}${act('in', 'plus', 'Closer')}${act('fit', 'fit', 'See all of it')}${places.length > 2 && !reducedMotion() ? act('grow', 'play', 'Watch it grow') : ''}${act('image', 'image', 'Save a picture of it')}</div></div><div class="wo-col"><div class="wo-in"></div></div></section>`;
+  const room = () => { if (!wide()) return { l: 0, t: 50, r: 0, b: 62 }; const col = $('.wo-col'); return { l: col && !$('.wo.growing') ? col.offsetLeft + col.offsetWidth : 0, t: 56, r: 0, b: 24 }; };
+  const map = WORLD.put($('#woMap'), { room, label: `A map of the ${s(places.length, 'topic')} you have read. Arrow keys go between them, Enter opens one, and the column beside it lists them.`,
+    onPick: (hit, how) => { if (!hit) { if (ON.k !== 'all') turnTo('all'); return; } if (ON.k === 'link') { if (hit.place != null && hit.place !== ON.i) connect(hit.place); return; } if (how === 'open') { openAt(hit); return; } if (hit.land && ON.k !== 'all') { if (!(ON.k === 'region' && ON.i === hit.region)) turnTo('all'); return; } turnTo(hit.place != null ? `p:${hit.place}` : hit.shore ? `u:${hit.shore}` : `g:${hit.region}`); },
+    onPoint: (/** @type {any} */ hit, /** @type {boolean} */ byKey) => { $$('.wo-r.on').forEach(el => el.classList.remove('on')); const at = hit?.place != null ? `p:${hit.place}` : hit?.shore ? `u:${hit.shore}` : hit?.region != null ? `g:${hit.region}` : ''; if (at) $(`.wo-in [data-at="${CSS.escape(at)}"]`)?.classList.add('on'); if (byKey && hit) { const t = hit.place != null ? places[hit.place].title : atlas.ahead.get(hit.shore)?.title; announce(`${t}, ${hit.place != null ? 'read' : 'not read yet'}`); } } });
+  /* what has been read since you last looked comes up out of the sea; the first time, all of it does */
+  const grow = new Set(places.filter(p => first || !seen || p.first > seen).map(p => p.key)), start = fromAddress(); ON = { k: 'all' }; turnTo(start, { instant: true }); map.then(m => { m?.set(atlasNow(), { grow }); m?.show(shownNow(), { instant: true }); });
   store.settings.worldSeen = Date.now(); save();
-  const t = new URLSearchParams(location.search).get('trail'); const tr = t && store.trails.find(x => x.id === t);
-  /* the trail replays once the view has arrived */
-  if (tr) setTimeout(() => { if (WORLD) WORLD.startReplay(tr.steps.map(s => s[0])); }, reducedMotion() ? 0 : tokenMs('--d-slow'));
+  nameRegions(() => { if (VIEW === 'world') again(); });
 }
-export function leaveWorld() { if (WORLD) { WORLD.destroy(); WORLD = null; } }
+/** the world changed while it was being looked at: a name came, a page was saved */
+function again() { WORLD.map?.set(atlasNow()); WORLD.map?.show(shownNow(), { still: true, instant: true }); if (!QUERY) drawColumn(); }
+export const leaveWorld = () => WORLD.leave();
+/** the column's title, which a page's own title travels to and from @returns {HTMLElement | null} */
+export const worldTitle = () => (VIEW === 'world' && ON.k === 'place' ? $('.wo-t') : null);
+/** a step back out: from a topic to its region, from a region to the whole @returns {boolean} whether there was one */
+export function stepOut() { const m = WORLD.map; if (!m) return false; if (m.growing) { m.stop(); return true; } if (QUERY) { QUERY = ''; drawColumn(); m.show(shownNow()); return true; } if (ON.k === 'all') return false; turnTo(($('.wo-back')?.dataset.at) || 'all'); return true; }
+/** where a page is in Your world */
+export const worldRoute = (/** @type {any} */ p) => (p && atlasNow().at.has(placeKeyOf(p)) ? `/world?at=${encodeURIComponent(slugOf(p.title))}` : '/world');
+
+/** opens what is at a place of the map, or off its coast @param {any} hit @param {HTMLElement | null} [src] what travels to be its title */
+function openAt(hit, src = $('.wo-t')) {
+  const atlas = atlasNow(); if (hit.place != null) { const p = pageOf(atlas.places[hit.place].pid); if (p) openPage(p, 'world', canVT() ? src : null); return; }
+  const u = atlas.ahead.get(hit.shore); if (u) openTopic(u.title, { via: 'world', src: canVT() ? src : null, hint: { gloss: u.hook, kind: u.kind } });
+}
+function connect(/** @type {number} */ i) { const { places } = atlasNow(), a = places[/** @type {number} */ (ON.i)].title, b = places[i].title; openTopic(`${a} and ${b}`, { via: 'connect', bridge: [a, b] }); }
+
+/* ================= at a page's end: its own land comes up =================
+   The page has been read, so its place in Your world is there: the land around it, the pages it is beside, and, the first
+   time, the ground rising out of the sea. */
+const RISEN = new Set();
+export const stripHTML = () => `<a class="ws" href="/world"><span class="ws-map" aria-hidden="true"></span><span class="ws-cap"><b></b><span></span></span>${ic('arrow')}</a>`;
+/** @param {any} p @param {HTMLElement} el */
+export function mountStrip(p, el) {
+  const a = /** @type {HTMLAnchorElement} */ ($('.ws', el)); if (!a || a.dataset.pid === p.id) return; a.dataset.pid = p.id; STRIP.leave(); maps().catch(() => {}); const fresh = (p.first || 0) >= BOOT && !RISEN.has(p.id);
+  const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); if (!a.isConnected) return; const atlas = atlasNow(), i = atlas.at.get(placeKeyOf(p)); if (i == null) { a.hidden = true; return; } captionOf(a, p, atlas, i);
+    STRIP.put($('.ws-map', a), { still: true, max: 1.15, pad: [110, 40] }).then(m => { if (!m) return; m.set(atlas); m.show({ place: i }, { instant: true }); if (fresh) { RISEN.add(p.id); m.set(atlas, { grow: new Set([atlas.places[i].key]) }); } }); }, { threshold: .4 });
+  io.observe(a);
+}
+function captionOf(/** @type {HTMLAnchorElement} */ a, /** @type {any} */ p, /** @type {import('../shared/atlas.js').Atlas} */ atlas, /** @type {number} */ i) {
+  const { places, regions } = atlas, r = regions[places[i].region], others = r.places.filter(x => x !== i).sort((x, y) => places[y].deg - places[x].deg).map(x => places[x].title), [b, sub] = [$('b', a), $('.ws-cap > span', a)]; a.href = worldRoute(p);
+  b.textContent = places.length === 1 ? 'Your world starts here' : r.named ? r.name : 'Your world'; sub.innerHTML = places.length === 1 ? 'Every page you read adds to it.' : others.length ? `Beside ${listed(others, 2)}` : `${s(places.length, 'topic')} so far. This one stands on its own, for now.`;
+}
+export const leaveStrip = () => STRIP.leave();
+
+/* ================= beside a page: the sidebar's map ================= */
+let MINIAT = '';
+export function sleepMini() { MINIAT = ''; }
+/** @param {Set<string>} [grow] */
+export function renderMini(grow) {
+  const pane = $('#worldPane'); if (!pane) return; const atlas = atlasNow(), { places, regions } = atlas, p = curPage(), i = p ? atlas.at.get(placeKeyOf(p)) ?? -1 : -1, r = regions[places[i]?.region], id = `${WV},${CUR}`;
+  if (!$('.mini', pane)) { pane.innerHTML = '<div class="mini"><div class="mini-map"></div><div class="mini-in"></div></div>'; MINIAT = ''; MINI.put($('.mini-map', pane), { small: true, max: 1.1, pad: [54, 34], label: 'Your world around this page', onPick: hit => { if (hit && hit.region == null) openAt(hit, null); else go(CUR ? worldRoute(pageOf(CUR)) : '/world'); } }).then(m => { if (m) { MINIAT = ''; renderMini(grow); } }); }
+  $('#sideStats').textContent = places.length ? s(places.length, 'topic') : 'Your world starts with this page'; if (MINIAT === id && !grow) return; MINIAT = id;
+  MINI.map?.set(atlas, { grow }); MINI.map?.show(i >= 0 ? { place: i } : {}, { instant: true }); const near = r ? r.places.filter(x => x !== i).sort((a, b) => places[b].deg - places[a].deg).slice(0, 7) : [], met = r ? meetings(atlas, { region: places[i].region, count: 4 }).filter(u => u.from.length > 1) : [];
+  $('.mini-in', pane).innerHTML = places.length ? `${part(r && r.places.length > 2 ? esc(r.name) : near.length ? 'Beside it' : '', near.map(x => placeRow(atlas, x)))}${part('Where your pages meet', met.map(u => shoreRow(u, metOn(atlas, u))))}<a class="mini-open" href="/world">Open Your world ${ic('right')}</a>` : '<p class="side-none">Every page you finish adds land to it.</p>';
+}
+/* a page finished: its land comes up on the map beside it, if that is open; otherwise only the count moves */
+export function worldGrew(/** @type {any} */ p) { if (VIEW === 'page' && !sideClosed() && SIDE === 'world' && MINI.map) renderMini(new Set([placeKeyOf(p)])); }
+
+/* ================= on the front page: the last card ================= */
+export function mountWorldCard(/** @type {HTMLElement} */ host) { leaveCard(); const atlas = atlasNow(); if (!atlas.places.length) return; CARD.put(host, { still: true, night: true, few: true, max: 1.05, pad: [30, 26], room: () => ({ l: 0, t: 70, r: 0, b: 8 }) }).then(m => { m?.set(atlas); m?.show({}, { instant: true }); }); }
+export const leaveCard = () => CARD.leave();
+export const worldSum = () => { const { places, regions } = atlasNow(), big = regions.filter(r => r.places.length > 1).length; return `${s(places.length, 'topic')}${big > 1 ? ` in ${s(big, 'region')}` : ''}`; };
+/** the maps on screen draw again in the new theme's colours */
+export function rethemeMaps() { for (const at of [WORLD, MINI, STRIP, CARD]) at.map?.retheme(); }
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {
+/* a reader with a world to draw will want its map soon */
+if (Object.keys(store.pages).length) setTimeout(() => maps().catch(() => {}), 1200);
+const plainClick = (/** @type {MouseEvent} */ e) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0);
+/** what a row of the column stands for on the map */
+const hitOf = (/** @type {string} */ at) => (at.startsWith('p:') ? { place: +at.slice(2) } : at.startsWith('u:') ? { shore: at.slice(2) } : at.startsWith('g:') ? { region: +at.slice(2) } : null);
 document.addEventListener('click', e => {
-  if (!WORLD) return;
-  const k = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-wkind]'));
-  if (k) { const kind = k.dataset.wkind; if (WHIDE.has(kind)) WHIDE.delete(kind); else WHIDE.add(kind); k.setAttribute('aria-pressed', String(!WHIDE.has(kind))); WORLD.setHidden(WHIDE); return; }
-  const a = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-wact]')); if (a) {
-    const w = a.dataset.wact;
-    if (w === 'fit') { WORLD.setFocus(''); WORLD.stopReplay(); WORLD.frameView(); }
-    else if (w === 'focus') { const p = pageOf(store.current); const key = WORLD.focused ? '' : p ? nodeKeyOf(p) : ''; WORLD.setFocus(key); if (!key) WORLD.frameView(); a.setAttribute('aria-pressed', String(!!key)); }
-    else if (w === 'replay') { const t = store.trails.find(x => trailPages(x).length > 1) || store.trails[0]; if (!t || !WORLD.startReplay(t.steps.map(s => s[0]))) toast('Read a few pages, then replay the trail you took.'); }
-    else if (w === 'image') { const n = worldCount(); WORLD.picture({ title: 'My world', sub: `${n} topic${n === 1 ? '' : 's'} read on Dorkhub · ${new Date().toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}` }).then(b => { if (b) saveFile('my-dorkhub-world.png', b); }); }
-    return;
-  }
-  const r = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-replay]')); if (r) { const t = store.trails.find(x => x.id === r.dataset.replay); if (t) { $('#wpStage')?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }); WORLD.startReplay(t.steps.map(s => s[0])); } }
-});
-document.addEventListener('keydown', e => {
-  if (/** @type {HTMLElement} */ (e.target).id !== 'wpFind' || !WORLD) return;
-  if (e.key === 'Enter') { e.preventDefault(); const i = WORLD.find(/** @type {HTMLInputElement} */ (e.target).value); if (i >= 0) WORLD.select(i); else toast('That topic isn’t in your world yet.'); }
-  else if (e.key === 'Escape') { /** @type {HTMLInputElement} */ (e.target).value = ''; WORLD.select(-1); }
-});
+  const t = /** @type {HTMLElement} */ (e.target), el = /** @type {HTMLElement | null} */ (t.closest('.wo [data-at], .wo [data-wo], .mini-in [data-at]')); if (!el || !plainClick(e)) return; const at = el.dataset.at, w = el.dataset.wo; e.preventDefault(); e.stopPropagation();
+  if (at) { const hit = hitOf(at); if (el.tagName === 'A' && hit) { if (ON.k === 'link' && VIEW === 'world') { if (hit.place != null) connect(hit.place); } else openAt(hit, $('b', el)); } else turnTo(at); return; }
+  const { places } = atlasNow(), p = ON.k === 'place' ? pageOf(places[/** @type {number} */ (ON.i)].pid) : null;
+  if (w === 'open') openAt(ON.k === 'place' ? { place: ON.i } : { shore: ON.key });
+  else if (w === 'link') { turnTo(`l:${ON.i}`); if (matchMedia('(hover: hover)').matches) $('#woFind')?.focus(); }
+  else if (w === 'save' && p) { toggleSave(p); again(); if (p.saved && !reducedMotion()) $('.wo-a .save')?.classList.add('is-popping'); }
+  else if (w === 'more') { $$('li[hidden]', el.parentElement).forEach(li => { li.hidden = false; }); el.remove(); }
+  else if (w === 'in' || w === 'out') WORLD.map?.zoom(w === 'in' ? 1.6 : 1 / 1.6);
+  else if (w === 'fit') { if (ON.k === 'all' && !QUERY) WORLD.map?.look(); else turnTo('all'); }
+  else if (w === 'steps') trailSheet(store.trails.find((/** @type {any} */ x) => x.id === ON.key));
+  else if (w === 'recap') import('./17-share.js').then(m => m.recapTrail(store.trails.find((/** @type {any} */ x) => x.id === ON.key)));
+  else if (w === 'again') WORLD.map?.show(shownNow());
+  else if (w === 'grow') grow();
+  else if (w === 'image') WORLD.map?.picture({ title: 'My world', sub: `${worldSum()}, ${new Date().toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}` }).then(b => { if (b) saveFile('my-dorkhub-world.png', b); else toast('This browser couldn’t make the picture.'); });
+}, true);
+/* watching it grow: how many, and when, beside the map while it does */
+function grow() {
+  const m = WORLD.map; if (!m) return; if (m.growing) { m.stop(); return; } if (ON.k !== 'all' || QUERY) turnTo('all'); const el = $('.wo-when'), { places } = atlasNow(), root = $('.wo'); if (!wide()) window.scrollTo({ top: 0, behavior: 'smooth' });
+  root.classList.add('growing');
+  if (!m.grow(n => { if (!el.isConnected) return; el.hidden = !n; root.classList.toggle('growing', !!n); if (n) { $('b', el).textContent = String(n); $('span', el).textContent = day(places[n - 1].first); } else if (m === WORLD.map && ON.k === 'all') m.show(shownNow()); })) root.classList.remove('growing');
 }
+document.addEventListener('mouseover', e => { const map = WORLD.map || MINI.map; if (!map) return; const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest?.('.wo-in [data-at], .mini-in [data-at]')); const hit = el && !el.classList.contains('wo-back') ? hitOf(el.dataset.at || '') : null; if (hit || HELD) map.point(hit); HELD = !!hit; });
+document.addEventListener('focusin', e => { if (!WORLD.map) return; const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest?.('.wo-in a[data-at], .wo-in .wo-g')); if (el && el.matches(':focus-visible')) WORLD.map.point(hitOf(el.dataset.at || '')); });
+document.addEventListener('input', e => {
+  const i = /** @type {HTMLInputElement} */ (e.target); if (i.id !== 'woFind') return; QUERY = i.value.trim(); const body = $('.wo-body'), atlas = atlasNow();
+  if (!QUERY) { if (ON.k === 'link') { drawColumn(); $('#woFind')?.focus(); } else body.innerHTML = bodyHTML(atlas, atlas.regions.map((r, n) => n).filter(n => atlas.regions[n].places.length === 1)); WORLD.map?.show(shownNow()); return; }
+  body.innerHTML = foundHTML(); const { read } = found(); WORLD.map?.show(ON.k === 'link' ? { link: ON.i, find: new Set([/** @type {number} */ (ON.i), ...read]) } : { find: new Set(read) }, { still: ON.k === 'link' || !read.length || read.length > 6 });
+});
+document.addEventListener('keydown', e => { if (/** @type {HTMLElement} */ (e.target).id !== 'woFind' || e.key !== 'Enter') return; e.preventDefault(); const { read } = found(); if (!QUERY) return; if (ON.k === 'link') { const i = read.find(x => x !== ON.i); if (i != null) connect(i); return; } if (read.length) turnTo(`p:${read[0]}`); else toast('That topic isn’t in your world yet.'); });
+}
+/** whether the column is pointing at something on the map */ let HELD = false;
+

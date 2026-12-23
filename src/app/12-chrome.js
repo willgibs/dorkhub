@@ -47,7 +47,7 @@ function metTopics() {
   for (const p of W.read.values()) for (const [k, name, kind, hook] of p.links || []) if (!W.read.has(k) && !seen.has(k)) seen.set(k, { k, name, kind, hook, n: (W.back.get(k) || []).length });
   MET = { v: WV, list: [...seen.values()] }; return MET.list;
 }
-export const openPage = (p, via) => { if (p.id !== CUR) { addStep(store.trails, p.id, { from: CUR || null, via }); p.last = Date.now(); save(); } go(routeOf(p.req)); };
+export const openPage = (p, via, src = null) => { if (p.id !== CUR) { addStep(store.trails, p.id, { from: CUR || null, via }); p.last = Date.now(); save(); } go(routeOf(p.req), { src }); };
 function omniItems(q) {
   /** @type {Record<string, any>[]} */ const out = []; const cur = curPage(); const qq = q.trim(); const ql = qq.toLowerCase(); const W = worldIndex();
   if (qq) {

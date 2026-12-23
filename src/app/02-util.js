@@ -74,7 +74,7 @@ export function settle(el) { for (const [e, l] of [...LEAVING]) if (!el || e ===
    each topic sits in Your world, and settings. */
 export const WORLD_KEY = 'dorkhub:world:v1';
 /** a world nothing has been read in */
-function newWorld() { return { v: 1, pages: {}, trails: [], pos: {}, current: '', settings: readSettings(null) }; }
+function newWorld() { return { v: 1, pages: {}, trails: [], map: {}, regions: [], current: '', settings: readSettings(null) }; }
 /** @type {any} */ export let store = newWorld();
 let saveTimer = 0;
 /* What is saved for a page in place of what this tab shows: the page being written again, as it was (put back unless the
@@ -124,8 +124,7 @@ export function takeIn(mine = !!saveTimer) {
   }
   if (j) {
     mergeTrails(store.trails, Array.isArray(j.trails) ? j.trails : [], mine);
-    /* in place: the map in Your world may be holding it */
-    Object.assign(store.pos, mine ? { ...j.pos, ...store.pos } : j.pos);
+    Object.assign(store.map, mine ? { ...j.map, ...store.map } : j.map); if (Array.isArray(j.regions) && (!mine || !store.regions.length)) store.regions = j.regions;
     if ((j.settings?.at || 0) > (store.settings.at || 0)) { store.settings = readSettings(j.settings); applyTheme(); }
   }
   set = JSON.stringify(store.settings);
@@ -239,7 +238,8 @@ store = (() => {
       base.settings = readSettings(j.settings);
       if (j.pages && typeof j.pages === 'object') base.pages = j.pages;
       if (Array.isArray(j.trails)) base.trails = j.trails.filter(t => t && t.id && Array.isArray(t.steps));
-      if (j.pos && typeof j.pos === 'object') base.pos = j.pos;
+      if (j.map && typeof j.map === 'object') base.map = j.map;
+      if (Array.isArray(j.regions)) base.regions = j.regions.filter(r => r && typeof r.name === 'string' && Array.isArray(r.keys));
       if (typeof j.current === 'string') base.current = j.current;
     }
   } catch (e) { /* start fresh */ }

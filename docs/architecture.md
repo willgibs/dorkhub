@@ -17,7 +17,7 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
 | the front page's topics, cards and threads | `lib/front.js`, by hand, each claim with its source |
 | what the composer suggests | `lib/topics/`: `curious.txt` by hand, `topics.txt` from Wikipedia (CC BY-SA); searched by `src/shared/suggest.js` in the browser |
 | the reading page | `src/app/04-pages.js` (moves), `05-render.js` (painting), `06-page-end.js` |
-| Your world and every map | `src/shared/graph.js`, `src/app/11-*.js` |
+| Your world | `src/shared/atlas.js` (what is where), `src/app/11-world.js` (the page, and where else a map shows), `11-map.js` and `11-map-*.js` (the map) |
 
 ## Money and trust
 
@@ -124,6 +124,21 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
 - **Files in `/assets` are named by their content.** Browsers keep them, checking once a day, so one found missing during a
   deployment heals. A page left open over a deployment may ask for a drawing that is gone; it reads on without it.
 - Motion lengths live in `src/styles.css`. Scripts wait for the motion to end rather than keep a copy of its length.
+
+## Your world
+
+- **It is worked out from the pages in the browser**, on every visit, and only three things are stored: where each place lies (`map`),
+  what the regions are called (`regions`), and when it was last looked at. A place keeps to within a little of where it was, and a new
+  one comes up beside what it is tied to most, so the reader's sense of where things are holds. What the first map kept (`pos`)
+  is no longer read.
+- **A region is a group of pages with more ties inside it than chance would give**, started from the regions there were, so a new page
+  joins one rather than redrawing the borders. Haiku names it once it has three places, and again when it has doubled: it is sent
+  the titles and nothing else, for about a hundredth of a cent. Until then it goes by the page it is around.
+- **The land's points are written as pixels** into one picture a frame (`point` in `11-map-paint.js`). Drawn one at a time they took Firefox a fifth of
+  a second a frame without a graphics card; this way it is 22 ms. On an M3 Max, 80 topics move at 120 frames
+  a second and 300 at about 90. When nothing moves nothing is drawn.
+- **The map comes when it is first wanted**, as a file of its own: a first visit has no world to draw, and shouldn't wait for it.
+- **`/sample`, on previews and dev servers only**, fills the browser with a world of 1 to 80 topics, since a preview's own is empty.
 
 ## Deploying
 

@@ -10,14 +10,13 @@ import { LENSES } from './01-data.js';
 import { $, $$, AUTH_KEY, WORLD_KEY, atOnce, changed, esc, isLeaving, leave, readAuth, save, settle, shut, stay, store, takeIn, write } from './02-util.js';
 import { orbHTML, rethemeOrbs } from './03-orbs.js';
 import { ACTIVE, CUR, HERO, OPENED, PLATE, STEP, canVT, cleanTitle, curMove, curPage, curTrail, ensurePage, go, inView, nameFor, openTopic, pageInput, pageOf, prepMove, setCUR, startTransition, setSTEP } from './04-pages.js';
-import { nodeKeyOf } from '../shared/graph.js';
 import { backfillLinks, columnHTML, fill, generate, paint, rethemePics, secFor, setACC, touchWorld, wakePics } from './05-render.js';
 import { doubtPage, stateBodyHTML, stateOf, toggleSave } from './06-page-end.js';
 import { PF, closePMenu, hc, hcard, hideCard, hideSel, keepsSheet, lastTouch, openPMenu, pm, showCard, syncTopTitle, tapPara, updateProg } from './07-reading.js';
 import { exportTrail, sheet, sheetTrail, trailSheet } from './08-sheets.js';
 import { renderVoice } from './09-start.js';
 import { IDXKIND, applySide, bridgeSheet, listen, makeBridge, narrow, openIndexEntry, recall, renderIndex, renderIndexList, renderQuiz, renderSide, setIDXKIND, setIDXSORT, setSIDE, stopListening, toggleSide } from './10-tools.js';
-import { MINI, WORLD, leaveWorld, showWorld } from './11-world.js';
+import { leaveStrip, leaveWorld, rethemeMaps, showWorld, stepOut, worldTitle } from './11-world.js';
 import { closeMenu, omni, openOmni, openPage, renderThemeBtn, renderWorldBtn, setFab, syncFab } from './12-chrome.js';
 import { drawStart, homeEnd, mountPlate, rethemeLanding, seedMirror, startLanding, stopLanding, stopPlate, surprise } from './13-landing.js';
 import { forgetKey, keysSheet, renderKeyBtn, saveKey } from './15-keys.js';
@@ -32,7 +31,7 @@ let HERE = null;
 function setView(v) {
   if (VIEW === 'world' && v !== 'world') leaveWorld();
   if (VIEW === 'home' && v !== 'home') stopLanding();
-  if (VIEW === 'page' && v !== 'page') stopPlate();
+  if (VIEW === 'page' && v !== 'page') { stopPlate(); leaveStrip(); }
   VIEW = v; document.body.classList.toggle('at-start', v === 'home'); document.body.classList.toggle('at-world', v === 'world'); document.body.classList.toggle('at-trail', v === 'trail'); document.body.classList.remove('titled');
 }
 /* a route change clears everything at once: nothing that was leaving is left over the new view */
@@ -45,9 +44,7 @@ export function route() {
   if (r.view === 'page') showPage(r.input);
   else if (r.view === 'trail') { setView('trail'); showTrail(r.steps); count('/trail'); }
   else if (r.view === 'world') {
-    const from = curPage(); setView('world'); setCUR(''); document.documentElement.dataset.accent = 'concept'; showWorld(); window.scrollTo(0, 0); renderWorldBtn(); updateProg(); count('/world');
-    /* the page's title, sent from the bar's Your world button, lands on its topic */
-    if (HERO) { const el = from && landing(from); if (el && inView(el)) nameFor(curMove(), el, 'hero'); }
+    setView('world'); setCUR(''); document.documentElement.dataset.accent = 'concept'; showWorld(); window.scrollTo(0, 0); renderWorldBtn(); updateProg(); count('/world');
   }
   else { if (r.view === 'none') history.replaceState({ ...history.state, y: 0, n: STEP ?? 0 }, '', '/'); showHome(); }
   /* the view left goes whole: a picture still arriving there lets go of it */
@@ -71,13 +68,11 @@ function showHome() {
    card's page's plate into its card, when that is on screen once scroll is restored; if not, the plain move. On the front
    page, home is where the page was opened from: the composer, or a name on the globe or the reader's map
    (13-landing.js homeEnd). Forward again makes the forward move from whatever on screen leads there. Between a page and Your world the move is the same
-   whichever way it runs: the page's title and its topic's name on the map travel into each other (the map lends the
-   name an element: 11-graph.js lift). */
-/* the map's end of a move: the topic's name on Your world, landing or leaving */
-const landing = p => (WORLD ? WORLD.lift(nodeKeyOf(p), { land: true }) : null);
+   whichever way it runs: the page's title and its topic's, in the column beside the map, travel into each other. */
 const pageAt = r => pageOf(pageId({ ...r.input, lens: LENSES[r.input.lens] ? r.input.lens : 'encyclopedic' }));
 /* to Your world from anywhere: from a page, its title travels */
-export const toWorld = () => go('/world', { src: VIEW === 'page' ? $('.a-title') : null });
+/* all of it, with where you are marked; the map at a page's end goes to the page's own place */
+export const toWorld = () => go('/world');
 const sameTopic = (a, b) => !!a && !!b && topicKey(cleanTitle(a)) === topicKey(cleanTitle(b));
 /* on a page, the link, card or question on screen that opens `title` */
 function sourceOn(title) {
@@ -100,14 +95,14 @@ function travel() {
   const r = parseRoute(location.pathname, location.search); const leaving = curPage();
   /* Back: this page's title (and plate, going home to its card) leave for where they came from; Forward: what leads to
      the next page leaves for its title and plate */
-  /* between a page and Your world, Back and Forward make one move: the title and the topic's name on the map, either way */
+  /* between a page and Your world, Back and Forward make one move: the page's title and its topic's, either way */
   const world = (VIEW === 'world' && r.view === 'page') || (VIEW === 'page' && r.view === 'world' && !!leaving);
   let out = !known ? null : back ? (VIEW === 'page' && leaving ? ownEnd() : null) : (r.view === 'page' ? sourceOf(pageAt(r), r.input.title, false) : null);
-  if (world && known) { const to = VIEW === 'world' ? pageAt(r) : null; out = to ? { hero: WORLD && WORLD.lift(nodeKeyOf(to)) } : VIEW === 'page' ? ownEnd() : null; }
+  if (world && known) out = VIEW === 'world' ? { hero: worldTitle() } : ownEnd();
   const m = prepMove(); const named = [];
   if (out) for (const n of ['hero', 'plate']) { const el = out[n]; if (el && inView(el) && (n === 'hero' || (back ? r.view === 'home' : VIEW === 'home'))) { nameFor(m, el, n); named.push(n); } }
   const land = () => {
-    const into = world ? (VIEW === 'page' ? ownEnd() : leaving ? { hero: landing(leaving) } : null) : back ? (leaving ? sourceOf(leaving, leaving.req.title, true) : null) : (VIEW === 'page' ? ownEnd() : null);
+    const into = world ? (VIEW === 'page' ? ownEnd() : { hero: worldTitle() }) : back ? (leaving ? sourceOf(leaving, leaving.req.title, true) : null) : (VIEW === 'page' ? ownEnd() : null);
     for (const n of named) { const el = into && into[n]; if (el && inView(el)) { nameFor(m, el, n); if (n === 'hero') el.classList.remove('enter'); } }
   };
   startTransition(m, () => { route(); if (named.length) land(); });
@@ -117,7 +112,7 @@ function showPage(input) {
   const req = { ...input, lens: LENSES[input.lens] ? input.lens : 'encyclopedic' };
   const id = pageId(req); const known = !!store.pages[id] && !store.pages[id].guarded;
   const p = ensurePage(req);
-  const arrived = CUR !== id; if (arrived && VIEW === 'page') stopPlate();
+  const arrived = CUR !== id; if (arrived && VIEW === 'page') { stopPlate(); leaveStrip(); }
   setView('page'); setCUR(id); store.current = id; setACC(null); PF.view = 0;
   /* a page that arrived drawn is kept as it stands, and its text goes in under its title (19-first.js) */
   const drawn = FIRST && secFor(id), ready = HERE?.id === id && !p.text; if (!drawn) $('#view').innerHTML = columnHTML(p);
@@ -179,7 +174,7 @@ function rewrite(p) {
   openTopic(p.req.title, { via: 'link', lens, ctx: p.req.ctx, q: p.req.q, bridge: p.req.bridge });
 }
 /* everything drawn on a canvas in the theme's colours draws again in the new ones */
-const rerenderTheme = () => { if (WORLD) WORLD.retheme(); if (MINI) MINI.retheme(); rethemeLanding(); rethemeOrbs(); rethemePics(); };
+const rerenderTheme = () => { rethemeMaps(); rethemeLanding(); rethemeOrbs(); rethemePics(); };
 let wasNarrow, sheetW = 0, sizeT = 0;
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
@@ -281,7 +276,7 @@ document.addEventListener('submit', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { stopListening(); hideSel(); hideCard(); if (pm) closePMenu(true); closeMenu(true); $$('details.voice[open], details.more[open]').forEach(d => { const back = d.contains(document.activeElement); shut(/** @type {HTMLDetailsElement} */ (d)); if (back) /** @type {HTMLElement} */ (d.firstElementChild).focus({ preventScroll: true }); }); if (WORLD && (WORLD.focused || WORLD.replaying)) { WORLD.setFocus(''); WORLD.stopReplay(); WORLD.frameView(); } return; }
+  if (e.key === 'Escape') { stopListening(); hideSel(); hideCard(); if (pm) closePMenu(true); closeMenu(true); $$('details.voice[open], details.more[open]').forEach(d => { const back = d.contains(document.activeElement); shut(/** @type {HTMLDetailsElement} */ (d)); if (back) /** @type {HTMLElement} */ (d.firstElementChild).focus({ preventScroll: true }); }); if (VIEW === 'world') stepOut(); return; }
   const tag = (/** @type {HTMLElement} */ (e.target).tagName || '').toLowerCase();
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (VIEW === 'home') $('#seedIn')?.focus(); else openOmni(); return; }
   if (['input', 'textarea', 'select'].includes(tag) || /** @type {HTMLElement} */ (e.target).isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;

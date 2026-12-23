@@ -1,12 +1,12 @@
 /* ================= what you've read: one index over your world, rebuilt only when it changes ================= */
 import { capFirst, cardsOf, clip, emphasis, hookOf, inlineHTML, keyOf, parseArticle, plain, quietRuns, splitLink, yearOf, typeset } from '../shared/article.js';
-import { routeOf, topicKey } from '../shared/world.js';
-import { nodeKeyOf } from '../shared/graph.js';
+import { linksFrom, routeOf, topicKey } from '../shared/world.js';
+import { placeKeyOf } from '../shared/atlas.js';
 import { LENS_PHRASE, kattr, kindOf } from './01-data.js';
 import { $, $$, KEPT, afterMotion, announce, become, changed, errText, esc, fitWord, leave, minWidth, reducedMotion, save, store, toast, tokenMs, write } from './02-util.js';
 import { ic } from './03-icons.js';
 import { orbHTML, waitHTML } from './03-orbs.js';
-import { ACTIVE, CUR, REV, curTrail, isLive, linksFrom, pageInput, pageOf, parsed, shownTitle, titleLocked } from './04-pages.js';
+import { ACTIVE, CUR, REV, curTrail, isLive, pageInput, pageOf, parsed, shownTitle, titleLocked } from './04-pages.js';
 import { codeOf, paintDoubt, paintEnd, paintTools, readingsHTML, stateOf, toolStateHTML } from './06-page-end.js';
 import { renderSide } from './10-tools.js';
 import { worldGrew } from './11-world.js';
@@ -23,7 +23,7 @@ export function worldIndex() {
   const read = new Map(), back = new Map();
   for (const p of Object.values(store.pages)) {
     if (p.status !== 'done' && p.status !== 'partial') continue;
-    const k = nodeKeyOf(p); const ex = read.get(k); if (!ex || (p.last || 0) > (ex.last || 0)) read.set(k, p);
+    const k = placeKeyOf(p); const ex = read.get(k); if (!ex || (p.last || 0) > (ex.last || 0)) read.set(k, p);
     for (const [lk] of p.links || []) { let a = back.get(lk); if (!a) back.set(lk, a = []); if (!a.includes(p.id)) a.push(p.id); }
   }
   return (WIDX = { v: WV, read, back });
@@ -419,7 +419,7 @@ const panelItem = (p, j, node) => ({ k: 'pn' + j, tag: 'section', cls: 'panel', 
 
 /* a note that points at a topic you've read says so, quietly */
 function noteItem(n, p, j) {
-  const known = [...n.s.matchAll(/\[\[([^\]]+)\]\]/g)].some(m => { const k = topicKey(splitLink(m[1])[1]); return k !== nodeKeyOf(p) && worldIndex().read.has(k); });
+  const known = [...n.s.matchAll(/\[\[([^\]]+)\]\]/g)].some(m => { const k = topicKey(splitLink(m[1])[1]); return k !== placeKeyOf(p) && worldIndex().read.has(k); });
   return { k: 'n' + j, tag: 'aside', cls: 'mnote' + (known ? ' cb' : ''), html: `${known ? `<span class="ml" data-tip="Links to a topic you’ve read">${ic('loop')}</span>` : ''}${inline(n.s, p)}` };
 }
 /* a paragraph's expansion or a peek opens under it as one of the page's sections does: its name in small capitals on a
