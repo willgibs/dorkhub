@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { named } from '../lib/evidence.js';
-import { ROOM, buildAtlas, findRegions, groundOf, heightAt, layOut, leadsOf, meetings, offshore, placeKeyOf, stepFrom, viewOf } from '../src/shared/atlas.js';
+import { ROOM, buildAtlas, findRegions, groundOf, heightAt, layOut, leadsOf, meetings, offshore, placeKeyOf, stepFrom, unjoined } from '../src/shared/atlas.js';
+import { ballOf } from '../src/app/11-map-eye.js';
+import { landOf, project, unproject } from '../src/app/11-map-land.js';
 import { pageId, topicKey } from '../src/shared/world.js';
 import { client } from './helpers.js';
 
@@ -71,8 +73,25 @@ test('two pages that belong together go by both their names', () => {
 });
 
 test('an empty world, and a world of one', () => {
-  const none = findRegions(buildAtlas({}, [])); assert.equal(layOut(none), false); assert.deepEqual([none.places.length, none.regions.length, meetings(none).length], [0, 0, 0]); groundOf(none); assert.deepEqual(viewOf([], 800, 600), { x: 0, y: 0, k: 1 });
-  const one = findRegions(buildAtlas(byId([page('Umami', ['Glutamate'])]), [])); layOut(one); assert.ok(heightAt(groundOf(one), one.places[0].x, one.places[0].y) > 0); assert.equal(viewOf(one.places, 800, 600).k, 1.7);
+  const none = findRegions(buildAtlas({}, [])); assert.equal(layOut(none), false); assert.deepEqual([none.places.length, none.regions.length, meetings(none).length], [0, 0, 0]); landOf(none, groundOf(none)); assert.equal(unjoined(none), null);
+  const start = offshore(none, groundOf(none), ['Black holes', 'Quicksand', 'Stonehenge'].map(t => ({ key: t, title: t, kind: '', hook: '', from: [], last: 0, rank: 0 }))); assert.equal(new Set([...start.values()].map(p => `${p.x},${p.y}`)).size, 3, 'and somewhere to start lies in its water');
+  const one = findRegions(buildAtlas(byId([page('Umami', ['Glutamate'])]), [])); layOut(one); assert.ok(heightAt(groundOf(one), one.places[0].x, one.places[0].y) > 0);
+});
+
+test('the map lies on a ball: what is on screen goes back to where it is, and the ball grows with the world', () => {
+  const eye = { x: 40, y: -30, k: 1.1, ball: 600, tilt: .6, rise: 80, cx: 700, cy: 420 }; assert.deepEqual(project(eye, 40, -30).slice(0, 2).map(Math.round), [700, 420], 'what is looked at is in the middle');
+  for (const [x, y] of [[40, -30], [300, 120], [-260, -240], [90, 380]]) { const [sx, sy, facing] = project(eye, x, y), back = unproject(eye, sx, sy); assert.ok(facing > 0); assert.ok(Math.hypot(back[0] - x, back[1] - y) < .01, `${x},${y} came back as ${back}`); }
+  assert.ok(project(eye, 40, -30, 1)[1] < 420, 'what is high stands up'); assert.ok(project(eye, 40, -30 - 600 * 1.4)[2] < 0, 'and what is far enough is over the horizon');
+  const few = findRegions(buildAtlas(byId(islands(1, 2)), [])), many = findRegions(buildAtlas(byId(islands(6, 7)), [])); layOut(few); layOut(many); assert.ok(ballOf([]) <= ballOf(few.places) && ballOf(few.places) < ballOf(many.places));
+});
+
+test('a page is a summit, the higher the more it is tied to', () => {
+  const hub = page('Hub', ['A', 'B', 'C', 'D', 'E'], 1), A = findRegions(buildAtlas(byId([hub, ...['A', 'B', 'C', 'D', 'E'].map((t, i) => page(t, ['Hub'], i + 2))]), [])); layOut(A); const { tops } = landOf(A, groundOf(A)); assert.ok(tops.every((/** @type {number} */ t) => t > .1), 'every page stands above the sea'); assert.equal(tops.indexOf(Math.max(...tops)), A.at.get('hub'));
+});
+
+test('two pages nothing joins are from different lands, with no way between those, and change with the day', () => {
+  const A = findRegions(buildAtlas(byId(islands(4, 4)), [])); const seen = new Set(); for (let day = 0; day < 12; day++) { const two = unjoined(A, day); assert.ok(two); const [a, b] = two.map(i => A.places[i]); assert.notEqual(a.region, b.region); assert.ok(!A.ties.some(t => (t.link || t.went) && [A.places[t.a].region, A.places[t.b].region].sort().join() === [a.region, b.region].sort().join())); seen.add(two.join()); } assert.ok(seen.size > 3, `${seen.size} in twelve days`);
+  const joined = findRegions(buildAtlas(byId([...islands(2, 3), page('G0 T0 and G1 T0', [], 90, { req: { bridge: ['G0 T0', 'G1 T0'] } })]), [])); assert.ok(joined.regions.length > 0); const two = unjoined(joined); if (two) assert.notEqual(joined.places[two[0]].region, joined.places[two[1]].region);
 });
 
 test('arrow keys go to the place that way, and start from where you are', () => {

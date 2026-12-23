@@ -100,19 +100,21 @@ export function recapTrail(t = sheetTrail()) {
   const path = trailRouteOf(ps.map(p => p.req)); ASKED = path;
   if (VIEW === 'trail' && TRAIL?.path === path) showTrail(TRAIL.steps); else go(path);
 }
+/** Asks for the one thing to keep from each of these pages, which are ones without; `heard` is told of them as they come.
+    @param {any[]} want @param {(ps: any[]) => void} heard */
+export async function askKeeps(want, heard) {
+  const said = p => { const A = parsed(p); return { title: p.title, text: [A.deck, ...panelLines(A), ...A.blocks.map(b => b.s)].map(plain).join('\n').slice(0, 3200) }; };
+  const take = list => { const got = []; for (const x of list) { const p = want[x?.n - 1]; if (!p || p.keep || !x.line) continue; p.keep = typeset(clip(String(x.line), 260)); changed(p); got.push(p); } if (got.length) heard(got); };
+  take(await writeList('recap', { pages: want.map(said) }, { onList: take }));
+}
+export const wantsKeep = p => written(p) && !p.keep;
 /** asks for the one thing to keep from each page on screen that hasn't one, and goes on if the reader leaves */
 export async function keepOf() {
-  const { path, rows } = TRAIL, want = rows.map(x => x.p).filter(p => written(p) && !p.keep);
+  const { path, rows } = TRAIL, want = rows.map(x => x.p).filter(wantsKeep);
   if (!want.length || (KEEPING?.path === path && !KEEPING.code)) { paintTrail(false); return; }
   const now = KEEPING = { path, heard: -1, code: '' }, show = () => { if (VIEW === 'trail' && TRAIL?.path === path) paintTrail(); };
-  const take = list => {
-    let more = false;
-    for (const x of list) { const p = want[x?.n - 1]; if (!p || p.keep || !x.line) continue; p.keep = typeset(clip(String(x.line), 260)); changed(p); now.heard = Math.max(now.heard, rows.findIndex(r => r.p === p)); more = true; }
-    if (more) show();
-  };
   paintTrail(false);
-  const said = p => { const A = parsed(p); return { title: p.title, text: [A.deck, ...panelLines(A), ...A.blocks.map(b => b.s)].map(plain).join('\n').slice(0, 3200) }; };
-  try { take(await writeList('recap', { pages: want.map(said) }, { onList: take })); } catch (e) { now.code = e?.code || 'dropped'; }
+  try { await askKeeps(want, ps => { now.heard = Math.max(now.heard, ...ps.map(p => rows.findIndex(r => r.p === p))); show(); }); } catch (e) { now.code = e?.code || 'dropped'; }
   if (KEEPING === now && !now.code) KEEPING = null;
   show(); if (!now.code && VIEW === 'trail' && TRAIL?.path === path) announce('Your recap is ready.');
 }

@@ -200,13 +200,13 @@ export function noise(x, y) {
   const g = (/** @type {number} */ a, /** @type {number} */ b) => T[(a & 63) | (b & 63) << 6]; const a = g(i, j), b = g(i + 1, j), c = g(i, j + 1), d = g(i + 1, j + 1);
   return a + (b - a) * u + (c + (d - c) * u - a - (b - a) * u) * v;
 }
-/** @typedef {{ x0: number, y0: number, w: number, h: number, cell: number, at: Float32Array, whose: Int16Array }} Ground  whose: the three nearest places to each stretch of it */
+/** @typedef {{ x0: number, y0: number, w: number, h: number, cell: number, at: Float32Array, whose: Int16Array }} Ground  whose: the four nearest places to each stretch of it */
 /** The ground under an atlas. @param {Atlas} atlas @returns {Ground} */
 export function groundOf({ places, ties }) {
   const pad = 150; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const p of places) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
   if (!places.length) x0 = y0 = x1 = y1 = 0; x0 = Math.floor((x0 - pad) / CELL) * CELL; y0 = Math.floor((y0 - pad) / CELL) * CELL;
-  const w = Math.ceil((x1 + pad - x0) / CELL) + 1, h = Math.ceil((y1 + pad - y0) / CELL) + 1; const at = new Float32Array(w * h).fill(1), whose = new Int16Array(w * h * 3).fill(-1), near = new Float32Array(w * h * 3).fill(Infinity);
+  const w = Math.ceil((x1 + pad - x0) / CELL) + 1, h = Math.ceil((y1 + pad - y0) / CELL) + 1; const at = new Float32Array(w * h).fill(1), whose = new Int16Array(w * h * 4).fill(-1), near = new Float32Array(w * h * 4).fill(Infinity);
   /* `at` holds how much sea is left, so many low slopes add up to land and nothing rises above 1 */
   const raise = (/** @type {number} */ ax, /** @type {number} */ ay, /** @type {number} */ bx, /** @type {number} */ by, /** @type {number} */ rx, /** @type {number} */ ry, /** @type {number} */ top) => {
     if (top <= 0) return; const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - rx - x0) / CELL)), i1 = Math.min(w - 1, Math.ceil((Math.max(ax, bx) + rx - x0) / CELL)), j0 = Math.max(0, Math.floor((Math.min(ay, by) - ry - y0) / CELL)), j1 = Math.min(h - 1, Math.ceil((Math.max(ay, by) + ry - y0) / CELL));
@@ -218,7 +218,7 @@ export function groundOf({ places, ties }) {
   };
   places.forEach((p, n) => {
     const big = p.pair ? .8 : 1 + Math.min(p.deg, 10) * .018; raise(p.x, p.y, p.x, p.y, 112 * big, 80 * big, .8);
-    for (let j = Math.max(0, Math.floor((p.y - 210 - y0) / CELL)), j1 = Math.min(h - 1, Math.ceil((p.y + 210 - y0) / CELL)); j <= j1; j++) for (let i = Math.max(0, Math.floor((p.x - 300 - x0) / CELL)), i1 = Math.min(w - 1, Math.ceil((p.x + 300 - x0) / CELL)); i <= i1; i++) { const d = reachOf(p, x0 + i * CELL, y0 + j * CELL), o = (j * w + i) * 3; for (let k = 0; k < 3; k++) if (d < near[o + k]) { for (let m = 2; m > k; m--) { near[o + m] = near[o + m - 1]; whose[o + m] = whose[o + m - 1]; } near[o + k] = d; whose[o + k] = n; break; } }
+    for (let j = Math.max(0, Math.floor((p.y - 210 - y0) / CELL)), j1 = Math.min(h - 1, Math.ceil((p.y + 210 - y0) / CELL)); j <= j1; j++) for (let i = Math.max(0, Math.floor((p.x - 300 - x0) / CELL)), i1 = Math.min(w - 1, Math.ceil((p.x + 300 - x0) / CELL)); i <= i1; i++) { const d = reachOf(p, x0 + i * CELL, y0 + j * CELL), o = (j * w + i) * 4; for (let k = 0; k < 4; k++) if (d < near[o + k]) { for (let m = 3; m > k; m--) { near[o + m] = near[o + m - 1]; whose[o + m] = whose[o + m - 1]; } near[o + k] = d; whose[o + k] = n; break; } }
   });
   for (const t of ties) { const p = places[t.a], q = places[t.b]; if (p.region !== q.region && !p.pair && !q.pair) continue; if (!t.link && !t.went && t.w < .5) continue; raise(p.x, p.y, q.x, q.y, 62, 48, .62); }
   for (let i = 0; i < at.length; i++) at[i] = 1 - at[i];
@@ -243,6 +243,13 @@ export function meetings({ places, ahead }, { region = -1, count = 6 } = {}) {
   return [...ahead.values()].map(u => { const regions = [...new Set(u.from.map(i => places[i].region))]; return { ...u, regions, score: u.from.length + (regions.length - 1) * 1.6 - Math.min(u.rank, 12) * .06 }; })
     .filter(u => (region < 0 ? u.from.length > 1 : u.regions.includes(region))).sort((a, b) => b.score - a.score || b.last - a.last || (a.key < b.key ? -1 : 1)).slice(0, count);
 }
+/** Two pages in different regions that nothing joins yet: no page leads from one land to the other, and nobody went that way.
+    Another two each day. @param {Atlas} atlas @param {number} [day] @returns {[number, number] | null} */
+export function unjoined({ places, ties, regions }, day = 0) {
+  const joined = new Set(ties.filter(t => t.link || t.went).map(t => [places[t.a].region, places[t.b].region].sort((a, b) => a - b).join())), all = regions.map((_, i) => i).filter(i => regions[i].places.some(p => !places[p].pair)), pairs = all.flatMap((a, n) => all.slice(n + 1).map(b => [a, b])).filter(p => !joined.has(p.join()));
+  if (!pairs.length) return null; /* the best known of each */ const one = (/** @type {number} */ r, /** @type {number} */ turn) => { const list = regions[r].places.filter(p => !places[p].pair).sort((a, b) => places[b].deg - places[a].deg || a - b).slice(0, 3); return list[turn % list.length]; };
+  const [a, b] = pairs[day * 7 % pairs.length]; return [one(a, day), one(b, day >> 1)];
+}
 /** what one place leads to that isn't read, in the order its page offers it @param {Atlas} atlas @param {number} i @param {any[]} links */
 export const leadsOf = ({ ahead }, i, links) => /** @type {Ahead[]} */ ((links || []).map(l => ahead.get(l[0])).filter(u => u && u.from.includes(i)));
 /** Where topics not read yet lie: in the water nearest the pages that lead to them, so one that several lead to is
@@ -251,25 +258,19 @@ export const leadsOf = ({ ahead }, i, links) => /** @type {Ahead[]} */ ((links |
 export function offshore({ places, regions }, ground, list, by = null) {
   /** @type {Map<string, { x: number, y: number }>} */ const out = new Map();
   for (const u of list) {
-    const some = by ? u.from.filter(by) : [], from = (some.length ? some : u.from).map(i => places[i]); if (!from.length) continue; let x = 0, y = 0; for (const p of from) { x += p.x / from.length; y += p.y / from.length; }
+    const some = by ? u.from.filter(by) : [], from = (some.length ? some : u.from).map(i => places[i]); let x = 0, y = 0; for (const p of from) { x += p.x / from.length; y += p.y / from.length; }
     /* what only one page leads to lies off its own side of the land */
     if (from.length === 1) { const r = regions[from[0].region], dx = (x - r.x) / ROOM.x, dy = (y - r.y) / ROOM.y, d = Math.hypot(dx, dy); if (d > .1) { x += dx / d * ROOM.x * .9; y += dy / d * ROOM.y * .9; } }
     for (let k = 0; k < 1600; k++) {
       const a = k * 2.399963, r = 12 * Math.sqrt(k), cx = x + Math.cos(a) * r * 1.4, cy = y + Math.sin(a) * r;
-      if (heightAt(ground, cx, cy) > -.07 || places.some(p => Math.hypot((cx - p.x) / (ROOM.x * 1.05), (cy - p.y) / (ROOM.y * .9)) < 1) || [...out.values()].some(o => Math.hypot((cx - o.x) / (ROOM.x * 1.25), (cy - o.y) / (ROOM.y * .62)) < 1)) continue;
+      if (heightAt(ground, cx, cy) > -.07 || places.some(p => Math.hypot((cx - p.x) / (ROOM.x * 1.05), (cy - p.y) / (ROOM.y * .9)) < 1) || [...out.values()].some(o => Math.hypot((cx - o.x) / (ROOM.x * (from.length ? 1.25 : 1.5)), (cy - o.y) / (ROOM.y * (from.length ? .62 : 1.9))) < 1)) continue;
       out.set(u.key, { x: Math.round(cx), y: Math.round(cy) }); break;
     }
   }
   return out;
 }
 
-/* ---------- looking at it ---------- */
-/** The view that shows these points in a box: its middle, and how close. @param {{ x: number, y: number }[]} pts @param {number} w @param {number} h @param {{ pad?: number[], max?: number, min?: number }} [o] */
-export function viewOf(pts, w, h, { pad = [90, 60], max = 1.7, min = .16 } = {}) {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const p of pts) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
-  if (!pts.length) return { x: 0, y: 0, k: 1 };
-  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: Math.max(min, Math.min(max, Math.max(60, w - pad[0] * 2) / Math.max(1, x1 - x0), Math.max(60, h - pad[1] * 2) / Math.max(1, y1 - y0))) };
-}
+/* ---------- going about it by the keys ---------- */
 /** @type {Record<string, [number, number]>} */
 const ARROWS = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
 /** Where an arrow key goes from a place: the nearest in a quarter turn that way, one straight ahead counted nearer than one
