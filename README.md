@@ -36,10 +36,10 @@ see things go wrong, put `[fail-early]`, `[fail-mid]`, `[cut]`, `[slow]` or `[ga
 
 ## Who pays for the words
 
-Anyone gets 10 free pages a month on a device, 100 on a network, written by Claude Haiku 5.5. After that, readers bring their own
+Anyone gets 10 free pages a month on a device, 100 on a network, written by Claude Sonnet 5.5. After that, readers bring their own
 API key: it stays in their browser, goes straight to their provider and is never stored or logged.
 
 ## Privacy
 
-No analytics and no accounts. Logs hold the task, model, token counts and timing, never what was read, addresses or keys. Free
+No accounts, no cookies that identify anyone, and no record of what anyone reads: visits are counted (Vercel Web Analytics), topics never are. Logs hold the task, model, token counts and timing, never what was read, addresses or keys. Free
 pages are counted by a random device cookie and a salted hash of the network, for 30 days.

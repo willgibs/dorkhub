@@ -20,7 +20,7 @@ const layers = {
   'durable (memory)': () => memoryLayer(),
   'durable (redis)': () => redisLayer({ url: 'https://redis.test', token: 't' }, fakeRedis().fetchFn),
 };
-const meta = { task: 'page', model: 'anthropic/claude-haiku-5.5' };
+const meta = { task: 'page', model: 'anthropic/claude-sonnet-5.5' };
 
 for (const [name, make] of Object.entries(layers)) {
   test(`${name}: a miss is null, and what is kept comes back exactly`, async () => {
@@ -65,13 +65,13 @@ test('with a durable layer, a finished page is kept in both, and a cache miss is
   assert.equal([...a.store.m.keys()].filter(k => /^text-development:/.test(k)).length, 1, 'in the cache too, under the cache key');
   assert.equal(unstamped(/** @type {any} */ (durable.m.get(key)).text, 'nope'), null, 'stamped with the prompt version it was written under');
   assert.ok(/** @type {any} */ (durable.m.get(key)).text.startsWith('dh1 '));
-  assert.deepEqual(/** @type {any} */ (durable.m.get(key)).meta, { task: 'page', model: 'anthropic/claude-haiku-5.5' });
+  assert.deepEqual(/** @type {any} */ (durable.m.get(key)).meta, { task: 'page', model: 'anthropic/claude-sonnet-5.5' });
   /* another instance: an empty cache, the same durable layer */
   const b = client({ durable, ip: '198.51.100.4' });
   const hit = await b.call(pageBody('Umami'));
   assert.equal(hit.headers.get('x-dh-cache'), 'hit'); assert.equal(hit.text, first.text);
   assert.equal(hit.headers.get('x-dh-trial'), null, 'free, like any repeat');
-  assert.deepEqual(b.logs.at(-1), { evt: 'write', task: 'page', model: 'anthropic/claude-haiku-5.5', byok: null, cached: true, durable: true });
+  assert.deepEqual(b.logs.at(-1), { evt: 'write', task: 'page', model: 'anthropic/claude-sonnet-5.5', byok: null, cached: true, durable: true });
   await new Promise(r => setTimeout(r, 10));
   assert.equal([...b.store.m.keys()].filter(k => /^text-development:/.test(k)).length, 1, 'the cache is refilled');
   assert.equal((await b.call({ ...pageBody('Umami'), cachedOnly: true })).headers.get('x-dh-cache'), 'hit', 'a prefetch reads it too');

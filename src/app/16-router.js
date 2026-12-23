@@ -22,6 +22,7 @@ import { closeMenu, omni, openOmni, openPage, renderThemeBtn, renderWorldBtn, se
 import { homeEnd, mountPlate, rethemeLanding, seedMirror, startLanding, stopLanding, stopPlate, surprise, viewStart } from './13-landing.js';
 import { forgetKey, keysSheet, renderKeyBtn, saveKey } from './15-keys.js';
 import { showTrail, walked } from './17-share.js';
+import { count } from './18-count.js';
 export let VIEW = '', FIRST = true;
 /* pages that wait for the reader's word before they are written: id -> 'checking', 'ask' or 'cleared' */
 export const GUARD = new Map();
@@ -42,9 +43,9 @@ export function route() {
   closeFloating();
   const r = parseRoute(location.pathname, location.search);
   if (r.view === 'page') showPage(r.input);
-  else if (r.view === 'trail') { setView('trail'); showTrail(r.steps); }
+  else if (r.view === 'trail') { setView('trail'); showTrail(r.steps); count('/trail'); }
   else if (r.view === 'world') {
-    const from = curPage(); setView('world'); setCUR(''); document.documentElement.dataset.accent = 'concept'; showWorld(); window.scrollTo(0, 0); renderWorldBtn(); updateProg();
+    const from = curPage(); setView('world'); setCUR(''); document.documentElement.dataset.accent = 'concept'; showWorld(); window.scrollTo(0, 0); renderWorldBtn(); updateProg(); count('/world');
     /* the page's title, sent from the bar's Your world button, lands on its topic */
     if (HERO) { const el = from && landing(from); if (el && inView(el)) nameFor(curMove(), el, 'hero'); }
   }
@@ -56,7 +57,7 @@ export function route() {
 }
 function showHome() {
   setView('home'); setCUR(''); document.documentElement.dataset.accent = 'concept';
-  $('#view').innerHTML = viewStart(); startLanding(POP); document.title = 'dorkhub: learn about anything';
+  $('#view').innerHTML = viewStart(); startLanding(POP); document.title = 'dorkhub: learn about anything'; count('/');
   /* back where you were; a page asked for in the composer comes home to the top, where the composer is whole under the
      bar (where typing had scrolled to could tuck it under on a phone) */
   const at = history.state && history.state.at;
@@ -129,13 +130,13 @@ function showPage(input) {
   if (arrived && !FIRST) { const t = $('.a-title'); if (t) t.focus({ preventScroll: true }); }
   /* what to show: the page you have, one already written, or (for an address from outside) a choice */
   if (ACTIVE.has(p.id)) return;
-  if (p.text && p.status !== 'empty') return;
-  if (HERE?.id === p.id) { arrive(p, HERE.text); return; }
-  const pf = PF.got.get(p.id); if (pf) { letIn(p); fill(p, pf.text); return; }
+  if (p.text && p.status !== 'empty') { count('/page/again'); return; }
+  if (HERE?.id === p.id) { count('/page/ready'); arrive(p, HERE.text); return; }
+  const pf = PF.got.get(p.id); if (pf) { count('/page/ready'); letIn(p); fill(p, pf.text); return; }
   if (p.status === 'error') return;
   if ((p.status === 'done' || p.status === 'partial') && !p.text) { guard(p, 'cleared'); return; }
   if (OPENED.has(p.id) || known || (FIRST && fromHere())) { letIn(p); if (!OPENED.has(p.id)) { addStep(store.trails, p.id, came(p)); OPENED.add(p.id); } generate(p); return; }
-  p.guarded = true; guard(p, 'ask');
+  count('/page/asked'); p.guarded = true; guard(p, 'ask');
 }
 /* how the reader came to a page they opened by its address: along a shared trail, by a link here opened in a new tab (it
    goes on with the trail they were on), or from outside, which starts one */

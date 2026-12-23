@@ -37,7 +37,7 @@ test('an exact repeat comes from cache, free, for every reader, however their br
     ['another voice', pageBody('Umami', { lens: 'story' })],
     ['a question', pageBody('What is umami?')],
     ['a name chosen inside another page', pageBody('Umami', { ctx: 'Japanese cooking' })],
-    ['another model', pageBody('Umami'), KEY],
+    ['another model', pageBody('Umami'), { ...KEY, 'x-dh-model': 'anthropic/claude-opus-5.5' }],
   ])) assert.equal((await b.call(body, h)).headers.get('x-dh-cache'), null, why);
 });
 
@@ -210,7 +210,7 @@ test('the mock writer can never answer in production', async () => {
   const request = new Request('https://dorkhub.com/api/write', { method: 'POST' });
   const w = await chooseWriter({ request, env: { DH_MOCK: '1', VERCEL_ENV: 'production' }, task: TASKS.page, taskName: 'page', input: {} });
   assert.notEqual(/** @type {any} */ (w.model).provider, 'dorkhub-mock');
-  assert.equal(w.id, 'anthropic/claude-haiku-5.5');
+  assert.equal(w.id, 'anthropic/claude-sonnet-5.5');
   assert.equal(mockAllowed({ DH_MOCK: '1' }, request), false, 'no VERCEL_ENV on a real host still means no mock');
   assert.equal(mockAllowed({ DH_MOCK: '1', VERCEL: '1' }, new Request('http://localhost:3000/api/write')), false);
   assert.equal(mockAllowed({ DH_MOCK: '1' }, new Request('http://localhost:3000/api/write')), true);
@@ -223,7 +223,7 @@ test('a paused trial says why in the log, never on the wire', async () => {
   const off = client({ env: { DH_TRIAL_OFF: '1' } });
   const r = await off.call(pageBody('Umami'));
   assert.equal(r.status, 503); assert.deepEqual(r.json(), { error: 'trial_paused' });
-  assert.deepEqual(off.logs.at(-1), { evt: 'write', task: 'page', model: 'anthropic/claude-haiku-5.5', byok: null, end: 'trial_paused', why: 'off' });
+  assert.deepEqual(off.logs.at(-1), { evt: 'write', task: 'page', model: 'anthropic/claude-sonnet-5.5', byok: null, end: 'trial_paused', why: 'off' });
   const broken = { name: 'broken', get: async (/** @type {string[]} */ k) => k.map(() => 0), incr: async () => { throw new Error('redis 500'); }, decr: async () => {} };
   const c = client({ counters: broken });
   const err = console.error; console.error = () => {};
@@ -261,8 +261,9 @@ test('the free pages are written on Dorkhub\'s Anthropic key when production has
   const house = 'sk-ant-house-000000000000';
   const { w, key } = await keySent({ DH_ANTHROPIC_KEY: ` ${house}\n` });
   assert.equal(w.via, 'anthropic'); assert.equal(w.byok, null);
-  assert.equal(/** @type {any} */ (w.model).provider, 'anthropic.messages'); assert.equal(/** @type {any} */ (w.model).modelId, 'claude-haiku-5-5');
-  assert.equal(w.id, 'anthropic/claude-haiku-5.5', 'the same id as through the gateway, so every page already kept stays a hit');
+  assert.equal(/** @type {any} */ (w.model).provider, 'anthropic.messages'); assert.equal(/** @type {any} */ (w.model).modelId, 'claude-sonnet-5-5');
+  assert.equal(w.quick?.id, 'anthropic/claude-haiku-5.5', 'and the small questions behind a page by the quick one');
+  assert.equal(w.id, 'anthropic/claude-sonnet-5.5', 'the same id as through the gateway, so every page already kept stays a hit');
   assert.equal(key, house, 'pasted with a space or a newline, the key still works');
   for (const env of [{}, { DH_ANTHROPIC_KEY: '  ' }]) {
     const g = await chooseWriter({ request: new Request('https://dorkhub.com/api/write', { method: 'POST' }), env: { VERCEL_ENV: 'production', ...env }, task: TASKS.page, taskName: 'page', input: {} });
@@ -290,11 +291,11 @@ test('work after the answer that fails is logged by what it was, never with cont
 
 test('a trial model that is not vetted is logged once and the default is used', () => {
   /** @type {any[]} */ const lines = []; const warn = (/** @type {any} */ l) => lines.push(l);
-  assert.equal(trialModel({}, warn), 'anthropic/claude-haiku-5.5');
-  assert.equal(trialModel({ DH_TRIAL_MODEL: 'anthropic/claude-sonnet-5.5' }, warn), 'anthropic/claude-sonnet-5.5');
-  assert.equal(trialModel({ DH_TRIAL_MODEL: 'openai/gpt-6-luna' }, warn), 'anthropic/claude-haiku-5.5', 'not offered until vetted');
-  assert.equal(trialModel({ DH_TRIAL_MODEL: 'openai/gpt-6-luna' }, warn), 'anthropic/claude-haiku-5.5');
-  assert.equal(trialModel({ DH_TRIAL_MODEL: 'nobody/nothing' }, warn), 'anthropic/claude-haiku-5.5');
+  assert.equal(trialModel({}, warn), 'anthropic/claude-sonnet-5.5');
+  assert.equal(trialModel({ DH_TRIAL_MODEL: 'anthropic/claude-haiku-5.5' }, warn), 'anthropic/claude-haiku-5.5');
+  assert.equal(trialModel({ DH_TRIAL_MODEL: 'openai/gpt-6-luna' }, warn), 'anthropic/claude-sonnet-5.5', 'not offered until vetted');
+  assert.equal(trialModel({ DH_TRIAL_MODEL: 'openai/gpt-6-luna' }, warn), 'anthropic/claude-sonnet-5.5');
+  assert.equal(trialModel({ DH_TRIAL_MODEL: 'nobody/nothing' }, warn), 'anthropic/claude-sonnet-5.5');
   assert.equal(lines.length, 2, 'once per value');
-  assert.deepEqual(lines[0], { evt: 'config', what: 'DH_TRIAL_MODEL', problem: 'not a vetted model', using: 'anthropic/claude-haiku-5.5' });
+  assert.deepEqual(lines[0], { evt: 'config', what: 'DH_TRIAL_MODEL', problem: 'not a vetted model', using: 'anthropic/claude-sonnet-5.5' });
 });

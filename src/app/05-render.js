@@ -78,10 +78,9 @@ function finalize(p) {
 }
 
 /* ================= smooth reveal: text glides in at a steady pace =================
-   Time-based, so a 120 Hz screen reads like a 60 Hz one. It keeps pace with a live writer and
-   never runs faster than one, so a page that arrives whole (from the cache, or written ahead
-   of time) still streams in the way a live page does. */
-const REV_MIN = 84, REV_MAX = 960;   // characters a second
+   Time-based, so a 120 Hz screen reads like a 60 Hz one. It keeps up with a live writer, whose sections arrive whole, so
+   it is never what a reader waits for: a page that is all there is all shown in about two seconds. */
+const REV_MIN = 84, REV_MAX = 3200;   // characters a second
 let revRaf = 0, revLast = 0;
 function reveal(p, from = 0) { if (reducedMotion()) return; REV.set(p.id, { node: p, shown: from }); if (!revRaf) { revLast = performance.now(); revRaf = requestAnimationFrame(revealLoop); } }
 function revealLoop(now) {

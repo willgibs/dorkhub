@@ -11,11 +11,11 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
 | To change | Start at |
 | --- | --- |
 | what the writer is asked | `lib/prompts.js`, the only place prompts live |
-| how a page is written | `lib/split.js` (Dorkhub's own writer, a few calls), `lib/articles.js` (what it reads), `lib/write.js` (the request, start to finish) |
+| how a page is written | `lib/split.js` (a live page, in parts), `lib/articles.js` (what its writer reads), `lib/write.js` (the request, start to finish) |
 | how a page's text is read | `src/shared/article.js` |
 | what makes two pages the same page, and addresses | `src/shared/world.js` |
 | the front page's topics, cards and threads | `lib/front.js`, by hand, each claim with its source |
-| what the composer suggests | `lib/topics/`: `curious.txt` by hand, `topics.txt` from Wikipedia (CC BY-SA); searched by `src/shared/suggest.js` in the browser, and read by `lib/topics.js` to tell two topics apart |
+| what the composer suggests | `lib/topics/`: `curious.txt` by hand, `topics.txt` from Wikipedia (CC BY-SA); searched by `src/shared/suggest.js` in the browser |
 | the reading page | `src/app/04-pages.js` (moves), `05-render.js` (painting), `06-page-end.js` |
 | Your world and every map | `src/shared/graph.js`, `src/app/11-*.js` |
 
@@ -29,35 +29,53 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
   the writer starts is charged, or hanging up would be a free way to spend.
 - **A link from outside never spends.** It opens a page already written, or asks first. Crawlers may read only `/`, and topic
   addresses say `noindex`. Previews get a head from `api/share`, which never writes.
-- **Logs hold the task, model, tokens and timing**, never a topic, page text, an IP address, a cookie or a key. The site
-  promises that nothing is tracked.
+- **Logs hold the task, model, tokens and timing**, never a topic, page text, an IP address, a cookie or a key.
+- **Visits are counted, what is read is not.** `src/app/18-count.js` tells Vercel Web Analytics (free: 50,000 views a month, kept for
+  one) that a page was opened and whether it was ready, new or read before, under one of seven fixed names. The last thing before a
+  view leaves, `onlyPlace`, lets nothing else through. No cookies, live site only; the front page's foot says so.
 - **The mock writer can't answer in production**, whatever the settings say.
+- A fresh page costs about 4 cents, so $50 is about 1,300 of them; pages kept or written ahead cost nothing. The log's `quickIn` and
+  `quickOut` are Haiku's share of a page's tokens, at a twentieth of the price; the rest are Sonnet's.
 - The ceilings, outermost first: the Console workspace's $50 a month, a firewall rule (40 writes a minute per address), 100
   free pages a month per network, 10 per device, and an output limit per task. Without Redis the counts live in Vercel's
   Runtime Cache and can drift across regions, so the workspace's limit is the one that holds.
 
 ## Pages
 
-- **Two ways to write one format.** Haiku 5.5 writes Dorkhub's live pages. In one pass it breaks the format about half the time
-  and links almost nothing; with one job at a time it writes well. So its pages come in a few calls: the top (title to opening
-  paragraph) and three short lists of topics at once, then the rest of the body and the ways on at once. The opening is on screen
-  as soon as the topics are in, about 1.5 s after a click, and covers the wait for the rest. Readers' keys, the mock and the pages
-  written ahead use one pass.
-- **A page is written from its article, not from memory.** From memory Haiku got one or two serious things wrong on every page. Now it
-  reads its topic's English Wikipedia article, cut to about 3,000 tokens (`lib/articles.js`), and may say nothing that isn't there; for a
-  question, or a topic without an article, it first names what it would read ("Petrichor" for the smell of rain). A line on
-  another topic is written from how that topic's own article opens. On 24 topics, checked blind by Opus 5.6: 1.2 serious errors a page
-  before, 0.6 after, and the new page was the better read on 16. A page costs about $0.003, a third more than before. The words are its own (about 1% runs along with the article's), and the
-  page's last line credits it. When Wikipedia doesn't answer the page is written without; the log says `source` and `unchecked`.
-- **A link leads to a real thing, and never back to its own page.** Haiku makes some names up and names its own topic again under
-  another ("Killer whale" on Orca). Wikipedia settles both: a name with no article goes, as does one that leads to the page's own. A
-  link the writer adds outside the plan keeps only its words. Only topics are sent, from our server: three requests a page.
+- **A live page is written in parts, at once.** Its top (title, kind, deck, opening), its three facts, a plan of three sections and
+  its ways on are asked for together; when the top and the plan are whole, the three sections are, each by its own call that knows the
+  whole plan. So the first words are there in about 1 s and the page in about 7, where one call after another took 10. The mock and
+  the pages written ahead use one pass of the same format. The calls are Sonnet 5.5's, with thinking off; only what is merely
+  looked up goes to Haiku. Newer models think for 7 to 12 s first, whatever they are told.
+- **The article is where the facts come from, not the telling.** Held to "say nothing the article doesn't", pages were right and dull. A
+  writer left to judge its own memory is sure of what it half remembers, though, so the rule is what may come from memory (how a
+  thing works, looks and feels) and what may not (names, dates, numbers, who did what). `lib/articles.js` gives the plan the article
+  cut short, and each section the paragraphs that bear on it from anywhere in the article: in the shared cut, a third of the slips had
+  their truth missing. Checked blind by Opus 5.6 on 24 topics it was never tuned on, half without an article (2026-12-23), against Haiku's
+  pages of before: preferred on 23; serious errors 0.29 a page, the same; small ones 1.25 against 0.71.
+- **Haiku looks up and checks; Sonnet tells.** Reading was two thirds of a page's price, 6.6 cents, so each part gets less of the article
+  (`READS`), and what every call begins with, `HOUSE`, is the same to the letter: Anthropic keeps it five minutes and reads it again
+  at a twentieth. Keep it to what all parts share; with every part's shape in it, a writer asked for the plan wrote the whole page.
+  A line on a topic is held to how that topic's article opens, by Haiku. That is 3.8 cents a page, and on eight topics two blind
+  readers preferred it 10 times of 16.
+- **Haiku can't tell a page as well, however it is helped** (2026-12-23): given worked examples, the whole article, and Sonnet's own
+  plan and opening, its sections cost a third as much and lost 15 of 16 blind readings. As true, but flatter, muddled in places,
+  and once with its working notes in the text. Thinking first made it tidier and took 10 to 16 s a section.
+- **A topic needs no article.** For a question, or a topic without one, Haiku names the nearest articles and the plan waits for them,
+  about a second, while the reader has the opening. With nothing at all to read, the page is written without; the log says `source`.
+- **A topic the writer has never heard of gets no page.** It answers `unknown` in about a second rather than make one up: nonsense, a
+  slip of the keyboard, a private person. The reader is told so and keeps the free page.
+- **A link is written where it belongs, as `[[words|Topic|kind]]`,** and passes one check as it streams: never the page's own topic, under
+  any name ("Killer whale" on Orca), and no topic twice. Wikipedia settles both. A name it doesn't know still stands in the text, since a
+  page can be written on anything; among the ways on it only fills what is left. Only topics are sent, from our server.
+- **One call in thirty is slow to speak**, 2 to 12 s, so a call that has said nothing after 1.2 s is asked a second time and the first to
+  answer is heard.
 - **The account answers 25 requests at once**, over all its keys, the live site and local tests alike, and refuses the rest. The Console
   doesn't show it; it rises with the usage tier. So calls wait their turn (`lib/lane.js`), pages already being read first, and one
-  that is refused before its first word is asked again for up to 12 seconds. Test with three or four pages at a time.
-- **Each call is shown its lines.** Asked for headings in words alone, Haiku left them out of 23 of 24 live pages; asked for
-  links so, it wrote 13 of 21 bodies with two or none. Topics to link come mostly from the names the article itself links in the
-  part the writer reads, since a page can only link what its story reaches.
+  that is refused before its first word is asked again for up to 12 seconds. Test with three pages at a time.
+- **Each call is shown its lines, not told of them**, and in real words where it can be: a shape that began with "…" made sections begin
+  mid-sentence, and one that said "hook" was copied, word for word, on a third of the lists of ways on. What it writes to
+  itself ("Wait, correcting format") is read past, as is a marker left out (`read…` in `lib/split.js`).
 - **Nothing shown may change.** The parser holds back a half-written link, row or label until it can't turn into something else,
   and reads the slips real writers make: a missing marker, a copied label, a title without its `#`. The recorded pages in
   `lib/recorded.js` are real output, and they stream through the tests a few characters at a time.
@@ -67,7 +85,6 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
   the next, once a day per topic, so a stubborn topic can't be bought on every visit.
 - **Writers think unless told not to**, and thinking counts against the output limit; `writerSettings` in `lib/ai.js` handles
   each model. The Claude 5.6 models can't have thinking turned off: give them low effort and room.
-- **The prompt's shared part is identical for every page**, so the provider caches it. One byte that varies costs full price.
 
 ## The page in the browser
 

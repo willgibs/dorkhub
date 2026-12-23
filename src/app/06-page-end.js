@@ -94,7 +94,7 @@ function freeDoors(p) {
    as a page's end sets its cards, which open free whatever the state. The head's half is drawn by paintHead
    (05-render.js); stateBodyHTML is the rest. Nothing here guesses: a reset date isn't known, so none is shown. */
 const cents = x => (x < 0.01 ? `${(x * 100).toFixed(1).replace(/\.0$/, '')}¢` : `${Math.round(x * 100)}¢`);
-const STATE_LABEL = { trial_paused: 'Paused', trial_over: 'Out of free pages', rate_limited: 'Busy', bad_key: 'Key turned down', key_limit: 'Key at its limit', model_unavailable: 'Model unavailable', refused: 'Declined', offline: 'Offline', too_large: 'Too long to write' };
+const STATE_LABEL = { trial_paused: 'Paused', trial_over: 'Out of free pages', rate_limited: 'Busy', bad_key: 'Key turned down', key_limit: 'Key at its limit', model_unavailable: 'Model unavailable', refused: 'Declined', unknown_topic: 'Not known', offline: 'Offline', too_large: 'Too long to write' };
 const leftOf = () => ({ html: leftHTML() });
 /* what a page costs with the reader's own key, or from what it can cost with one */
 /** a reading’s row: its name, then its value, as plain text or as markup the app made itself @typedef {[string, string | { html: string }]} Reading */
@@ -124,6 +124,8 @@ export function stateOf(p) {
   /* nothing new can be written for free right now, but the pages written ahead of time still open */
   if (code === 'trial_paused') return { code, label: 'Paused', deck: 'Free pages are paused for a while, so nothing new can be written for free right now. Nothing was taken from yours, and pages already written still open.', readings: trial, acts: [{ act: 'retry', label: 'Try again', ink: true }, { act: 'keys', label: 'Use your own key' }] };
   if (code === 'trial_over') return { code, label: 'Out of free pages', deck: 'You’ve read this device’s free pages. Your own key keeps every page and tool going, billed by its provider; Dorkhub Pro, with no keys at all, is on its way.', readings: [['Free pages left', leftOf()], ['With a key', `From about ${cents(cheapest())} a page`]], acts: [{ act: 'keys', label: 'Add a key', ink: true }] };
+  /* asking again would get the same answer */
+  if (code === 'unknown_topic') return { code, label: STATE_LABEL[code], deck: errText(code), readings: trial, acts: [{ href: '/', label: 'Ask another way', ink: true }] };
   const key = KEY_FIX.includes(code);
   return { code, label: STATE_LABEL[code] || 'Didn’t come through', deck: p.error || errText(code), readings: key ? keyReadings() : trial, acts: key ? [{ act: 'keys', label: 'Open Keys', ink: true }, { act: 'retry', label: 'Try again' }] : [{ act: 'retry', label: 'Try again', ink: true }] };
 }
@@ -174,8 +176,6 @@ export function paintEnd(p, sec, A, live) {
   if (cards.length) blocks.push({ k: 'cards', cards, complete: !live || A.questions.length > 0 || cards.length >= 6 });
   if (A.questions.length) blocks.push({ k: 'qs', rows: A.questions.map((q, i) => ({ k: 'q' + i, html: rowHTML({ mark: '?', markTip: 'Opens a page that answers it', title: esc(q), href: routeOf({ title: q, q: true, lens: store.settings.lens }), attrs: `data-q="${esc(q)}" data-kind="mystery"` }) })), heading: 'Open questions' });
   if (!failed && (!live || A.bodyDone)) blocks.push({ k: 'ask', html: `<form class="ask" autocomplete="off"><label class="sr" for="ask-in">Ask your own question</label><span class="rk" aria-hidden="true">?</span><input id="ask-in" placeholder="Ask your own question" maxlength="160"><button class="ask-go" type="submit" aria-label="Open a page that answers it">↵</button></form>` });
-  /* where its facts are from, for anyone who wants to check them */
-  if (A.sources.length) blocks.push({ k: 'src', html: `<p class="credit">Facts from Wikipedia: ${A.sources.map(s => `<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(s.replace(/ /g, '_'))}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`).join(', ')}</p>` });
   const existing = new Map(); for (const el of end.children) if (el.dataset.k) existing.set(el.dataset.k, el);
   let prev = null; const anim = !reducedMotion();
   for (const b of blocks) {
