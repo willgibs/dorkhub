@@ -16,7 +16,7 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
 ## Next
 
 1. **Live pages, truer still.** Written in parts by Sonnet 5.5 since 2026-12-23, livelier and a quarter faster. What is left is small
-   slips, mostly in the lines on where a page leads, which are written from memory; and a call that falls silent partway (one page of
+   slips, and a page on a question following its nearest article off the subject; and a call that falls silent partway (one page of
    six took 16 s): the log's `silence` says how often.
 2. **Opus for readers' own keys** writes in parts too, now: read a few of its pages.
 3. **Real output for the quick tools.** Quiz, recap and expand were designed against the mock's; look at them against real ones.

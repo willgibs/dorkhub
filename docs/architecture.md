@@ -34,7 +34,8 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
   one) that a page was opened and whether it was ready, new or read before, under one of seven fixed names. The last thing before a
   view leaves, `onlyPlace`, lets nothing else through. No cookies, live site only; the front page's foot says so.
 - **The mock writer can't answer in production**, whatever the settings say.
-- A fresh page costs about 6 cents, so $50 is about 850 of them; pages kept or written ahead cost nothing.
+- A fresh page costs about 4 cents, so $50 is about 1,300 of them; pages kept or written ahead cost nothing. The log's `quickIn` and
+  `quickOut` are Haiku's share of a page's tokens, at a twentieth of the price; the rest are Sonnet's.
 - The ceilings, outermost first: the Console workspace's $50 a month, a firewall rule (40 writes a minute per address), 100
   free pages a month per network, 10 per device, and an output limit per task. Without Redis the counts live in Vercel's
   Runtime Cache and can drift across regions, so the workspace's limit is the one that holds.
@@ -50,8 +51,16 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
   writer left to judge its own memory is sure of what it half remembers, though, so the rule is what may come from memory (how a
   thing works, looks and feels) and what may not (names, dates, numbers, who did what). `lib/articles.js` gives the plan the article
   cut short, and each section the paragraphs that bear on it from anywhere in the article: in the shared cut, a third of the slips had
-  their truth missing. Checked blind by Opus 5.6 on 24 topics it was never tuned on, half without an article (2026-12-23): the new page
-  preferred on 23; serious errors 0.29 a page, as before; small ones 1.25 against 0.71, mostly in the lines on other topics.
+  their truth missing. Checked blind by Opus 5.6 on 24 topics it was never tuned on, half without an article (2026-12-23), against Haiku's
+  pages of before: preferred on 23; serious errors 0.29 a page, the same; small ones 1.25 against 0.71.
+- **Haiku looks up and checks; Sonnet tells.** Reading was two thirds of a page's price, 6.6 cents, so each part gets less of the article
+  (`READS`), and what every call begins with, `HOUSE`, is the same to the letter: Anthropic keeps it five minutes and reads it again
+  at a twentieth. Keep it to what all parts share; with every part's shape in it, a writer asked for the plan wrote the whole page.
+  A line on a topic is held to how that topic's article opens, by Haiku. That is 3.8 cents a page, and on eight topics two blind
+  readers preferred it 10 times of 16.
+- **Haiku can't tell a page as well, however it is helped** (2026-12-23): given worked examples, the whole article, and Sonnet's own
+  plan and opening, its sections cost a third as much and lost 15 of 16 blind readings. As true, but flatter, muddled in places,
+  and once with its working notes in the text. Thinking first made it tidier and took 10 to 16 s a section.
 - **A topic needs no article.** For a question, or a topic without one, Haiku names the nearest articles and the plan waits for them,
   about a second, while the reader has the opening. With nothing at all to read, the page is written without; the log says `source`.
 - **A topic the writer has never heard of gets no page.** It answers `unknown` in about a second rather than make one up: nonsense, a

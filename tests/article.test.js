@@ -171,9 +171,9 @@ test('recorded pages from real writers parse completely', () => {
     for (const b of A.blocks) assert.doesNotMatch(b.s, /::|^\[\[[^\]]+\]\]\s*$/, `${r.title}: a line from the plan or timeline reached the body`);
     const p1 = A.blocks.findIndex(b => b.t === 'p') + 1;
     assert.ok(A.panels.length <= 2 && A.panels.every(p => p.done && p.rows.length && p.at >= p1), `${r.title}: panels sit below the first paragraph`);
-    /* the writer of live pages sends a hook only for what the text links */
+    /* a live page has a line only on what its text links and Wikipedia has an article on */
     const split = r.source.includes('split');
-    if (/\n&&&\n/.test(r.text)) assert.ok(Object.values(A.gloss).filter(g => g.gloss).length >= (split ? 3 : 8), `${r.title}: hooks for its links`);
+    if (/\n&&&\n/.test(r.text)) assert.ok(Object.values(A.gloss).filter(g => g.gloss).length >= (split ? 2 : 8), `${r.title}: hooks for its links`);
   }
 });
 
