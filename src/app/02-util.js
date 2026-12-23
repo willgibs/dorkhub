@@ -194,6 +194,7 @@ export function errText(code) {
     case 'rate_limited': return 'Lots of readers at once. Give it a minute, then try again.';
     case 'too_large': return 'That was too much to write about in one go. Try something shorter.';
     case 'refused': return 'The writer declined this page. Try a different link.';
+    case 'unknown_topic': return 'The writer doesn’t know this one, and won’t make it up. Try another spelling, or a few more words on what it is.';
     case 'offline': return 'You seem to be offline. Reconnect, then try again.';
     case 'bad_output': return 'That came back garbled. Try again.';
     case 'upstream_error': return 'The writer didn’t answer this time. Give it a moment, then try again.';

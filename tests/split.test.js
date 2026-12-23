@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { APICallError } from 'ai';
 import { cardsOf, parseArticle } from '../src/shared/article.js';
-import { articleFor, articlesOf, bearing, digest, nearestTo } from '../lib/articles.js';
+import { articleFor, articlesOf, bearing, digest, kindSaid, nearestTo } from '../lib/articles.js';
 import { Lane } from '../lib/lane.js';
 import { pageInput } from '../lib/prompts.js';
 import { TOP_STOP, asideAt, readFacts, readHooks, readLink, readPlan, readSection, readTop, splitPage, tailOf, titlesOf, waysOfLines } from '../lib/split.js';
@@ -67,8 +67,8 @@ async function write(answers, { page = input, wiki = known(), lane = new Lane(),
   /** @type {any[]} */ const seen = []; /** @type {unknown[]} */ const errors = []; /** @type {string[]} */ const chunks = [];
   const r = splitPage({ writer: { model: model(answers, seen), room }, input: page, onError: ({ error }) => { errors.push(error); }, wiki, lane, abortSignal: signal });
   for await (const c of r.textStream) chunks.push(c);
-  const { first, plan, ...notes } = r.notes;
-  return { text: chunks.join(''), chunks, seen, errors, reason: await r.finishReason, usage: await r.totalUsage, notes, times: [first, plan], free: lane.free };
+  const { first, read, plan, silence, ...notes } = r.notes;
+  return { text: chunks.join(''), chunks, seen, errors, reason: await r.finishReason, usage: await r.totalUsage, notes, times: [first, read, plan, silence], free: lane.free };
 }
 const written = `# Magnets :: thing
 > Invisible hands that move iron.
@@ -129,7 +129,7 @@ test('a page in parts reads as one page: each topic linked once, and never the p
   /* all but the ways on read the article; a section hears the whole plan, which part is its own and what the page is about */
   for (const s of w.seen) assert.equal(s.prompt.includes('Lodestones were known by 600 BC'), s.which !== 'ways', `${s.which} reads the article`);
   const two = w.seen.find(s => s.which === 'section2').prompt;
-  for (const x of ['1. The Rock That Points: lodestone, Chinese spoons', '3. Never One Pole:', 'You write section 2, "Heat Undoes It"', 'It is a thing:', 'Magnets: Invisible hands that move iron.']) assert.ok(two.includes(x), x);
+  for (const x of ['1. The Rock That Points: lodestone, Chinese spoons', '3. Never One Pole:', 'You write section 2, "Heat Undoes It"', 'It is a thing:', 'Magnets: Invisible hands that move iron.', 'Strongest :: 45 tesla']) assert.ok(two.includes(x), x);
   const A = parseArticle(w.text, false);
   assert.deepEqual([A.title, A.kind, A.keyFacts.length, A.bodyDone, cardsOf(A).length, A.questions.length, A.gloss['curie temperature']], ['Magnets', 'thing', 3, true, 6, 3, { gloss: 'The heat at which order inside a metal melts', kind: 'phenomenon', name: 'Curie temperature' }]);
   assert.equal(A.blocks[0].s, opening.replace('|thing', ''), 'the reader never sees a kind');
@@ -141,6 +141,13 @@ test('a link has its colour the moment it shows, and nothing a reader has seen c
     assert.ok(shown.startsWith(was), JSON.stringify([was.slice(-60), shown.slice(-90)])); was = shown;
     for (const b of A.blocks) for (const m of b.s.matchAll(/\[\[([^\]]+)\]\]/g)) assert.ok(A.gloss[String(m[1].split('|').pop()).toLowerCase()]?.kind, m[1]);
   }
+});
+test('a link whose kind was left out has the one Wikipedia gives; and the page asks again for its own name', async () => {
+  const leads = (/** @type {string[]} */ names) => new Map(names.map(n => [n, { article: n === 'Magnets' ? 'Magnet' : n, part: false, ...(n === 'Pierre Curie' ? { kind: 'person' } : {}) }]));
+  const w = await write({ ...all, section2: all.section2.replace('Pierre Curie found', '[[Pierre Curie]] found').replace('|Curie temperature|phenomenon', '|Curie temperature') }, { wiki: { ...known(), articlesOf: async (/** @type {string[]} */ names) => leads(names) } });
+  assert.ok(w.text.includes('[[Pierre Curie|Pierre Curie|person]] found') && w.text.includes('[[Curie point|Curie temperature|thing]]'), 'else a plain thing');
+  let deaf = true; const once = await write(all, { wiki: { ...known(), articlesOf: async (/** @type {string[]} */ names) => { if (deaf && names.includes('Magnets')) { deaf = false; return null; } return leads(names); } } });
+  assert.ok(!deaf && !once.text.includes('|Magnet|') && !once.text.includes('[[Magnet]]'), 'never the page itself');
 });
 test('names are asked about in few questions, ahead of being read; among the ways on, those nobody knows only fill what is left', async () => {
   /** @type {string[][]} */ const asked = []; await write(all, { wiki: known(article, asked) });
@@ -161,6 +168,11 @@ test('a page cut off at the limit ends there, with no ways on; a writer that thi
   assert.equal(cut.reason, 'length'); assert.ok(!cut.text.includes('===') && !cut.text.includes('Never One Pole') && cut.text.includes('the order inside'));
   assert.ok(cut.seen.every(s => s.max > 8000));
   const no = await write({ ...all, top: { text: '', finish: 'content-filter' } }); assert.deepEqual([no.reason, no.text], ['content-filter', '']);
+});
+test('a topic the writer knows nothing of has no page, and costs the reader nothing', async () => {
+  for (const top of ['unknown', 'Unknown.', "I can't write this page: \"Zxqqv blorp\" isn't a topic I recognize.\n\nSend me another.", '']) { const w = await write({ ...all, top }); assert.deepEqual([w.reason, w.text, w.errors], ['unknown', '', []], top); }
+  const c = client({ writer: /** @type {any} */ ({ id: 'anthropic/claude-sonnet-5.5', model: model({ ...all, top: 'unknown' }, []), byok: null, via: 'anthropic' }), env: { DH_TRIAL_PAGES: '1' }, wiki: known(null) });
+  for (let i = 0; i < 2; i++) { const r = await c.call(pageBody('Zxqqv blorp')); assert.deepEqual([r.status, r.json().error], [422, 'unknown_topic']); await new Promise(f => setTimeout(f, 10)); }
 });
 test('the facts and the ways on may fail; the top, the plan or a section may not', async () => {
   const no = new Error('credit balance is too low');
@@ -242,12 +254,14 @@ test('to Anthropic: no call thinks first, and the small one goes to the quick mo
 test('names are asked of Wikipedia once, with nothing but the names', async () => {
   /** @type {any[]} */ const asked = []; /** @param {any} body @param {number} [status] */ const said = (body, status = 200) => /** @type {any} */ (async (/** @type {string} */ url, /** @type {any} */ init) => { asked.push([new URL(url), init]); return new Response(JSON.stringify(body), { status }); });
   /* as it answered on 2026-12-22, with "Keiko", which means several things: there is a page there, so a link may lead to it */
-  const answer = { query: { normalized: [{ from: 'whale fall', to: 'Whale fall' }], redirects: [{ from: 'Dichotomy paradox', to: "Zeno's paradoxes", tofragment: 'Dichotomy paradox' }, { from: 'Killer whale', to: 'Orca' }], pages: [{ title: 'Whale Fall', missing: true }, { title: 'Orca' }, { title: "Zeno's paradoxes" }, { title: 'Whale fall' }, { title: 'Puma concolor cousin', missing: true }, { title: 'Keiko' }] } };
+  const answer = { query: { normalized: [{ from: 'whale fall', to: 'Whale fall' }], redirects: [{ from: 'Dichotomy paradox', to: "Zeno's paradoxes", tofragment: 'Dichotomy paradox' }, { from: 'Killer whale', to: 'Orca' }], pages: [{ title: 'Whale Fall', missing: true }, { title: 'Orca', description: 'Largest species of dolphin' }, { title: "Zeno's paradoxes" }, { title: 'Whale fall' }, { title: 'Puma concolor cousin', missing: true }, { title: 'Keiko' }] } };
   const found = await articlesOf(['Orca', 'Killer whale', 'Dichotomy paradox', 'Whale Fall', 'Puma concolor cousin', 'Keiko', 'a|b', 'Orca'], { fetch: said(answer) });
-  assert.deepEqual([...(found || [])], [['Orca', { article: 'Orca', part: false }], ['Killer whale', { article: 'Orca', part: false }], ['Dichotomy paradox', { article: "Zeno's paradoxes", part: true }], ['Whale Fall', { article: 'Whale fall', part: false }], ['Keiko', { article: 'Keiko', part: false }]]);
+  assert.deepEqual([...(found || [])], [['Orca', { article: 'Orca', part: false, kind: 'creature' }], ['Killer whale', { article: 'Orca', part: false, kind: 'creature' }], ['Dichotomy paradox', { article: "Zeno's paradoxes", part: true }], ['Whale Fall', { article: 'Whale fall', part: false }], ['Keiko', { article: 'Keiko', part: false }]]);
   assert.equal(asked.length, 1); assert.equal(asked[0][0].host, 'en.wikipedia.org');
   assert.equal(asked[0][0].searchParams.get('titles'), 'Orca|Killer whale|Dichotomy paradox|Whale Fall|Puma concolor cousin|Keiko|Whale fall');
   assert.deepEqual([await articlesOf(['Orca'], { fetch: said({}, 429) }), await articlesOf(['Orca'], { fetch: said({ error: {} }) }), await articlesOf(['Orca'], { fetch: async () => { throw new Error('offline'); } })], [null, null, null], 'no answer is no answer, never "none of them"');
+  /* a kind only where the description is plain about it (as Wikipedia had them on 2026-12-23) */
+  for (const [description, kind] of [['British missionary (born 1944)', 'person'], ['Dutch physiologist and chemist (1730–1799)', 'person'], ['Town of Greater London', 'place'], ['Skyscraper in London, England', 'place'], ['Dam along the Brazil–Paraguay border', 'place'], ['Country in East Asia', 'place'], ['Genus of flowering plants', 'creature'], ['1940 film by Walt Disney', 'work'], ['1941 US–UK statement on post-WWII goals', 'event'], ['Ballet company (founded in 1956)', ''], ['Hong Kong-founded triad', ''], ['Topics referred to by the same term', ''], [undefined, '']]) assert.equal(kindSaid(description), kind, description);
   assert.deepEqual(await articlesOf([], { fetch: said({}) }), new Map()); assert.equal(asked.length, 3);
 });
 test("a page's facts are from its own article, or the ones its writer would read first", async () => {
@@ -290,6 +304,7 @@ test('the top is read as it was meant, however it slips, and only ever grows', (
   assert.deepEqual([readTop('# Magn'), readTop('# Magnets :: thing\n> Inv').deck, readTop('# Magnets :: thing\n> Invisible hands').deck], [{ title: '', kind: '', deck: '', opening: '' }, '', 'Invisible hands'], 'the title once whole, the deck as it comes');
   assert.equal(readTop('Sure! Writing it now.', true).title, '');
   assert.deepEqual(readFacts('Key facts:\n1. **Oldest**: lodestone, 600 BC\n- Strongest | 45 tesla\nPoles :: never one alone\nExtra :: a fourth'), ['Oldest :: lodestone, 600 BC', 'Strongest :: 45 tesla', 'Poles :: never one alone']);
+  assert.deepEqual(readFacts('Tulip Mania to Radiocarbon Dating :: From a Dutch Bulb Bubble to Clocks\nHalf-life :: 5,730 years'), ['Half-life :: 5,730 years'], 'a title is no label');
   assert.deepEqual(readFacts('# Umami\n\nIn 1907, a chemist at Tokyo Imperial University sat down to dinner and noticed that his bowl of dashi was good.'), []);
 });
 test('a section is read without its heading, its marks or a word the writer said to itself, and only ever grows', () => {
@@ -298,14 +313,18 @@ test('a section is read without its heading, its marks or a word the writer said
     assert.equal(grows(raw, (r, done) => readSection(r, done).body), body, JSON.stringify(raw.slice(0, 60)));
     if (raw.includes('&&&')) assert.deepEqual(readHooks(readSection(raw, true).hooks), [{ topic: 'Compass', hook: 'The needle that made the sea legible' }]);
   }
-  assert.deepEqual(readHooks(['[[Compass]] :: hook: it made the open sea legible', '[[Aurora]] :: Wait, replaced below', '[[Cobalt]] :: Hmm, no.', 'nothing here']), [{ topic: 'Compass', hook: 'It made the open sea legible' }]);
+  /* "&&&" left out, and a name longer than a line is held for */
+  const loose = `${body}\n\n[[National Hot Dog and Sausage Council|National Hot Dog and Sausage Council|thing]] :: it settled the question by refusing to\n\n[[Compass]] :: the needle that made the sea legible`;
+  assert.equal(grows(loose, (r, done) => readSection(r, done).body), body); assert.deepEqual(readHooks(readSection(loose, true).hooks).map(h => h.topic), ['National Hot Dog and Sausage Council', 'Compass']);
+  const opens = '[[Garum|Garum|thing]] was made of fish, salt and sun, and nobody minded the smell.'; assert.equal(grows(opens, (r, done) => readSection(r, done).body), opens, 'a paragraph may begin with a link');
+  assert.deepEqual(readHooks(['[[Compass]] :: hook: it made the open sea legible', '[[Aurora]] :: Wait, replaced below', '[[Cobalt]] :: Hmm, no.', '[[Iron]] :: Hook, loses its pull at 770 degrees', 'nothing here']), [{ topic: 'Compass', hook: 'It made the open sea legible' }, { topic: 'Iron', hook: 'Loses its pull at 770 degrees' }]);
 });
 test('a plan, a link and the ways on are read as they were meant', () => {
   assert.deepEqual(readPlan(all.plan).map(s => [s.heading, s.panel]), [['The Rock That Points', ''], ['Heat Undoes It', ''], ['Never One Pole', '']]);
   assert.deepEqual(readPlan('Here is the plan.\n1. **Heat Undoes It** :: Curie, 770 degrees :: timeline\n- A rock: the first :: lodestone :: steps.'), [{ heading: 'Heat Undoes It', tells: 'Curie, 770 degrees', panel: 'timeline' }, { heading: 'A rock: the first', tells: 'lodestone', panel: 'steps' }]);
   for (const [raw, link] of /** @type {[string, any][]} */ ([['kelp|Kombu|thing', ['kelp', 'Kombu', 'thing']], ['kelp|Kombu', ['kelp', 'Kombu', '']], ['Kombu|thing', ['Kombu', 'Kombu', 'thing']], ['Kombu', ['Kombu', 'Kombu', '']], ['Panera v. Qdoba|Event|event', ['Panera v. Qdoba', '', 'event']], ['bees|Honey bee|creatures', ['bees', 'Honey bee', 'creature']]])) { const l = readLink(raw); assert.deepEqual([l.words, l.topic, l.kind], link, raw); }
-  const ways = waysOfLines('Wait, let me choose.\n- [[Compass]] :: it made the open sea legible | thing\n- [[Aurora]] :: Wait, replaced below :: phenomenon\n- [[Maglev]] :: trains that never touch their track :: thing\n???\nI\'m going to pass on writing the page, but here are three questions:\nWhy does heat destroy a magnet?');
-  assert.deepEqual([ways.next, ways.questions], [[{ topic: 'Compass', hook: 'It made the open sea legible', kind: 'thing' }, { topic: 'Aurora', hook: '', kind: 'phenomenon' }, { topic: 'Maglev', hook: 'Trains that never touch their track', kind: 'thing' }], ['Why does heat destroy a magnet?']]);
+  const ways = waysOfLines('Wait, let me choose.\n- [[Compass]] :: it made the open sea legible | thing\n- [[Aurora]] :: Wait, replaced below :: phenomenon\n- [[Spacecraft Tundra]] :: a made-up item, to be replaced by whatever this line becomes :: thing\n- [[Maglev]] :: trains that never touch their track :: thing\n???\nI\'m going to pass on writing the page, but here are three questions:\nWhy does heat destroy a magnet?');
+  assert.deepEqual([ways.next, ways.questions], [[{ topic: 'Compass', hook: 'It made the open sea legible', kind: 'thing' }, { topic: 'Aurora', hook: '', kind: 'phenomenon' }, { topic: 'Spacecraft Tundra', hook: '', kind: 'thing' }, { topic: 'Maglev', hook: 'Trains that never touch their track', kind: 'thing' }], ['Why does heat destroy a magnet?']]);
   /* in every shape a writer has for one */
   for (const line of ['- [[Calvin cycle]] :: mapped with a lollipop flask :: mechanism', '3. [[Calvin cycle]] :: mapped with a lollipop flask :: mechanism', '[[Calvin cycle|mechanism]] :: mapped with a lollipop flask', '- [[Calvin cycle|Calvin cycle|mechanism]] :: mapped with a lollipop flask', '- Calvin cycle :: mapped with a lollipop flask :: mechanism', '- **[[Calvin cycle]]** :: mapped with a lollipop flask :: mechanism', '[[Calvin cycle]]: mapped with a lollipop flask | mechanism'])
     assert.deepEqual(waysOfLines(`Nine topics:\n${line}\n???\n- Why are leaves green?`), { next: [{ topic: 'Calvin cycle', hook: 'Mapped with a lollipop flask', kind: 'mechanism' }], questions: ['Why are leaves green?'] }, line);

@@ -46,13 +46,16 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
   whole plan. So the first words are there in about 1 s and the page in about 7, where one call after another took 10. The mock and
   the pages written ahead use one pass of the same format. The calls are Sonnet 5.5's, with thinking off; only what is merely
   looked up goes to Haiku. Newer models think for 7 to 12 s first, whatever they are told.
-- **The article is where the facts come from, not the telling.** Held to "say nothing the article doesn't", pages were right and dull:
-  of 24 topics read blind, 23 of the new pages were preferred. A writer left to judge its own memory is sure of what it half
-  remembers, though (0.4 serious slips a page, against 0.2 before), so the rule is what may come from memory (how a thing works, looks
-  and feels) and what may not (names, dates, numbers, who did what). `lib/articles.js` gives the plan the article cut short, and each
-  section the paragraphs that bear on it from anywhere in the article: in the shared cut, a third of the slips had their truth missing.
+- **The article is where the facts come from, not the telling.** Held to "say nothing the article doesn't", pages were right and dull. A
+  writer left to judge its own memory is sure of what it half remembers, though, so the rule is what may come from memory (how a
+  thing works, looks and feels) and what may not (names, dates, numbers, who did what). `lib/articles.js` gives the plan the article
+  cut short, and each section the paragraphs that bear on it from anywhere in the article: in the shared cut, a third of the slips had
+  their truth missing. Checked blind by Opus 5.6 on 24 topics it was never tuned on, half without an article (2026-12-23): the new page
+  preferred on 23; serious errors 0.29 a page, as before; small ones 1.25 against 0.71, mostly in the lines on other topics.
 - **A topic needs no article.** For a question, or a topic without one, Haiku names the nearest articles and the plan waits for them,
   about a second, while the reader has the opening. With nothing at all to read, the page is written without; the log says `source`.
+- **A topic the writer has never heard of gets no page.** It answers `unknown` in about a second rather than make one up: nonsense, a
+  slip of the keyboard, a private person. The reader is told so and keeps the free page.
 - **A link is written where it belongs, as `[[words|Topic|kind]]`,** and passes one check as it streams: never the page's own topic, under
   any name ("Killer whale" on Orca), and no topic twice. Wikipedia settles both. A name it doesn't know still stands in the text, since a
   page can be written on anything; among the ways on it only fills what is left. Only topics are sent, from our server.
@@ -61,7 +64,8 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
 - **The account answers 25 requests at once**, over all its keys, the live site and local tests alike, and refuses the rest. The Console
   doesn't show it; it rises with the usage tier. So calls wait their turn (`lib/lane.js`), pages already being read first, and one
   that is refused before its first word is asked again for up to 12 seconds. Test with three pages at a time.
-- **Each call is shown its lines, not told of them**, and no shape begins with "…": sections then began mid-sentence. What it writes to
+- **Each call is shown its lines, not told of them**, and in real words where it can be: a shape that began with "…" made sections begin
+  mid-sentence, and one that said "hook" was copied, word for word, on a third of the lists of ways on. What it writes to
   itself ("Wait, correcting format") is read past, as is a marker left out (`read…` in `lib/split.js`).
 - **Nothing shown may change.** The parser holds back a half-written link, row or label until it can't turn into something else,
   and reads the slips real writers make: a missing marker, a copied label, a title without its `#`. The recorded pages in

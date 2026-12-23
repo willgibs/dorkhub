@@ -15,8 +15,9 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
 
 ## Next
 
-1. **Live pages, truer still.** They are written in parts by Sonnet 5.5 since 2026-12-23, livelier and a third faster. Each section now
-   reads what bears on it; measure that blind (`docs/architecture.md`, "Pages"), and then the topics no article covers.
+1. **Live pages, truer still.** Written in parts by Sonnet 5.5 since 2026-12-23, livelier and a quarter faster. What is left is small
+   slips, mostly in the lines on where a page leads, which are written from memory; and a call that falls silent partway (one page of
+   six took 16 s): the log's `silence` says how often.
 2. **Opus for readers' own keys** writes in parts too, now: read a few of its pages.
 3. **Real output for the quick tools.** Quiz, recap and expand were designed against the mock's; look at them against real ones.
 4. **The first screen in the HTML.** On a slow phone the heading or title shows at about 0.75 s, once the script has run. Written
