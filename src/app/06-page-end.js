@@ -10,6 +10,7 @@ import { REV, ctxInput, curPage, pageOf, parsed } from './04-pages.js';
 import { ACC, fromOf, inline, paint, patch, place, secFor, setHTML, touchWorld, worldIndex } from './05-render.js';
 import { watchEnd } from './07-reading.js';
 import { SPEAK, TTS } from './10-tools.js';
+import { mountStrip, stripHTML } from './11-world.js';
 import { syncFab } from './12-chrome.js';
 import { DOORS } from './13-landing.js';
 import { tipAttrs } from './14-map-tips.js';
@@ -162,6 +163,8 @@ function statusNote(p) {
   if (p.status === 'partial') return `<div class="state st-part" data-state="partial"><h2 class="eh">Stopped partway</h2><p class="st-say">${esc(!p.errorCode || p.errorCode === 'upstream_error' ? 'The writer stopped before the end. Writing it again starts from the top.' : p.error)}</p>${actsHTML([{ act: 'retry', label: 'Write it again', ink: true }])}</div>`;
   return '';
 }
+/* a page that is all there has its place in Your world */
+const whole = p => p.status === 'done' && !REV.has(p.id);
 export function paintEnd(p, sec, A, live) {
   const end = $('.a-end', sec); const blocks = [];
   /* a page that didn't come through says so first, right where its text stops, and asks nothing of the reader */
@@ -175,7 +178,9 @@ export function paintEnd(p, sec, A, live) {
   });
   if (cards.length) blocks.push({ k: 'cards', cards, complete: !live || A.questions.length > 0 || cards.length >= 6 });
   if (A.questions.length) blocks.push({ k: 'qs', rows: A.questions.map((q, i) => ({ k: 'q' + i, html: rowHTML({ mark: '?', markTip: 'Opens a page that answers it', title: esc(q), href: routeOf({ title: q, q: true, lens: store.settings.lens }), attrs: `data-q="${esc(q)}" data-kind="mystery"` }) })), heading: 'Open questions' });
+  const own = !live && whole(p);
   if (!failed && (!live || A.bodyDone)) blocks.push({ k: 'ask', html: `<form class="ask" autocomplete="off"><label class="sr" for="ask-in">Ask your own question</label><span class="rk" aria-hidden="true">?</span><input id="ask-in" placeholder="Ask your own question" maxlength="160"><button class="ask-go" type="submit" aria-label="Open a page that answers it">↵</button></form>` });
+  if (own) blocks.push({ k: 'world', html: stripHTML() });
   const existing = new Map(); for (const el of end.children) if (el.dataset.k) existing.set(el.dataset.k, el);
   let prev = null; const anim = !reducedMotion();
   for (const b of blocks) {
@@ -186,6 +191,7 @@ export function paintEnd(p, sec, A, live) {
   }
   existing.forEach(el => el.remove());
   for (const t of $$('.cd-t', end)) fitWord(t, .66);
+  if (own) mountStrip(p, end);
   watchEnd(p, end);
 }
 /* the tools: Save first, then the ones that open something beside the page, then the rest in a menu */

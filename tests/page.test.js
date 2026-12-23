@@ -43,6 +43,7 @@ test('the front page arrives drawn; an address with no page of its own arrives w
 });
 
 test('all a page asks for ships with it, and nothing runs or loads from anywhere else', () => {
+  assert.ok(!existsSync(join(out, 'sample.html')) && !existsSync(join(out, 'sample')), 'the sample worlds are for previews');
   const html = read('index.html'), css = readdirSync(join(out, 'assets')).filter(f => f.endsWith('.css')).map(f => read(`assets/${f}`)).join('');
   const asked = [...html.matchAll(/(?:src|href)="(\/[^"]*\.[a-z0-9]+)"/g), ...css.matchAll(/url\("?(\/[^)"]+)/g)].map(m => m[1]); assert.ok(asked.length > 5);
   for (const f of asked) assert.ok(existsSync(join(out, f)), f);

@@ -1,7 +1,7 @@
 /* ================= icons: labels live in tooltips ================= */
 const ICON_PATHS = {
-  /* Your world: a small constellation of topics and the links between them */
-  world: '<circle cx="5.5" cy="7" r="2.1"/><circle cx="17.5" cy="5.5" r="2.1"/><circle cx="12" cy="13.5" r="2.4"/><circle cx="6.5" cy="19" r="1.7"/><circle cx="18.5" cy="17.5" r="1.7"/><path d="M7.4 8.3l3 3.6M15.8 6.6l-2.6 5M10.4 15.2l-2.7 2.6M14.2 14.8l2.8 1.8"/>',
+  /* Your world: a world, with land on it */
+  world: '<circle cx="12" cy="12" r="8"/><path d="M4.6 9.2c2 .2 3.3 1 4 2.3.7 1.3 2.4.9 2.7 2.4.3 1.7-1 2.3-.8 4.1l.2 1.8M12.6 4.1c-.6 1.5.2 2.7 1.7 3 1.7.4 1.3 2.2 2.7 2.8 1.1.5 2 .1 2.7.3"/>',
   connect: '<path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1 1"/><path d="M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1-1"/>',
   listen: '<path d="M4 9.5v5h3.8L13 19V5L7.8 9.5z"/><path d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
   stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
@@ -31,6 +31,7 @@ const ICON_PATHS = {
   trail: '<circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="6" r="2"/><path d="M7.5 18h6.5a3.5 3.5 0 0 0 0-7H10a3.5 3.5 0 0 1 0-7h6.5" stroke-dasharray="2.2 2.6"/>',
   image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m4.5 17.5 5-4.5 3.5 3 2.5-2 4 3.5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
   /* share: the page's address, out of the box it is in */
   share: '<path d="M12 14.5V4M8 7.8 12 4l4 3.8"/><path d="M8.5 10.5h-2a1.5 1.5 0 0 0-1.5 1.5v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-2"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15.5 9V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h3"/>',

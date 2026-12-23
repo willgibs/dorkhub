@@ -5,7 +5,7 @@
    serve the one written before. Similar but different topics ("whale", "blue whale") are simply
    different pages: nothing here tries to be clever about meaning. Shared by the browser and the
    server. */
-import { capFirst, isQuestion, keyOf } from './article.js';
+import { capFirst, cardsOf, clip, isQuestion, keyOf, plain } from './article.js';
 
 /* A topic's key: keyOf (case, accents, punctuation, a leading "the"), or, for scripts keyOf can't
    read, the text itself lowercased, so a page in Greek or Japanese still has a key. */
@@ -162,4 +162,17 @@ export function mergeTrails(ours, theirs, mine = false) {
 export function textsToDrop(pages, { keep = 200, protect = [] } = {}) {
   const prot = new Set(protect);
   return Object.values(pages).filter(p => p && p.text && !p.saved && !prot.has(p.id)).sort((a, b) => (b.last || 0) - (a.last || 0)).slice(Math.max(0, keep)).map(p => p.id);
+}
+
+/* the topics a finished page links to, kept so Your world can draw them without reading the page again */
+/** @param {ReturnType<typeof import('./article.js').parseArticle>} A @param {{ title: string, req: { title: string } }} p @returns {[string, string, string, string][]} each: topic key, name, kind, hook */
+export function linksFrom(A, p) {
+  /** @type {Map<string, [string, string, string, string]>} */ const out = new Map(); const self = topicKey(p.title); const own = topicKey(p.req.title);
+  const add = (/** @type {string} */ name, /** @type {string} */ kind, /** @type {string} */ hook) => { const k = topicKey(name); if (k && k !== self && k !== own && !out.has(k)) out.set(k, [k, clip(name, 80), kind || '', clip(plain(hook || ''), 100)]); };
+  /* the topics the page offers to keep exploring first: they are its invitations */
+  for (const c of cardsOf(A)) add(c.target, c.kind, c.teaser);
+  /* of the topics it planned, those it reached: only they have a line on them (unless it has none at all) */
+  const plan = Object.values(A.gloss), reached = plan.filter(g => g.gloss);
+  for (const g of reached.length ? reached : plan) add(g.name, g.kind, g.gloss);
+  return [...out.values()].slice(0, 28);
 }

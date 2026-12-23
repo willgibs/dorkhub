@@ -1,7 +1,7 @@
 /* ================= model: pages by topic, the one on screen, and how you move between them ================= */
-import { capFirst, cardsOf, clip, hookOf, keyOf, parseArticle, plain, titleIsLocked, typeset } from '../shared/article.js';
-import { addStep, asksQuestion, pageId, routeOf, topicKey } from '../shared/world.js';
-import { nodeKeyOf } from '../shared/graph.js';
+import { capFirst, clip, hookOf, keyOf, parseArticle, titleIsLocked, typeset } from '../shared/article.js';
+import { addStep, asksQuestion, pageId, routeOf } from '../shared/world.js';
+import { placeKeyOf } from '../shared/atlas.js';
 import { LENSES } from './01-data.js';
 import { KEPT, become, reducedMotion, save, store } from './02-util.js';
 import { touchWorld } from './05-render.js';
@@ -43,17 +43,6 @@ function hintFor(p, target) {
 }
 export const titleLocked = p => titleIsLocked({ title: p.req.title, q: p.req.q, bridge: p.req.bridge });
 export const shownTitle = (p, A) => titleLocked(p) ? (A.title && keyOf(A.title) === keyOf(p.req.title) ? A.title : typeset(capFirst(p.req.title))) : (A.title || p.title);
-/* the topics a finished page links to, kept so Your world can draw them without reading the page again */
-export function linksFrom(A, p) {
-  const out = new Map(); const self = topicKey(p.title); const own = topicKey(p.req.title);
-  const add = (name, kind, hook) => { const k = topicKey(name); if (k && k !== self && k !== own && !out.has(k)) out.set(k, [k, clip(name, 80), kind || '', clip(plain(hook || ''), 100)]); };
-  /* the topics the page offers to keep exploring first: they are its invitations */
-  for (const c of cardsOf(A)) add(c.target, c.kind, c.teaser);
-  /* of the topics it planned, those it reached: only they have a line on them (unless it has none at all) */
-  const plan = Object.values(A.gloss), reached = plan.filter(g => g.gloss);
-  for (const g of reached.length ? reached : plan) add(g.name, g.kind, g.gloss);
-  return [...out.values()].slice(0, 28);
-}
 
 /* ================= moving: one topic per screen, at a clean address ================= */
 /* a page transition needs frames to run in; a page in a hidden tab just changes */
@@ -63,7 +52,7 @@ export let HERO = false, PLATE = false;
    Back mid-flight) keeps its own names. A move is prepared (the old view's names, before its transition starts), then
    made (inside the transition's update: the new view's names; HERO and PLATE say what the move carries), then ends
    (landed, or skipped). It also holds what is left to do on 'update', once the old view has been captured, and on
-   'finish', once it has ended: a map's name in flight uses these (11-graph.js lift). */
+   'finish', once it has ended: the composer's words in flight use these (13-landing.js homeEnd). */
 /** @typedef {{ els: [HTMLElement, string][], update: (() => void)[], finish: (() => void)[], hero: boolean, plate: boolean }} Move */
 /** @type {Move | null} */ let PREP = null; /** @type {Move | null} */ let MOVE = null;
 /** the move being prepared @returns {Move} */
@@ -144,7 +133,7 @@ export function trailPages(t = curTrail()) {
   return out;
 }
 /* how many topics are in your world: the count beside Your world */
-export function worldCount() { const s = new Set(); for (const p of Object.values(store.pages)) if (p.status === 'done' || p.status === 'partial') s.add(nodeKeyOf(p)); return s.size; }
+export function worldCount() { const s = new Set(); for (const p of Object.values(store.pages)) if (p.status === 'done' || p.status === 'partial') s.add(placeKeyOf(p)); return s.size; }
 
 /* written from other modules */
 export function setCUR(v) {

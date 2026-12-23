@@ -17,7 +17,7 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
 | the front page's topics, cards and threads | `lib/front.js`, by hand, each claim with its source |
 | what the composer suggests | `lib/topics/`: `curious.txt` by hand, `topics.txt` from Wikipedia (CC BY-SA); searched by `src/shared/suggest.js` in the browser |
 | the reading page | `src/app/04-pages.js` (moves), `05-render.js` (painting), `06-page-end.js` |
-| Your world and every map | `src/shared/graph.js`, `src/app/11-*.js` |
+| Your world | `src/shared/atlas.js` (what is where), `src/app/11-world.js` (the page, and where else a map shows), `11-map.js` (one map), `11-map-eye.js` (where it is seen from), `11-map-land.js` (the globe and its land, on the graphics card), `11-map-paint.js` (points and names over it), `11-map-input.js` |
 
 ## Money and trust
 
@@ -124,6 +124,29 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
 - **Files in `/assets` are named by their content.** Browsers keep them, checking once a day, so one found missing during a
   deployment heals. A page left open over a deployment may ask for a drawing that is gone; it reads on without it.
 - Motion lengths live in `src/styles.css`. Scripts wait for the motion to end rather than keep a copy of its length.
+
+## Your world
+
+- **It is worked out from the pages in the browser**, on every visit, and only three things are stored: where each place lies (`map`),
+  what the regions are called (`regions`), and when it was last looked at. A place keeps to within a little of where it was, and a new
+  one comes up beside what it is tied to most, so the reader's sense of where things are holds. What the first map kept (`pos`)
+  is no longer read.
+- **A region is a group of pages with more ties inside it than chance would give**, started from the regions there were, so a new page
+  joins one rather than redrawing the borders. Haiku names it once it has three places, and again when it has doubled: it is sent
+  the titles and nothing else, for about a hundredth of a cent. Until then it goes by the page it is around.
+- **The map is kept flat and drawn on a ball.** `atlas.js` knows only a plane; `11-map-land.js` lays it over a ball about wherever it is
+  looked at, so the middle of the view is always true and the rest falls to a horizon (`project` and `unproject`, which its shader
+  repeats). The ball is as big as the land needs, so a new world is a small one.
+- **The land means something.** A page is a summit, higher the more it is tied to; the ties within a region are ridges, and a coast is
+  wherever chance puts it, the same every time.
+- **The graphics card draws the land** (WebGL 2): points made in the shader from their place in a grid, in levels four times finer each, so
+  going closer brings up new ones and none jump. A surface under them hides what is behind it. Points and names are a second,
+  ordinary canvas on top. On an M3 Max 600 topics move at 60 frames a second. With no graphics card there are fewer points and
+  nothing glides; with no WebGL 2, the names and points stand without land. When nothing moves nothing is drawn.
+- **What to remember from a region is a recap's own question** (`askKeeps` in `17-share.js`): one line a page, kept with the page, asked
+  for only when the reader presses for it, and one of their free extras.
+- **The map comes when it is first wanted**, as a file of its own: a first visit has no world to draw, and shouldn't wait for it.
+- **`/sample`, on previews and dev servers only**, fills the browser with a world of 1 to 80 topics, since a preview's own is empty.
 
 ## Deploying
 
