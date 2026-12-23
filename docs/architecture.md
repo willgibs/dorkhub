@@ -105,10 +105,22 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
 - **Everything a reader has is in their browser**, in one saved record (`dorkhub:world:v1`). Each tab saves all of
   it, so a tab takes in what the others saved before it writes (`takeIn`): the whole copy of a page wins, then the one changed
   last, which is what `changed(p)` stamps. A rewrite keeps the old page until the new one is whole. There is no server copy: a bug here loses someone's world for good.
-- **The page shows nothing until its script has run** (`blocking="render"`), so theme and view are right in the first frame.
-- **The security policy allows our own origin only**, with no inline scripts or handlers. Pictures are proxied for that reason,
-  and so nobody's visit reaches Wikimedia.
+- **The front page and every page written ahead of time arrive drawn.** The build runs the app's own drawing code once, in Node, as a
+  first visitor would have it (`src/app/19-first.js`), and writes what it makes into the page, with only the styles that needs
+  (`scripts/first-styles.mjs`). The whole stylesheet follows at the page's end, and the script waits for it. The script keeps what is
+  drawn and adds to it, so nothing on screen is made twice; what is drawn must stand exactly where the script would put it, which is
+  why a page's key facts, laid out by measuring, come with its text. On a slow phone the heading shows in half the time.
+- **What is drawn is a first visitor's, so `src/early.js` says how much is true for this reader** before the first frame: their theme, and
+  `data-wait` on the page: all of it (`new`), all but what their own world and keys change (`back`), or none, because their own copy of
+  the page or another place in it is what they are about to see (`hold`). A button pressed before the script has come is pressed when it does.
+- **Any other address is served `page.html`**, the same page with nothing drawn, which shows nothing until its script has run
+  (`blocking="render"`). So the front page never flashes where another page is about to be.
+- **The security policy allows our own origin only**, no inline handlers, and one inline script, `src/early.js`, named by its hash. Pictures
+  are proxied for that reason, and so nobody's visit reaches Wikimedia.
 - **A page written ahead of time carries its own text** as data in its HTML, so it opens without asking a function for it.
+- **Inter is in four files** (`scripts/fonts.sh`): the one every page waits for holds plain and accented letters, figures and the usual marks,
+  half the size of Google's; the rest are fetched only by a page that has one of their characters. The first words wait for it, half a second
+  at most, so they never change font as they are read.
 - **Files in `/assets` are named by their content.** Browsers keep them, checking once a day, so one found missing during a
   deployment heals. A page left open over a deployment may ask for a drawing that is gone; it reads on without it.
 - Motion lengths live in `src/styles.css`. Scripts wait for the motion to end rather than keep a copy of its length.

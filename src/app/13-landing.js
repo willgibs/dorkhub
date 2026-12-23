@@ -22,7 +22,7 @@ import { MINI_POS, oneClickAway, worldGraph } from './11-world.js';
 import { tipAttrs } from './14-map-tips.js';
 import { renderKeyBtn } from './15-keys.js';
 import { FIRST } from './16-router.js';
-export let DOORS;
+export const DOORS = [...FRONT, ...EARLIER];
 /* Surprise me opens a page written ahead of time, so it's free and instant */
 export function surprise() {
   /* the composer's whole edge lights: a page is asked for */
@@ -45,7 +45,7 @@ function wayHTML(c) {
   const href = routeOf({ title: c.t, lens: 'encyclopedic', q: asksQuestion(c.t), ctx: '', bridge: null });
   const slug = slugOfCard(c.t); const go = `href="${esc(href)}" data-way="${esc(c.t)}" data-fk="${esc(c.k)}" data-h="${esc(c.hook)}"`;
   /* the whole card opens its page; the arrow in its corner says so */
-  return `<article class="wc wc-${c.size}${c.tab ? ` wc-tab-${c.tab}` : ''} wc-night${motionOK() && !PLAYED.has(slug) ? ' armed' : ''}" data-card="${slug}"${kattr(c.k)}>
+  return `<article class="wc wc-${c.size}${c.tab ? ` wc-tab-${c.tab}` : ''} wc-night${PLAYED.has(slug) ? '' : ' armed'}" data-card="${slug}"${kattr(c.k)}>
   <div class="wc-art">${holdPics(cardCover(slug, c.size, c.tab, esc(c.alt)))}</div>
   <div class="wc-cap"><p class="wc-kind"><span class="kind"${kattr(c.k)}>${esc(capFirst(c.k))}</span></p><h2 class="wc-t"><a ${go}>${esc(c.t)}</a></h2></div>
   <span class="wc-open" aria-hidden="true">${ic('arrow')}</span>
@@ -103,8 +103,9 @@ function warm(e) {
   if (f && !WARM.has(f.t)) { WARM.add(f.t); document.createElement('div').innerHTML = plateCover(f); }
 }
 /* the cards need no heading: they say what they are (Will, 2026-10-17) */
+const LAST = CARDS[CARDS.length - 1];
 const frontShellHTML = () => `<section class="ways" id="ways" aria-label="Ways in">
-  <div class="bento"></div>
+  <div class="bento">${CARDS.map(c => c === LAST && worldCount() > 0 ? worldCardHTML(c) : wayHTML(c)).join('')}</div>
 </section>`;
 /* a card's pictures load when it is within three quarters of a screen, not before (the browser's own lazy loading
    reaches several screens ahead, so opening the page would fetch nearly every cover): until then each address waits in
@@ -119,17 +120,17 @@ function nearPics() {
 }
 function renderFront() {
   const grid = $('.bento'); if (!grid) return;
-  /* a reader's world takes the last card's place, at its size */
-  const mine = worldCount() > 0, last = CARDS[CARDS.length - 1];
-  grid.innerHTML = CARDS.map(c => mine && c === last ? worldCardHTML(c) : wayHTML(c)).join('');
+  /* without motion every card is lit from the start, so its dark picture is never fetched */
+  if (!motionOK()) $$('.armed', grid).forEach(el => el.classList.remove('armed'));
   for (const on of ['pointerover', 'focusin']) $('#ways').addEventListener(on, warm);
   nearPics();
   /* the globe, and what lies below the fold, wait on arriving at the top for the heading and the composer to be shown;
      coming back to a place further down, everything is there first */
-  const after = () => { if (!grid.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); if (mine) mountWorldCard(); startFx(); };
+  const after = () => { if (!grid.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); mountWorldCard(); startFx(); };
   if (FIRST && !(history.state && history.state.y)) requestAnimationFrame(() => setTimeout(after)); else after();
 }
-/* a reader's world, in the last slot: the neighbourhood of the last page read, edge to edge, and how far it reaches */
+/* a reader's world takes the last card's slot, at its size: the neighbourhood of the last page read, edge to edge, and how
+   far it reaches */
 function worldCardHTML(slot) {
   const n = worldCount();
   return `<article class="wc wc-${slot.size}${slot.tab ? ` wc-tab-${slot.tab}` : ''} wc-world wc-live"><div class="wc-art"><div class="ww-stage" id="worldStage"></div></div><div class="wc-cap"><p class="wc-kind"><span class="ww-you">You</span></p><h2 class="wc-t"><a href="/world">Your world</a></h2></div><p class="ww-stats"><b>${n}</b> topic${n === 1 ? '' : 's'} read · <b>${oneClickAway()}</b> one click away</p><a class="wc-open" href="/world"${tipAttrs('Open Your world')}>${ic('arrow')}</a></article>`;
@@ -241,17 +242,21 @@ function livingWord() {
   });
 }
 function stopLiving() { LW_T.forEach(clearTimeout); LW_T = []; tellGlobe(''); }
-export function viewStart() {
-  /* Continue reopens the last page you read */
-  const last = pageOf(store.current); const cont = last && (last.status === 'done' || last.status === 'partial') ? last : [...worldIndex().read.values()].sort((a, b) => b.last - a.last)[0];
-  /* the first arrival of a visit rises in, line by line; coming back to it later doesn't replay that */
-  const intro = !LANDED && !reducedMotion(); LANDED = true;
+/* Continue reopens the last page you read */
+function doorHTML() {
+  const last = pageOf(store.current), cont = last && (last.status === 'done' || last.status === 'partial') ? last : [...worldIndex().read.values()].sort((a, b) => b.last - a.last)[0];
+  return cont ? contHTML(cont) : '';
+}
+const headingHTML = live => `Learn about <span class="sr">anything</span>${livingHTML(live)}`;
+/** the front page, as this reader has it. The first arrival of a visit rises in, line by line; coming back to it later doesn't
+    replay that @param {boolean} intro */
+export function viewStart(intro) {
   return `<section class="hero${intro ? ' intro' : ''}" aria-labelledby="startH">
   <div class="hero-core">
-  <h1 class="s-h rise" style="--i:0" id="startH" tabindex="-1">Learn about <span class="sr">anything</span>${livingHTML(intro)}</h1>
+  <h1 class="s-h rise" style="--i:0" id="startH" tabindex="-1">${headingHTML(intro)}</h1>
   <form class="composer rise" style="--i:1" id="seedForm" autocomplete="off">
     <div class="cbox" id="seedBox">
-      <textarea id="seedIn" rows="1" maxlength="160" autocorrect="off" spellcheck="false" aria-labelledby="startH" aria-autocomplete="list" placeholder="${innerWidth < 360 ? 'Ask anything…' : 'A topic, question, or idea…'}" enterkeyhint="go"></textarea>
+      <textarea id="seedIn" rows="1" maxlength="160" autocorrect="off" spellcheck="false" aria-labelledby="startH" aria-autocomplete="list" placeholder="A topic, question, or idea…" enterkeyhint="go"></textarea>
       <details class="voice cvoice"><summary class="ctool"${tipAttrs('Voice')}>${ic('voice')}<b id="seedVoice">${esc(voiceName())}</b></summary><div class="pop voice-pop"></div></details>
       <button class="send" type="button" id="seedGo" data-mode="dice" data-act="surprise"${tipAttrs('Surprise me')}><span class="sw" data-icon="dice">${ic('dice')}</span><span class="sw" data-icon="go">${ic('send')}</span></button>
       <ul class="sug" id="seedSug" role="listbox" aria-label="Suggestions" hidden></ul>
@@ -259,7 +264,7 @@ export function viewStart() {
     </div>
     <p class="seed-err" id="seedErr" aria-live="polite"></p><p class="sr" id="seedSay" aria-live="polite"></p>
   </form>
-  <div class="hero-foot rise" style="--i:2">${cont ? contHTML(cont) : ''}<div id="statusSlot">${trialLine()}</div></div>
+  <div class="hero-foot rise" style="--i:2">${doorHTML()}<div id="statusSlot">${trialLine()}</div></div>
   </div>
   <canvas class="globe" aria-hidden="true"></canvas>
   <div class="globe-dots" role="group" aria-label="Topics and their threads"></div>
@@ -271,13 +276,22 @@ ${footHTML()}`;
    The cards show a third of what is written ahead of time; the rest close the front page as an index, in order, each a
    way in as free and instant as a card. One already read keeps a point in its kind's colour. */
 function footHTML() {
-  const cards = new Set(CARDS.map(c => c.t)), read = worldIndex().read; if (worldCount() > 0) cards.delete(CARDS[CARDS.length - 1].t);
+  const cards = new Set(CARDS.map(c => c.t)), read = worldIndex().read; if (worldCount() > 0) cards.delete(LAST.t);
   const rest = DOORS.filter(d => !cards.has(d.t)).sort((a, b) => a.t.localeCompare(b.t));
   const item = d => `<li${read.has(topicKey(d.t)) ? ' class="read"' : ''}${kattr(d.k)}><a href="${esc(routeOf({ title: d.t, lens: 'encyclopedic', q: asksQuestion(d.t), ctx: '', bridge: null }))}" data-way="${esc(d.t)}" data-fk="${esc(d.k)}" data-h="${esc(d.h)}">${esc(d.t)}</a></li>`;
   return `<footer class="land-foot">
   <nav class="lf-more" aria-labelledby="footH"><h2 id="footH">More to read</h2><ul>${rest.map(item).join('')}</ul></nav>
   <div class="lf-base"><span class="lf-mark" aria-hidden="true">dorkhub</span><div class="lf-fine"><p class="credit">Every page is written by AI and can contain mistakes, so check anything you plan to repeat. Your world stays in this browser. Visits are counted, without cookies; what you read never is.</p><a class="lf-cr" href="/licenses.txt">Credits</a></div></div>
 </footer>`;
+}
+/* The front page is put in the view, or, when the page arrived with it drawn (19-first.js), kept as it stands, with what is
+   this reader's added: nothing on screen is made twice, so what is already rising goes on rising, and what was typed stays */
+export function drawStart() {
+  const still = reducedMotion(), first = !LANDED; LANDED = true;
+  if (!first || !$('#view > .hero')) { $('#view').innerHTML = viewStart(first && !still); return; }
+  if (still) { $('#view > .hero').classList.remove('intro'); $('#startH').innerHTML = headingHTML(false); }
+  $('.hero-foot').insertAdjacentHTML('afterbegin', doorHTML()); $('#seedVoice').textContent = voiceName();
+  if (worldCount() > 0) { $('.bento').lastElementChild.outerHTML = worldCardHTML(LAST); $('.land-foot').outerHTML = footHTML(); }
 }
 /* with a mouse, the caret is already waiting in the composer; a phone keeps its keyboard down until asked */
 /** @param {boolean} [popped] shown by Back or Forward: only then does the composer get the reader's words back */
@@ -286,6 +300,7 @@ export function startLanding(popped = false) {
      entry (the wordmark, say) starts empty */
   AT = (history.state && history.state.at) || null; const i = $('#seedIn');
   if (popped && AT && AT.k === 'seed' && i) { i.value = AT.t; growSeed(); syncSend(); }
+  if (i && innerWidth < 360) i.placeholder = 'Ask anything…';
   livingWord(); renderVoice(); renderKeyBtn(); syncSend(); renderFront(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
 /* the theme changed: the globe and the world card redraw in its colours (the magnet's filings follow it themselves) */
 export function rethemeLanding() { rethemeGlobe(); if (WORLDCARD) WORLDCARD.retheme(); }
@@ -293,7 +308,6 @@ export function stopLanding() { closeOffers(); stopLiving(); stopStage(); stopGl
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {
-DOORS = [...FRONT, ...EARLIER];
 document.addEventListener('input', e => { if (/** @type {HTMLElement} */ (e.target).id !== 'seedIn') return; growSeed(); syncSend(); const err = $('#seedErr'); if (err && err.textContent) err.textContent = ''; });
 /* Enter starts reading, Shift+Enter breaks the line, and a word mid-composition (an IME) is left alone */
 document.addEventListener('keydown', e => { if (/** @type {HTMLElement} */ (e.target).id === 'seedIn' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#seedForm')?.requestSubmit(); } });

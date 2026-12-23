@@ -82,7 +82,7 @@ function finalize(p) {
    it is never what a reader waits for: a page that is all there is all shown in about two seconds. */
 const REV_MIN = 84, REV_MAX = 3200;   // characters a second
 let revRaf = 0, revLast = 0;
-function reveal(p, from = 0) { if (reducedMotion()) return; REV.set(p.id, { node: p, shown: from }); if (!revRaf) { revLast = performance.now(); revRaf = requestAnimationFrame(revealLoop); } }
+function reveal(p, from = 0) { if (reducedMotion()) return; REV.set(p.id, { node: p, shown: from, from }); if (!revRaf) { revLast = performance.now(); revRaf = requestAnimationFrame(revealLoop); } }
 function revealLoop(now) {
   revRaf = 0; const dt = Math.min(.1, Math.max(0, (now - revLast) / 1000)); revLast = now;
   for (const [id, r] of REV) {
@@ -106,10 +106,11 @@ function pastQuiet(r, at, max) {
 
 /* ================= writing a page ================= */
 export const secFor = id => { const s = $('.chamber'); return s && s.dataset.pid === id ? s : null; };
-/* text that arrived whole (written ahead of time, or already written for someone) still reveals the way a live page does */
-export function fill(p, text) {
+/* text that arrived whole (written ahead of time, or already written for someone) still reveals the way a live page does,
+   from under its title and deck when the page arrived with those drawn */
+export function fill(p, text, drawn = false) {
   p.text = text; p.status = 'done'; p.error = null; p.errorCode = null; finalize(p); changed(p);
-  reveal(p, 0); paint(p); if (!REV.has(p.id)) pageDone(p);
+  reveal(p, drawn ? /^(?:#.*\n)?(?:>.*\n)?/.exec(text)[0].length : 0); paint(p); if (!REV.has(p.id)) pageDone(p);
 }
 export async function generate(p, { fresh = false } = {}) {
   if (ACTIVE.has(p.id)) return;
@@ -167,16 +168,18 @@ export function patch(container, items, animate = true) {
   existing.forEach(el => el.remove());
 }
 const UF_LABEL = { simpler: 'In plainer words', deeper: 'One level deeper', example: 'For example', counter: 'The counterpoint' };
-export function chamberHTML(p) {
+/** a page's own part of the view. `first` is a head already written (19-first.js) @param {any} p @param {{ where: string, main: any[] }} [first] */
+export function chamberHTML(p, first = { where: '', main: [] }) {
   return `<section class="chamber" data-pid="${esc(p.id)}" aria-label="${esc(p.title)}">
   <article class="article">
-    <header class="a-head">${plateSlotHTML(p)}<div class="h-row"><p class="where"></p><div class="tools" role="toolbar" aria-label="Page tools"></div></div><div class="h-main"></div></header>
+    <header class="a-head">${plateSlotHTML(p)}<div class="h-row"><p class="where">${first.where}</p><div class="tools" role="toolbar" aria-label="Page tools"></div></div><div class="h-main">${first.main.map(m => `<${m.tag} data-k="${m.k}" class="${m.cls} enter"${m.k === 'title' ? ' tabindex="-1"' : ''}>${m.html}</${m.tag}>`).join('')}</div></header>
     <div class="a-body body"></div>
     <section class="a-doubt"></section>
     <div class="a-end"></div>
   </article>
 </section>`;
 }
+export const columnHTML = (p, first) => `<div class="column" id="column">${chamberHTML(p, first)}</div><p class="colfoot">Written by AI for this topic. It can make mistakes, so <button type="button" data-act="doubt">check it against Wikipedia</button> before you repeat it.</p>`;
 /* The page's colour is its kind. A new page opens in the colour of the link you followed and takes its
    own kind from its title line, which arrives before a single word of the page shows; from then on the
    colour holds for the visit, so it never changes while you read. */
@@ -237,16 +240,16 @@ function lift(el) {
 const letGo = waits => waits.forEach(el => leave(el, () => el.remove()));
 /* The head: what kind of topic this is and the page's tools on one quiet row, then the title (already
    there, from the link you clicked) and the deck. */
-function paintHead(p, sec, A, live) {
+export function headParts(p, A, live) {
   /* a page that can't simply be read names its state beside its kind, and says what is true where the deck goes; its
      title is what the reader asked for, whole (a page's own title, shortened to keep, is the writer's to give) */
   const st = stateOf(p);
-  const head = $('.a-head', sec); const title = st && !A.title ? capFirst(p.req.title) : shownTitle(p, A);
+  const title = st && !A.title ? capFirst(p.req.title) : shownTitle(p, A);
   const kind = A.kind || (ACC && ACC.id === p.id && ACC.kind) || p.kind || '';
   const lens = p.req.lens !== 'encyclopedic' && LENS_PHRASE[p.req.lens] ? LENS_PHRASE[p.req.lens] : '';
   const from = fromOf(p);
-  setHTML($('.where', head), `${kind ? `<span class="kind"${kattr(kind)}>${esc(capFirst(kind))}</span>` : ''}${st ? `<span class="lbl st-l">${esc(st.label)}</span>` : ''}${p.req.bridge ? '<span class="kind plain">A connecting page</span>' : ''}${lens ? `<span class="kind lens">${esc(lens)}</span>` : ''}${from ? `<a class="from" href="${esc(routeOf(from.req))}" data-goto="${esc(from.id)}"${kattr(from.kind)}><span>From</span><b>${esc(clip(from.title, 44))}</b></a>` : ''}`);
-  const main = []; const head0 = live && !A.blocks.length;
+  const where = `${kind ? `<span class="kind"${kattr(kind)}>${esc(capFirst(kind))}</span>` : ''}${st ? `<span class="lbl st-l">${esc(st.label)}</span>` : ''}${p.req.bridge ? '<span class="kind plain">A connecting page</span>' : ''}${lens ? `<span class="kind lens">${esc(lens)}</span>` : ''}${from ? `<a class="from" href="${esc(routeOf(from.req))}" data-goto="${esc(from.id)}"${kattr(from.kind)}><span>From</span><b>${esc(clip(from.title, 44))}</b></a>` : ''}`;
+  /** @type {any[]} */ const main = []; const head0 = live && !A.blocks.length && !REV.get(p.id)?.from;
   main.push({ k: 'title', tag: 'h1', cls: `a-title${titleSize(title)}`, html: esc(title) });
   /* a state's own sentence and readings stand where the deck and the key facts go */
   if (st) {
@@ -262,7 +265,11 @@ function paintHead(p, sec, A, live) {
     const factsIn = A.keyFacts.length >= 3 || (A.keyFacts.length >= 2 && (!live || A.blocks.length > 0 || Object.keys(A.gloss).length > 0));
     if (factsIn) main.push({ k: 'keyfacts', tag: 'dl', cls: 'keyfacts', html: A.keyFacts.map(f => `<div><dt>${esc(f.label)}</dt><dd>${esc(capFirst(plain(f.value)))}</dd></div>`).join('') });
   }
-  patch($('.h-main', head), main);
+  return { where, main };
+}
+function paintHead(p, sec, A, live) {
+  const head = $('.a-head', sec), { where, main } = headParts(p, A, live);
+  setHTML($('.where', head), where); patch($('.h-main', head), main);
   const h1 = $('.a-title', head); if (h1 && !h1.hasAttribute('tabindex')) h1.setAttribute('tabindex', '-1');
   watchHead(head); fitHead(head);
 }

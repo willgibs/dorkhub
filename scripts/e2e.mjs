@@ -139,6 +139,20 @@ const journeys = {
     await page.goto(base); await page.locator('[data-card="enigma-machine"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); const top = () => page.locator('[data-card="enigma-machine"]').evaluate(e => Math.round(e.getBoundingClientRect().top)), at = await top();
     await page.reload(); await page.waitForSelector('#ways .wc'); await page.waitForTimeout(800); need(Math.abs(await top() - at) < 5, `the card was at ${at}, now ${await top()}`);
   },
+  'the first screen is there before the script, stays put when it comes, and keeps what was asked of it': async (page, { context }) => {
+    /** a page whose script and whole stylesheet wait until they are let go @param {Page} p @param {string} at */
+    const early = async (p, at) => { let go = () => {}; const held = new Promise(ok => { go = () => ok(null); }); await p.route(/\/assets\/(app|page)-.*\.(js|css)$/, async r => { await held; await r.continue(); }); await p.goto(`${base}${at}`, { waitUntil: 'commit' }); await p.locator('.late').waitFor({ state: 'attached' }); return go; };
+    const taken = (/** @type {Page} */ p) => p.waitForFunction(() => !document.documentElement.dataset.wait), waits = (/** @type {Page} */ p) => p.evaluate(() => document.documentElement.dataset.wait);
+    const spots = (/** @type {Page} */ p) => p.evaluate(() => ['.a-plate', '.where', '.a-title', '.deck'].map(s => { const r = /** @type {Element} */ (document.querySelector(s)).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(' '); }).join(' | '));
+    let go = await early(page, '/black-holes'); need(await waits(page) === 'new', 'a first visit'); await page.locator('.a-title', { hasText: 'Black holes' }).waitFor(); await page.waitForFunction(() => document.fonts.check('700 40px Inter')); await page.waitForTimeout(700); const was = await spots(page); go(); await done(page, 'Black holes'); need(await spots(page) === was, `it moved: ${was}, then ${await spots(page)}`);
+    /* read once, it is theirs, so it waits to be shown as they have it; another page shows, but for what is theirs in the bar */
+    await page.locator('#themeBtn').click(); await page.locator('#themeBtn').click(); await page.waitForFunction(() => JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').settings?.theme === 'dark');
+    const next = await context.newPage(); go = await early(next, '/black-holes'); need(await waits(next) === 'hold' && !await next.locator('.a-title').isVisible(), 'a page already read waits'); go(); await done(next, 'Black holes'); need(await next.locator('.a-title').isVisible(), 'and shows'); await next.close();
+    /* back at the front: their theme from the first frame, and what is typed and asked for before the script comes is done when it does */
+    const front = await context.newPage(); go = await early(front, '/'); need(await waits(front) === 'back' && await front.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'their theme'); await front.locator('#startH').waitFor(); await front.fill('#seedIn', 'Supernovas'); await front.press('#seedIn', 'Enter'); go(); await done(front, 'Supernovas'); await front.close();
+    const blank = await context.newPage(); go = await early(blank, '/a-topic-of-my-own'); need(!await blank.locator('.hero, .chamber').count(), 'nothing is drawn for an address nobody has written'); go(); await blank.locator('.guard').waitFor();
+    const plain = await context.newPage(); go = await early(plain, '/'); await plain.locator('#seedGo').click(); go(); await taken(plain); await plain.waitForFunction(() => document.querySelector('.a-title')); await plain.close();
+  },
   'a page whose script never comes says so': async page => {
     await page.route('**/assets/app-*.js', r => r.fulfill({ status: 404, body: '' })); await page.goto(`${base}/black-holes`); await page.locator('.late').waitFor({ timeout: 8000 });
     await page.unroute('**/assets/app-*.js'); await page.locator('.late a').click(); await done(page, 'Black holes');
