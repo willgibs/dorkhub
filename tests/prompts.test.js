@@ -60,7 +60,7 @@ test('inputs are clipped and checked, never trusted', () => {
 });
 
 test('quick tools name only the page, so a repeat is the same request for everyone', () => {
-  const peek = (/** @type {string} */ from) => TASKS.peek.prompt(TASKS.peek.input({ title: 'Bomb pulse', path: [{ title: from }], passage: 'p', target: 'Carbon-14' }));
+  const peek = (/** @type {string} */ from) => TASKS.peek.prompt(TASKS.peek.input({ title: 'Bomb pulse', path: [{ title: from }], passage: 'p', target: 'Carbon-14' }), []);
   assert.equal(peek('Voynich manuscript'), peek('Something else'));
   assert.equal(TASKS.quiz.cacheable, false); assert.equal(TASKS.check.byokOnly, true, 'a check searches the web, on the reader\'s own key');
 });

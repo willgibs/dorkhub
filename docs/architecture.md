@@ -63,6 +63,15 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
   and once with its working notes in the text. Thinking first made it tidier and took 10 to 16 s a section.
 - **A topic needs no article.** For a question, or a topic without one, Haiku names the nearest articles and the plan waits for them,
   about a second, while the reader has the opening. With nothing at all to read, the page is written without; the log says `source`.
+- **The tools read before they write, too** (`reads` in `lib/prompts.js`). Told only to flag what they weren't sure of, peeks and
+  expansions ended on a note to themselves, and one asked for a counterpoint made up a critic. With the article before it and the
+  page's own writer, about half a cent each, that stopped (2026-12-23). A sentence on its source or to itself is dropped on the way.
+- **The check against Wikipedia asks nobody's opinion.** Asked which claims were shaky, a model doubted true ones and vouched for its
+  own. So every sentence of the page and of the article has a number, the model only pairs them ("14 w21: weeks before / mid-February
+  x"), and `lib/evidence.js` cuts what a reader sees from the two texts. It says each side again before its sign: without that it
+  called a date that agreed a contradiction. Asked for the ten claims that matter most it missed real slips half the time, so it goes
+  through every sentence: of 95 claims on six pages it called four different, two of them real slips and two arguable. Two cents;
+  the first row in 2 s, the last in 7.
 - **A topic the writer has never heard of gets no page.** It answers `unknown` in about a second rather than make one up: nonsense, a
   slip of the keyboard, a private person. The reader is told so and keeps the free page.
 - **A link is written where it belongs, as `[[words|Topic|kind]]`,** and passes one check as it streams: never the page's own topic, under

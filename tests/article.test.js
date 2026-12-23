@@ -382,7 +382,7 @@ test('emphasis around a link never shows its stars or its brackets while it stre
   const start = '# Squid :: creature\n> Deck\n+++\n[[Architeuthis dux]] :: creature\n---\n';
   for (const [line, words] of [
     ['The giant squid, *[[Architeuthis dux]]*, is large.', 'The giant squid, Architeuthis dux, is large.'],
-    ['It is the **[[Type Ia|Type Ia supernova]]** and *a [[White dwarf]] star*\'s end.', 'It is the Type Ia and a White dwarf star\'s end.'],
+    ['It is the **[[Type Ia|Type Ia supernova]]** and *a [[White dwarf]] star*\'s end.', 'It is the Type Ia and a White dwarf star’s end.'],
     ['Both ***[[Beagle]]*** and "*Beagle*" and **bold *and* plain.', null],
   ]) {
     let was = '';

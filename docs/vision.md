@@ -134,3 +134,7 @@ colour only for what a topic is. It moves when something changes, then rests.
 
 Ten free pages a month on a device, no account. Then your own API key, kept in your browser. Later Pro: a monthly allowance, no
 keys. Pricing is Will's call.
+
+**The writer's cost is a problem for another time** (2026-12-23). Sonnet writes the free pages, "at a bit higher cost than we were
+hoping for while we continue working on all of our actual product features". Once the $50 a month is really being reached, a far
+cheaper model such as DeepSeek may write the free pages, and Sonnet those of members, on credits.

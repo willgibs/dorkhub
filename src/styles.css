@@ -66,7 +66,7 @@
 .readings>div{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline;padding:11px 0 10px}
 .readings>div+div{border-top:1px solid var(--line)}
 .readings dt{font:var(--lbl);letter-spacing:var(--lbl-track);text-transform:uppercase;color:var(--faint)}
-.readings dd{margin:0;font:500 15px/1.4 var(--f-ui);font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere;text-wrap:pretty}
+.readings dd{margin:0;font:500 15px/1.4 var(--f-ui);color:var(--ink);overflow-wrap:anywhere;text-wrap:pretty}
 /* a number the instrument reads out, at display size only: the dot face is the machine's hand */
 .dotnum{font-family:var(--f-dot);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0}
 /* Three controls, on one height scale: a bare icon (.tb, .tool), a pill (.btn: ink for the one thing to do, a hairline for
@@ -307,7 +307,7 @@ body.at-start .side,body.at-world .side{display:none!important}
    on a line of its own, and down the column as label and value when one doesn't, which holds any length (fitFacts) */
 .keyfacts{margin:26px 0 0;max-width:var(--col);border-top:1px solid var(--line-2)}
 .keyfacts dt{font:var(--lbl);letter-spacing:var(--lbl-track);text-transform:uppercase;color:var(--faint);overflow-wrap:normal}
-.keyfacts dd{margin:0;font:500 15px/1.4 var(--f-ui);font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:normal}
+.keyfacts dd{margin:0;font:500 15px/1.4 var(--f-ui);color:var(--ink);overflow-wrap:normal}
 .keyfacts:not([data-fit="down"]){display:flex}
 .keyfacts:not([data-fit="down"])>div{flex:1 1 0;min-width:max-content;padding:13px 20px 2px 0}
 .keyfacts:not([data-fit="down"])>div+div{padding-left:20px;border-left:1px solid var(--line)}
@@ -425,10 +425,20 @@ body.at-start .side,body.at-world .side{display:none!important}
    ones in ink); a claim's words are the page's own, in the reading face */
 .doubt{margin-top:40px}
 .doubt>.st-say{margin:0 0 16px}
-.dq-r [data-r="shaky"] dt{color:var(--ink)}
-.dq-r q{display:block;font:italic 400 15.5px/1.5 var(--f-read)}
-.dq-r dd span{display:block;margin-top:3px;font:400 13.5px/1.5 var(--f-ui);color:var(--mute)}
-mark.dq{background:var(--mark);color:inherit;border-radius:2px}
+/* the page's sentence, then Wikipedia's under it, set as an aside is */
+.dq-r>div{padding:14px 0 15px}
+.dq-r dd{font:400 15.5px/1.5 var(--f-read)}
+.dq-r q{quotes:none}
+.dq-r blockquote{margin:8px 0 0;padding:1px 0 1px 14px;border-left:2px solid var(--line-2);font:400 14px/1.55 var(--f-ui);color:var(--mute);text-wrap:pretty}
+/* in ink, not the page's accent: a colour is a kind's, and green would say it is right */
+.dq-r [data-r="differs"] dt{color:var(--ink)}
+.dq-r [data-r="differs"] blockquote{border-color:var(--ink);color:var(--ink)}
+.dq-r>.enter{animation:rise var(--d-slow) var(--ease-out) both}
+.dq-w>.digging{margin:14px 0 0}
+@media (max-width:560px){ .readings.dq-r{grid-template-columns:minmax(0,1fr);row-gap:0} .dq-r>div{row-gap:6px} }
+.a-doubt{scroll-margin-top:72px}
+/* a sentence Wikipedia has another way, marked in the text */
+::highlight(differs){background-color:var(--mark)}
 
 /* ================= panels: information the writer chose to lay out, drawn quietly ================= */
 /* the frame every panel shares: its name in the level's colour with a hairline running on, like the level band; a rule closes it */
@@ -447,7 +457,7 @@ mark.dq{background:var(--mark);color:inherit;border-radius:2px}
 .panel[data-type="timeline"] .pn-r::before{content:"";position:absolute;left:0;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--bg)}
 .panel[data-type="timeline"] .pn-r:not(:last-child)::after{content:"";position:absolute;left:4px;top:calc(.5em + 12px);bottom:calc(3px - .5em);width:1px;background:var(--acc-line)}
 .panel[data-type="timeline"] .pn-r.pn-gap::after{width:0;background:none;border-left:1px dashed var(--acc-line)}
-.pn-k{padding-left:22px;font:600 13px/1.5 var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.pn-k{padding-left:22px;font:600 13px/1.5 var(--f-mono);color:var(--ink)}
 /* facts: label over value, a few to a row */
 .panel[data-type="facts"] .pn-rows,.panel[data-type="list"] .pn-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 24px}
 .panel[data-type="facts"] .pn-r,.panel[data-type="list"] .pn-r{display:grid;align-content:start;gap:2px}
@@ -523,7 +533,7 @@ mark.dq{background:var(--mark);color:inherit;border-radius:2px}
 
 /* ================= a front-page topic's page: its picture as the plate above its title =================
    A card's cover fills the column, wide, or square on a phone; one of five topics opens with a drawing instead, filling
-   the column or on a mat at its own shape. Only a drawing's frame lives here, so its place is kept before it and its
+   the column or at its edge at its own shape. Only a drawing's frame lives here, so its place is kept before it and its
    look arrive (/front.css and src/plates.css) */
 /* a cover, on a card or a plate: cropped from the bottom, never the top, so its light is always whole */
 .cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;color:transparent}
@@ -545,9 +555,11 @@ mark.dq{background:var(--mark);color:inherit;border-radius:2px}
 .pic{margin:0}
 .pic-box{position:relative;width:100%;aspect-ratio:var(--par,3/2);border-radius:var(--r-2);overflow:hidden;background:var(--sunken)}
 .pic-box img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;color:transparent}
-/* a tall or square picture stands whole on a mat, the way a print is mounted, rather than cropped to fit */
-.pic-box.mat img{object-fit:contain}
-@media (max-width:560px){ .pic-box.mat{aspect-ratio:var(--parn,1)} }
+/* a tall or square picture stands whole, at its own shape, with its caption beside its foot (under it on a phone) */
+.pic.tall{display:flex;align-items:flex-end;gap:18px}
+.pic.tall .pic-box{flex:none;width:min(62%,calc(420px*var(--par)))}
+.pic.tall figcaption{flex-direction:column;margin:0}
+@media (max-width:560px){ .pic.tall{flex-direction:column;align-items:flex-start;gap:9px} .pic.tall .pic-box{width:min(100%,calc(440px*var(--par)))} }
 .pic-box:not(.loading):not(.reveal):not(.shown) img{animation:picin var(--d-vslow) var(--ease-out) both}
 @keyframes picin{from{opacity:0;filter:blur(var(--blur-s))}}
 /* the dot field while the picture loads, then the photo through a shared blur */
@@ -642,6 +654,8 @@ mark.dq{background:var(--mark);color:inherit;border-radius:2px}
 .colfoot{max-width:calc(580px + 2 * clamp(20px,4vw,56px));margin:0 auto;padding:4px clamp(20px,4vw,56px) calc(40px + env(safe-area-inset-bottom,0px));font:400 12px/1.5 var(--f-ui);color:var(--faint)}
 /* a page ends as the front page does, on the mark and the fine print. The mark is faint until the page is written, then
    takes the colour of the page's kind */
+.colfoot button{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2);cursor:pointer}
+.colfoot button:hover{color:var(--ink);text-decoration-color:currentColor}
 .colfoot::before{content:"dorkhub";display:block;margin:20px 0 10px;font:900 19px/1 var(--f-dot);letter-spacing:-.02em;color:var(--faint);transition:color var(--d-wash) var(--ease-in-out)}
 .column:has(.article[aria-busy="false"] .a-end .card)+.colfoot::before{color:var(--acc)}
 .speaking{border-radius:var(--r-2);background:var(--mark);box-shadow:0 0 0 6px var(--mark)}

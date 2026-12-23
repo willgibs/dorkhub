@@ -1,6 +1,6 @@
 /* ================= utilities ================= */
 import { TRIAL_PAGES } from 'dorkhub:build';
-import { looseJSON } from '../shared/article.js';
+import { jsonLines } from '../shared/article.js';
 import { PROVIDERS, modelsFor } from '../shared/models.js';
 import { isNewer, mergeTrails, settled, textsToDrop } from '../shared/world.js';
 import { LENSES } from './01-data.js';
@@ -134,7 +134,6 @@ function readSettings(s) {
   /** @type {Record<string, any>} */ const out = { lens: 'encyclopedic', side: 'rail' };
   if (!s || typeof s !== 'object') return out;
   if (s.side === 'open' || s.side === 'rail') out.side = s.side;
-  if (s.tipped) out.tipped = true;
   if (s.theme === 'light' || s.theme === 'dark') out.theme = s.theme;
   if (LENSES[s.lens]) out.lens = s.lens;
   /* when Your world was last looked at, so what grew since springs in, and when these were last changed: times, never one
@@ -182,7 +181,12 @@ export async function write(task, input, { signal, onText, fresh = false, cached
   if (tail.error) throw writeError(tail.error, text);
   return { text, truncated: !!tail.truncated, none: false };
 }
-export async function writeJSON(task, input, opts) { const { text } = await write(task, input, opts); const v = looseJSON(text); if (v == null) throw writeError('bad_output'); return v; }
+/** an answer that is a list: `onList` has it as far as it has come @param {any} [o] */
+export async function writeList(task, input, o = {}) {
+  const { onList, ...opts } = o;
+  const { text } = await write(task, input, { ...opts, ...(onList ? { onText: ({ text }) => onList(jsonLines(text)) } : {}) });
+  const v = jsonLines(text, true); if (!v.length) throw writeError('bad_output'); return v;
+}
 export function errText(code) {
   switch (code) {
     case 'trial_over': return 'You’ve read your free pages on this device. Add your own key to keep going.';
@@ -195,6 +199,7 @@ export function errText(code) {
     case 'too_large': return 'That was too much to write about in one go. Try something shorter.';
     case 'refused': return 'The writer declined this page. Try a different link.';
     case 'unknown_topic': return 'The writer doesn’t know this one, and won’t make it up. Try another spelling, or a few more words on what it is.';
+    case 'no_source': return 'Wikipedia has nothing on this topic, so there is nothing to hold the page to.';
     case 'offline': return 'You seem to be offline. Reconnect, then try again.';
     case 'bad_output': return 'That came back garbled. Try again.';
     case 'upstream_error': return 'The writer didn’t answer this time. Give it a moment, then try again.';

@@ -143,12 +143,14 @@ const journeys = {
     await page.route('**/assets/app-*.js', r => r.fulfill({ status: 404, body: '' })); await page.goto(`${base}/black-holes`); await page.locator('.late').waitFor({ timeout: 8000 });
     await page.unroute('**/assets/app-*.js'); await page.locator('.late a').click(); await done(page, 'Black holes');
   },
-  'the tools: expand, skeptic mode, quiz, recap': async page => {
+  'the tools: expand, check against Wikipedia, quiz, recap': async page => {
     await page.goto(`${base}/black-holes`); await done(page); await ask(page, 'Supernovas'); await done(page, 'Supernovas');
     await page.locator('.pb').first().hover(); await page.locator('.ptool').first().click(); await page.locator('[data-uf="simpler"]').click(); await page.locator('.xp', { hasText: /mock/ }).waitFor();
     for (const [key, there] of [['d', '.doubt .dq-r > div'], ['q', '.qz-o button'], ['f', '#sheetBody h3']]) { await page.keyboard.press(key); await page.locator(there).first().waitFor(); if (key !== 'd') { await page.keyboard.press('Escape'); await page.locator('#sheet').waitFor({ state: 'hidden' }); } }
-    /* asked twice, the claims are marked once */
-    await page.keyboard.press('d'); await page.waitForTimeout(300); need(await page.locator('mark mark, .dq-m .dq-m').count() === 0, 'a mark inside a mark');
+    /* closed before its questions are all written, the quiz has them all the same */
+    await page.keyboard.press('q'); await page.locator('.qz-n', { hasText: '1 of 5' }).waitFor(); await page.keyboard.press('Escape'); await page.locator('#sheet').waitFor({ state: 'hidden' });
+    /* the line at the page's foot offers the check too, and asked for again it is only shown again */
+    const before = await page.locator('.dq-r > div').count(); await page.locator('.colfoot [data-act="doubt"]').click(); await page.waitForTimeout(300); need(before === 3 && await page.locator('.dq-r > div').count() === 3, 'three claims, once each');
   },
   'an older trail is the one its recap is about': async page => {
     for (const t of ['black-holes', 'supernovas', 'dna', 'fingerprints']) { await page.goto(`${base}/${t}`); await done(page); }

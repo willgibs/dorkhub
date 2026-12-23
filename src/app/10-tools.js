@@ -1,14 +1,14 @@
 /* ================= the sidebar: Your world beside the page, your index, your trails, deep time ================= */
-import { clip, keyOf, plain, timeOf } from '../shared/article.js';
+import { clip, keyOf, panelLines, plain, timeOf, typeset } from '../shared/article.js';
 import { routeOf } from '../shared/world.js';
 import { nodeKeyOf } from '../shared/graph.js';
 import { KIND_LABEL, kattr, kindOf } from './01-data.js';
-import { $, $$, esc, reducedMotion, relTime, save, store, toast, writeError, writeJSON } from './02-util.js';
+import { $, $$, esc, reducedMotion, relTime, save, store, toast, writeError, writeList } from './02-util.js';
 import { waitHTML } from './03-orbs.js';
 import { CUR, curPage, curTrail, openTopic, pageOf, parsed, shownTitle, trailPages } from './04-pages.js';
-import { buildIndex, secFor } from './05-render.js';
+import { buildIndex, secFor, worldIndex } from './05-render.js';
 import { paintTools, toolStateHTML } from './06-page-end.js';
-import { openSheet, setSheetCtl, sheet, sheetCtl } from './08-sheets.js';
+import { openSheet, sheet } from './08-sheets.js';
 import { renderMini, sleepMini } from './11-world.js';
 import { openPage } from './12-chrome.js';
 import { VIEW } from './16-router.js';
@@ -134,40 +134,50 @@ export function listen(p = curPage()) {
   };
   next();
 }
-/* ================= what stuck? a quiz on the trail you're on ================= */
+/* ================= what stuck? a quiz on the trail you're on =================
+   It opens on its first question and the rest are written behind it, whether or not the sheet stays open. */
+/** the trail whose questions are still coming */ let ASKING = null;
 export async function recall(fresh) {
   const t = curTrail(); const done = trailPages(t).filter(p => p.text && p.status === 'done');
   if (done.length < 2) { toast('Read at least two pages, then see what stuck.'); return; }
-  if (t.recall && !fresh && t.recall.i < t.recall.qs.length) { renderQuiz(); return; }
-  openSheet('What stuck?', `<p class="digging">${waitHTML('solving', 'Writing questions from your trail')}</p>`);
-  const ctl = setSheetCtl(new AbortController());
+  if (ASKING === t || (t.recall && !fresh && t.recall.i < t.recall.qs.length)) { renderQuiz(); return; }
+  openSheet('What stuck?', quizWait());
+  ASKING = t; t.recall = null; const R = { qs: [], i: 0, score: 0, picked: null, at: Date.now() };
   const pages = done.slice(-8).map(p => { const A = parsed(p); return { title: p.title, text: [A.deck, ...panelLines(A), ...A.blocks.filter(b => b.t === 'p').slice(0, 4).map(b => b.s)].map(plain).join('\n').slice(0, 900) }; });
-  try {
-    const out = await writeJSON('quiz', { pages }, { signal: ctl.signal });
-    const byTitle = x => done.find(p => keyOf(p.title) === keyOf(x));
-    const qs = (Array.isArray(out) ? out : []).filter(q => q && q.q && Array.isArray(q.options) && q.options.length >= 3).slice(0, 6).map(q => {
-      const options = q.options.slice(0, 4).map(o => clip(String(o), 90)); const answer = Math.max(0, Math.min(options.length - 1, parseInt(q.answer, 10) || 0));
-      const ch = byTitle(String(q.chamber || '')); return { q: clip(String(q.q), 200), options, answer, why: clip(String(q.why || ''), 240), from: ch ? ch.title : '', pid: ch ? ch.id : null };
-    });
-    if (!qs.length) throw writeError('bad_output');
-    t.recall = { qs, i: 0, score: 0, picked: null, at: Date.now() }; save(); if (sheet.open && sheetCtl === ctl) renderQuiz();
-  } catch (e) { if (sheet.open && sheetCtl === ctl && e?.code !== 'cancelled') $('#sheetBody').innerHTML = toolStateHTML(e?.code || 'dropped', { full: true, retry: 'recall-new' }); }
+  const mine = () => sheet.open && $('#sheetTitle').textContent === 'What stuck?';
+  const take = list => {
+    const waiting = R.i >= R.qs.length, before = R.qs.length;
+    for (const q of list.filter(q => q && q.q && q.right && Array.isArray(q.wrong) && q.wrong.length >= 2).slice(before, 5)) {
+      /* the answers are shuffled here: a writer puts the right one in the same place over and over */
+      const options = [q.right, ...q.wrong.slice(0, 3)].map(o => ({ o: typeset(clip(String(o), 90)), by: Math.random() })).sort((a, b) => a.by - b.by).map(x => x.o), from = done.find(p => keyOf(p.title) === keyOf(q.page));
+      R.qs.push({ q: typeset(clip(String(q.q), 200)), options, answer: options.indexOf(typeset(clip(String(q.right), 90))), why: typeset(clip(String(q.why || ''), 240)), from: from ? from.title : '', pid: from ? from.id : null });
+    }
+    if (R.qs.length > before) { t.recall = R; save(); if (waiting && mine()) renderQuiz(); }
+  };
+  try { take(await writeList('quiz', { pages }, { onList: take })); if (!R.qs.length) throw writeError('bad_output'); }
+  catch (e) { if (!R.qs.length && mine()) $('#sheetBody').innerHTML = toolStateHTML(e?.code || 'dropped', { full: true, retry: 'recall-new' }); }
+  if (ASKING === t) ASKING = null;
+  if (R.qs.length && R.i >= R.qs.length && mine()) renderQuiz();
 }
+const quizWait = () => `<p class="digging">${waitHTML('solving', 'Writing questions from your trail')}</p>`;
 /* the quiz: the question as a sheet's heading, its options as rows on hairlines lettered in small capitals (the answer
    marked once it is chosen, in ink: colour is a kind's), and the score read out as the machine reads its numbers, in
    dots, with a dot a question */
 const LETTERS = 'ABCD';
 export function renderQuiz() {
-  const t = curTrail(); const R = t && t.recall; if (!R) return;
+  const t = curTrail(); const R = t && t.recall, more = !!t && ASKING === t; if (!R && !more) return;
+  /* the next question may still be on its way */
+  if (more && (!R || R.i >= R.qs.length)) { openSheet('What stuck?', quizWait()); return; }
+  const of = more ? Math.max(5, R.qs.length) : R.qs.length;
   if (R.i >= R.qs.length) {
     t.recallLast = { score: R.score, of: R.qs.length, at: Date.now() }; save();
     const verdict = R.score === R.qs.length ? 'Everything stuck.' : R.score >= R.qs.length * .6 ? 'Most of it stuck.' : 'Some of it slipped away. That’s what going back is for.';
     openSheet('What stuck?', `<p class="lbl">Your score</p><p class="qz-score"><b class="dotnum">${R.score}</b> of ${R.qs.length}<span class="dots" aria-hidden="true">${R.qs.map((_, i) => `<i${i < R.score ? ' class="on"' : ''}></i>`).join('')}</span></p><p>${verdict} Questions you missed link back to the page where the answer lives.</p>`, `<button class="btn glow" type="button" data-act="recall-new">New questions</button><button class="btn ghost" type="button" data-act="sheet-close">Back to reading</button>`);
     return;
   }
-  const q = R.qs[R.i]; const done = R.picked != null; const last = R.i === R.qs.length - 1; const src = pageOf(q.pid);
+  const q = R.qs[R.i]; const done = R.picked != null; const last = R.i === of - 1; const src = pageOf(q.pid);
   const mark = j => (!done ? LETTERS[j] : j === q.answer ? '✓' : j === R.picked ? '✕' : LETTERS[j]);
-  openSheet('What stuck?', `<p class="lbl qz-n">Question ${R.i + 1} of ${R.qs.length}${q.from ? `, from ${esc(clip(q.from, 40))}` : ''}</p><p class="qz-q">${esc(q.q)}</p>
+  openSheet('What stuck?', `<p class="lbl qz-n">Question ${R.i + 1} of ${of}${q.from ? `, from ${esc(clip(q.from, 40))}` : ''}</p><p class="qz-q">${esc(q.q)}</p>
 <div class="qz-o">${q.options.map((o, j) => `<button type="button" data-qz="${j}"${done ? ' disabled' : ''} class="${done ? (j === q.answer ? 'right' : j === R.picked ? 'wrong' : '') : ''}"><span class="lbl" aria-hidden="true">${mark(j)}</span><span>${esc(o)}</span></button>`).join('')}</div>
 ${done ? `<p class="qz-why"><b>${R.picked === q.answer ? 'Yes.' : 'Not quite.'}</b> ${esc(q.why)}</p>` : ''}`,
     done ? `<button class="btn glow" type="button" data-act="qz-next">${last ? 'See your score' : 'Next question'}</button>${src && R.picked !== q.answer ? `<a class="btn ghost" href="${esc(routeOf(src.req))}" data-goto="${esc(src.id)}">Revisit ${esc(clip(q.from, 30))}</a>` : ''}` : '');

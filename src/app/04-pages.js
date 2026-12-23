@@ -1,5 +1,5 @@
 /* ================= model: pages by topic, the one on screen, and how you move between them ================= */
-import { capFirst, cardsOf, clip, hookOf, keyOf, parseArticle, plain, titleIsLocked } from '../shared/article.js';
+import { capFirst, cardsOf, clip, hookOf, keyOf, parseArticle, plain, titleIsLocked, typeset } from '../shared/article.js';
 import { addStep, asksQuestion, pageId, routeOf, topicKey } from '../shared/world.js';
 import { nodeKeyOf } from '../shared/graph.js';
 import { LENSES } from './01-data.js';
@@ -42,7 +42,7 @@ function hintFor(p, target) {
   return hook || kind ? { gloss: hook, kind } : null;
 }
 export const titleLocked = p => titleIsLocked({ title: p.req.title, q: p.req.q, bridge: p.req.bridge });
-export const shownTitle = (p, A) => titleLocked(p) ? (A.title && keyOf(A.title) === keyOf(p.req.title) ? A.title : capFirst(p.req.title)) : (A.title || p.title);
+export const shownTitle = (p, A) => titleLocked(p) ? (A.title && keyOf(A.title) === keyOf(p.req.title) ? A.title : typeset(capFirst(p.req.title))) : (A.title || p.title);
 /* the topics a finished page links to, kept so Your world can draw them without reading the page again */
 export function linksFrom(A, p) {
   const out = new Map(); const self = topicKey(p.title); const own = topicKey(p.req.title);

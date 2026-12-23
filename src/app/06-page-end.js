@@ -1,9 +1,9 @@
 /* ================= the end of a page: where to go next, then your own question ================= */
-import { capFirst, cardsOf, clip, keyOf, panelLines, plain } from '../shared/article.js';
+import { capFirst, cardsOf, clip, keyOf, plain, splitLink, typeset } from '../shared/article.js';
 import { routeOf, topicKey } from '../shared/world.js';
 import { LENSES, kattr, kindOf } from './01-data.js';
 import { PROVIDERS, findModel, modelsFor, pageCost } from '../shared/models.js';
-import { $, $$, auth, changed, errText, esc, fitWord, leftHTML, pagesLeft, reducedMotion, relTime, store, toast, tokenMs, write, writeJSON } from './02-util.js';
+import { $, $$, auth, changed, errText, esc, fitWord, leftHTML, pagesLeft, reducedMotion, relTime, store, toast, tokenMs, write, writeError, writeList } from './02-util.js';
 import { ic } from './03-icons.js';
 import { waitHTML } from './03-orbs.js';
 import { REV, ctxInput, curPage, pageOf, parsed } from './04-pages.js';
@@ -94,7 +94,7 @@ function freeDoors(p) {
    as a page's end sets its cards, which open free whatever the state. The head's half is drawn by paintHead
    (05-render.js); stateBodyHTML is the rest. Nothing here guesses: a reset date isn't known, so none is shown. */
 const cents = x => (x < 0.01 ? `${(x * 100).toFixed(1).replace(/\.0$/, '')}¢` : `${Math.round(x * 100)}¢`);
-const STATE_LABEL = { trial_paused: 'Paused', trial_over: 'Out of free pages', rate_limited: 'Busy', bad_key: 'Key turned down', key_limit: 'Key at its limit', model_unavailable: 'Model unavailable', refused: 'Declined', unknown_topic: 'Not known', offline: 'Offline', too_large: 'Too long to write' };
+const STATE_LABEL = { trial_paused: 'Paused', trial_over: 'Out of free pages', rate_limited: 'Busy', bad_key: 'Key turned down', key_limit: 'Key at its limit', model_unavailable: 'Model unavailable', refused: 'Declined', unknown_topic: 'Not known', no_source: 'Nothing to hold it to', offline: 'Offline', too_large: 'Too long to write' };
 const leftOf = () => ({ html: leftHTML() });
 /* what a page costs with the reader's own key, or from what it can cost with one */
 /** a reading’s row: its name, then its value, as plain text or as markup the app made itself @typedef {[string, string | { html: string }]} Reading */
@@ -131,10 +131,10 @@ export function stateOf(p) {
 }
 const actsHTML = acts => `<div class="st-a">${acts.map(a => a.href ? `<a class="btn${a.ink ? ' glow' : ' ghost'}" href="${esc(a.href)}">${esc(a.label)}</a>` : `<button class="btn${a.ink ? ' glow' : ' ghost'}" type="button" data-act="${a.act}">${esc(a.label)}</button>`).join('')}</div>`;
 /* ================= a quick tool that didn't come through =================
-   Peek, expand, skeptic mode, the quiz and the recap each say so in their own place, as a state does: the
+   Peek, expand, the check against Wikipedia, the quiz and the recap each say so in their own place, as a state does: the
    state named in small capitals, one sentence of what is true, readings of what the app knows (in a sheet, which has the
    room), and the way past it. A tool keeps only the sentence it was given, so its code is read back from that. */
-const TOOL_CODES = ['tools_over', 'trial_over', 'trial_paused', 'bad_key', 'key_limit', 'model_unavailable', 'rate_limited', 'too_large', 'refused', 'offline', 'bad_output', 'upstream_error', 'dropped'];
+const TOOL_CODES = ['tools_over', 'trial_over', 'trial_paused', 'bad_key', 'key_limit', 'model_unavailable', 'rate_limited', 'too_large', 'refused', 'no_source', 'offline', 'bad_output', 'upstream_error', 'dropped'];
 /* the code behind a sentence a tool was given, or '' when it was an answer rather than a failure */
 export const codeOf = (/** @type {string} */ text) => TOOL_CODES.find(c => errText(c) === text) || '';
 /** @param {string} code @param {{ full?: boolean, retry?: string }} [o] full: with readings; retry: the act that asks again */
@@ -171,7 +171,7 @@ export function paintEnd(p, sec, A, live) {
     const read = worldIndex().read.get(topicKey(c.target)); const kind = c.kind || (A.gloss[keyOf(c.target)] || {}).kind || '';
     const also = read ? '' : alsoOn(c.target, p);
     return { k: 'c' + keyOf(c.target), tag: 'a', cls: `card fan-door${read ? ' is-read' : ''}`, attrs: { href: routeOf({ title: c.target, lens: store.settings.lens }), 'data-t': c.target, 'data-n': String(i + 1), ...(kindOf(kind) ? { 'data-kind': kindOf(kind) } : {}) },
-      html: `<i class="fan-dot" aria-hidden="true"></i><span class="cd-top">${kindOf(kind) ? `<span class="kind"${kattr(kind)}>${esc(capFirst(kind))}</span>` : '<span></span>'}${read ? `<span class="cd-read" data-tip="You read this ${esc(relTime(read.last))}">Read</span>` : matchMedia('(hover: hover)').matches ? `<kbd class="cd-n" data-tip="Press ${i + 1}">${i + 1}</kbd>` : ''}</span><span class="cd-t">${esc(c.label)}</span>${c.teaser ? `<span class="cd-h">${inline(capFirst(plain(c.teaser)), p)}</span>` : ''}${also ? `<span class="fan-also">${also}</span>` : ''}` };
+      html: `<i class="fan-dot" aria-hidden="true"></i><span class="cd-top">${kindOf(kind) ? `<span class="kind"${kattr(kind)}>${esc(capFirst(kind))}</span>` : '<span></span>'}${read ? `<span class="cd-read" data-tip="You read this ${esc(relTime(read.last))}">Read</span>` : matchMedia('(hover: hover)').matches ? `<kbd class="cd-n" data-tip="Press ${i + 1}">${i + 1}</kbd>` : ''}</span><span class="cd-t">${esc(typeset(c.label))}</span>${c.teaser ? `<span class="cd-h">${inline(capFirst(plain(c.teaser)), p)}</span>` : ''}${also ? `<span class="fan-also">${also}</span>` : ''}` };
   });
   if (cards.length) blocks.push({ k: 'cards', cards, complete: !live || A.questions.length > 0 || cards.length >= 6 });
   if (A.questions.length) blocks.push({ k: 'qs', rows: A.questions.map((q, i) => ({ k: 'q' + i, html: rowHTML({ mark: '?', markTip: 'Opens a page that answers it', title: esc(q), href: routeOf({ title: q, q: true, lens: store.settings.lens }), attrs: `data-q="${esc(q)}" data-kind="mystery"` }) })), heading: 'Open questions' });
@@ -205,7 +205,7 @@ export function paintTools(p, sec) {
   if (connect) more.push(mi('bridge', 'Connect to another topic', 'C', ready, ' tn'));
   if (TTS) more.push(mi('listen', SPEAK.id === p.id ? 'Stop listening' : 'Listen', 'P', ready, ' tn'));
   more.push(mi('trail', 'How did I get here?', 'T', true));
-  more.push(mi('doubt', 'Skeptic mode', 'D', ready));
+  more.push(mi('doubt', 'Check against Wikipedia', 'D', ready));
   more.push(mi('recall', 'What stuck? A quick quiz', 'Q', true));
   more.push(mi('rewrite', `Rewrite as ${esc(LENSES[store.settings.lens][0].toLowerCase())}`, 'R', p.status !== 'digging'));
   more.push(`<button class="mi keys-mi" type="button" data-act="help">All shortcuts <kbd>?</kbd></button>`);
@@ -221,39 +221,60 @@ export function toggleSave(p) {
   const btn = sec && $('.tool.save', sec); if (btn && p.saved && !reducedMotion()) { btn.classList.remove('is-popping'); void btn.offsetWidth; btn.classList.add('is-popping'); }
   syncFab(); toast(p.saved ? 'Saved to Your world.' : 'Removed from saved.');
 }
+/* ================= the check: a page's claims beside Wikipedia's own words =================
+   One of the page's sections, as the end's are: its name on a rule, then a row a claim, as each is found. Nobody's opinion is
+   in it: the page's sentence, the sentence of Wikipedia's that speaks of the same fact, and whether both can be true
+   (lib/evidence.js). A sentence that differs is marked in the text above. It is offered under every page, where the page says
+   it can be wrong. */
+const CLAIM = { same: 'Agrees', differs: 'Differs', silent: 'Not found' };
+/** the claims found so far, for the page being held to Wikipedia now @type {{ id: string, claims: any[] } | null} */ let FINDING = null;
+const wikiOf = title => `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+const claimHTML = c => `<div data-r="${c.rating}"><dt>${CLAIM[c.rating]}</dt><dd><q>${esc(clip(c.quote, 260))}</q>${c.evidence ? `<blockquote>${esc(clip(typeset(c.evidence), 300))}</blockquote>` : ''}</dd></div>`;
+/** the articles the rows are from, named once above them */
+const sourcesHTML = claims => [...new Set(claims.map(c => c.from).filter(Boolean))].map(t => `<a href="${esc(wikiOf(t))}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join(' and ');
+/** how all the claims it compared came out, the ones not shown too @param {any} t */
+const tallyOf = t => { const all = t.same + t.differs + t.silent; if (all === t.silent) return ` None of its ${all} claims is there.`; const said = [t.same && `${t.same} agree${t.same === 1 ? 's' : ''}`, t.differs && `${t.differs} differ${t.differs === 1 ? 's' : ''}`, t.silent && `${t.silent} ${t.silent === 1 ? 'isn’t' : 'aren’t'} there`].filter(Boolean); return ` Of ${all} claims, ${said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0]}.`; };
+/** @param {any[]} list */
+const claimsIn = list => list.filter(c => c && c.quote && Object.hasOwn(CLAIM, c.rating)).slice(0, 8).map(c => ({ quote: String(c.quote), rating: c.rating, evidence: String(c.evidence || ''), from: String(c.from || '') }));
 export function paintDoubt(p, sec) {
   const el = $('.a-doubt', sec); if (!el) return;
-  /* the last reading's marks go before this one's are made */
-  if (!Array.isArray(p.doubts)) for (const m of $$('mark.dq', sec)) { const at = m.parentNode; m.replaceWith(...m.childNodes); at.normalize(); }
-  if (!p.doubts) { setHTML(el, ''); return; }
-  /* skeptic mode is one of the page's sections, as the end's are: its name on a rule, then its readings, each claim
-     rated where a reading's name goes */
-  const head = `<h2 class="eh">Skeptic mode</h2>`;
-  if (p.doubts === 'loading') { setHTML(el, `<section class="doubt enter">${head}<p class="digging">${waitHTML('searching', 'Reading this page with a raised eyebrow')}</p></section>`); return; }
-  if (typeof p.doubts === 'string') { const code = codeOf(p.doubts); setHTML(el, `<section class="doubt">${head}${code ? toolStateHTML(code, { retry: 'doubt' }) : `<p class="st-say">${esc(p.doubts)}</p>`}</section>`); return; }
-  const label = { solid: 'Solid', check: 'Check', shaky: 'Shaky' };
-  const h = `<section class="doubt">${head}<p class="st-say">The claims on this page most worth verifying before you repeat them, marked in the text above.</p><dl class="readings dq-r">${p.doubts.map(d => `<div data-r="${d.rating}"><dt>${label[d.rating]}</dt><dd><q>${esc(d.quote)}</q><span>${esc(d.note)}</span></dd></div>`).join('')}</dl></section>`;
-  if (el._h === h && $('mark.dq', sec)) return; setHTML(el, h);
-  const body = $('.a-body', sec);
-  for (const d of p.doubts) {
-    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT); let t;
-    while ((t = /** @type {Text} */ (walker.nextNode()))) {
-      if (t.parentElement.closest('mark,.mnote,.xp')) continue;
-      const i = t.data.indexOf(d.quote); if (i < 0) continue;
-      const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + d.quote.length);
-      const mk = document.createElement('mark'); mk.className = 'dq'; mk.title = d.note; r.surroundContents(mk); break;
-    }
+  const now = p.doubts === 'loading', claims = now ? (FINDING?.id === p.id ? FINDING.claims : []) : Array.isArray(p.doubts) && 'evidence' in (p.doubts[0] || {}) ? p.doubts.filter(c => c.quote) : [], tally = !now && Array.isArray(p.doubts) && p.doubts.at(-1)?.tally;
+  markClaims(sec, claims);
+  if (!p.doubts || (!now && typeof p.doubts !== 'string' && !claims.length)) { setHTML(el, ''); return; }
+  if (!el.firstElementChild) el.innerHTML = '<section class="doubt enter"><h2 class="eh">Checked against Wikipedia</h2><p class="st-say"></p><dl class="readings dq-r"></dl><div class="dq-w"></div></section>';
+  const failed = typeof p.doubts === 'string' && !now;
+  const from = sourcesHTML(claims); setHTML($('.st-say', el), failed ? '' : `What this page says, beside ${from ? `Wikipedia on ${from}` : 'what Wikipedia says'}.${tally ? tallyOf(tally) : ''}`);
+  const rows = $('.dq-r', el); rows.hidden = !claims.length; while (rows.children.length > claims.length) rows.lastElementChild.remove();
+  claims.forEach((c, i) => { const html = claimHTML(c); const was = /** @type {any} */ (rows.children[i]); if (was?._h === html) return; const t = document.createElement('template'); t.innerHTML = html; const row = /** @type {any} */ (t.content.firstElementChild); row._h = html; if (now) row.classList.add('enter'); if (was) was.replaceWith(row); else rows.append(row); });
+  setHTML($('.dq-w', el), now ? `<p class="digging">${waitHTML('searching', claims.length ? 'Checking' : 'Finding what Wikipedia says')}</p>` : failed ? toolStateHTML(codeOf(p.doubts) || 'dropped', { retry: codeOf(p.doubts) === 'no_source' ? '' : 'doubt' }) : '');
+}
+/* A sentence runs across links and emphasis, so it is marked as a range over them and the text itself is left alone. */
+function markClaims(sec, claims) {
+  if (!('highlights' in CSS)) return;
+  const at = claims.filter(c => c.rating === 'differs').map(c => $$('.pb .pcol > p', sec).map(p => rangeOf(p, c.quote)).find(Boolean)).filter(Boolean);
+  if (at.length) CSS.highlights.set('differs', new Highlight(...at)); else CSS.highlights.delete('differs');
+}
+function rangeOf(el, words) {
+  const from = el.textContent.indexOf(words); if (from < 0) return null;
+  const r = document.createRange(), walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let at = 0, begun = false;
+  for (let t; (t = /** @type {Text} */ (walk.nextNode())); at += t.length) {
+    if (!begun && from < at + t.length) { r.setStart(t, from - at); begun = true; }
+    if (begun && from + words.length <= at + t.length) { r.setEnd(t, from + words.length - at); return r; }
   }
+  return null;
 }
 export async function doubtPage(p = curPage()) {
-  if (!p || p.status !== 'done' || p.doubts === 'loading') return;
-  p.doubts = 'loading'; paint(p); const sec = secFor(p.id); if (sec) $('.a-doubt', sec).scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
-  const A = parsed(p); const txt = [A.deck, ...panelLines(A), ...A.blocks.map(b => b.s)].map(plain).join('\n');
+  if (!p || p.status !== 'done') return;
+  const show = () => { const sec = secFor(p.id); if (sec) $('.a-doubt', sec).scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); };
+  if (p.doubts === 'loading' || (Array.isArray(p.doubts) && 'evidence' in (p.doubts[0] || {}))) { show(); return; }
+  const finding = FINDING = { id: p.id, claims: [] };
+  p.doubts = 'loading'; paint(p); show();
+  const page = parsed(p).blocks.filter(b => b.t === 'p').map(b => plain(b.s)).join('\n');
   try {
-    const out = await writeJSON('doubt', { page: clip(txt, 9000) });
-    const list = (Array.isArray(out) ? out : []).filter(d => d && d.quote).slice(0, 5).map(d => ({ quote: String(d.quote).trim().replace(/^["“]|["”]$/g, ''), note: String(d.note || ''), rating: ['solid', 'check', 'shaky'].includes(d.rating) ? d.rating : 'check' }));
-    p.doubts = list.length ? list : 'Nothing specific enough to flag. Still: check before you quote.';
+    const got = await writeList('doubt', { ...ctxInput(p), page: clip(page, 9000) }, { onList: l => { if (FINDING === finding && l.length > finding.claims.length) { finding.claims = claimsIn(l); paint(p); } } }), list = claimsIn(got), end = got.find(x => x && x.tally);
+    if (!list.length) throw writeError('bad_output'); p.doubts = end ? [...list, { tally: end.tally }] : list;
   } catch (e) { p.doubts = errText(e?.code); }
+  if (FINDING === finding) FINDING = null;
   changed(p); paint(p);
 }
 
@@ -262,8 +283,8 @@ function blockText(p, i) { const b = parsed(p).blocks[i]; return b ? plain(b.s) 
 async function streamSmall(p, holder, task, input) {
   let q = false;
   try {
-    const { text } = await write(task, input, { onText: ({ text }) => { holder.text = text; if (!q) { q = true; requestAnimationFrame(() => { q = false; paint(p, true); }); } } });
-    holder.text = text.trim(); holder.status = 'done';
+    const { text } = await write(task, input, { onText: ({ text }) => { holder.text = typeset(text); if (!q) { q = true; requestAnimationFrame(() => { q = false; paint(p, true); }); } } });
+    holder.text = typeset(text.trim()); holder.status = 'done';
   } catch (e) { holder.text = errText(e?.code); holder.status = 'error'; }
   changed(p); paint(p);
 }
@@ -281,5 +302,6 @@ export function unfold(p, i, mode) {
   p.unfolds = p.unfolds || {}; p.unfolds[i] = { mode, text: '', status: 'digging' };
   const sec = secFor(p.id); const old = sec && $(`.pb[data-i="${i}"] .px [data-k="u"]`, sec); if (old) old.remove();
   paint(p);
-  streamSmall(p, p.unfolds[i], 'unfold', { ...ctxInput(p), paragraph: clip(blockText(p, i), 900), mode });
+  const links = [...parsed(p).blocks[i].s.matchAll(/\[\[([^\]]+)\]\]/g)].map(m => splitLink(m[1])[1]).slice(0, 2);
+  streamSmall(p, p.unfolds[i], 'unfold', { ...ctxInput(p), paragraph: clip(blockText(p, i), 900), links, mode });
 }

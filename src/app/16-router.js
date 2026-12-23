@@ -117,7 +117,7 @@ function showPage(input) {
   const p = ensurePage(req);
   const arrived = CUR !== id; if (arrived && VIEW === 'page') stopPlate();
   setView('page'); setCUR(id); store.current = id; setACC(null); PF.view = 0;
-  $('#view').innerHTML = `<div class="column" id="column">${chamberHTML(p)}</div><p class="colfoot">Written by AI for this topic. It can make mistakes, so check anything you plan to repeat.</p>`;
+  $('#view').innerHTML = `<div class="column" id="column">${chamberHTML(p)}</div><p class="colfoot">Written by AI for this topic. It can make mistakes, so <button type="button" data-act="doubt">check it against Wikipedia</button> before you repeat it.</p>`;
   document.title = `${p.title}: dorkhub`;
   paint(p); mountPlate(p); renderSide(); syncFab(); renderWorldBtn();
   /* what you clicked travels as one thing: the title is named once paint has made it (before, there was none yet, so the
