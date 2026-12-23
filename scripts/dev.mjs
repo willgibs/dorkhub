@@ -55,8 +55,8 @@ async function answer(url, req, gone) {
   if (url.pathname === '/api/picture') return handlePicture(new Request(url, { method: req.method, headers }));
   if (url.pathname === '/api/write') {
     const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : Readable.toWeb(req);
-    /* the mock's answers are kept in memory as production keeps its own, except while a wait is being watched (DH_MOCK_WAIT) */
-    return handleWrite(new Request(url, /** @type {any} */ ({ method: req.method, headers, body, duplex: 'half', signal: gone })), live ? {} : { textCache: !process.env.DH_MOCK_WAIT });
+    /* the mock's answers are kept in memory, as production keeps its own */
+    return handleWrite(new Request(url, /** @type {any} */ ({ method: req.method, headers, body, duplex: 'half', signal: gone })), live ? {} : { textCache: true });
   }
   const to = url.pathname === '/api/share' ? url.href : rewriteOf(url.pathname, req.headers);
   if (to !== url.href && !to?.startsWith('/api/share') || existsSync(join(out, `${url.pathname}.html`))) return null;

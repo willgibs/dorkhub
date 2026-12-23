@@ -174,8 +174,6 @@ export function paintEnd(p, sec, A, live) {
   if (cards.length) blocks.push({ k: 'cards', cards, complete: !live || A.questions.length > 0 || cards.length >= 6 });
   if (A.questions.length) blocks.push({ k: 'qs', rows: A.questions.map((q, i) => ({ k: 'q' + i, html: rowHTML({ mark: '?', markTip: 'Opens a page that answers it', title: esc(q), href: routeOf({ title: q, q: true, lens: store.settings.lens }), attrs: `data-q="${esc(q)}" data-kind="mystery"` }) })), heading: 'Open questions' });
   if (!failed && (!live || A.bodyDone)) blocks.push({ k: 'ask', html: `<form class="ask" autocomplete="off"><label class="sr" for="ask-in">Ask your own question</label><span class="rk" aria-hidden="true">?</span><input id="ask-in" placeholder="Ask your own question" maxlength="160"><button class="ask-go" type="submit" aria-label="Open a page that answers it">↵</button></form>` });
-  /* where its facts are from, for anyone who wants to check them */
-  if (A.sources.length) blocks.push({ k: 'src', html: `<p class="credit">Facts from Wikipedia: ${A.sources.map(s => `<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(s.replace(/ /g, '_'))}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`).join(', ')}</p>` });
   const existing = new Map(); for (const el of end.children) if (el.dataset.k) existing.set(el.dataset.k, el);
   let prev = null; const anim = !reducedMotion();
   for (const b of blocks) {

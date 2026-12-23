@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { KINDS, capFirst, cardsOf, hookOf, inlineHTML, isQuestion, keyOf, longWords, panelLines, parseArticle, plain, quietRuns, splitLink, timeOf, titleIsLocked, yearOf } from '../src/shared/article.js';
 import { FIXTURES } from './fixtures.js';
 import { DISEASE, LAW, QUESTION, RULES, VILLAGE, outlierPage } from './outliers.js';
-import { mockModel, page as mockPage, splitTimeline } from '../lib/mock.js';
+import { mockModel, page as mockPage, timeline } from '../lib/mock.js';
 import { RECORDED } from '../lib/recorded.js';
 import { streamText } from 'ai';
 
@@ -171,9 +171,9 @@ test('recorded pages from real writers parse completely', () => {
     for (const b of A.blocks) assert.doesNotMatch(b.s, /::|^\[\[[^\]]+\]\]\s*$/, `${r.title}: a line from the plan or timeline reached the body`);
     const p1 = A.blocks.findIndex(b => b.t === 'p') + 1;
     assert.ok(A.panels.length <= 2 && A.panels.every(p => p.done && p.rows.length && p.at >= p1), `${r.title}: panels sit below the first paragraph`);
-    /* the split writer sends a hook for each topic the text reached, not for all it planned, and names what it read */
-    const split = r.source.includes('split'); assert.equal(A.sources.length > 0, split, r.title);
-    if (/\n&&&\n/.test(r.text)) assert.ok(Object.values(A.gloss).filter(g => g.gloss).length >= (split ? 4 : 8), `${r.title}: hooks for its links`);
+    /* the writer of live pages sends a hook only for what the text links */
+    const split = r.source.includes('split');
+    if (/\n&&&\n/.test(r.text)) assert.ok(Object.values(A.gloss).filter(g => g.gloss).length >= (split ? 3 : 8), `${r.title}: hooks for its links`);
   }
 });
 
@@ -335,18 +335,12 @@ test('the quiet runs of a page hold nothing a reader sees', () => {
   assert.deepEqual(quietRuns(slip), [[slip.indexOf('+++'), slip.indexOf('Body')]]);
 });
 
-/* DH_MOCK_WAIT, on a developer's machine: a recorded page's head as the split writer sends it (its lines one by one,
-   the plan all at once), then nothing until its first body words, so the wait before them can be watched (lib/mock.js) */
-test('the mock can replay a head on the split writer’s timeline', () => {
-  const text = RECORDED.find(r => r.title === 'Osedax')?.text || RECORDED[0].text;
-  assert.equal(splitTimeline(text, 0), null, 'off unless a wait is asked for');
-  const s = splitTimeline(text, 2600); const head = s.lines.map(l => l.text).join('');
-  assert.ok(text.startsWith(head) && !parseArticle(head, true).blocks.length && parseArticle(text.slice(0, head.length + 40), true).blocks.length, 'the head, whole lines, up to the body');
-  assert.deepEqual([s.lines[0].at, s.body], [900, 2600], 'the title at 0.9 s, the first words at 2.6 s');
-  const plan = s.lines.findIndex(l => l.text.startsWith('+++'));
-  assert.ok(plan > 1 && s.lines.slice(plan).every(l => l.at === 1801) && s.lines[plan - 1].at === 1410, 'the head whole at 1.4 s, the plan all at once at 1.8 s');
-  assert.ok(s.lines.every((l, i) => !i || l.at >= s.lines[i - 1].at), 'in order');
-  const quick = splitTimeline(text, 1000); assert.ok(quick.lines[0].at >= 0 && quick.lines.at(-1).at < quick.body);
+test('a recorded page is replayed whole, in order, at the pace of the live writer', () => {
+  for (const r of RECORDED) {
+    const T = timeline(r.text); assert.equal(T.map(p => p.text).join(''), r.text, r.title); assert.ok(T.every((p, i) => !i || p.at >= T[i - 1].at), `${r.title}: in order`);
+    const when = (/** @type {RegExp} */ re) => { let sofar = ''; for (const p of T) { sofar += p.text; if (re.test(sofar)) return p.at; } return Infinity; };
+    assert.ok(when(/^> \S/m) < 1300 && when(/\n---\s+\S/) < 2700 && when(/\n## [^\n]+\n+\S/) < 3700 && T[T.length - 1].at < 7500, `${r.title}: ${[when(/^> \S/m), when(/\n---\s+\S/), when(/\n## [^\n]+\n+\S/), T[T.length - 1].at]}`);
+  }
 });
 
 test('small helpers', () => {

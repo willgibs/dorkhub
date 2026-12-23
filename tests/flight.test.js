@@ -37,7 +37,7 @@ test('two readers of the same page at once: one model call, the same page, and t
   assert.equal(ra.headers.get('x-dh-trial'), 'pages=1; extras=50', 'the writer\'s reader is charged');
   assert.equal(rb.headers.get('x-dh-trial'), 'pages=2; extras=50', 'the one reading along is not');
   assert.equal(rb.headers.get('x-dh-cache'), null, 'and it is not a cache hit');
-  assert.deepEqual(joins(logs)[0], { evt: 'write', task: 'page', model: 'anthropic/claude-haiku-5.5', byok: null, joined: true });
+  assert.deepEqual(joins(logs)[0], { evt: 'write', task: 'page', model: 'anthropic/claude-sonnet-5.5', byok: null, joined: true });
   assert.equal(JSON.stringify(logs).includes('mami'), false, 'logs never name the page');
   await settle();
   assert.equal(texts(store).length, 1, 'kept once');

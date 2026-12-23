@@ -7,9 +7,9 @@ import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { streamText } from 'ai';
-import { cachedPrompt, writerSettings } from '../lib/ai.js';
+import { writerSettings } from '../lib/ai.js';
 import { CARDS, DOORS, FRONT, THREADS } from '../lib/front.js';
-import { TASKS, pageInput, pageParts, pagePrompt } from '../lib/prompts.js';
+import { TASKS, pageInput, pagePrompt } from '../lib/prompts.js';
 import { seedOf } from '../lib/seeds.js';
 import { SEED_MODEL, batchCost, readResult, seedProblems, seedPrompt, seedRequest, threadsOf } from '../scripts/seeds.mjs';
 import { directId } from '../src/shared/models.js';
@@ -64,11 +64,11 @@ test('an unreadable index or page is tried again next time, and logged once with
 });
 
 /* ---------- writing them: scripts/seeds.mjs ---------- */
-test('a batch asks for a page as production asks that model for one', async () => {
+test('a batch asks for a page with the settings production gives that model', async () => {
   /** @type {any} */ let live = null;
   const fetch = /** @type {any} */ (async (/** @type {any} */ _url, /** @type {any} */ init) => { live = JSON.parse(init.body); return new Response('{"type":"error","error":{"type":"invalid_request_error","message":"a test"}}', { status: 400 }); });
   const { room, options } = writerSettings(SEED_MODEL);
-  const r = streamText({ model: createAnthropic({ apiKey: 'sk-ant-test', fetch })(directId(SEED_MODEL)), prompt: cachedPrompt(pageParts(pageInput({ title: 'Umami' }))), maxOutputTokens: TASKS.page.maxTokens + room, maxRetries: 0, ...(options ? { providerOptions: options } : {}), onError: () => {} });
+  const r = streamText({ model: createAnthropic({ apiKey: 'sk-ant-test', fetch })(directId(SEED_MODEL)), prompt: pagePrompt(pageInput({ title: 'Umami' })), maxOutputTokens: TASKS.page.maxTokens + room, maxRetries: 0, ...(options ? { providerOptions: options } : {}), onError: () => {} });
   try { for await (const _ of r.textStream) { /* nothing comes */ } } catch { /* refused, as asked */ }
   const { params } = seedRequest('p0', 'Umami'), words = (/** @type {any} */ b) => b.messages[0].content.map((/** @type {any} */ c) => c.text).join('');
   assert.deepEqual([params.model, params.max_tokens, params.thinking, params.output_config, words(params)], [live.model, live.max_tokens, live.thinking, live.output_config, words(live)]);

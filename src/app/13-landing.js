@@ -276,7 +276,7 @@ function footHTML() {
   const item = d => `<li${read.has(topicKey(d.t)) ? ' class="read"' : ''}${kattr(d.k)}><a href="${esc(routeOf({ title: d.t, lens: 'encyclopedic', q: asksQuestion(d.t), ctx: '', bridge: null }))}" data-way="${esc(d.t)}" data-fk="${esc(d.k)}" data-h="${esc(d.h)}">${esc(d.t)}</a></li>`;
   return `<footer class="land-foot">
   <nav class="lf-more" aria-labelledby="footH"><h2 id="footH">More to read</h2><ul>${rest.map(item).join('')}</ul></nav>
-  <div class="lf-base"><span class="lf-mark" aria-hidden="true">dorkhub</span><div class="lf-fine"><p class="credit">Every page is written by AI and can contain mistakes, so check anything you plan to repeat. Your world stays in this browser, and nothing you read is tracked.</p><a class="lf-cr" href="/licenses.txt">Credits</a></div></div>
+  <div class="lf-base"><span class="lf-mark" aria-hidden="true">dorkhub</span><div class="lf-fine"><p class="credit">Every page is written by AI and can contain mistakes, so check anything you plan to repeat. Your world stays in this browser. Visits are counted, without cookies; what you read never is.</p><a class="lf-cr" href="/licenses.txt">Credits</a></div></div>
 </footer>`;
 }
 /* with a mouse, the caret is already waiting in the composer; a phone keeps its keyboard down until asked */

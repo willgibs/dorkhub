@@ -15,9 +15,9 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
 
 ## Next
 
-1. **Readers' own keys on the split writer.** They still get the single pass, whose pages can stop early.
-2. **More engaging pages.** Half the words and a sixth of the rules in the page prompt, against today's, in blind pairs for Will.
-   (The shorter prompt is `lean` in `git show 8b17f1c:lib/prompts.js`.)
+1. **Live pages, truer still.** They are written in parts by Sonnet 5.5 since 2026-12-23, livelier and a third faster. Each section now
+   reads what bears on it; measure that blind (`docs/architecture.md`, "Pages"), and then the topics no article covers.
+2. **Opus for readers' own keys** writes in parts too, now: read a few of its pages.
 3. **Real output for the quick tools.** Quiz, recap and expand were designed against the mock's; look at them against real ones.
 4. **The first screen in the HTML.** On a slow phone the heading or title shows at about 0.75 s, once the script has run. Written
    into the page at build time it could show at about 0.35 s. It needs a page of its own for every other address, so the front
@@ -26,7 +26,7 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
 
 ## Waiting on Will
 
-- **More simultaneous requests.** Anthropic answers 25 at once for the whole account, about six pages in the same moment; the rest
+- **More simultaneous requests.** Anthropic answers 25 at once for the whole account, about five pages in the same moment; the rest
   wait a second or two. "Request tier increase" in the Console raises it, before any launch.
 - **Newer models.** Opus 5.6 and Sonnet 5.6 for readers' keys. Sonnet 5.6 writes the pages kept ready, since they moved to the
   subscription (2026-12-22); 40 of the 80 are its work, and the 40 from before are Sonnet 5.5's.

@@ -8,6 +8,7 @@ import { before, test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { CARDS } from '../lib/front.js';
 import { GENERIC, images, knownPages } from '../lib/share.js';
+import { count, onlyPlace } from '../src/app/18-count.js';
 import { buildSite } from '../scripts/build.mjs';
 
 const out = mkdtempSync(join(tmpdir(), 'dh-site-')), read = (/** @type {string} */ f) => readFileSync(join(out, f), 'utf8');
@@ -51,4 +52,13 @@ test('every address a page can have serves the page, says noindex, and catches n
   assert.match(header('/fonts/x.woff2', 'Cache-Control'), /immutable/);
   /* kept a year and checked daily: a file a browser found missing between two deployments is asked for again */
   assert.match(header('/assets/app-x.js', 'Cache-Control'), /max-age=86400, stale-while-revalidate=31536000/);
+});
+
+/* the front page's foot promises it: visits are counted, what is read is not */
+test('a counted visit says what kind of page was opened, never which', () => {
+  const sent = (/** @type {string} */ url) => onlyPlace({ type: 'pageview', url })?.url ?? null;
+  assert.equal(sent('https://dorkhub.com/page/new'), 'https://dorkhub.com/page/new'); assert.equal(sent('https://dorkhub.com/world?x=1#black-holes'), 'https://dorkhub.com/world');
+  for (const url of ['https://dorkhub.com/black-holes', 'https://dorkhub.com/connect/a/b', 'https://dorkhub.com/page/new/umami', 'https://dorkhub.com/trail/a/b', 'https://dorkhub.com/?q=umami']) assert.ok([null, 'https://dorkhub.com/'].includes(sent(url)), url);
+  assert.doesNotThrow(() => count('/page/new'), 'off the live site, nothing is loaded and nothing is sent');
+  assert.ok(!read('index.html').includes('insights'), 'nor is it in the page itself');
 });

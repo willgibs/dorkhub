@@ -5,7 +5,8 @@
    tokens, input then output. Like article.js, this is inlined into the page script by
    the build, so keep it dependency-free. */
 
-export const TRIAL_MODEL = 'anthropic/claude-haiku-5.5';
+/* who writes the free pages (Sonnet since 2026-12-23: read blind, its page was preferred to Haiku's on 23 of 24 topics) */
+export const TRIAL_MODEL = 'anthropic/claude-sonnet-5.5';
 
 export const PROVIDERS = {
   anthropic: { name: 'Anthropic', enabled: true, keyPrefix: 'sk-ant-', keyHint: 'sk-ant-…', keyWhere: 'console.anthropic.com, under API keys', quick: 'anthropic/claude-haiku-5.5' },
@@ -15,8 +16,8 @@ export const PROVIDERS = {
 };
 
 export const MODELS = [
-  { id: 'anthropic/claude-haiku-5.5', name: 'Claude Haiku 5.5', blurb: 'Fast and light. The free pages use it.', price: [0.1, 0.5], vetted: true },
-  { id: 'anthropic/claude-sonnet-5.5', name: 'Claude Sonnet 5.5', blurb: 'Richer, more specific pages, a few seconds slower.', price: [2, 10], vetted: true },
+  { id: 'anthropic/claude-haiku-5.5', name: 'Claude Haiku 5.5', blurb: 'The quickest and the lightest.', price: [0.1, 0.5], vetted: true },
+  { id: 'anthropic/claude-sonnet-5.5', name: 'Claude Sonnet 5.5', blurb: 'Lively, specific pages. The free ones are its work.', price: [2, 10], vetted: true },
   { id: 'anthropic/claude-opus-5.5', name: 'Claude Opus 5.5', blurb: 'The deepest writer. Slower and pricier.', price: [4, 20], vetted: true },
   { id: 'openai/gpt-6.1-sol', name: 'GPT-6.1 Sol', blurb: '', price: [2, 10], vetted: false },
   { id: 'openai/gpt-6-luna', name: 'GPT-6 Luna', blurb: '', price: [0.1, 0.5], vetted: false },
@@ -44,7 +45,8 @@ export function modelsFor(provider) {
   return MODELS.filter(m => m.vetted && (provider === 'gateway' || makerOf(m.id) === provider));
 }
 
-/* A typical page is about 2,500 tokens in and 1,700 out. Used only for the rough cost shown to key holders. */
-export const PAGE_TOKENS = [2500, 1700];
+/* A typical page, over all its parts, is about 16,000 tokens in and 2,400 out. Used only for the rough cost shown to key
+   holders. */
+export const PAGE_TOKENS = [16000, 2400];
 /** @param {{ price: number[] }} m */
 export const pageCost = m => (m.price[0] * PAGE_TOKENS[0] + m.price[1] * PAGE_TOKENS[1]) / 1e6;

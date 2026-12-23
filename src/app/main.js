@@ -14,8 +14,10 @@ import { init as initMapTips } from './14-map-tips.js';
 import { init as initKeys } from './15-keys.js';
 import { init as initRouter } from './16-router.js';
 import { init as initShare } from './17-share.js';
+import { init as initCount } from './18-count.js';
 
 initUtil();
+initCount();
 initOrbs();
 initRender();
 initReading();

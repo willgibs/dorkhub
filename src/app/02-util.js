@@ -6,6 +6,7 @@ import { isNewer, mergeTrails, settled, textsToDrop } from '../shared/world.js';
 import { LENSES } from './01-data.js';
 import { ACTIVE, CUR } from './04-pages.js';
 import { renderKeyBtn } from './15-keys.js';
+import { count } from './18-count.js';
 /** @param {string} s @param {any} [r] */
 export const $ = (s, r = document) => r.querySelector(s);
 /** @param {string} s @param {any} [r] */
@@ -170,6 +171,7 @@ export async function write(task, input, { signal, onText, fresh = false, cached
   noteTrial(res);
   if (res.status === 204) return { text: '', truncated: false, none: true };
   if (!res.ok || !res.body) { let code = ''; try { code = (await res.json()).error || ''; } catch (e) { /* not ours: the firewall or the platform */ } throw writeError(code || { 413: 'too_large', 429: 'rate_limited', 503: 'trial_paused' }[res.status] || 'upstream_error'); }
+  if (task === 'page' && !cachedOnly) count(res.headers.has('x-dh-cache') ? '/page/ready' : '/page/new');
   const reader = res.body.getReader(); const dec = new TextDecoder(); let raw = '', text = '';
   const split = () => { const z = raw.indexOf('\u0000'); text = z < 0 ? raw : raw.slice(0, z); return z; };
   try {

@@ -23,7 +23,7 @@ import { DRAWINGS } from '../src/shared/drawings.js';
 import { PAGE_TOKENS, directId, findModel } from '../src/shared/models.js';
 import { topicKey } from '../src/shared/world.js';
 
-/* Will's call, 2026-11-17: the front page's ways in get the more engaging writer, while Haiku 5.5 writes every live page */
+/* Will's call, 2026-11-17: the front page's ways in get the more engaging writer (every live page has it too since 2026-12-23) */
 export const SEED_MODEL = 'anthropic/claude-sonnet-5.5';
 const root = fileURLToPath(new URL('..', import.meta.url)), dir = join(root, 'lib/seeds'), runs = join(root, '.seeds-batch');
 const slug = (/** @type {string} */ t) => keyOf(t).replace(/\s+/g, '-');
