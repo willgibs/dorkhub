@@ -14,12 +14,12 @@ export function memoryStore() {
 export const KEY = { 'x-dh-provider': 'anthropic', 'x-dh-model': 'anthropic/claude-sonnet-5.5', 'x-dh-key': 'sk-ant-test-000000000000' };
 
 /** A client with its own cookie jar, talking to handleWrite in-process. */
-/** @param {{ env?: Record<string, string>, store?: ReturnType<typeof memoryStore>, counters?: any, ip?: string, textCache?: boolean, durable?: any, promptVersion?: string, seeds?: URL, writer?: any }} [o] */
-export function client({ env = {}, store = memoryStore(), counters = undefined, ip = '203.0.113.7', textCache = true, durable = null, promptVersion = undefined, seeds = new URL('./no-seeds/', import.meta.url), writer = undefined } = {}) {
+/** @param {{ env?: Record<string, string>, store?: ReturnType<typeof memoryStore>, counters?: any, ip?: string, textCache?: boolean, durable?: any, promptVersion?: string, seeds?: URL, writer?: any, wiki?: any }} [o] */
+export function client({ env = {}, store = memoryStore(), counters = undefined, ip = '203.0.113.7', textCache = true, durable = null, promptVersion = undefined, seeds = new URL('./no-seeds/', import.meta.url), writer = undefined, wiki = undefined } = {}) {
   let cookie = '';
   /** @type {any[]} */ const logs = [];
   /* without `seeds`, no page is written ahead of time, so any title is written (by the mock) */
-  const deps = { env: { DH_MOCK: '1', DH_MOCK_FAST: '1', VERCEL_ENV: 'development', ...env }, store, counters: counters ?? cacheCounters(store), textCache, durable, promptVersion, log: (/** @type {any} */ l) => logs.push(l), seeds, writer };
+  const deps = { env: { DH_MOCK: '1', DH_MOCK_FAST: '1', VERCEL_ENV: 'development', ...env }, store, counters: counters ?? cacheCounters(store), textCache, durable, promptVersion, log: (/** @type {any} */ l) => logs.push(l), seeds, writer, wiki };
   return {
     store, logs, counters: deps.counters,
     /** @param {unknown} body @param {Record<string, string>} [headers] @param {{ method?: string, raw?: string, signal?: AbortSignal, ip?: string, fresh?: boolean }} [o] */

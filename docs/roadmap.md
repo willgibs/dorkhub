@@ -10,24 +10,24 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
   suggestions as you type, from a deep list of topics. Then 35 more pages, in
   true neighbourhoods, so the globe's threads are ones a reader would follow ("it feels like we're forcing a lot of the
   connections"), and ten covers for the strongest of them, so 23 cards in all (`scripts/covers`).
-- **The order of the suggestions** is judged by rules: Wikipedia's importance, 2026's most-read lists and each subject. Marking
-  all 49,550 with Haiku 5.5 would cost about $0.20 and sharpen both order and kinds; it needs a working key in `.env.local`.
+- **No more pages written ahead, and no tuning of the suggestions.** Eighty pages and the suggestions as they stand are enough
+  (`docs/vision.md`). If the suggestions make trouble, make them simpler.
 
 ## Next
 
-1. **Cut the wait for the first words.** They come about 2.7 s after a click on dorkhub.com; the link plan is what the body waits
-   for. Try the body on the head alone, with the plan given only to the linker, and check the links hold up before the timing.
-2. **Readers' own keys on the four-call writer.** They still get the single pass, whose pages can stop early.
-3. **More engaging pages.** Half the words and a sixth of the rules in the page prompt, against today's, in blind pairs for Will.
+1. **Readers' own keys on the split writer.** They still get the single pass, whose pages can stop early.
+2. **More engaging pages.** Half the words and a sixth of the rules in the page prompt, against today's, in blind pairs for Will.
    (The shorter prompt is `lean` in `git show 8b17f1c:lib/prompts.js`.)
-4. **Real output for the quick tools.** Quiz, recap and expand were designed against the mock's; look at them against real ones.
-5. **The first screen in the HTML.** On a slow phone the heading or title shows at about 0.75 s, once the script has run. Written
+3. **Real output for the quick tools.** Quiz, recap and expand were designed against the mock's; look at them against real ones.
+4. **The first screen in the HTML.** On a slow phone the heading or title shows at about 0.75 s, once the script has run. Written
    into the page at build time it could show at about 0.35 s. It needs a page of its own for every other address, so the front
    page never flashes there, and the reader's theme known before anything is drawn.
-6. **Lighter painting.** The page is parsed and compared again on every frame while text arrives; only its last block changes.
+5. **Lighter painting.** The page is parsed and compared again on every frame while text arrives; only its last block changes.
 
 ## Waiting on Will
 
+- **More simultaneous requests.** Anthropic answers 25 at once for the whole account, about six pages in the same moment; the rest
+  wait a second or two. "Request tier increase" in the Console raises it, before any launch.
 - **Newer models.** Opus 5.6 and Sonnet 5.6 for readers' keys. Sonnet 5.6 writes the pages kept ready, since they moved to the
   subscription (2026-12-22); 40 of the 80 are its work, and the 40 from before are Sonnet 5.5's.
 - **Upstash Redis** (free, one click in Vercel's Marketplace): exact counts for the free pages, and a place to keep every

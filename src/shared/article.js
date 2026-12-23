@@ -117,7 +117,7 @@ export function yearOf(t) {
  *   `o` how many margin notes came before it (its place among them).
  * @typedef {{ title: string, kind: string, deck: string, blocks: Block[], panels: Panel[], tunnels: Branch[],
  *   gloss: Record<string, Gloss>, notes: { n: number, s: string }[], questions: string[],
- *   keyFacts: { label: string, value: string }[], bodyDone: boolean, wait: boolean }} Article
+ *   keyFacts: { label: string, value: string }[], sources: string[], bodyDone: boolean, wait: boolean }} Article
  */
 /* Writers link both ways round ([[shown|Topic]] and the wiki habit [[Topic|shown]]) and sometimes
    link a plural of a planned topic. The link plan arrives before the body, so every link can be
@@ -219,7 +219,7 @@ export function parseArticle(raw, streaming) {
     text = text.replace(/\[$/, ''); const at = text.lastIndexOf('\n') + 1; text = text.slice(0, at) + holdMarks(text.slice(at));
   }
   /** @type {Article} */
-  const A = { title: '', kind: '', deck: '', blocks: [], panels: [], tunnels: [], gloss: {}, notes: [], questions: [], keyFacts: [], bodyDone: false, wait: false };
+  const A = { title: '', kind: '', deck: '', blocks: [], panels: [], tunnels: [], gloss: {}, notes: [], questions: [], keyFacts: [], sources: [], bodyDone: false, wait: false };
   let mode = 'body', pcount = 0, deckSeen = false, body = false, kept = 0, lastAfter = 0, paraOpen = false, unmarked = false, stray = false;
   /** @type {Set<string> | null} */ let plan = null;
   /** @type {Panel | null} */ let P = null;
@@ -284,6 +284,8 @@ export function parseArticle(raw, streaming) {
     }
     if (mode === 'gloss' || mode === 'hooks') {
       if ((m = /^[-*•]?\s*\[\[([^\]]+)\]\]\s*(?:::|:)?\s*(.*)$/.exec(L))) { if (li !== open) addGloss(A.gloss, m[1], m[2]); continue; }
+      /* the page's last line names the Wikipedia articles its facts are from (lib/split.js) */
+      if (mode === 'hooks' && li !== open && (m = /^Source\s*::\s*(.+)$/.exec(L))) A.sources = m[1].split('|').map(s => s.trim()).filter(Boolean);
       if (li === open || mode === 'hooks') continue;
       /* the format calls the plan "Your link plan:", and writers copy the label ("Link plan:", Claude Haiku 5.5 on 5
          of 132 pages, 2026-11-17) or another line of the instructions ending in a colon: never the body's first line */

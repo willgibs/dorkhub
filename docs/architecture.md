@@ -11,7 +11,7 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
 | To change | Start at |
 | --- | --- |
 | what the writer is asked | `lib/prompts.js`, the only place prompts live |
-| how a page is written | `lib/split.js` (Dorkhub's own writer, four calls), `lib/write.js` (the request, start to finish) |
+| how a page is written | `lib/split.js` (Dorkhub's own writer, a few calls), `lib/articles.js` (what it reads), `lib/write.js` (the request, start to finish) |
 | how a page's text is read | `src/shared/article.js` |
 | what makes two pages the same page, and addresses | `src/shared/world.js` |
 | the front page's topics, cards and threads | `lib/front.js`, by hand, each claim with its source |
@@ -39,18 +39,25 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
 ## Pages
 
 - **Two ways to write one format.** Haiku 5.5 writes Dorkhub's live pages. In one pass it breaks the format about half the time
-  and links almost nothing; with one job at a time it writes well, so it gets four: the head and the link plan at once, the body,
-  then the ways on. Readers' keys, the mock and the pages written ahead use one pass.
-- **A planned topic is one the writer names twice.** Haiku makes some names up, and the body then states them as fact. So the plan is
-  asked for five times at once, and a topic stays if most of the lists name it, or two do and the plan is short (`agreedTopics`). Keeping any name that `lib/topics` has let in
-  the bland and the beside-the-point ("Mass shooting" on Guillotine). Letting it think
-  works as well but the first words take 7 s instead of 2.4; a body that never sees the plan links three to five topics, not ten.
-- **A page never links itself.** While the plan is written the writer also names the ten names nearest the topic, each marked "same"
-  or "own" (`ownTopic`): "Snapping shrimp" is Pistol shrimp again. Asked only for other names, it lists neighbours too. Two topics that
-  each have a line in `lib/topics` are never one thing, whatever it says ("Constantinople" on Istanbul).
-- **A page starts with seven calls at once**, and the account has a limit on calls in flight, which the live site and local tests share. A page
-  can lose the other names and all but one of its plans to it, not its head or body. Test in batches of three or four pages.
-- **Each call is shown its lines.** Asked for headings in words alone, Haiku left them out of 23 of 24 live pages.
+  and links almost nothing; with one job at a time it writes well. So its pages come in a few calls: the top (title to opening
+  paragraph) and three short lists of topics at once, then the rest of the body and the ways on at once. The opening is on screen
+  as soon as the topics are in, about 1.5 s after a click, and covers the wait for the rest. Readers' keys, the mock and the pages
+  written ahead use one pass.
+- **A page is written from its article, not from memory.** From memory Haiku got one or two serious things wrong on every page. Now it
+  reads its topic's English Wikipedia article, cut to about 3,000 tokens (`lib/articles.js`), and may say nothing that isn't there; for a
+  question, or a topic without an article, it first names what it would read ("Petrichor" for the smell of rain). A line on
+  another topic is written from how that topic's own article opens. On 24 topics, checked blind by Opus 5.6: 1.2 serious errors a page
+  before, 0.6 after, and the new page was the better read on 16. A page costs about $0.003, a third more than before. The words are its own (about 1% runs along with the article's), and the
+  page's last line credits it. When Wikipedia doesn't answer the page is written without; the log says `source` and `unchecked`.
+- **A link leads to a real thing, and never back to its own page.** Haiku makes some names up and names its own topic again under
+  another ("Killer whale" on Orca). Wikipedia settles both: a name with no article goes, as does one that leads to the page's own. A
+  link the writer adds outside the plan keeps only its words. Only topics are sent, from our server: three requests a page.
+- **The account answers 25 requests at once**, over all its keys, the live site and local tests alike, and refuses the rest. The Console
+  doesn't show it; it rises with the usage tier. So calls wait their turn (`lib/lane.js`), pages already being read first, and one
+  that is refused before its first word is asked again for up to 12 seconds. Test with three or four pages at a time.
+- **Each call is shown its lines.** Asked for headings in words alone, Haiku left them out of 23 of 24 live pages; asked for
+  links so, it wrote 13 of 21 bodies with two or none. Topics to link come mostly from the names the article itself links in the
+  part the writer reads, since a page can only link what its story reaches.
 - **Nothing shown may change.** The parser holds back a half-written link, row or label until it can't turn into something else,
   and reads the slips real writers make: a missing marker, a copied label, a title without its `#`. The recorded pages in
   `lib/recorded.js` are real output, and they stream through the tests a few characters at a time.

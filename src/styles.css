@@ -1066,6 +1066,9 @@ details.leaving>.pop,details.leaving>.more-pop{animation:popout var(--d-quick) v
 .lf-mark{font:900 19px/1 var(--f-dot);letter-spacing:-.02em;color:var(--ink)}
 .credit,.lf-cr{font:400 12.5px/1.6 var(--f-ui)}
 .credit{max-width:78ch;text-wrap:pretty}
+.a-end .credit{margin:28px 0 0;color:var(--faint)}
+.a-end .credit a{color:inherit;text-decoration-color:var(--line-2)}
+.a-end .credit a:hover{color:var(--ink)}
 .lf-cr{margin:-6px 0;padding:6px 0;color:inherit;text-decoration-color:var(--line-2)}
 .lf-cr:hover{color:var(--ink)}
 @media (max-width:900px){ .lf-more{grid-template-columns:minmax(0,1fr);gap:8px} .lf-more ul{columns:3} .lf-base{grid-template-columns:minmax(0,1fr);gap:12px} }
