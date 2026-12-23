@@ -29,7 +29,7 @@ function nowHTML() {
   const k = auth.byok;
   /* what the sheet reports of itself is read as readings, the page's key facts' form: whose key, what a page costs, what's left */
   const reading = (name, value) => `<div><dt>${name}</dt><dd>${value}</dd></div>`;
-  if (k) { const P = PROVIDERS[k.provider]; const m = findModel(k.model); return `<div class="ks-now" data-state="key"><dl class="readings">${reading('Writing with', `Your ${esc(P.name)} key`)}${reading('Pages', `<b>${esc(m.name)}</b>, about ${cents(pageCost(m))} each`)}${reading('Billed by', esc(k.provider === 'gateway' ? 'Vercel' : P.name))}</dl><p>Quick tools like peeks and quizzes use ${esc(modelName(P.quick))}.</p></div>`; }
+  if (k) { const P = PROVIDERS[k.provider]; const m = findModel(k.model); return `<div class="ks-now" data-state="key"><dl class="readings">${reading('Writing with', `Your ${esc(P.name)} key`)}${reading('Pages', `<b>${esc(m.name)}</b>, about ${cents(pageCost(m))} each`)}${reading('Billed by', esc(k.provider === 'gateway' ? 'Vercel' : P.name))}</dl><p>Peeks, quizzes and the other tools use it too, for less.</p></div>`; }
   const n = pagesLeft(); const left = reading('Free pages left', leftHTML());
   if (n > 0) return `<div class="ks-now"><dl class="readings">${left}</dl><p>This month, on this device, no account needed. Pages already written, like the front page’s, open instantly and are always free. Quick tools like peeks and quizzes have their own, larger allowance.</p></div>`;
   return `<div class="ks-now" data-state="out"><dl class="readings">${left}</dl><p>You’ve read your free pages. Add your own API key below to keep going. Dorkhub Pro, with no keys at all, is on its way.</p></div>`;

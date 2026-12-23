@@ -146,11 +146,10 @@ test('a reader who leaves mid-page stops the writer, and the fragment is never c
 
 test('a garbled answer is never cached for the next reader', async () => {
   const c = client();
-  const around = { task: 'around', input: { title: 'Moths [garbled]', path: [], read: [] } };
-  await c.call(around);
+  await c.call({ task: 'doubt', input: { title: 'Moths [garbled]', page: 'p' } });
   assert.equal(cachedTexts(c.store).length, 0);
   assert.equal(c.logs.at(-1).cached, false);
-  await c.call({ task: 'around', input: { title: 'Moths', path: [], read: [] } });
+  await c.call({ task: 'doubt', input: { title: 'Moths', page: 'p' } });
   assert.equal(c.logs.at(-1).cached, true);
 });
 
@@ -163,10 +162,10 @@ test('a reader key bypasses the trial and is never logged', async () => {
   assert.equal(JSON.stringify(c.logs).includes(KEY['x-dh-key']), false);
 });
 
-test('quick tools use the provider’s fast model even when pages use another', async () => {
+test('a tool is written by the reader’s own model, as their pages are', async () => {
   const c = client();
   await c.call({ task: 'peek', input: { title: 'A', path: [], passage: 'p', target: 'Krill' } }, KEY);
-  assert.equal(c.logs.at(-1).model, 'anthropic/claude-haiku-5.5');
+  assert.equal(c.logs.at(-1).model, 'anthropic/claude-sonnet-5.5');
 });
 
 test('key problems come back as clean status codes', async () => {

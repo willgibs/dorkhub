@@ -11,9 +11,21 @@ export const capFirst = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 /** @param {string} t */
 export const isQuestion = t => /\?\s*$|^(why|how|what|who|when|where|is|are|do|does|did|can|could|should|would)\b/i.test(t);
 /** a link's words and its topic; a live page's link says its kind too, [[words|Topic|kind]] @param {string} inner @returns {[string, string]} */
-export const splitLink = inner => { const [words, topic = words] = inner.split('|'); return [words.trim(), topic.trim()]; };
+export const splitLink = inner => { const [words, topic = words] = inner.split('|'); return [words.trim(), topic.replace(/_/g, ' ').trim()]; };
+/* Type as a printer sets it: quotes and apostrophes that curl, and powers raised ("10^23"); writers send what a keyboard
+   has. A link's topic is the name its page goes by, so typeset leaves links alone and their words are set as they are drawn.
+   Which way a quote curls is told by what stands before it, so nothing shown changes as more comes. */
+const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+/** @param {string} s */
+const curl = s => s.replace(/["']|(?<=[\dm])\^(-?)(\d{1,3})(?!\d)/g, (m, minus, power, at) => {
+  if (power) return (minus && '⁻') + [...power].map(d => RAISED[+d]).join('');
+  const before = s.slice(0, at).replace(/\*+$/, ''), opens = !before || /[\s([{—–/“‘-]$/.test(before);
+  return m === '"' ? (opens ? '“' : '”') : opens && !/^\d/.test(s.slice(at + 1)) ? '‘' : '’';
+});
+/** @param {string} text */
+export const typeset = text => text.split(/(\[\[[^\]\n]*\]\])/).map((part, i, all) => (i % 2 ? part : i ? curl(`${all[i - 1].at(-1)}${part}`).slice(1) : curl(part))).join('');
 /** @param {unknown} s */
-export const plain = s => String(s || '').replace(/\[\[([^\]]+)\]\]/g, (_, i) => splitLink(i)[0]).replace(/\*\*?([^*]+)\*\*?/g, '$1');
+export const plain = s => String(s || '').replace(/\[\[([^\]]+)\]\]/g, (_, i) => curl(splitLink(i)[0])).replace(/\*\*?([^*]+)\*\*?/g, '$1');
 
 /** @type {Record<string, string>} */
 const MARKS = { '!!!': 'keyfacts', '+++': 'gloss', '===': 'tunnels', '???': 'questions', '&&&': 'hooks' };
@@ -66,7 +78,7 @@ export const emphasis = html => html.replace(BOLD, '<strong>$1</strong>').replac
 /** @param {string} s @param {(t: string) => string} esc @param {(shown: string, target: string) => string} link */
 export function inlineHTML(s, esc, link) {
   /** @type {string[]} */ const links = [];
-  const html = emphasis(esc(s.replace(LINK, (_, inner) => { links.push(link(...splitLink(inner))); return '\0'; })));
+  const html = emphasis(esc(s.replace(LINK, (_, inner) => { const [words, topic] = splitLink(inner); links.push(link(curl(words), topic)); return '\0'; })));
   return longWords(html.replace(/\0/g, () => links.shift() || ''));
 }
 /* The line being written, without the marks of emphasis that hasn't closed: a run that has keeps its marks, one still
@@ -89,6 +101,19 @@ export function looseJSON(text) {
   const a = t.search(/[[{]/); if (a < 0) return null;
   const b = t.lastIndexOf(t[a] === '[' ? ']' : '}'); if (b <= a) return null;
   try { return JSON.parse(t.slice(a, b + 1)); } catch { return null; }
+}
+
+/* An answer that is a list, a JSON object to a line, as far as it has come: a line still being written waits. A writer that
+   sends one array of them all the same is read once it is done. */
+/** @param {unknown} text @param {boolean} [done] @returns {any[]} */
+export function jsonLines(text, done = false) {
+  const t = String(text || ''), out = [];
+  for (const line of (done ? t : t.slice(0, t.lastIndexOf('\n') + 1)).split('\n')) {
+    const a = line.indexOf('{'), b = line.lastIndexOf('}'); if (a < 0 || b < a) continue;
+    try { out.push(JSON.parse(line.slice(a, b + 1))); } catch { /* not a whole object: read past */ }
+  }
+  if (out.length || !done) return out;
+  const v = looseJSON(t); return Array.isArray(v) ? v : [];
 }
 
 /* A timeline's WHEN as a year: "1932", "2 Nov 1932" (the year, not the day), "1950s", "300 BCE",
@@ -216,8 +241,9 @@ export function parseArticle(raw, streaming) {
   let text = String(raw || '').replace(/\r/g, '').replace(/^\s*```[a-z]*\s*\n/i, '').replace(/\n```\s*$/, '');
   if (streaming) {
     const o = text.lastIndexOf('[['); if (o >= 0 && !/\]\]|\n/.test(text.slice(o))) text = text.slice(0, o);
-    text = text.replace(/\[$/, ''); const at = text.lastIndexOf('\n') + 1; text = text.slice(0, at) + holdMarks(text.slice(at));
+    text = text.replace(/\[$|'$|\^-?\d*$/, ''); const at = text.lastIndexOf('\n') + 1; text = text.slice(0, at) + holdMarks(text.slice(at));
   }
+  text = typeset(text);
   /* a live page's links say what kind of thing they lead to, so each has its colour the moment it shows */
   /** @type {[string, string][]} */ const kinds = [];
   text = text.replace(/\[\[([^\]\n|]+)\|([^\]\n|]+)\|([a-z]+)\]\]/g, (_, words, topic, kind) => { kinds.push([topic, kind]); return words === topic ? `[[${topic}]]` : `[[${words}|${topic}]]`; });

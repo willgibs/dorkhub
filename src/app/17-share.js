@@ -28,7 +28,7 @@ async function shareLink(path, title) {
   if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title, url }); } catch (e) { /* closed, or not allowed */ } return; }
   try { await navigator.clipboard.writeText(url); toast('Link copied.'); } catch (e) { toast('Copying isn’t allowed here. The address is in the bar above.'); }
 }
-function shareHere() { const p = VIEW === 'page' && curPage(); if (p) shareLink(routeOf(p.req), p.title); else if (VIEW === 'trail' && TRAIL) shareLink(trailRouteOf(TRAIL.steps), TRAIL.title); }
+export function shareHere() { const p = VIEW === 'page' && curPage(); if (p) shareLink(routeOf(p.req), p.title); else if (VIEW === 'trail' && TRAIL) shareLink(trailRouteOf(TRAIL.steps), TRAIL.title); }
 const trailTitle = names => names.length > 1 ? `From ${names[0]} to ${names[names.length - 1]}` : names[0];
 /* how you got here: the trail you're on, up to the page you're on; an older trail whole */
 function shareTrail(t = sheetTrail()) {

@@ -1,5 +1,5 @@
 /* ================= what you've read: one index over your world, rebuilt only when it changes ================= */
-import { capFirst, cardsOf, clip, emphasis, hookOf, inlineHTML, keyOf, parseArticle, plain, quietRuns, splitLink, yearOf } from '../shared/article.js';
+import { capFirst, cardsOf, clip, emphasis, hookOf, inlineHTML, keyOf, parseArticle, plain, quietRuns, splitLink, yearOf, typeset } from '../shared/article.js';
 import { routeOf, topicKey } from '../shared/world.js';
 import { nodeKeyOf } from '../shared/graph.js';
 import { LENS_PHRASE, kattr, kindOf } from './01-data.js';
@@ -207,7 +207,6 @@ export function paint(p, streamOnly) {
 
   if (!streamOnly) {
     paintTools(p, sec); paintDoubt(p, sec);
-    if (p.status === 'done' && !live && !store.settings.tipped) setTimeout(() => { if (store.settings.tipped || !CUR) return; store.settings.tipped = true; save(); toast(matchMedia('(hover: hover)').matches ? 'Tip: hover any link for a one-line hook, or press / to ask anything.' : 'Tip: tap any link for a one-line hook, and tap again to open it.', 7000); }, 1400);
   }
 }
 /* the page you came here from, by following one of its links, its cards or its questions; nothing when you started here */
@@ -426,7 +425,7 @@ function extrasItems(node, i) {
   const u = node.unfolds && node.unfolds[i];
   if (u) items.push({ k: 'u', cls: 'xp', html: `${xpHead(esc(UF_LABEL[u.mode]), `data-fold="${i}"`)}${xpBody(u, node, waitHTML('composing', 'Expanding'))}` });
   (node.peeks || []).filter(p => p.after === i && p.open !== false).forEach(p => {
-    items.push({ k: 'pk-' + p.key, cls: 'xp', html: `${xpHead('Peek', `data-peek-close="${esc(p.key)}"`)}<p class="xp-t">${esc(p.target)}</p>${xpBody(p, node, waitHTML('searching', 'Taking a look'))}${p.status === 'done' ? `<button class="btn ghost xp-go" type="button" data-peek-dig="${esc(p.target)}">Open the full page on ${esc(clip(p.target, 34))}</button>` : ''}` });
+    items.push({ k: 'pk-' + p.key, cls: 'xp', html: `${xpHead('Peek', `data-peek-close="${esc(p.key)}"`)}<p class="xp-t">${esc(typeset(p.target))}</p>${xpBody(p, node, waitHTML('searching', 'Taking a look'))}${p.status === 'done' ? `<button class="btn ghost xp-go" type="button" data-peek-dig="${esc(p.target)}">Open the full page on ${esc(typeset(clip(p.target, 34)))}</button>` : ''}` });
   });
   return items;
 }
@@ -457,16 +456,16 @@ function picFor(node, A) {
     });
 }
 /* The plate's shape. A landscape picture fills the column at its own shape (a 4:3 gives up a sliver top and bottom
-   so the plate stays under half a screen); a tall or square one stands whole on a mat instead of being cropped. */
+   so the plate stays under half a screen); a tall or square one stands whole at the column's edge, with its caption beside its foot. */
 const PIC_WIDE = 1.42;
 function picShape(p) {
   const r = p.w && p.h ? p.w / p.h : 1.5;
-  return r >= 1.2 ? { mat: false, style: `--par:${Math.max(r, PIC_WIDE).toFixed(4)}` } : { mat: true, style: `--par:${PIC_WIDE};--parn:${Math.max(r, .8).toFixed(4)}` };
+  return { tall: r < 1.2, style: `--par:${(r < 1.2 ? r : Math.max(r, PIC_WIDE)).toFixed(4)}` };
 }
 function picItem(p, fresh) {
   const by = [p.credit ? esc(p.credit) : 'Wikimedia Commons', esc(p.license)].filter(Boolean).join(' · ');
   const pl = picShape(p);
-  return { k: 'pic', tag: 'figure', cls: 'pic', html: `<div class="pic-box${pl.mat ? ' mat' : ''}${fresh ? ' loading' : ''}" style="${pl.style}">${fresh ? '<canvas class="pic-field" aria-hidden="true"></canvas>' : ''}<img src="${esc(p.src)}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" decoding="async"></div><figcaption>${p.desc ? `<span>${esc(p.desc)}</span>` : ''}<a href="${esc(p.file)}" target="_blank" rel="noopener noreferrer">${by}</a></figcaption>` };
+  return { k: 'pic', tag: 'figure', cls: `pic${pl.tall ? ' tall' : ''}`, html: `<div class="pic-box${fresh ? ' loading' : ''}" style="${pl.style}">${fresh ? '<canvas class="pic-field" aria-hidden="true"></canvas>' : ''}<img src="${esc(p.src)}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" decoding="async"></div><figcaption>${p.desc ? `<span>${esc(p.desc)}</span>` : ''}<a href="${esc(p.file)}" target="_blank" rel="noopener noreferrer">${by}</a></figcaption>` };
 }
 /* the dot field: a lattice of dots, each breathing on its own tempo and phase, drawn on one canvas */
 const PIC_PITCH = 5, PIC_CYCLE = 1400, PIC_SWEEP = 700;
@@ -519,11 +518,10 @@ function revealPic(node, img, box0) {
   const F = box && box._f; if (!F || F.t0 != null) return;
   if (reducedMotion()) { finishPic(F); return; }
   try {
-    /* each dot takes the colour of the picture where it lies: the picture covers the plate, or stands on its mat,
-       where the dots have nothing to take and simply fade */
+    /* each dot takes the colour of the picture where it lies */
     const oc = document.createElement('canvas'); oc.width = F.cols; oc.height = F.rows; const octx = oc.getContext('2d');
-    const ir = (img.naturalWidth || 1) / (img.naturalHeight || 1), br = F.w / F.h, whole = F.box.classList.contains('mat');
-    const [dw, dh] = (whole ? ir > br : ir < br) ? [F.w, F.w / ir] : [F.h * ir, F.h]; const sx = F.cols / F.w, sy = F.rows / F.h;
+    const ir = (img.naturalWidth || 1) / (img.naturalHeight || 1), br = F.w / F.h;
+    const [dw, dh] = (ir < br) ? [F.w, F.w / ir] : [F.h * ir, F.h]; const sx = F.cols / F.w, sy = F.rows / F.h;
     octx.drawImage(img, (F.w - dw) / 2 * sx, (F.h - dh) / 2 * sy, dw * sx, dh * sy);
     const px = octx.getImageData(0, 0, F.cols, F.rows).data; for (const d of F.dots) { const i = (d.r * F.cols + d.c) * 4; if (px[i + 3] > 127) d.col = `rgb(${px[i]},${px[i + 1]},${px[i + 2]})`; }
   } catch (e) { /* no colours to borrow: the dots simply give way to the picture */ }

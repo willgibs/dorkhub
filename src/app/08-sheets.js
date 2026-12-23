@@ -1,4 +1,4 @@
-import { capFirst, cardsOf, clip, emphasis, keyOf, panelLines, parseArticle, plain } from '../shared/article.js';
+import { capFirst, cardsOf, clip, emphasis, keyOf, panelLines, parseArticle, plain, typeset } from '../shared/article.js';
 import { routeOf, topicKey } from '../shared/world.js';
 import { kattr } from './01-data.js';
 import { $, esc, relTime, save, toast, write } from './02-util.js';
@@ -9,7 +9,7 @@ import { toolStateHTML } from './06-page-end.js';
 export let sheet;
 /* Opening a sheet replaces whatever was in it, so anything still being written for the old one stops. */
 export function openSheet(title, bodyHTML, footHTML = '') { if (sheetCtl) { sheetCtl.abort(); sheetCtl = null; } $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = bodyHTML; $('#sheetFoot').innerHTML = footHTML; $('#sheetFoot').hidden = !footHTML; $('#sheetBody').removeAttribute('aria-busy'); if (!sheet.open) sheet.showModal(); }
-export let sheetCtl = null;
+let sheetCtl = null;
 /* the trail the sheet is about: its Recap, Share and Download act on that one, which may be an older trail than yours now */
 let ABOUT = null;
 export const sheetTrail = () => (sheet.open && ABOUT) || curTrail();
@@ -47,7 +47,7 @@ function mdToHTML(md) {
   return h + (list ? '</ul>' : '');
 }
 /* the sheet is already called Recap, so the recap's own title leads without saying it again */
-const notesHTML = md => mdToHTML(md.replace(/^#\s+Recap:\s*(\S)/m, (_, c) => `# ${c.toUpperCase()}`));
+const notesHTML = md => mdToHTML(typeset(md).replace(/^#\s+Recap:\s*(\S)/m, (_, c) => `# ${c.toUpperCase()}`));
 function notesFoot() { return `<button class="btn glow" type="button" data-act="save-notes">Download recap (.md)</button><button class="btn ghost" type="button" data-act="copy-notes">Copy</button><button class="btn ghost" type="button" data-act="renotes">Write it again</button>`; }
 export async function recapTrail(fresh, t = curTrail()) {
   ABOUT = t; if (!t) { toast('Read at least two pages first. A recap needs a trail.'); return; }
@@ -93,9 +93,6 @@ export function exportTrail() {
   if (!first) { toast('Read a page first, then export your trail.'); return; }
   saveFile(`${fileSlug(first.title)}-trail.md`, trailMarkdown(t));
 }
-
-/* written from other modules */
-export function setSheetCtl(v) { return (sheetCtl = v); }
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {
