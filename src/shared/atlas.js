@@ -49,9 +49,9 @@ export function buildAtlas(pages, trails, { current = '', max = 600 } = {}) {
       const j = at.get(k); if (j === i || !k) continue;
       if (j != null) { const t = tie(i, j); t.w += t.link ? .4 : 1; t.link = true; continue; }
       if (read.has(k)) continue;
-      let u = ahead.get(k); if (!u) ahead.set(k, u = { key: k, title: name, kind: kind || '', hook: hook || '', from: [], last: 0, rank: 99 });
+      let u = ahead.get(k); if (!u) ahead.set(k, u = { key: k, title: name, kind: kind || '', hook: '', from: [], last: 0, rank: 99 });
       if (!u.from.includes(i)) u.from.push(i);
-      u.last = Math.max(u.last, p.last || 0); u.rank = Math.min(u.rank, rank++); u.kind ||= kind || ''; u.hook ||= hook || '';
+      u.last = Math.max(u.last, p.last || 0); u.rank = Math.min(u.rank, rank++); u.kind ||= kind || ''; /* a word alone is a label, not a reason to go */ u.hook ||= hook && /\s/.test(hook) ? hook : '';
     }
     /* a connecting page is tied to the two it connects */
     for (const k of places[i].pair || []) { const j = at.get(k); if (j != null && j !== i) { const t = tie(i, j); t.w += 2; t.link = true; } }

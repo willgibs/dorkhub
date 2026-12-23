@@ -15,8 +15,9 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
   The recap became the trail's own page: a line worth keeping from each page, then where they lead.
 - **The first screen, sooner** (2026-12-23): the front page and the ready-made pages arrive drawn, so on a slow phone their first words show in
   about 0.4 s, from 0.8. An address nobody has written still waits for the script, about 0.8 s.
-- **Your world, redesigned** (2026-12-23): a map that grows out of the sea as you read, with named regions, what to read next off its
-  coast, two topics connected by a page, and the same map at a page's end. Previews and dev servers have sample worlds at `/sample`.
+- **Your world, redesigned** (2026-12-23): a globe that grows as you read, each page a summit on it, with named regions, what to read
+  next off their coasts, a line of time, what to remember from a region, and two topics connected by a page. The same globe is at a
+  page's end, in the sidebar and on the front page's card. Previews and dev servers have sample worlds at `/sample`.
 - **No more pages written ahead, and no tuning of the suggestions.** Eighty pages and the suggestions as they stand are enough
   (`docs/vision.md`). If the suggestions make trouble, make them simpler.
 

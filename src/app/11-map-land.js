@@ -60,7 +60,7 @@ const SRC = {
     float a=(line+body+out_)*come;a+=a>.002?(grain(s)-.5)/255.:0.;o=vec4(ink,1.)*clamp(a,0.,1.);}`],
   /* the ground as a surface, which hides what is behind it, with a little of the light on it */
   skin: [`uniform vec4 patch_;uniform ivec2 grid;out float lit;${BY}
-    void main(){int q=gl_VertexID/6,c=gl_VertexID%6;ivec2 i=ivec2(q%grid.x,q/grid.x)+(c==0?ivec2(0):c==1||c==3?ivec2(1,0):c==2||c==5?ivec2(0,1):ivec2(1));if(c==5)i=ivec2(q%grid.x,q/grid.x)+ivec2(0,1);
+    void main(){int q=gl_VertexID/6,c=gl_VertexID%6;ivec2 i=ivec2(q%grid.x,q/grid.x)+(c==0?ivec2(0):c==1||c==3?ivec2(1,0):c==4?ivec2(1):ivec2(0,1));
     vec2 p=patch_.xy+vec2(i)*patch_.zw;float up=landUp(p,.5,.5),e=height(p),h=mix(-.06,e,up);float gx=height(p+vec2(6.,0.))-e,gy=height(p+vec2(0.,6.))-e;
     vec3 n=onBall(p);vec3 l=lean(n*(1.+max(h,0.)*rise/eye.w));vec3 m=lean(normalize(n-vec3(gx,gy,0.)*up*rise/6.));gl_Position=l.z<-.05?vec4(2.,2.,2.,1.):put(l);
     lit=h>0.?(.2+.8*max(0.,dot(m,sun)))*inkBy:0.;}`,
@@ -83,8 +83,8 @@ const SRC = {
      `of`: the row and column their ink and colour are kept at */
   marks: [`layout(location=0)in vec4 at;layout(location=1)in vec2 of;uniform sampler2D words;uniform vec4 all;uniform vec2 part;uniform float close;out float a;out vec3 c;
     void main(){a=0.;c=ink;gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;vec2 p=at.xy;float w=at.z,up=1.;vec3 hue=ink;
-    if(of.x>=0.){vec4 k=texelFetch(places,ivec2(int(of.x),0),0),b=texelFetch(places,ivec2(int(of.x),1),0),d=texelFetch(places,ivec2(int(of.x),2),0);p=k.xy+(at.xy)*close;up=k.z;w*=d.x*smoothstep(0.,.8,up);hue=mix(b.rgb,b.rgb,1.);hue=mix(ink,b.rgb,d.y);}
-    else{w*=all.a;hue=all.rgb;if(of.y<part.x||of.y>part.y)return;w*=1.+1.6*exp(-(part.y-of.y)*18.)*step(part.y,.999);}
+    if(of.x>=0.){vec4 k=texelFetch(places,ivec2(int(of.x),0),0),b=texelFetch(places,ivec2(int(of.x),1),0),d=texelFetch(places,ivec2(int(of.x),2),0);p=k.xy+(at.xy)*close;up=k.z;w*=d.x*smoothstep(0.,.8,up);hue=mix(ink,b.rgb,d.y);}
+    else{w*=all.a;hue=all.rgb;if(of.y<part.x||of.y>part.y||(all.a<1.&&fract(of.y*977.3)>eye.z*1.25-.1))return;w*=1.+1.6*exp(-(part.y-of.y)*18.)*step(part.y,.999);}
     vec3 n=onBall(p);float h=max(0.,height(p))*up*rise+at.w+.6;vec3 l=lean(n*(1.+h/eye.w));if(l.z<0.&&at.w<=0.)return;vec2 s=screen(l);if(l.z<-.02)return;
     float word=texture(words,s/room).r;w*=(1.-word)*come*smoothstep(-.02,.1,l.z);if(w<.012)return;a=min(1.,w);c=hue;l.z+=at.w>0.?.05:.008;gl_Position=put(l);gl_PointSize=(1.2+.7*min(1.,w))*fat+1.;}`,
     `in float a;in vec3 c;out vec4 o;void main(){float r=length(gl_PointCoord-.5)*2.;o=vec4(c,1.)*a*(1.-smoothstep(.45,1.,r));if(o.a<.004)discard;}`],
@@ -93,8 +93,8 @@ const UNIFORMS = ['eye', 'field', 'room', 'mid', 'tilt', 'ink', 'sun', 'dpr', 'f
 
 /* a browser allows only so many of these at once, so one that is done with is used again */
 /** @type {any[]} */ const SPARE = [];
-export const takeLand = () => SPARE.pop() || make();
-export const leaveLand = (/** @type {any} */ land) => { if (!land) return; land.canvas.remove(); if (SPARE.length < 3) SPARE.push(land); else land.gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+export function takeLand() { while (SPARE.length) { const land = SPARE.pop(); if (!land.gl.isContextLost()) return land; } return make(); }
+export const leaveLand = (/** @type {any} */ land) => { if (!land) return; land.canvas.remove(); land.back = null; if (SPARE.length < 3) SPARE.push(land); else land.gl.getExtension('WEBGL_lose_context')?.loseContext(); };
 
 function make() {
   const canvas = document.createElement('canvas'); canvas.className = 'mp-land'; canvas.setAttribute('aria-hidden', 'true');

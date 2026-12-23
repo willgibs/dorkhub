@@ -96,7 +96,7 @@ function viewNow(M) {
   else if (s.pair) near(of(s.pair), 1.4);
   else if (s.trail) near(of([...new Set(s.trail.flatMap((/** @type {any} */ l) => [l.from, l.to]))]), 1.6);
   else if (shore.length && places.length < 14) pts = [...pts, ...shore];
-  const view = fitOf(M, pts, { pad, max, crown });
+  const view = fitOf(M, pts, { pad, max, crown }); if (s.place >= 0 && places[s.place] && !M.still) { view.x = places[s.place].x; view.y = places[s.place].y; }
   /* there it is about where you are, and never past the edge of the land */
   if (tight(M) && crown && view.k < CLOSE) {
     const at = places.find((/** @type {any} */ p) => p.cur) || places[places.length - 1], r = regions[at.region], k = CLOSE;

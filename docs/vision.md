@@ -132,15 +132,18 @@ building that world as you explore Dorkhub has tons of incredible opportunity be
 it has to be worth going to:
 
 - **Where things are means something.** Pages that belong together make a region with a name, regions have sea between them, and
-  what was north stays north as it grows.
+  what was north stays north as it grows. A page is a summit, higher the more it is tied to, and the links are the ridges.
 - **It says where to go next.** Topics your pages lead to lie off the coast, unread; the best are where several of your pages
-  meet. No profile, no model: it is all in what you read.
-- **It is built by reading.** At a page's end its own land comes up. Connecting two topics writes the page that joins them, and
-  raises the land between.
+  meet. Two that nothing joins yet are offered, and the page that joins them is a press away. No profile, no model: it is all in
+  what you read.
+- **It is what you know, not only where.** Pointed at, a place says the one line to remember it by, and a region can be asked what to
+  remember from it. A line of time takes the map back to any day.
+- **It is built by reading.** Nothing read is a small bare world. At a page's end its own land comes up, and the world grows to hold it.
+  Connecting two topics raises the land between.
 
-It is the front page's globe seen from close by, the same scattered points of light. Drawn like an instrument: "a sleek F1
-visualisation, not junior glowy". Ink for the land, names in small capitals, colour only for what a topic is. One thing is lit at
-a time and the rest steps back. It moves when something changes, then rests.
+It is the front page's globe, yours: the same points of light, the same light behind and to the left. Drawn like an instrument: "a sleek
+F1 visualisation, not junior glowy". Ink for the land, names in small capitals, colour only for what a topic is. One thing is lit at a
+time and the rest steps back. It moves when something changes, then rests.
 
 ## Paying for it
 
