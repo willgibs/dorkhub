@@ -87,7 +87,7 @@ function globe(stage, data, read) {
 
   /* `turns`: the ball itself moves, not only the light on its threads */
   const motion = !reducedMotion(), turns = motion && !body?.soft;
-  let rim = { l: 0, r: 0, t: 0, b: 0 }, W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, face = /** @type {{ pitch: number, side: number } | null} */ (null), R = 0, cx = 0, cy = 0;
+  let rim = { l: 0, r: 0, t: 0, b: 0 }, W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, face = /** @type {{ pitch: number, side: number } | null} */ (null), sunAt = SUN, lean = .8, R = 0, cx = 0, cy = 0;
   let ink = '', tint = [1, 1, 1], dark = true;
   /* what is lit on the ground (13-globe-body.js); where the body can't show it, the line drawn over it says it all */
   const ground = !!body && !body.soft, DARK = { spark: [0, 0, 0, 0], hue: [1, 1, 1, 90], wave: [0, 0], road: [-5, -5, 0, 0], tail: 0 }; let glow = DARK;
@@ -251,7 +251,7 @@ function globe(stage, data, read) {
     B = held(yaw, pitch);
     if (come < 1) come = Math.min(1, come + dt / 1500);
     /* the light leans the way the pointer is */
-    sunX += ((mouse && turns ? clamp(mouse.x / W * 2 - 1, -1, 1) * .8 : SUN) - sunX) * Math.min(1, dt / 700);
+    sunX += ((mouse && turns ? clamp(mouse.x / W * 2 - 1, -1, 1) * lean : sunAt) - sunX) * Math.min(1, dt / 700);
     const sun = unit([sunX, -1, -.12]);
     /* a topic's link sits on its point; one behind the ball, or off the stage, is out of the pointer's reach */
     const edge = narrow ? 10 : 24; beat++;
@@ -398,7 +398,7 @@ function globe(stage, data, read) {
       /* a world wider than the box by as much again: its crown rises over the heading, and its foot is under the cards. On
          an upright screen it is wider than the page, a horizon */
       R = Math.max(Math.min(W * .46, H * .8), H * .5); cx = core.x; cy = H * .15 + R; leg = null; face = null;
-      const spot = globeSpot(W, H, core.x); if (spot) ({ R, cx, cy, face } = spot);
+      const spot = globeSpot(W, H, core.x); sunAt = SUN; lean = .8; if (spot) { ({ R, cx, cy, face } = spot); if (spot.sun) [sunAt, lean] = spot.sun; } if (!last) sunX = sunAt;
       /* a new size clears both canvases, so the picture is drawn at once, not a frame later */
       if (last || !raf) picture(0);
     }
