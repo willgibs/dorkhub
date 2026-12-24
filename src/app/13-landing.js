@@ -15,6 +15,7 @@ import { CUR, curMove, inView, onMove, openTopic, pageOf, worldCount } from './0
 import { worldIndex } from './05-render.js';
 import { renderVoice, trialLine } from './09-start.js';
 import { globeName, mountGlobe, rethemeGlobe, stopGlobe, tellGlobe } from './13-globe.js';
+import { TOLD, dressFront, frontNow, tellFront, waysOf } from './13-fronts.js';
 import { closeOffers } from './13-suggest.js';
 import { leaveCard, mountWorldCard, worldSum } from './11-world.js';
 import { tipAttrs } from './14-map-tips.js';
@@ -66,7 +67,7 @@ export function plateSlotHTML(p) {
 /* a move runs both ways: Back from a card's page lands on its card, its title on the card's title (16-router.js) */
 function cardOf(t) {
   const el = $(`#ways .wc[data-card="${slugOfCard(t)}"]`); if (el) return { plate: el, hero: $('.wc-t a', el) };
-  const name = $$('.lf-more a').find(a => topicKey(a.dataset.way) === topicKey(t)); return name ? { hero: name } : null;
+  const name = $$('.lf-more a,.names a').find(a => topicKey(a.dataset.way) === topicKey(t)); return name ? { hero: name } : null;
 }
 /* ---------- a move runs both ways from the front page's other ways in ----------
    A page opened from the composer or the globe keeps that on the entry it left (04-pages.js go), so Back lands its title
@@ -99,7 +100,7 @@ function warm(e) {
 }
 /* the cards need no heading: they say what they are (Will, 2026-10-17) */
 const LAST = CARDS[CARDS.length - 1];
-const frontShellHTML = () => `<section class="ways" id="ways" aria-label="Ways in">
+const frontShellHTML = () => frontNow() ? waysOf(wayHTML, worldCount() > 0 ? worldCardHTML({ ...LAST, size: frontNow() === 'wall' ? 'sq' : 'big', tab: '' }) : '') : `<section class="ways" id="ways" aria-label="Ways in">
   <div class="bento">${CARDS.map(c => c === LAST && worldCount() > 0 ? worldCardHTML(c) : wayHTML(c)).join('')}</div>
 </section>`;
 /* a card's pictures load when it is within three quarters of a screen, not before (the browser's own lazy loading
@@ -114,14 +115,14 @@ function nearPics() {
   const io = NEAR = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); showPics(e.target); } }), { rootMargin: '75% 0px' }); cards.forEach(el => io.observe(el));
 }
 function renderFront() {
-  const grid = $('.bento'); if (!grid) return;
+  const grid = $('.bento,.spines'); if (!grid) return;
   /* without motion every card is lit from the start, so its dark picture is never fetched */
   if (!motionOK()) $$('.armed', grid).forEach(el => el.classList.remove('armed'));
   for (const on of ['pointerover', 'focusin']) $('#ways').addEventListener(on, warm);
   nearPics();
   /* the globe, and what lies below the fold, wait on arriving at the top for the heading and the composer to be shown;
      coming back to a place further down, everything is there first */
-  const after = () => { if (!grid.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); const wc = $('#worldStage'); if (wc) mountWorldCard(wc); startFx(); };
+  const after = () => { if (!grid.isConnected) return; if (frontNow() !== 'wall') mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); const wc = $('#worldStage'); if (wc) mountWorldCard(wc); startFx(); };
   if (FIRST && !(history.state && history.state.y)) requestAnimationFrame(() => setTimeout(after)); else after();
 }
 /* a reader's world takes the last card's slot, at its size: all of it, edge to edge */
@@ -205,23 +206,24 @@ let LANDED = false;
    heading whole ("Learn about anything") from hidden text. Four corners of what there is to know (space, legend, an
    idea, life), and widths that alternate, so the line visibly shrinks and grows at every step (Will, 2026-10-19) */
 const LIVING = [['black holes', 'Black holes'], ['Atlantis', 'Atlantis'], ['time travel', 'Time travel'], ['DNA', 'DNA']];
+const living = () => TOLD[frontNow()] || LIVING;
 const livingKind = t => (FRONT.find(f => f.t === t) || {}).k || '';
 const livingHTML = live => (live
-  ? `<span class="lw" data-live aria-hidden="true"><span class="lw-w"${kattr(livingKind(LIVING[0][1]))}>${esc(LIVING[0][0])}</span></span><span class="lw-m" aria-hidden="true"></span>`
+  ? `<span class="lw" data-live aria-hidden="true"><span class="lw-w"${kattr(livingKind(living()[0][1]))}>${esc(living()[0][0])}</span></span><span class="lw-m" aria-hidden="true"></span>`
   : '<span class="lw" aria-hidden="true">anything</span>');
 let LW_T = [];
 function livingWord() {
   const slot = $('.lw[data-live]'), w = slot && $('.lw-w', slot), m = $('.lw-m'); if (!slot || !w || !m) return;
   const fit = t => { m.textContent = t; return m.getBoundingClientRect().width; };
   /* the globe behind it brings up the lights of the topic it names */
-  const steps = [...LIVING.slice(1).map(([t, title]) => [t, livingKind(title), title]), ['anything', '', '']]; tellGlobe(LIVING[0][1]);
+  tellFront(living()[0][1]); const steps = [...living().slice(1).map(([t, title]) => [t, livingKind(title), title]), ['anything', '', '']]; tellGlobe(living()[0][1]);
   slot.style.width = `${fit(w.textContent)}px`;
   /* each word holds long enough to read, steps out softly, and the line glides to the next word's width */
   steps.forEach(([t, k, title], i) => {
     const at = 1100 + i * 1300;
     LW_T.push(setTimeout(() => { w.classList.remove('in'); w.classList.add('out'); }, at));
     LW_T.push(setTimeout(() => {
-      tellGlobe(title); w.textContent = t; if (k) w.setAttribute('data-kind', kindOf(k) || k); else w.removeAttribute('data-kind');
+      tellGlobe(title); tellFront(title); w.textContent = t; if (k) w.setAttribute('data-kind', kindOf(k) || k); else w.removeAttribute('data-kind');
       slot.style.width = `${fit(t)}px`; w.classList.remove('out'); void w.offsetWidth; w.classList.add('in');
       if (i === steps.length - 1) LW_T.push(setTimeout(() => { slot.style.width = ''; slot.removeAttribute('data-live'); }, 600));
     }, at + 170));
@@ -274,9 +276,9 @@ function footHTML() {
    this reader's added: nothing on screen is made twice, so what is already rising goes on rising, and what was typed stays */
 export function drawStart() {
   const still = reducedMotion(), first = !LANDED; LANDED = true;
-  if (!first || !$('#view > .hero')) { $('#view').innerHTML = viewStart(first && !still); return; }
+  if (!first || frontNow() || !$('#view > .hero')) { $('#view').innerHTML = viewStart(first && !still); dressFront(new Set(worldIndex().read.keys())); return; }
   if (still) { $('#view > .hero').classList.remove('intro'); $('#startH').innerHTML = headingHTML(false); }
-  $('.hero-foot').insertAdjacentHTML('afterbegin', doorHTML()); $('#seedVoice').textContent = voiceName();
+  dressFront(new Set()); $('.hero-foot').insertAdjacentHTML('afterbegin', doorHTML()); $('#seedVoice').textContent = voiceName();
   if (worldCount() > 0) { $('.bento').lastElementChild.outerHTML = worldCardHTML(LAST); $('.land-foot').outerHTML = footHTML(); }
 }
 /* with a mouse, the caret is already waiting in the composer; a phone keeps its keyboard down until asked */
@@ -290,7 +292,7 @@ export function startLanding(popped = false) {
   livingWord(); renderVoice(); renderKeyBtn(); syncSend(); renderFront(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
 /* the theme changed: the globe and the world card redraw in its colours (the magnet's filings follow it themselves) */
 export function rethemeLanding() { rethemeGlobe(); }
-export function stopLanding() { closeOffers(); stopLiving(); stopStage(); stopGlobe(); leaveCard(); }
+export function stopLanding() { $('.fronts')?.remove(); closeOffers(); stopLiving(); stopStage(); stopGlobe(); leaveCard(); }
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {

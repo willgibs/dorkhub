@@ -10,6 +10,7 @@ import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { kattr } from './01-data.js';
 import { $, $$, esc, isDark, reducedMotion } from './02-util.js';
 import { globeBody } from './13-globe-body.js';
+import { globeSpot } from './13-fronts.js';
 
 const TAU = 6.283185307179586, TILT = -.42, PLACES = 41, SUN = -.58;
 /* a thread's light runs, is held with its words, and lets go; then a breath before the next (ms) */
@@ -86,7 +87,7 @@ function globe(stage, data, read) {
 
   /* `turns`: the ball itself moves, not only the light on its threads */
   const motion = !reducedMotion(), turns = motion && !body?.soft;
-  let rim = { l: 0, r: 0, t: 0, b: 0 }, W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, R = 0, cx = 0, cy = 0;
+  let rim = { l: 0, r: 0, t: 0, b: 0 }, W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, face = /** @type {{ pitch: number, side: number } | null} */ (null), R = 0, cx = 0, cy = 0;
   let ink = '', tint = [1, 1, 1], dark = true;
   /* what is lit on the ground (13-globe-body.js); where the body can't show it, the line drawn over it says it all */
   const ground = !!body && !body.soft, DARK = { spark: [0, 0, 0, 0], hue: [1, 1, 1, 90], wave: [0, 0], road: [-5, -5, 0, 0], tail: 0 }; let glow = DARK;
@@ -201,7 +202,7 @@ function globe(stage, data, read) {
   const say = (i, text, a) => { if (line.of !== i || line.text !== text) { line.of = i; line.text = text; why.textContent = text; line.a = 0; line.w = why.offsetWidth; line.h = why.offsetHeight; } line.want = a; };
 
   /* how the ball is held to show a topic: to one side of the box, or over it on a phone */
-  const shows = i => { const g = home[i]; if (sideOf.i !== i) sideOf = { i, s: narrow ? 0 : nodes[i].x < core.x ? -.74 : .74 }; return { yaw: Math.atan2(-g[0], g[2]) + sideOf.s, pitch: Math.atan2(g[1], Math.hypot(g[0], g[2])) + (narrow ? .86 : .62) }; };
+  const shows = i => { const g = home[i]; if (sideOf.i !== i) sideOf = { i, s: narrow ? 0 : (face ? face.side : .74) * (nodes[i].x < core.x ? -1 : 1) }; return { yaw: Math.atan2(-g[0], g[2]) + sideOf.s, pitch: Math.atan2(g[1], Math.hypot(g[0], g[2])) + (narrow ? .86 : face ? face.pitch : .62) }; };
   let sideOf = { i: -1, s: 0 }, away = 0;
   /* a topic has the reader's attention: its words, and the names it is tied to, find their places once, for where the
      ball will come to rest */
@@ -396,7 +397,8 @@ function globe(stage, data, read) {
       canvas.width = w * D; canvas.height = h * D; ctx.setTransform(D, 0, 0, D, 0, 0); body?.size(w, h, D);
       /* a world wider than the box by as much again: its crown rises over the heading, and its foot is under the cards. On
          an upright screen it is wider than the page, a horizon */
-      R = Math.max(Math.min(W * .46, H * .8), H * .5); cx = core.x; cy = H * .15 + R; leg = null;
+      R = Math.max(Math.min(W * .46, H * .8), H * .5); cx = core.x; cy = H * .15 + R; leg = null; face = null;
+      const spot = globeSpot(W, H, core.x); if (spot) ({ R, cx, cy, face } = spot);
       /* a new size clears both canvases, so the picture is drawn at once, not a frame later */
       if (last || !raf) picture(0);
     }

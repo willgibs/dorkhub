@@ -12,7 +12,10 @@
   const other = at !== location.pathname || (history.state && history.state.y)
     /* a page: their own copy of it, the sidebar beside it, the page they came from named above it, or another voice */
     || (here && (world.includes(`${JSON.stringify(here)}:`) || set.side === 'open' || document.referrer.startsWith(`${location.origin}/`) || /[?&](v|in|q)=/.test(location.search)));
-  d.dataset.wait = other ? 'hold' : world || keys ? 'back' : 'new';
+  /* a front page for a wide screen, to compare (src/app/13-fronts.js): kept for the visit */
+  let front = new URLSearchParams(location.search).get('front') || ''; try { if (front) sessionStorage.setItem('dorkhub:front', front); else front = sessionStorage.getItem('dorkhub:front') || ''; } catch (e) { /* not kept */ }
+  if (front && front !== 'now' && innerWidth >= 1100) d.dataset.front = front;
+  d.dataset.wait = other || (d.dataset.front && location.pathname === '/') ? 'hold' : world || keys ? 'back' : 'new';
   /* the heading, the title and the sentence under it rise in in their own font, not another first: they wait for it, for half
      a second at most */
   const rise = () => { d.dataset.type = ''; }; setTimeout(rise, 500); document.fonts.load('600 40px Inter').then(rise, rise);
