@@ -114,7 +114,7 @@ kbd{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;padding:
 /* The writer can send a word no column holds (a Welsh village, a German law, a lung disease). Wherever its words appear,
    one breaks where it must, and a long word never decides how wide its box is (Will, 2026-10-19: design for what the
    writer sends). A line of controls keeps its own rule (nowrap, or a clipped name a tap away from the whole of it). */
-.article,.side,.wo-col,.wpage,#hcard,#sheet,#omni,.toasts{overflow-wrap:anywhere}
+.article,.side,.wo-col,#hcard,#sheet,#omni,.toasts{overflow-wrap:anywhere}
 /* a word too wide for its box once its layout has made what room it can (fitWord), or longer than a phone's line in
    running text (longWords): broken at a syllable, with a hyphen; at any letter only where no syllable is known, so no box
    ever grows past the screen for it */
@@ -1118,7 +1118,7 @@ body.at-start #keyBtn,body.at-start #voice{display:none}
 }
 @media (max-width:560px){
   .body{line-height:1.65}
-  .article,.wpage.empty{padding-top:28px}
+  .article{padding-top:28px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
@@ -1262,8 +1262,6 @@ body.at-world .top{background:transparent;-webkit-backdrop-filter:none;backdrop-
   .wo-when{right:20px}
   .wo-when .dotnum{font-size:40px}
 }
-/* nothing read yet is a state, so it is set as a page: the reading column */
-.wpage.empty{max-width:calc(580px + 2 * clamp(20px,4vw,56px));margin:0 auto;padding:40px clamp(20px,4vw,56px) 72px}
 /* at a page's end: where it is in Your world, on the land beside it. The map runs out into the page at its sides */
 .ws{position:relative;display:block;margin-top:56px;color:var(--ink);text-decoration:none}
 .ws-map{position:relative;display:block;height:300px;margin:0 calc(-1 * clamp(20px,4vw,28px));-webkit-mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent),linear-gradient(transparent,#000 14% 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent),linear-gradient(transparent,#000 14% 86%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
