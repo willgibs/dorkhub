@@ -127,7 +127,7 @@ function renderFront() {
 }
 /* a reader's world takes the last card's slot, at its size: all of it, edge to edge */
 function worldCardHTML(slot) {
-  return `<article class="wc wc-${slot.size}${slot.tab ? ` wc-tab-${slot.tab}` : ''} wc-world wc-night wc-live"><div class="wc-art"><div class="ww-map" id="worldStage"></div></div><div class="wc-cap"><p class="wc-kind"><span class="ww-you">${esc(worldSum())}</span></p><h2 class="wc-t"><a href="/world">Your world</a></h2></div><span class="wc-open" aria-hidden="true">${ic('arrow')}</span></article>`;
+  return `<article class="wc wc-${slot.size}${slot.tab ? ` wc-tab-${slot.tab}` : ''} wc-world wc-night"><div class="wc-art"><div class="ww-map" id="worldStage"></div></div><div class="wc-cap"><p class="wc-kind"><span class="ww-you">${esc(worldSum())}</span></p><h2 class="wc-t"><a href="/world">Your world</a></h2></div><span class="wc-open" aria-hidden="true">${ic('arrow')}</span></article>`;
 }
 /* ---------- one card at a time ----------
    Will (2026-10-16): when everything moves at once, nothing is seen. So a card's light comes on once a

@@ -74,7 +74,7 @@ export const lightBox = (kind, y, title) => { const was = PICKED.title; PICKED =
 function globe(stage, data, read) {
   const canvas = /** @type {HTMLCanvasElement} */ ($('.globe', stage)), ctx = canvas.getContext('2d'), host = $('.globe-dots', stage), box = /** @type {HTMLTextAreaElement} */ ($('#seedIn'));
   const body = globeBody(stage);
-  const nodes = data.topics.map(f => ({ t: f.t, k: f.k, h: f.h, read: read.has(topicKey(f.t)), x: 0, y: 0, z: 0, a: 0, want: 0, was: 0, back: false, flip: false, side: null, dy: 0, w: 0, at: 0, el: null, tag: null, c: '' }));
+  const nodes = data.topics.map(f => ({ t: f.t, k: f.k, h: f.h, read: read.has(topicKey(f.t)), x: 0, y: 0, z: 0, a: 0, want: 0, was: 0, back: false, flip: false, side: null, mute: false, dy: 0, w: 0, at: 0, el: null, tag: null, c: '' }));
   const at = new Map(nodes.map((n, i) => [n.t, i]));
   const edges = data.threads.filter(e => at.has(e.a) && at.has(e.b)).map(e => ({ a: at.get(e.a), b: at.get(e.b), l: e.l, arc: [] }));
   const touching = i => edges.filter(e => e.a === i || e.b === i);
@@ -87,12 +87,11 @@ function globe(stage, data, read) {
 
   /* `turns`: the ball itself moves, not only the light on its threads */
   const motion = !reducedMotion(), turns = motion && !body?.soft;
-  let rim = { l: 0, r: 0, t: 0, b: 0 }, W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, face = /** @type {{ pitch: number, side: number } | null} */ (null), sunAt = SUN, lean = .8, R = 0, cx = 0, cy = 0;
+  let rim = { l: 0, r: 0, t: 0, b: 0 }, W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, face = /** @type {{ pitch: number, side: number } | null} */ (null), sunAt = SUN, lean = .8, tilt = TILT, R = 0, cx = 0, cy = 0;
   let ink = '', tint = [1, 1, 1], dark = true;
   /* what is lit on the ground (13-globe-body.js); where the body can't show it, the line drawn over it says it all */
   const ground = !!body && !body.soft, DARK = { spark: [0, 0, 0, 0], hue: [1, 1, 1, 90], wave: [0, 0], road: [-5, -5, 0, 0], tail: 0 }; let glow = DARK;
-  let { yaw, pitch } = LEFT || { yaw: FIRST_YAW, pitch: TILT }, spin = 0, B = held(yaw, pitch), drag = null;
-  let hover = -1, seek = -1, near = -1, hits = [], mouse = null, kept = -1, keptTill = 0;
+  let { yaw, pitch } = LEFT || { yaw: FIRST_YAW, pitch: TILT }, spin = 0, B = held(yaw, pitch), drag = null;  let hover = -1, seek = -1, near = -1, hits = [], mouse = null, kept = -1, keptTill = 0;
   let alive = true, seen = true, raf = 0, last = 0, beat = 0, drawn = '', sunX = SUN, come = turns && !RISEN && stage.classList.contains('intro') ? 0 : 1; RISEN = true;
 
   const project = (v, basis = B) => { const p = see(basis, v); return { x: cx + p[0] * R, y: cy + p[1] * R, z: p[2], r: Math.hypot(p[0], p[1]) }; };
@@ -122,24 +121,32 @@ function globe(stage, data, read) {
   /* inside the box's own ground: the heading, the composer and the line under it, and `m` around them */
   const inBox = (p, m) => Math.abs(p.x - core.x) < core.rx + m && Math.abs(p.y - core.y) < core.ry + m;
   /* the words a point has, `w` by `h`, stand where nothing runs through them: beside it, lifted over it or set under it,
-     outward or in; whichever is off the page, on the box or crossed by a lit thread counts against it */
+     outward or in; whichever is off the page, on the box, on other words or crossed by a lit thread counts
+     against it */
   const DROP = [0, -1, 1];
-  function place(i, threads, w, h, basis = B) {
-    const p = project(home[i], basis), first = flips(p), lines = threads.flatMap(e => e.arc.map(v => project(v, basis)).filter(o => !hidden(o))); let best = null;
+  /** @param {number[][][]} [turns] each way the ball will be held while they stand: they keep one place throughout @param {number[][][]} [taken] for each of those, where other words are */
+  function place(i, threads, w, h, turns = [B], taken = turns.map(() => [])) {
+    const seen = turns.map(b => ({ p: project(home[i], b), lines: threads.flatMap(e => e.arc.map(v => project(v, b)).filter(o => !hidden(o))) })), first = flips(seen[0].p); let best = null;
     for (const left of [first, !first]) for (const d of DROP) {
-      const dy = d < 0 ? 4 - h : d > 0 ? 12 : 0, x0 = left ? p.x - 14 - w : p.x + 14, y0 = p.y - 9 + dy, x1 = x0 + w, y1 = y0 + h;
-      let bad = (left === first ? 0 : 1.5) + (d ? .5 : 0) + lines.filter(o => o.x > x0 - 3 && o.x < x1 + 3 && o.y > y0 - 2 && o.y < y1 + 2).length * 2;
-      if (x0 < 8 || x1 > W - 8 || y0 < 60) bad += 900;
-      if (x1 > core.x - core.rx - 12 && x0 < core.x + core.rx + 12 && y1 > core.y - core.ry - 8 && y0 < core.y + core.ry + 8) bad += 900;
-      if (!best || bad < best.bad) best = { bad, left, dy };
+      const dy = d < 0 ? 4 - h : d > 0 ? 12 : 0; let worst = 0;
+      const at = seen.map(({ p, lines }, k) => {
+        const x0 = left ? p.x - 14 - w : p.x + 14, y0 = p.y - 9 + dy, x1 = x0 + w, y1 = y0 + h;
+        let bad = lines.filter(o => o.x > x0 - 3 && o.x < x1 + 3 && o.y > y0 - 2 && o.y < y1 + 2).length * 2;
+        if (x0 < 8 || x1 > W - 8 || y0 < 60) bad += 900;
+        if (x1 > core.x - core.rx - 12 && x0 < core.x + core.rx + 12 && y1 > core.y - core.ry - 8 && y0 < core.y + core.ry + 8) bad += 900;
+        if (taken[k].some(o => x0 < o[2] + 10 && x1 > o[0] - 10 && y0 < o[3] + 2 && y1 > o[1] - 2)) bad += 900;
+        worst = Math.max(worst, bad); return [x0, y0, x1, y1];
+      });
+      const bad = worst + (left === first ? 0 : 1.5) + (d ? .5 : 0); if (!best || bad < best.bad) best = { bad, left, dy, at };
     }
+    best.at.forEach((o, k) => taken[k].push(o));
     const n = nodes[i]; n.side = best.left; if (n.dy !== best.dy) { n.dy = best.dy; n.el.style.setProperty('--dy', `${n.dy}px`); }
     return best.bad;
   }
   const nameW = i => (nodes[i].w = nodes[i].tag.offsetWidth);
   /* a name of its own, or a name with a line under it */
-  const placeName = (i, threads, basis) => place(i, threads, nameW(i), 18, basis);
-  const placeSaid = (i, text, threads, basis) => { say(i, text, 0); return place(i, threads, Math.max(nameW(i), line.w), 18 + line.h, basis); };
+  const placeName = (i, threads, turns, taken) => place(i, threads, nameW(i), 18, turns, taken);
+  const placeSaid = (i, text, threads, turns, taken) => { say(i, text, 0); return place(i, threads, Math.max(nameW(i), line.w), 18 + line.h, turns, taken); };
 
   /* ---------- the lit path: one thread, then another from where it arrived ---------- */
   let leg = null, recent = [], t = 0, rest = motion ? 900 : 0, from = -1;
@@ -147,7 +154,7 @@ function globe(stage, data, read) {
   function next(y = yaw) {
     /* worth lighting: both ends face you now and will once its words have been read, the line is long enough to watch,
        and it runs clear of the box */
-    const both = [held(y, pitch), held(y + (turns ? TURN * (RUN + HOLD) : 0), turns ? TILT : pitch)];
+    const both = [held(y, pitch), held(y + (turns ? TURN * (RUN + HOLD) : 0), turns ? tilt : pitch)];
     const good = o => both.every(b => {
       const a = project(o.e.arc[0], b), z = project(o.e.arc[PLACES - 1], b);
       return [a, z].every(p => p.z > .02 && p.y > 76 && p.y < H * (narrow ? .92 : .86) && p.x > 10 && p.x < W - 10) && Math.hypot(a.x - z.x, a.y - z.y) > (narrow ? 60 : 110) && !o.e.arc.some(v => inBox(project(v, b), 14));
@@ -155,10 +162,10 @@ function globe(stage, data, read) {
     const lit = edges.filter(e => good({ e })), ways = lit.flatMap(e => [{ e, from: e.a, to: e.b }, { e, from: e.b, to: e.a }]).filter(o => !recent.includes(o.to));
     const on = ways.filter(o => o.from === from), pool = (on.length ? on : ways).sort(() => Math.random() - .5);
     /* and its words have somewhere to stand, now and then */
-    for (const o of pool) { if (placeSaid(o.to, o.e.l, [o.e], both[1]) < 9 && placeSaid(o.to, o.e.l, [o.e], both[0]) < 9) { o.named = placeName(o.from, [o.e], both[0]) < 9; return o; } }
+    for (const o of pool) { const taken = [[], []]; if (placeSaid(o.to, o.e.l, [o.e], both, taken) < 9) { o.named = placeName(o.from, [o.e], both, taken) < 5; return o; } }
     return null;
   }
-  /* with none to light from here, the least turn, either way, that brings one round; `aim` is that turn on its way */
+  /* with none to light from here but one it has just been along, the least turn, either way, that brings another round; `aim` is that turn on its way */
   let aim = null;
   const ready = () => { for (let k = 1; k < 24; k++) for (const y of [yaw + k * .13, yaw - k * .13]) if (next(y)) return y; return null; };
   const run = o => { const pts = o.e.arc.map(v => project(v)); return o.e.a === o.from ? pts : pts.reverse(); };
@@ -168,7 +175,7 @@ function globe(stage, data, read) {
       /* and none sets off while there are words in the box */
       if (rest > 0 || box.value.trim()) { if (!paused) rest -= dt; return; }
       leg = come < .98 || aim ? null : next();
-      if (!leg) { rest = 160; if (come < .98 || aim) return; recent = recent.slice(1); const y = turns ? ready() : null; if (y !== null) aim = { from: yaw, by: y - yaw, t: 0, of: 1100 + 900 * Math.abs(y - yaw) }; else rest = 900; return; }
+      if (!leg) { rest = 160; if (come < .98 || aim) return; const y = turns ? ready() : null; if (y === null) recent = recent.slice(1); if (y !== null) aim = { from: yaw, by: y - yaw, t: 0, of: 1100 + 900 * Math.abs(y - yaw) }; else rest = 900; return; }
       t = motion ? 0 : RUN + 900;
     }
     if (motion && !paused) t += dt;
@@ -209,8 +216,10 @@ function globe(stage, data, read) {
   const attend = () => {
     const i = hover >= 0 ? hover : hits.length ? hits[0] : -1; if (i < 0) return;
     const to = i === seek || hits.length ? shows(i) : null, basis = to ? held(to.yaw, to.pitch) : B, mine = touching(i);
-    if (hover < 0 && hits.length > 1) { hits.forEach(j => placeName(j, edges.filter(e => hits.includes(e.a) && hits.includes(e.b)), basis)); return; }
-    placeSaid(i, nodes[i].h, mine, basis); mine.forEach(e => placeName(e.a === i ? e.b : e.a, mine, basis));
+    /* a name that finds no room of its own, among the ones it comes up with, stays out */
+    const taken = [[]], also = (/** @type {number} */ j, threads) => { nodes[j].mute = placeName(j, threads, [basis], taken) >= 900; };
+    if (hover < 0 && hits.length > 1) { hits.forEach(j => also(j, edges.filter(e => hits.includes(e.a) && hits.includes(e.b)))); return; }
+    placeSaid(i, nodes[i].h, mine, [basis], taken); nodes[i].mute = false; mine.forEach(e => also(e.a === i ? e.b : e.a, mine));
   };
   /* takes what is drawn so far away behind something, softly: solid out to `solid`, nothing at its edge */
   const fade = ([x, y, rx, ry], much, solid) => {
@@ -235,7 +244,7 @@ function globe(stage, data, read) {
   function draw(dt) {
     const found = hits.length ? hits[0] : seek, goal = home[found]; if (goal || drag || hover >= 0) aim = null;
     /* the globe is turned for it, so the road that was lit is no longer clear of the box: another is found afterwards */
-    if (goal) { leg = null; rest = REST; }
+    if (goal) { leg = null; rest = REST; from = found; }
     away = 0;
     if (goal) {
       /* bring it up above the box, a little to the side it is already on, where it and its words can be seen */
@@ -245,7 +254,7 @@ function globe(stage, data, read) {
       /* it holds still as the pointer closes on a point, so that one can be caught (and, above, while a title is on its
          way out of a point or home to it) */
       if (aim) { aim.t += dt; yaw = aim.from + aim.by * smooth(aim.t / aim.of); if (aim.t >= aim.of) aim = null; }
-      else if (hover < 0 && near < 0) { yaw += (turns ? dt * TURN : 0) + spin; pitch += (TILT - pitch) * .01; }
+      else if (hover < 0 && near < 0) { yaw += (turns ? dt * TURN : 0) + spin; pitch += (tilt - pitch) * .01; }
       spin *= .93;
     }
     B = held(yaw, pitch);
@@ -300,7 +309,7 @@ function globe(stage, data, read) {
       let w = on ? 1 : with_ ? .72 : i === near ? .9 : n.want;
       if (!on) w *= clamp((q(n) - .95) / .2);
       if (on || with_) w *= settled();
-      if (n.back && !on) w = 0;
+      if (n.back && !on) w = 0; if (n.mute && (with_ || hits.length > 1) && i !== hover) w = 0;
       n.a += (w - n.a) * ease;
       const a = n.a < .02 ? 0 : n.a > .985 ? 1 : n.a;
       if (a !== n.was && (a === 0 || a === 1 || Math.abs(a - n.was) > .015)) { n.was = a; n.tag.style.opacity = a.toFixed(2); }
@@ -398,7 +407,7 @@ function globe(stage, data, read) {
       /* a world wider than the box by as much again: its crown rises over the heading, and its foot is under the cards. On
          an upright screen it is wider than the page, a horizon */
       R = Math.max(Math.min(W * .46, H * .8), H * .5); cx = core.x; cy = H * .15 + R; leg = null; face = null;
-      const spot = globeSpot(W, H, core.x); sunAt = SUN; lean = .8; if (spot) { ({ R, cx, cy, face } = spot); if (spot.sun) [sunAt, lean] = spot.sun; } if (!last) sunX = sunAt;
+      const spot = globeSpot(W, H, core.x); sunAt = SUN; lean = .8; tilt = TILT; if (spot) { ({ R, cx, cy, face } = spot); if (spot.sun) [sunAt, lean] = spot.sun; if (spot.tilt != null) { tilt = spot.tilt; if (!last && !LEFT) [yaw, pitch] = [spot.yaw, tilt]; } } if (!last) sunX = sunAt;
       /* a new size clears both canvases, so the picture is drawn at once, not a frame later */
       if (last || !raf) picture(0);
     }
@@ -433,7 +442,7 @@ function globe(stage, data, read) {
   const drop = () => { drag = null; };
   listen(stage, 'pointerdown', e => { if (e.target !== canvas) return; if (tapped >= 0) { tapped = -1; hover = -1; } drag = e; spin = 0; wake(); });
   listen(stage, 'pointermove', e => {
-    if (drag) { const dx = e.clientX - drag.clientX, dy = e.clientY - drag.clientY; drag = e; yaw += dx / R; pitch = clamp(pitch - dy / R, -1.1, .6); spin = dx / R; leg = null; rest = REST; wake(); }
+    if (drag) { const dx = e.clientX - drag.clientX, dy = e.clientY - drag.clientY; drag = e; yaw += dx / R; pitch = clamp(pitch - dy / R, -1.1, Math.max(.6, tilt + .2)); spin = dx / R; leg = null; rest = REST; wake(); }
     if (e.pointerType === 'touch') return; const s = stage.getBoundingClientRect(); mouse = { x: e.clientX - s.left, y: e.clientY - s.top, at: performance.now() }; kept = -1; wake();
   });
   listen(stage, 'pointerleave', () => { mouse = null; drop(); wake(); });

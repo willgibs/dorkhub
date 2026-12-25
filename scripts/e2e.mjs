@@ -199,7 +199,7 @@ const journeys = {
     await page.locator('.wo-s', { hasText: 'Saved' }).locator('a', { hasText: 'Volcanoes' }).waitFor(); await page.waitForTimeout(1200); await page.screenshot({ path: `${shots}/world.png` });
     await page.fill('#woFind', 'black'); await page.press('#woFind', 'Enter'); await page.locator('.wo-t', { hasText: 'Black holes' }).waitFor(); await page.locator('[data-wo="open"]').click(); await done(page, 'Black holes');
     await page.goBack(); await page.locator('.wo-t', { hasText: 'Black holes' }).waitFor(); await page.focus('#woMap .mp'); await page.keyboard.press('ArrowRight'); await page.waitForFunction(() => /, (read|not read yet)$/.test(document.querySelector('#srLive')?.textContent || ''));
-    await page.goto(base); const card = page.locator('.wc-world'); await card.scrollIntoViewIfNeeded(); await card.locator('.mp').waitFor(); need(/7 topics/i.test(await card.innerText()), 'the front page shows it');
+    await page.goto(base); const card = page.locator('.wc-world'); await card.scrollIntoViewIfNeeded(); await card.locator('.mp').waitFor(); need(/7 topics/i.test(await card.innerText()), 'the front page shows it'); await card.click(); await page.waitForURL('**/world');
   },
   'your world: two topics are connected by a page, and what is not read yet opens from the coast': async (page, { writes }) => {
     for (const t of ['black-holes', 'dna', 'pompeii']) { await page.goto(`${base}/${t}`); await done(page); }

@@ -6,8 +6,8 @@
 /* a card is its picture, edge to edge, with only its kind and title in the top corner (Will, 2026-10-16: the
    pictures are the point; a visitor clicks in to find out what they show) */
 .wc{position:relative;min-width:0;border-radius:var(--r-2);background:var(--surface);box-shadow:var(--sh-1);color:var(--ink);overflow:hidden;isolation:isolate;transition:box-shadow var(--d-fast) var(--ease-out),transform var(--d-fast) var(--ease-out)}
-.wc:not(.wc-live):hover,.wc:focus-within{box-shadow:var(--sh-2)}
-.wc:not(.wc-live):hover{transform:translateY(-1px)}
+.wc:hover,.wc:focus-within{box-shadow:var(--sh-2)}
+.wc:hover{transform:translateY(-1px)}
 .wc-hero{grid-column:span 4;grid-row:span 3}
 .wc-tall{grid-column:span 2;grid-row:span 3}
 .wc-sq{grid-column:span 2;grid-row:span 2}
@@ -20,16 +20,16 @@
 .wc-kind .kind{font-size:10.5px}
 .wc-t{margin-top:7px;font:650 19px/1.2 var(--f-ui);letter-spacing:-.014em;text-wrap:balance}
 .wc-t a{color:inherit;text-decoration:none}
-/* a card opens its page from anywhere on it (a reader's world, which has its own controls, from its arrow) */
-.wc:not(.wc-live) .wc-t a::after{content:"";position:absolute;inset:0;z-index:3}
-.wc:not(.wc-live) .wc-t a:focus-visible{outline:none}
-.wc:not(.wc-live):has(.wc-t a:focus-visible){box-shadow:0 0 0 2px var(--acc),var(--sh-2)}
-/* every card's corner: the way into its page (on a card with controls, the only one besides its title) */
+/* a card opens its page from anywhere on it */
+.wc .wc-t a::after{content:"";position:absolute;inset:0;z-index:3}
+.wc .wc-t a:focus-visible{outline:none}
+.wc:has(.wc-t a:focus-visible){box-shadow:0 0 0 2px var(--acc),var(--sh-2)}
+/* every card's corner: the way into its page */
 .wc-open{position:absolute;right:11px;top:11px;z-index:4;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--faint);transition:color var(--d-quick) var(--ease-out),background-color var(--d-quick) var(--ease-out)}
 span.wc-open{pointer-events:none}
 .wc-open .ic{width:16px;height:16px;transition:transform var(--d-fast) var(--ease-out)}
 .wc:hover .wc-open,.wc:focus-within .wc-open{color:var(--ink)}
-.wc:not(.wc-live):hover .wc-open .ic,a.wc-open:hover .ic{transform:translateX(2px)}
+.wc:hover .wc-open .ic,a.wc-open:hover .ic{transform:translateX(2px)}
 a.wc-open:hover{background:var(--sunken)}
 a.wc-open:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 /* a cover: a picture in the dark, black in either theme, with light words, and the kinds' colours as they are on dark.
@@ -37,7 +37,7 @@ a.wc-open:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
    over it while the card waits, then clears. Both are cropped from the bottom, so the light is whole on any card
    (src/styles.css .cv), and darkened behind the arrow */
 .wc-night{--ink:#ECECEE;--mute:rgba(236,236,238,.78);--faint:rgba(236,236,238,.6);--surface:#06070B;--sunken:rgba(255,255,255,.08);--line:rgba(236,236,238,.09);background:#06070B;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
-.wc-night:not(.wc-live):hover,.wc-night:focus-within{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 16px 36px -18px rgba(0,0,0,.7)}
+.wc-night:hover,.wc-night:focus-within{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 16px 36px -18px rgba(0,0,0,.7)}
 .wc-night [data-kind="concept"]{--kc:#93B4FF}.wc-night [data-kind="phenomenon"]{--kc:#5CD0D8}.wc-night [data-kind="mechanism"]{--kc:#7FD483}.wc-night [data-kind="place"]{--kc:#F5B94A}
 .wc-night [data-kind="person"]{--kc:#FF9F6E}.wc-night [data-kind="event"]{--kc:#FF8A9E}.wc-night [data-kind="thing"]{--kc:#F08CF5}.wc-night [data-kind="mystery"]{--kc:#B89CFF}
 .wc-night .wc-art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,rgba(8,8,11,.9),rgba(8,8,11,.72) 56px,rgba(8,8,11,0) 168px)}
