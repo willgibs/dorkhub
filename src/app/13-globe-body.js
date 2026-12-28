@@ -7,6 +7,7 @@
    is all in the page's ink; colour belongs to what is lit (13-globe.js). Where a browser draws with the processor instead
    (`soft`: no graphics card, or acceleration turned off), one moving globe would take five cores, so there it is drawn
    once and holds still. */
+import { ALSO, nearShaders, towns } from './13-globe-near.js';
 const LAND = 36000, ROAD = 200;
 const HEAD = 'precision highp float;uniform mat3 turn;uniform vec3 ball,sun,ink;uniform vec2 room,wave;uniform vec4 calm,words,spark,hue,road;uniform float dpr,paper,come,said,tail;';
 /* how much of the light reaches a point facing n: all of it at the crown, a little of it along the whole edge */
@@ -85,6 +86,8 @@ function world(homes, ways) {
   return (WORLD = { land, roads });
 }
 
+/* the topics and threads it is a world of */
+let LAID = /** @type {{ homes: number[][], ways: { a: number, b: number, arc: number[][] }[] } | null} */ (null);
 /* one canvas for the visit: a browser allows only so many, and the front page is left and come back to all day */
 let KEPT = null;
 /** the body's canvas, put first in `stage`, and how to draw on it; null where the browser can't @param {HTMLElement} stage */
@@ -109,7 +112,7 @@ function make() {
     return { p, at: gl.getAttribLocation(p, 'at'), way: gl.getAttribLocation(p, 'way'), u: name => gl.getUniformLocation(p, name) };
   };
   /* where each of what is drawn from (draw's `o`) goes in a program */
-  const known = prog => ({ ...prog, u: Object.fromEntries(['turn', 'ball', 'sun', 'ink', 'room', 'wave', 'calm', 'words', 'spark', 'hue', 'road', 'dpr', 'paper', 'come', 'said', 'tail'].map(n => [n, prog.u(n)])) });
+  const known = prog => ({ ...prog, u: Object.fromEntries(['turn', 'ball', 'sun', 'ink', 'room', 'wave', 'calm', 'words', 'spark', 'hue', 'road', 'dpr', 'paper', 'come', 'said', 'tail', 'also', 'homes', 'part', 'dawn', 'rise'].map(n => [n, prog.u(n)])) });
   const fill = () => { if (kit && lights) { kit.land = buffer(lights.land); kit.roads = buffer(lights.roads); } };
   const buffer = data => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
   const build = () => {
@@ -121,6 +124,17 @@ function make() {
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); kit = null; });
   canvas.addEventListener('webglcontextrestored', build);
   build(); if (!kit) return null;
+  /* from close to (13-globe-near.js): made the first time it is asked for */
+  const near = (o, pen, from) => {
+    if (!kit.near) { const src = nearShaders(LAID.homes.length), town = towns(LAID.homes, LAID.ways), air = program(src.air), points = program(src.points); if (!air || !points) return; kit.near = { air: known(air), points: known(points), town: buffer(town), n: town.length / 4, halo: buffer(new Float32Array(LAID.homes.flatMap(h => [...h, 1]))), homes: new Float32Array(LAID.homes.flat()) }; }
+    const { air, points, town, n, halo, homes } = kit.near, u = points.u;
+    pen(air); from(kit.quad, air.at, 2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    pen(points); gl.uniform3fv(u.homes, homes); gl.uniformMatrix3fv(u.also, false, ALSO[0]); gl.disableVertexAttribArray(points.way); gl.vertexAttrib3f(points.way, -9, -9, 0);
+    gl.uniform1f(u.part, 190); from(halo, points.at, 4); gl.drawArrays(gl.POINTS, 0, LAID.homes.length);
+    from(kit.land, points.at, 4); ALSO.forEach((m, i) => { gl.uniform1f(u.part, i); gl.uniformMatrix3fv(u.also, false, m); gl.drawArrays(gl.POINTS, 0, LAND); }); gl.uniformMatrix3fv(u.also, false, ALSO[0]);
+    gl.uniform1f(u.part, 90); from(town, points.at, 4); gl.drawArrays(gl.POINTS, 0, n);
+    gl.uniform1f(u.part, 290); from(kit.roads, points.at, 4, 7); from(kit.roads, points.way, 3, 7, 4); gl.drawArrays(gl.POINTS, 0, lights.roads.length / 7);
+  };
   return {
     canvas, soft,
     /** what is on it is no longer what was drawn */
@@ -128,13 +142,14 @@ function make() {
     /** @param {number} w @param {number} h @param {number} d pixels to a CSS pixel */
     size(w, h, d) { canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); stale = true; },
     /** what it is a world of @param {number[][]} homes @param {{ a: number, b: number, arc: number[][] }[]} ways */
-    world(homes, ways) { if (lights) return; lights = world(homes, ways); fill(); stale = true; },
-    /** @param {{ turn: number[], ball: number[], sun: number[], ink: number[], room: number[], wave: number[], calm: number[], words: number[], spark: number[], hue: number[], road: number[], said: number, dpr: number, paper: number, come: number, tail: number }} o */
+    world(homes, ways) { if (lights) return; lights = world(homes, ways); LAID = { homes, ways }; fill(); stale = true; },
+    /** @param {{ turn: number[], ball: number[], sun: number[], ink: number[], room: number[], wave: number[], calm: number[], words: number[], spark: number[], hue: number[], road: number[], said: number, dpr: number, paper: number, come: number, tail: number, dawn?: number[], rise?: number[] }} o */
     draw(o) {
       if (!kit || !lights) return; stale = false;
       gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      const pen = prog => { gl.useProgram(prog.p); for (const [n, at] of Object.entries(prog.u)) { const v = o[n]; if (!at) continue; if (n === 'turn') gl.uniformMatrix3fv(at, false, v); else if (typeof v === 'number') gl.uniform1f(at, v); else gl[`uniform${v.length}fv`](at, v); } };
+      const pen = prog => { gl.useProgram(prog.p); for (const [n, at] of Object.entries(prog.u)) { const v = o[n]; if (!at) continue; if (v == null) continue; if (n === 'turn' || n === 'also') gl.uniformMatrix3fv(at, false, v); else if (n === 'homes') gl.uniform3fv(at, v); else if (typeof v === 'number') gl.uniform1f(at, v); else gl[`uniform${v.length}fv`](at, v); } };
       const from = (buf, at, size, all = size, skip = 0) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, size, gl.FLOAT, false, all * 4, skip * 4); };
+      if (o.dawn && LAID) { near(o, pen, from); return; }
       const { air, points } = kit;
       pen(air); from(kit.quad, air.at, 2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       pen(points); from(kit.land, points.at, 4); gl.disableVertexAttribArray(points.way); gl.vertexAttrib3f(points.way, -9, -9, 0);

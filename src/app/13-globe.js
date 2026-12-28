@@ -10,7 +10,7 @@ import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { kattr } from './01-data.js';
 import { $, $$, esc, isDark, reducedMotion } from './02-util.js';
 import { globeBody } from './13-globe-body.js';
-import { globeSpot } from './13-fronts.js';
+import { globeSpot, skyFor } from './13-fronts.js';
 
 const TAU = 6.283185307179586, TILT = -.42, PLACES = 41, SUN = -.58;
 /* a thread's light runs, is held with its words, and lets go; then a breath before the next (ms) */
@@ -89,6 +89,11 @@ function globe(stage, data, read) {
   const motion = !reducedMotion(), turns = motion && !body?.soft;
   let rim = { l: 0, r: 0, t: 0, b: 0 }, W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, face = /** @type {{ pitch: number, side: number } | null} */ (null), sunAt = SUN, lean = .8, tilt = TILT, R = 0, cx = 0, cy = 0;
   let ink = '', tint = [1, 1, 1], dark = true;
+  /* the sun behind the edge, where a front page has one (13-fronts.js): its light takes the colour of what is lit, and keeps it,
+     lower, till something else is */
+  const day = { on: /** @type {{ wide: number, after: number } | null} */ (null), c: /** @type {number[] | null} */ (null), from: [1, 1, 1], to: [1, 1, 1], k: 1, s: 0, x: 0, v: 0, up: 0 };
+  /* and one line of words, where it has that: the thread that is lit, told whole, in one place */
+  const cap = $('.hero-cap', stage); let told_ = '', up_ = /** @type {string | null} */ (null);
   /* what is lit on the ground (13-globe-body.js); where the body can't show it, the line drawn over it says it all */
   const ground = !!body && !body.soft, DARK = { spark: [0, 0, 0, 0], hue: [1, 1, 1, 90], wave: [0, 0], road: [-5, -5, 0, 0], tail: 0 }; let glow = DARK;
   let { yaw, pitch } = LEFT || { yaw: FIRST_YAW, pitch: TILT }, spin = 0, B = held(yaw, pitch), drag = null;  let hover = -1, seek = -1, near = -1, hits = [], mouse = null, kept = -1, keptTill = 0;
@@ -133,6 +138,8 @@ function globe(stage, data, read) {
         const x0 = left ? p.x - 14 - w : p.x + 14, y0 = p.y - 9 + dy, x1 = x0 + w, y1 = y0 + h;
         let bad = lines.filter(o => o.x > x0 - 3 && o.x < x1 + 3 && o.y > y0 - 2 && o.y < y1 + 2).length * 2;
         if (x0 < 8 || x1 > W - 8 || y0 < 60) bad += 900;
+        /* nor are they read against the sun */
+        if (day.on && Math.max(Math.hypot(x0 - cx, y0 - cy), Math.hypot(x1 - cx, y0 - cy)) > R - 7) bad += 30;
         if (x1 > core.x - core.rx - 12 && x0 < core.x + core.rx + 12 && y1 > core.y - core.ry - 8 && y0 < core.y + core.ry + 8) bad += 900;
         if (taken[k].some(o => x0 < o[2] + 10 && x1 > o[0] - 10 && y0 < o[3] + 2 && y1 > o[1] - 2)) bad += 900;
         worst = Math.max(worst, bad); return [x0, y0, x1, y1];
@@ -153,15 +160,16 @@ function globe(stage, data, read) {
   /** @param {number} [y] with the globe turned so */
   function next(y = yaw) {
     /* worth lighting: both ends face you now and will once its words have been read, the line is long enough to watch,
-       and it runs clear of the box */
+       and it runs clear of the box. Told as a line it runs the way the words read */
     const both = [held(y, pitch), held(y + (turns ? TURN * (RUN + HOLD) : 0), turns ? tilt : pitch)];
     const good = o => both.every(b => {
       const a = project(o.e.arc[0], b), z = project(o.e.arc[PLACES - 1], b);
-      return [a, z].every(p => p.z > .02 && p.y > 76 && p.y < H * (narrow ? .92 : .86) && p.x > 10 && p.x < W - 10) && Math.hypot(a.x - z.x, a.y - z.y) > (narrow ? 60 : 110) && !o.e.arc.some(v => inBox(project(v, b), 14));
+      return [a, z].every(p => p.z > .02 && p.y > 76 && p.y < H * (narrow ? .92 : cap ? .97 : .86) && p.x > 10 && p.x < W - 10) && Math.hypot(a.x - z.x, a.y - z.y) > (narrow ? 60 : 110) && !o.e.arc.some(v => inBox(project(v, b), 14));
     });
-    const lit = edges.filter(e => good({ e })), ways = lit.flatMap(e => [{ e, from: e.a, to: e.b }, { e, from: e.b, to: e.a }]).filter(o => !recent.includes(o.to));
+    const lit = edges.filter(e => good({ e })), ways = lit.flatMap(e => [{ e, from: e.a, to: e.b }, { e, from: e.b, to: e.a }]).filter(o => !recent.includes(o.to) && !(cap && o.from === o.e.b));
     const on = ways.filter(o => o.from === from), pool = (on.length ? on : ways).sort(() => Math.random() - .5);
     /* and its words have somewhere to stand, now and then */
+    if (cap) return pool[0] || null;
     for (const o of pool) { const taken = [[], []]; if (placeSaid(o.to, o.e.l, [o.e], both, taken) < 9) { o.named = placeName(o.from, [o.e], both, taken) < 5; return o; } }
     return null;
   }
@@ -186,8 +194,11 @@ function globe(stage, data, read) {
     /* the ground takes its light as it goes by; where it lands the topic's own lights come up, and a ripple goes out over the land */
     const land = smooth((t - RUN * .86) / 1000), ring = (t - RUN * .94) / 1700;
     glow = { spark: [...along(leg.e, leg.e.a === leg.from ? s : 1 - s), (.75 + .25 * land) * stay], hue: [...rgb(to.c), 700 - 590 * land], wave: ripple(ring, .5 * much), road: [leg.from, leg.to, s, (1 - .3 * settled) * stay], tail: 6 * (1 - settled) };
-    nodes[leg.from].want = leg.named ? .72 * stay * smooth(t / 500) : 0;
-    if (s > .9) { to.want = stay; say(leg.to, leg.e.l, stay); }
+    if (cap) tell(`${leg.from}-${leg.to}`, `${link(leg.from)}<span>${esc(leg.e.l)}</span>${link(leg.to)}`, t > RUN + HOLD || much < .5 ? 0 : t < 300 ? 0 : s < .3 ? 1 : s < .86 ? 2 : 3);
+    else {
+      nodes[leg.from].want = leg.named ? .72 * stay * smooth(t / 500) : 0;
+      if (s > .9) { to.want = stay; say(leg.to, leg.e.l, stay); }
+    }
     if (motion && t > RUN + HOLD + FADE) { recent = [...recent, leg.from].slice(-5); from = leg.to; leg = null; rest = REST; }
   }
   /* a ripple over the land, `x` of the way through */
@@ -237,9 +248,25 @@ function globe(stage, data, read) {
 
   /* its body is drawn again only when something about it has changed */
   const show = sun => {
-    const veil = ground ? { ...quiet(), ...glow } : { words: [0, 0, 1, 1], said: 0, ...DARK }, now = [yaw, pitch, sunX, ...(ground ? Object.values(glow).flat() : [])].map(v => v.toFixed(4)).concat(String(come), ...veil.words.map(v => v.toFixed(1)), veil.said.toFixed(3), ink).join();
-    if (body && (body.stale || now !== drawn)) { drawn = now; body.draw({ turn: B.flat(), ball: [cx, cy, R], sun, ink: tint, room: [W, H], calm: [core.x, core.y, core.rx, core.ry], ...veil, dpr: D, paper: dark ? 0 : 1, come: smooth(come) }); }
+    const veil = ground ? { ...quiet(), ...glow } : { words: [0, 0, 1, 1], said: 0, ...DARK }, sky = day.on && day.c ? { dawn: [...day.c, day.s * smooth(day.up)], rise: [day.x, day.on.wide * (.4 + .6 * smooth(day.up)), day.up] } : {}, now = [yaw, pitch, sunX, ...(ground ? Object.values(glow).flat() : []), ...Object.values(sky).flat()].map(v => v.toFixed(4)).concat(String(come), ...veil.words.map(v => v.toFixed(1)), veil.said.toFixed(3), ink).join();
+    if (body && (body.stale || now !== drawn)) { drawn = now; body.draw({ turn: B.flat(), ball: [cx, cy, R], sun, ink: tint, room: [W, H], calm: [core.x, core.y, core.rx, core.ry], ...veil, ...sky, dpr: D, paper: dark ? 0 : 1, come: smooth(come) }); }
   };
+
+  /** @param {number} dt @param {number} who the topic that has the light, or -1 */
+  function dawns(dt, who) {
+    const typing = box.value.trim() && !hits.length, k = typing && PICKED.kind ? nodes.find(n => n.el.dataset.kind === PICKED.kind) : null, i = who >= 0 ? who : leg && t > RUN * .7 ? leg.to : -1;
+    const c = k ? rgb(k.c) : typing ? tint : i >= 0 ? rgb(nodes[i].c) : null;
+    /* from one colour to the next by way of white: straight across, it would go through mud */
+    if (!day.c) { day.c = day.to = c || tint; } else if (c && c.join() !== day.to.join()) { day.from = day.c; day.to = c; day.k = 0; }
+    if (day.k < 1) { day.k = motion ? Math.min(1, day.k + dt / 1300) : 1; const e = smooth(day.k), pale = .8 * Math.sin(Math.PI * e); day.c = day.from.map((v, j) => { const m = v + (day.to[j] - v) * e; return m + (tint[j] - m) * pale; }); }
+    day.s += ((typing || c ? 1 : .62) - day.s) * (motion ? Math.min(1, dt / 900) : 1); day.up = motion ? Math.min(1, day.up + dt / 2600) : 1;
+    /* it goes a little way along the edge after what is lit, and gets there with no hurry */
+    const want = i >= 0 ? clamp(nodes[i].x - cx, -1.4 * W * day.on.after, 1.4 * W * day.on.after) * .7 : day.x, w = 1.5, s = dt / 1000;
+    if (!motion) { day.x = want; return; } const off = day.x - want, step = (day.v + w * off) * s, fall = Math.exp(-w * s); day.x = want + (off + step) * fall; day.v = (day.v - w * step) * fall;
+  }
+  /* the line: the topic the light left, what ties it to the next, and then the next, as the light gets there */
+  const tell = (key, html, at) => { if (!cap) return; if (told_ !== key) { told_ = key; cap.innerHTML = html; } cap.dataset.at = String(at); };
+  const link = i => `<a ${wayAttrs(nodes[i])}${kattr(nodes[i].k)} tabindex="-1">${esc(nodes[i].t)}</a>`;
 
   function draw(dt) {
     const found = hits.length ? hits[0] : seek, goal = home[found]; if (goal || drag || hover >= 0) aim = null;
@@ -281,8 +308,11 @@ function globe(stage, data, read) {
     if (!same || !want.length) { heat = heat < .06 ? 0 : heat * (1 - soon(on || told >= 0 ? 45 : 90)); if (!heat) { lit = want; since = 0; naming = !on; } }
     else { share = share < .06 ? 0 : share * (1 - soon(60)); if (!share) heat += (1 - heat) * soon(150); }
     if (!heat && !want.length && told < 0) share += (1 - share) * soon(220);
-    if (on && ids.length === 1) say(ids[0], nodes[ids[0]].h, settled());
+    if (cap) { const t = on ? (ids.length === 1 ? nodes[ids[0]].t : '') : box.value.trim() ? '' : null; if (t !== up_) skyFor(up_ = t); }
+    if (on && ids.length === 1) { if (cap) tell(`${ids[0]}`, `${link(ids[0])}<span>${esc(nodes[ids[0]].h)}</span>`, settled() > .5 ? 3 : 0); else say(ids[0], nodes[ids[0]].h, settled()); }
+    else if (cap && !leg) cap.dataset.at = '0';
     glow = DARK; if (heat && lit.length) lightTopic(dt); else if (told < 0) lightPath(dt, on || !!drag || near >= 0, share);
+    if (day.on) dawns(dt, on && lit.length === 1 ? lit[0] : told >= 0 ? told : -1);
     show(sun);
     /* no thread runs through the words */
     const { words, said } = quiet(); if (said) fade(words, said, .72);
@@ -310,6 +340,7 @@ function globe(stage, data, read) {
       if (!on) w *= clamp((q(n) - .95) / .2);
       if (on || with_) w *= settled();
       if (n.back && !on) w = 0; if (n.mute && (with_ || hits.length > 1) && i !== hover) w = 0;
+      if (cap && i !== hover) w = 0;
       n.a += (w - n.a) * ease;
       const a = n.a < .02 ? 0 : n.a > .985 ? 1 : n.a;
       if (a !== n.was && (a === 0 || a === 1 || Math.abs(a - n.was) > .015)) { n.was = a; n.tag.style.opacity = a.toFixed(2); }
@@ -383,7 +414,7 @@ function globe(stage, data, read) {
   const frame = now => {
     raf = 0; if (!alive) return;
     /* left alone it moves slowly enough for thirty frames a second, which spares the battery; under a hand, sixty */
-    const tended = drag || mouse || seek >= 0 || hits.length || come < 1 || (leg && t < RUN + 1200) || TOLD || Math.abs(cast.v) > 12;
+    const tended = drag || mouse || seek >= 0 || hits.length || come < 1 || (leg && t < RUN + 1200) || TOLD || (day.on && (day.up < 1 || day.k < 1 || Math.abs(day.v) > 6)) || Math.abs(cast.v) > 12;
     if (last && now - last < (tended ? 15 : 32)) { raf = requestAnimationFrame(frame); return; }
     const dt = Math.min(64, last ? now - last : 16); last = now;
     picture(dt);
@@ -407,7 +438,7 @@ function globe(stage, data, read) {
       /* a world wider than the box by as much again: its crown rises over the heading, and its foot is under the cards. On
          an upright screen it is wider than the page, a horizon */
       R = Math.max(Math.min(W * .46, H * .8), H * .5); cx = core.x; cy = H * .15 + R; leg = null; face = null;
-      const spot = globeSpot(W, H, core.x); sunAt = SUN; lean = .8; tilt = TILT; if (spot) { ({ R, cx, cy, face } = spot); if (spot.sun) [sunAt, lean] = spot.sun; if (spot.tilt != null) { tilt = spot.tilt; if (!last && !LEFT) [yaw, pitch] = [spot.yaw, tilt]; } } if (!last) sunX = sunAt;
+      const spot = globeSpot(W, H, { x: core.x, ...rim }); day.on = (!body?.soft && spot?.dawn) || null; sunAt = SUN; lean = .8; tilt = TILT; if (spot) { ({ R, cx, cy, face } = spot); if (spot.sun) [sunAt, lean] = spot.sun; if (spot.tilt != null) { tilt = spot.tilt; if (!last && !LEFT) [yaw, pitch] = [spot.yaw, tilt]; } stage.style.setProperty('--gr', `${R}px`); stage.style.setProperty('--gy', `${cy}px`); stage.style.setProperty('--foot', `${foot}px`); } if (!last) sunX = sunAt;
       /* a new size clears both canvases, so the picture is drawn at once, not a frame later */
       if (last || !raf) picture(0);
     }

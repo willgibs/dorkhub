@@ -14,7 +14,7 @@
     || (here && (world.includes(`${JSON.stringify(here)}:`) || set.side === 'open' || document.referrer.startsWith(`${location.origin}/`) || /[?&](v|in|q)=/.test(location.search)));
   /* a front page for a wide screen, to compare (src/app/13-fronts.js): kept for the visit */
   let front = new URLSearchParams(location.search).get('front') || ''; try { if (front) sessionStorage.setItem('dorkhub:front', front); else front = sessionStorage.getItem('dorkhub:front') || ''; } catch (e) { /* not kept */ }
-  if (front && front !== 'now' && innerWidth >= 1100) d.dataset.front = front;
+  if (/^(dawn|light|crest|still|sky)$/.test(front) && innerWidth >= 1100) d.dataset.front = front;
   d.dataset.wait = other || (d.dataset.front && location.pathname === '/') ? 'hold' : world || keys ? 'back' : 'new';
   /* the heading, the title and the sentence under it rise in in their own font, not another first: they wait for it, for half
      a second at most */

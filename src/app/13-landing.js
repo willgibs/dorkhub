@@ -115,7 +115,7 @@ function nearPics() {
   const io = NEAR = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); showPics(e.target); } }), { rootMargin: '75% 0px' }); cards.forEach(el => io.observe(el));
 }
 function renderFront() {
-  const grid = $('.bento,.reel,.line'); if (!grid) return;
+  const grid = $('.bento'); if (!grid) return;
   /* without motion every card is lit from the start, so its dark picture is never fetched */
   if (!motionOK()) $$('.armed', grid).forEach(el => el.classList.remove('armed'));
   for (const on of ['pointerover', 'focusin']) $('#ways').addEventListener(on, warm);
@@ -264,7 +264,7 @@ ${footHTML()}`;
    The cards show a third of what is written ahead of time; the rest close the front page as an index, in order, each a
    way in as free and instant as a card. One already read keeps a point in its kind's colour. */
 function footHTML() {
-  const cards = covered(), read = worldIndex().read; if (worldCount() > 0 && frontNow() !== 'focus') cards.delete(LAST.t);
+  const cards = covered(), read = worldIndex().read; if (worldCount() > 0) cards.delete(frontNow() ? 'Pompeii' : LAST.t);
   const rest = DOORS.filter(d => !cards.has(d.t)).sort((a, b) => a.t.localeCompare(b.t));
   const item = d => `<li${read.has(topicKey(d.t)) ? ' class="read"' : ''}${kattr(d.k)}><a href="${esc(routeOf({ title: d.t, lens: 'encyclopedic', q: asksQuestion(d.t), ctx: '', bridge: null }))}" data-way="${esc(d.t)}" data-fk="${esc(d.k)}" data-h="${esc(d.h)}">${esc(d.t)}</a></li>`;
   return `<footer class="land-foot">
