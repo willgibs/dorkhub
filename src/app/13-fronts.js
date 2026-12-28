@@ -56,7 +56,8 @@ const load = (/** @type {Element} */ el) => $$('[data-src],[data-srcset]', el).f
 /** the page is in place: what this front page adds to it, and how it answers a hand */
 export function dressFront() {
   const front = frontNow(), view = $('#view'); $('.fronts')?.remove();
-  document.body.insertAdjacentHTML('beforeend', `<nav class="fronts" aria-label="Front pages to compare">${Object.entries(NAMES).map(([k, n]) => `<a href="/?front=${k}"${k === (front || 'now') ? ' aria-current="true"' : ''}>${n}</a>`).join('')}</nav>`);
+  /* which is shown is settled as the page loads (src/early.js), so these load it; a link with no target opens in place (16-router.js) */
+  document.body.insertAdjacentHTML('beforeend', `<nav class="fronts" aria-label="Front pages to compare">${Object.entries(NAMES).map(([k, n]) => `<a href="/?front=${k}" target="_self"${k === (front || 'now') ? ' aria-current="true"' : ''}>${n}</a>`).join('')}</nav>`);
   if (!front) return;
   /* these are drawn while the page is still held back (src/early.js), when nothing in it can take the caret */
   if (document.documentElement.dataset.wait && matchMedia('(hover: hover) and (pointer: fine)').matches) setTimeout(() => { if (document.activeElement === document.body) $('#seedIn')?.focus({ preventScroll: true }); }, 80);
