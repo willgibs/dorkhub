@@ -50,6 +50,9 @@
   .hero-cap a{font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--kc) 70%,transparent);text-decoration-thickness:1.5px;text-underline-offset:5px;pointer-events:auto}
   .hero-cap[data-at="1"]>:nth-child(1),.hero-cap[data-at="2"]>:nth-child(-n+2),.hero-cap[data-at="3"]>*{opacity:1}
 
+  /* the covers wait below the first screen, all of them */
+  :is([data-front="still"],[data-front="sky"]) .at-start .ways{padding-top:36px}
+
   /* ---------- sky: a picture over the horizon ---------- */
   [data-front="sky"] .hero{height:max(620px,100svh)}
   [data-front="sky"] .hero-core{inset:var(--top-h) 0 56%}
