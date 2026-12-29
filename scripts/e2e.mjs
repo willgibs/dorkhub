@@ -48,16 +48,34 @@ const journeys = {
     need(new URL(page.url()).pathname === '/octopuses' && await page.locator('.a-plate img').first().isVisible() && await page.locator('.keyfacts > *').count() === 3, 'its cover and key facts');
     await page.goBack(); await page.waitForSelector('#ways'); await page.waitForFunction(y => Math.abs(scrollY - y) < 5, was); need(writes() === 0, 'nothing was written');
   },
+  'the front page on a wide screen: one view, the way down to its covers, and every other topic at its foot': async page => {
+    await page.goto(base); need((await page.locator('.hero').boundingBox())?.height === 900, 'the first view fills the window'); await page.screenshot({ path: `${shots}/front-wide.png` });
+    /* the line on the ground tells the thread that is lit, and both its topics open */
+    await page.locator('.hero-cap[data-at="3"] a').first().waitFor(); const cap = page.locator('.hero-cap a').last(), to = String(await cap.textContent());
+    await cap.click(); await done(page, to); await page.goBack(); await page.waitForSelector('.hero-more');
+    await page.locator('.hero-more').click(); await page.waitForFunction(() => { const y = document.querySelector('[data-card="black-holes"]')?.getBoundingClientRect().top || 0; return y > 50 && y < 140; });
+    const covers = () => page.locator('.bento > .wc:visible').count(), index = page.locator('.lf-more a[data-way="Fireworks"]'); need(await covers() === 12, `${await covers()} covers`);
+    await index.click(); await done(page, 'Fireworks'); await page.goBack(); await index.waitFor(); await fits(page);
+    /* a narrower window has the whole globe, and the covers the wide one leaves out */
+    await page.setViewportSize({ width: 1000, height: 900 }); await page.locator('[data-card="fireworks"]').waitFor(); need(await covers() === 23 && !await index.isVisible() && !await page.locator('.hero-more').isVisible(), 'every cover, and no topic twice'); await fits(page);
+  },
   'the globe: a topic typed or walked to is named on it, opens from it, and comes home to it': async page => {
     await page.goto(base);
     await page.fill('#seedIn', 'Volcanoes'); await page.locator('.globe-dots a.on[data-way="Volcanoes"]').waitFor({ state: 'attached' }); await page.locator('.globe-why', { hasText: 'magma' }).waitFor();
     /* and the box stands in its light */
     await page.locator('.cglow[data-kind="phenomenon"]').waitFor({ state: 'attached' }); await page.fill('#seedIn', '');
-    /* the theme changes at once, paper and ink together */
-    const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor), before = await paper(); await page.locator('#themeBtn').click(); await page.locator('#themeBtn').click();
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); const after = await paper(); need(after !== before, 'the paper stayed'); await page.waitForTimeout(700); need(await paper() === after && !await page.evaluate(() => document.documentElement.className), 'the theme changed in steps');
     await page.locator('.globe-dots a[tabindex="0"]').first().focus(); await page.keyboard.press('ArrowRight'); const to = await page.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).dataset.way || '');
     await page.keyboard.press('Enter'); await done(page, to); await page.goBack(); await page.waitForSelector('.globe'); await page.locator(`.globe-dots a[data-way="${to}"]`).waitFor({ state: 'attached' });
+  },
+  'the front page is always dark, and a page has the theme the reader gives it': async page => {
+    /** how light the paper is, 0 to 255 */ const paper = () => page.evaluate(() => { const c = /** @type {CanvasRenderingContext2D} */ (document.createElement('canvas').getContext('2d')); c.fillStyle = getComputedStyle(document.body).backgroundColor; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data[1]; }), button = page.locator('#themeBtn');
+    const dark = async (/** @type {string} */ why) => need(await paper() < 30, `${why}: ${await paper()}`), light = async (/** @type {string} */ why) => need(await paper() > 225, `${why}: ${await paper()}`), still = () => page.waitForFunction(() => !document.documentElement.classList.length);
+    /* this browser asks for light */
+    await page.goto(base); await page.locator('#ways .wc').first().waitFor(); await dark('the front page'); need(!await button.isVisible(), 'its bar has no theme to change');
+    await ask(page, 'Octopuses'); await done(page, 'Octopuses'); await still(); await light('a page, as the device has it'); await page.goBack(); await page.waitForSelector('.hero'); await still(); await dark('Back at the front'); await page.goForward(); await done(page, 'Octopuses'); await still(); await light('and forward');
+    /* it changes at once, paper and ink together */
+    await button.click(); await button.click(); await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); const after = await paper(); await dark('the page, turned dark'); await page.waitForTimeout(700); need(await paper() === after, 'the theme changed in steps'); await still();
+    await button.click(); await button.click(); await page.waitForFunction(() => document.documentElement.dataset.theme === 'light'); await page.locator('.logo').click(); await page.waitForSelector('.hero'); await still(); await dark('the front page of a reader who likes it light');
   },
   'suggestions: the keys choose one, Escape puts them away, and nothing typed leaves the page': async (page, { writes }) => {
     const asked = /** @type {string[]} */ ([]); page.on('request', r => { asked.push(`${r.url()} ${r.postData() || ''}`); });
@@ -135,7 +153,7 @@ const journeys = {
     const steps = await page.evaluate(() => JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').trails.map((/** @type {any} */ t) => t.steps.map((/** @type {any} */ s) => s[3]).join()).join(' | ')); need(steps === 'start,link', `trails: ${steps}`);
     await next.keyboard.press('g'); await next.waitForSelector('#woMap .mp'); await page.keyboard.press('s');
     await next.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').map || {}).length === 2, null, { timeout: 5000 }).catch(() => need(false, 'the places on the map were lost'));
-    await page.goto(base); await page.locator('[data-card="enigma-machine"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); const top = () => page.locator('[data-card="enigma-machine"]').evaluate(e => Math.round(e.getBoundingClientRect().top)), at = await top();
+    await page.goto(base); await page.locator('[data-card="diamonds"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); const top = () => page.locator('[data-card="diamonds"]').evaluate(e => Math.round(e.getBoundingClientRect().top)), at = await top();
     await page.reload(); await page.waitForSelector('#ways .wc'); await page.waitForTimeout(800); need(Math.abs(await top() - at) < 5, `the card was at ${at}, now ${await top()}`);
   },
   'the first screen is there before the script, stays put when it comes, and keeps what was asked of it': async (page, { context }) => {
@@ -145,10 +163,11 @@ const journeys = {
     const spots = (/** @type {Page} */ p) => p.evaluate(() => ['.a-plate', '.where', '.a-title', '.deck'].map(s => { const r = /** @type {Element} */ (document.querySelector(s)).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(' '); }).join(' | '));
     let go = await early(page, '/black-holes'); need(await waits(page) === 'new', 'a first visit'); await page.locator('.a-title', { hasText: 'Black holes' }).waitFor(); await page.waitForFunction(() => document.fonts.check('700 40px Inter')); await page.waitForTimeout(700); const was = await spots(page); go(); await done(page, 'Black holes'); need(await spots(page) === was, `it moved: ${was}, then ${await spots(page)}`);
     /* read once, it is theirs, so it waits to be shown as they have it; another page shows, but for what is theirs in the bar */
-    await page.locator('#themeBtn').click(); await page.locator('#themeBtn').click(); await page.waitForFunction(() => JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').settings?.theme === 'dark');
+    await page.locator('#themeBtn').click(); await page.waitForFunction(() => JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').settings?.theme === 'light');
+    const theirs = await context.newPage(); go = await early(theirs, '/octopuses'); need(await theirs.evaluate(() => document.documentElement.dataset.theme) === 'light', 'a page is in their theme from the first frame'); go(); await theirs.close();
     const next = await context.newPage(); go = await early(next, '/black-holes'); need(await waits(next) === 'hold' && !await next.locator('.a-title').isVisible(), 'a page already read waits'); go(); await done(next, 'Black holes'); need(await next.locator('.a-title').isVisible(), 'and shows'); await next.close();
-    /* back at the front: their theme from the first frame, and what is typed and asked for before the script comes is done when it does */
-    const front = await context.newPage(); go = await early(front, '/'); need(await waits(front) === 'back' && await front.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'their theme'); await front.locator('#startH').waitFor(); await front.fill('#seedIn', 'Supernovas'); await front.press('#seedIn', 'Enter'); go(); await done(front, 'Supernovas'); await front.close();
+    /* back at the front: dark from the first frame, whatever their theme is, and what is typed and asked for before the script comes is done when it does */
+    const front = await context.newPage(); go = await early(front, '/'); need(await waits(front) === 'back' && await front.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'it is dark'); await front.locator('#startH').waitFor(); await front.fill('#seedIn', 'Supernovas'); await front.press('#seedIn', 'Enter'); go(); await done(front, 'Supernovas'); await front.close();
     const blank = await context.newPage(); go = await early(blank, '/a-topic-of-my-own'); need(!await blank.locator('.hero, .chamber').count(), 'nothing is drawn for an address nobody has written'); go(); await blank.locator('.guard').waitFor();
     const plain = await context.newPage(); go = await early(plain, '/'); await plain.locator('#seedGo').click(); go(); await taken(plain); await plain.waitForFunction(() => document.querySelector('.a-title')); await plain.close();
   },
@@ -199,7 +218,7 @@ const journeys = {
     await page.locator('.wo-s', { hasText: 'Saved' }).locator('a', { hasText: 'Volcanoes' }).waitFor(); await page.waitForTimeout(1200); await page.screenshot({ path: `${shots}/world.png` });
     await page.fill('#woFind', 'black'); await page.press('#woFind', 'Enter'); await page.locator('.wo-t', { hasText: 'Black holes' }).waitFor(); await page.locator('[data-wo="open"]').click(); await done(page, 'Black holes');
     await page.goBack(); await page.locator('.wo-t', { hasText: 'Black holes' }).waitFor(); await page.focus('#woMap .mp'); await page.keyboard.press('ArrowRight'); await page.waitForFunction(() => /, (read|not read yet)$/.test(document.querySelector('#srLive')?.textContent || ''));
-    await page.goto(base); const card = page.locator('.wc-world'); await card.scrollIntoViewIfNeeded(); await card.locator('.mp').waitFor(); need(/7 topics/i.test(await card.innerText()), 'the front page shows it');
+    await page.goto(base); const card = page.locator('.wc-world'); await card.scrollIntoViewIfNeeded(); await card.locator('.mp').waitFor(); need(/7 topics/i.test(await card.innerText()), 'the front page shows it'); await card.click(); await page.waitForURL('**/world');
   },
   'your world: two topics are connected by a page, and what is not read yet opens from the coast': async (page, { writes }) => {
     for (const t of ['black-holes', 'dna', 'pompeii']) { await page.goto(`${base}/${t}`); await done(page); }

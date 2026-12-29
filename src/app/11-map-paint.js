@@ -11,9 +11,8 @@ import { project } from './11-map-land.js';
 const TAU = 6.283185307179586, FONT = 'Inter, system-ui, sans-serif';
 /* the light stands behind and to the left, as over the front page's globe */
 const SUN = [-.52, -.78, .34].map((v, _, a) => v / Math.hypot(...a));
-/** the page's own colours, or the night's in either theme @param {boolean} [night] */
-export function coloursOf(night = false) {
-  if (night) return { dark: true, ink: '#ECECEE', base: '#000000', kinds: KIND_HEX.dark };
+/** the page's own colours */
+export function coloursOf() {
   const cs = getComputedStyle(document.documentElement), dark = isDark(); return { dark, ink: cs.getPropertyValue('--ink').trim(), base: getComputedStyle(document.body).backgroundColor, kinds: dark ? KIND_HEX.dark : KIND_HEX.light };
 }
 /** the colour a topic is lit in @param {any} M @param {{ kind: string }} p */

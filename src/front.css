@@ -1,13 +1,14 @@
 /* ================= the front page's cards, and the frame a page's drawing sits in ================= */
 /* ways in: hand-made cards in a bento that closes at every width. The rows follow the columns, so every card keeps
-   its shape on a narrower screen and no cover loses its light: six columns down to 960, four below */
+   its shape on a narrower screen and no cover loses its light: six columns down to 960, four below. A wide screen has its
+   own, at the end */
 .ways{max-width:1180px;margin:0 auto;padding:0 28px}
 .bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:min(168px,calc((100vw - 126px)/6*.957));grid-auto-flow:dense;gap:14px}
 /* a card is its picture, edge to edge, with only its kind and title in the top corner (Will, 2026-10-16: the
    pictures are the point; a visitor clicks in to find out what they show) */
 .wc{position:relative;min-width:0;border-radius:var(--r-2);background:var(--surface);box-shadow:var(--sh-1);color:var(--ink);overflow:hidden;isolation:isolate;transition:box-shadow var(--d-fast) var(--ease-out),transform var(--d-fast) var(--ease-out)}
-.wc:not(.wc-live):hover,.wc:focus-within{box-shadow:var(--sh-2)}
-.wc:not(.wc-live):hover{transform:translateY(-1px)}
+.wc:hover,.wc:focus-within{box-shadow:var(--sh-2)}
+.wc:hover{transform:translateY(-1px)}
 .wc-hero{grid-column:span 4;grid-row:span 3}
 .wc-tall{grid-column:span 2;grid-row:span 3}
 .wc-sq{grid-column:span 2;grid-row:span 2}
@@ -20,26 +21,24 @@
 .wc-kind .kind{font-size:10.5px}
 .wc-t{margin-top:7px;font:650 19px/1.2 var(--f-ui);letter-spacing:-.014em;text-wrap:balance}
 .wc-t a{color:inherit;text-decoration:none}
-/* a card opens its page from anywhere on it (a reader's world, which has its own controls, from its arrow) */
-.wc:not(.wc-live) .wc-t a::after{content:"";position:absolute;inset:0;z-index:3}
-.wc:not(.wc-live) .wc-t a:focus-visible{outline:none}
-.wc:not(.wc-live):has(.wc-t a:focus-visible){box-shadow:0 0 0 2px var(--acc),var(--sh-2)}
-/* every card's corner: the way into its page (on a card with controls, the only one besides its title) */
+/* a card opens its page from anywhere on it */
+.wc .wc-t a::after{content:"";position:absolute;inset:0;z-index:3}
+.wc .wc-t a:focus-visible{outline:none}
+.wc:has(.wc-t a:focus-visible){box-shadow:0 0 0 2px var(--acc),var(--sh-2)}
+/* every card's corner: the way into its page */
 .wc-open{position:absolute;right:11px;top:11px;z-index:4;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--faint);transition:color var(--d-quick) var(--ease-out),background-color var(--d-quick) var(--ease-out)}
 span.wc-open{pointer-events:none}
 .wc-open .ic{width:16px;height:16px;transition:transform var(--d-fast) var(--ease-out)}
 .wc:hover .wc-open,.wc:focus-within .wc-open{color:var(--ink)}
-.wc:not(.wc-live):hover .wc-open .ic,a.wc-open:hover .ic{transform:translateX(2px)}
+.wc:hover .wc-open .ic,a.wc-open:hover .ic{transform:translateX(2px)}
 a.wc-open:hover{background:var(--sunken)}
 a.wc-open:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-/* a cover: a picture in the dark, black in either theme, with light words, and the kinds' colours as they are on dark.
+/* a cover: a picture in the dark, blacker than the page, with light words.
    Its light is out until its turn, then comes on over .7 s and stays: the lit picture is the card, and the dark one lies
    over it while the card waits, then clears. Both are cropped from the bottom, so the light is whole on any card
    (src/styles.css .cv), and darkened behind the arrow */
 .wc-night{--ink:#ECECEE;--mute:rgba(236,236,238,.78);--faint:rgba(236,236,238,.6);--surface:#06070B;--sunken:rgba(255,255,255,.08);--line:rgba(236,236,238,.09);background:#06070B;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
-.wc-night:not(.wc-live):hover,.wc-night:focus-within{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 16px 36px -18px rgba(0,0,0,.7)}
-.wc-night [data-kind="concept"]{--kc:#93B4FF}.wc-night [data-kind="phenomenon"]{--kc:#5CD0D8}.wc-night [data-kind="mechanism"]{--kc:#7FD483}.wc-night [data-kind="place"]{--kc:#F5B94A}
-.wc-night [data-kind="person"]{--kc:#FF9F6E}.wc-night [data-kind="event"]{--kc:#FF8A9E}.wc-night [data-kind="thing"]{--kc:#F08CF5}.wc-night [data-kind="mystery"]{--kc:#B89CFF}
+.wc-night:hover,.wc-night:focus-within{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 16px 36px -18px rgba(0,0,0,.7)}
 .wc-night .wc-art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,rgba(8,8,11,.9),rgba(8,8,11,.72) 56px,rgba(8,8,11,0) 168px)}
 .wc.armed:not(.seen) .cv-lit{visibility:hidden}
 /* a picture still waiting for its address draws nothing, not the browser's empty box */
@@ -66,3 +65,21 @@ a.wc-open:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
   .bento{display:flex;flex-direction:column;gap:12px}
   .wc{aspect-ratio:1.05}
 }
+/* a wide screen: twelve covers alike, their names under them, and air (Will, 2026-12-28: calm, not crowded). The topics of the
+   rest are in the index at the page's foot */
+@media (min-width:1100px){
+  .ways{padding-top:36px;scroll-margin-top:8px}
+  .bento{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:44px 32px}
+  .bento>.wc{grid-area:auto;overflow:visible;border-radius:0;background:none;box-shadow:none}
+  .bento>.wc-extra{display:none}
+  .bento>.wc:hover{transform:none}
+  .bento .wc-art{position:relative;inset:auto;aspect-ratio:2.126;border-radius:var(--r-2);overflow:hidden;background:#06070B}
+  .bento .wc-art::after,.bento .wc-open{display:none}
+  .bento .cv{transition:transform .9s var(--ease-out)}
+  .bento>.wc:hover .cv{transform:scale(1.025)}
+  .bento .wc-cap{display:flex;align-items:baseline;gap:12px;max-width:none;padding:13px 2px 0}
+  .bento .wc-t{order:-1;margin:0;font-size:16.5px;font-weight:600}
+  .bento>.wc:has(a:focus-visible){box-shadow:none}
+  .bento>.wc:has(a:focus-visible) .wc-art{outline:2px solid var(--acc);outline-offset:3px}
+}
+@media (prefers-reduced-motion:reduce){ .bento .cv{transition:none} }

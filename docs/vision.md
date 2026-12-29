@@ -64,16 +64,19 @@ band. The wordmark is always ink.
 **Motion says what changed and where it came from.** What you click travels to where it goes, and travels home on Back:
 "people are going back and forth often, so we should not expect tunneling only." What opens also closes. Nothing loops while
 nothing is happening, apart from the globe, which turns slowly. Reduced motion turns all of it off. The theme changes as one
-picture, daylight coming down over the page behind one soft edge.
+picture, daylight coming down over the page behind one soft edge; so does opening a light page from the front page, which is always
+dark, and Back takes the light up again.
 
 **Streaming never surprises.** Nothing appears above where the reader already is, and nothing shown changes.
 
 ## The front page
 
 The composer stands in the middle of the first screen, under "Learn about anything", whose last word steps once through a few
-topics on a first visit. It is one line tall until what is typed needs more, and one line under it says what reading costs and
-opens keys. Nothing else stands there: Will hated the gap a hook once left between the two. Its one solid thing is the arrow, there
-once there is something to send; until then the slot holds a dice, as plain as the voice beside it.
+topics on a first visit. The page is dark whatever the reader's theme: on it dark is "drop dead gorgeous", and light "rough at
+best". The theme is a choice made on an article, about articles. The composer is one line tall until what is typed needs more,
+and one line under it says what reading costs and opens keys. Nothing else stands there: Will hated the gap a hook once left
+between the two. Its one solid thing is the arrow, there once there is something to send; until then the slot holds a dice, as
+plain as the voice beside it.
 
 As someone types, the box opens downward and offers what the words may become: "the suggested search as someone begins typing
 would be incredible", and "a deep range of suggested topics over trying to force the relatively incredibly small pool of
@@ -85,12 +88,17 @@ never suggested, and atrocities only when typed in earnest; anyone may still ask
 
 Behind it is a world at night: its lights gather around the topics and run along the threads between them, and its face is dark
 where the words are. It is connected knowledge as a visual, never a rival to the box: ink, but for what is lit, turning slowly,
-fading down into the cards that peek in below. As the heading names a topic, its lights come up there. Then one at a time a light
-runs from topic to topic, and where it lands, the topic is named with what ties the two. The composer has no glow of its own: the
+fading down into the cards that peek in below. On a wide screen it is a horizon with the sun behind it, and the heading and the box have
+the sky. That first screen is one picture, whole ("Still is more beautiful as a single view"): no cards peek in, and a small mark at its
+foot leads down to them. As the heading names a topic, its lights come up there. Then one at a time a light
+runs from topic to topic, and where it lands, the topic is named with what ties the two (on the horizon, the whole thread is told in one line under it). The composer has no glow of its own: the
 edge nearest to whatever is lit takes its colour, so heading, globe and box always say one thing. It is one light: it glides
 round the edge to where it is wanted, never out in one place and on in another.
 Words on it are always whole and legible, in that one form, clear of the box and of every line; faint labels scattered along the
 threads were "can't say I love this".
+
+The covers are the ways in made by hand. A wide screen shows twelve, all alike, three to a row, with room around them: the versions
+with more "get a bit too crowded". The rest of their topics are then in the index.
 
 The page ends as a tool does, not a toy: an index of every other page that is ready to read, then the fine print. The wordmark
 drawn across it in lamps "feels a bit junior and playful, not for a sleek modern tool".

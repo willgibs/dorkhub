@@ -30,7 +30,8 @@ export function fitWord(el, floor = 1) {
 }
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function relTime(ts) { const m = (Date.now() - ts) / 6e4; if (m < 1) return 'just now'; if (m < 60) return `${Math.round(m)} min ago`; const h = m / 60; if (h < 24) return `${Math.round(h)}h ago`; const d = h / 24; if (d < 2) return 'yesterday'; if (d < 30) return `${Math.round(d)} days ago`; return `${Math.round(d / 30)} months ago`; }
-export const isDark = () => { const t = document.documentElement.dataset.theme; if (t) return t === 'dark'; return matchMedia('(prefers-color-scheme: dark)').matches; };
+/** whether the page is dark, or would be in the theme `t`, where '' is the device's */
+export const isDark = (t = document.documentElement.dataset.theme || '') => (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
 
 export function announce(msg) { const el = $('#srLive'); if (!el) return; el.textContent = ''; setTimeout(() => { el.textContent = msg; }, 60); }
 export function toast(msg, ms = 3200) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; $('#toasts').appendChild(t); setTimeout(() => { t.classList.add('out'); afterMotion(t, () => t.remove()); }, ms); }
@@ -210,11 +211,17 @@ export function errText(code) {
 /* changes the page's colours with no transition running: the page's own slow wash (a new accent) would leave the old
    theme's paper behind the new theme's ink for as long as it lasts */
 export function atOnce(change = () => {}) { const el = document.documentElement; el.classList.add('still'); change(); void getComputedStyle(document.body).backgroundColor; el.classList.remove('still'); }
-/* the theme follows the device unless the reader picked one */
+/* the theme follows the device unless the reader picked one. The front page is dark in either (Will, 2026-12-28: "one-version dark
+   homepage, with the ability to change on the article page itself"): it is a world at night */
+const themeAt = (/** @type {string} */ path) => { const t = store.settings.theme; return path === '/' ? 'dark' : t === 'light' || t === 'dark' ? t : ''; };
+/** going to this address turns a light page dark, or a dark one light @param {string} path */
+export const turnsTo = path => { const dark = isDark(themeAt(path)); return dark === isDark() ? '' : dark ? 'night' : 'day'; };
+/** the page takes the theme of the address it is at */
 export function applyTheme() {
-  const t = store.settings.theme; atOnce(() => { if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; });
-  /* the browser's own bar takes the theme the reader picked, not only the device's */
-  $$('meta[name="theme-color"]').forEach(m => { const own = /dark/.test(m.getAttribute('media') || '') ? 'dark' : 'light'; m.setAttribute('content', THEME_BAR[t === 'light' || t === 'dark' ? t : own]); });
+  const el = document.documentElement, t = themeAt(location.pathname);
+  if ((el.dataset.theme || '') !== t) atOnce(() => { if (t) el.dataset.theme = t; else delete el.dataset.theme; });
+  /* the browser's own bar takes it too */
+  $$('meta[name="theme-color"]').forEach(m => m.setAttribute('content', THEME_BAR[t || (/dark/.test(m.getAttribute('media') || '') ? 'dark' : 'light')]));
 }
 const THEME_BAR = { light: '#FCFCFB', dark: '#050506' };
 /* the reader's key and what is left of the trial, as this browser has them */

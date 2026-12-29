@@ -53,7 +53,9 @@ function holes(/** @type {number[][]} */ items, /** @type {number} */ cols) {
   }
   return g.flat().filter(x => !x).length;
 }
-test('the cards tile without holes, on a desktop and a tablet', () => {
+test('the cards tile without holes, on a laptop and a tablet, and in whole rows on a wide screen', () => {
   const size = /** @type {Record<string, number[]>} */ ({ hero: [4, 3], tall: [2, 3], big: [4, 2], wide: [4, 1], sq: [2, 2] });
   assert.equal(holes(CARDS.map(c => size[c.size]), 6), 0); assert.equal(holes(CARDS.map(c => size[c.tab || c.size]), 4), 0);
+  /* the last card's place becomes the reader's world (13-landing.js), so a wide screen has it too */
+  assert.equal(CARDS.filter(c => c.wide).length % 3, 0); assert.ok(CARDS[CARDS.length - 1].wide);
 });

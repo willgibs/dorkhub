@@ -16,17 +16,17 @@ import { coloursOf, hueOf, paint } from './11-map-paint.js';
 
 /**
  * @param {HTMLElement} host
- * @param {{ still?: boolean, small?: boolean, night?: boolean, few?: boolean, room?: () => { l: number, t: number, r: number, b: number }, max?: number, pad?: number[], low?: number, label?: string, onPick?: (hit: any, how: string) => void, onPoint?: (hit: any, byKey?: boolean) => void }} [o]
- *   still: a picture of it, not to be moved. small: scrolling over it is the page's. night: dark in either theme. few: only the regions are named, once they are. room: how much of each side is covered by something else. max: how close it comes by itself. low: how far the ball is leaned back when it is seen whole
+ * @param {{ still?: boolean, small?: boolean, few?: boolean, room?: () => { l: number, t: number, r: number, b: number }, max?: number, pad?: number[], low?: number, label?: string, onPick?: (hit: any, how: string) => void, onPoint?: (hit: any, byKey?: boolean) => void }} [o]
+ *   still: a picture of it, not to be moved. small: scrolling over it is the page's. few: only the regions are named, once they are. room: how much of each side is covered by something else. max: how close it comes by itself. low: how far the ball is leaned back when it is seen whole
  */
-export function makeMap(host, { still = false, small = false, night = false, few = false, room = () => ({ l: 0, t: 0, r: 0, b: 0 }), max = 1.35, pad = [66, 54], low = .5, label = 'Your world', onPick = () => {}, onPoint = () => {} } = {}) {
+export function makeMap(host, { still = false, small = false, few = false, room = () => ({ l: 0, t: 0, r: 0, b: 0 }), max = 1.35, pad = [66, 54], low = .5, label = 'Your world', onPick = () => {}, onPoint = () => {} } = {}) {
   const cv = document.createElement('canvas'); cv.className = 'mp'; const land = takeLand(); host.prepend(...(land ? [land.canvas, cv] : [cv])); if (still) cv.setAttribute('aria-hidden', 'true'); else { cv.tabIndex = 0; cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', label); }
   const none = () => ({ place: new Float32Array(0), lit: new Float32Array(0), road: new Float32Array(0), region: new Float32Array(0), up: new Float32Array(0) });
   /** @type {any} */
   const M = {
     host, cv, c: cv.getContext('2d'), still, onPick, onPoint, roomOf: room, room: room(), w: 0, h: 0, dpr: 1, fine: 1, cx: 0, cy: 0, max, pad, low, land, ball: 430, home: 0, eye: null, spots: [],
     atlas: { places: [], ties: [], ahead: new Map(), regions: [], at: new Map() }, ground: null, data: null, order: [], names: [], sides: new Map(), said: new Map(),
-    cam: { x: 0, y: 0, k: 1 }, fly: null, moved: false, colors: coloursOf(night), few, small,
+    cam: { x: 0, y: 0, k: 1 }, fly: null, moved: false, colors: coloursOf(), few, small,
     /** @type {Shown} */ shown: { place: -1, region: -1, ahead: [], trail: null, find: null, link: -1, pair: null, shore: '' }, /** @type {any} */ point: null, pointer: null,
     /* what each thing is drawn at now, on its way to what it should be */
     v: none(), shore: new Map(), legs: [], lead: -1, leadShore: '', lone: 1, rising: null, film: null, walk: null, upTo: Infinity, come: 1,
@@ -43,7 +43,7 @@ export function makeMap(host, { still = false, small = false, night = false, few
     el: cv, M, get shown() { return M.shown; },
     set: (/** @type {any} */ atlas, /** @type {any} */ o) => set(M, atlas, o), show: (/** @type {Shown} */ s, /** @type {any} */ o) => show(M, s, o), point: (/** @type {any} */ hit) => pointAt(M, hit),
     arrive: () => arrive(M), look: (instant = false) => { M.moved = false; look(M, instant); }, zoom: (/** @type {number} */ by) => zoomBy(M, by), grow: (/** @type {(at: number) => void} */ tell) => film(M, tell), get growing() { return !!M.film; }, stop: () => stopFilm(M), upTo: (/** @type {number} */ n) => { M.upTo = n; wake(M); }, spot: (/** @type {any} */ hit) => (hit?.place != null ? M.spots[hit.place] : M.shore.get(hit?.shore)?.at) || null,
-    picture: (/** @type {any} */ o) => picture(M, o), wake: () => wake(M), retheme() { M.colors = coloursOf(night); draw(M); }, resize: size,
+    picture: (/** @type {any} */ o) => picture(M, o), wake: () => wake(M), retheme() { M.colors = coloursOf(); draw(M); }, resize: size,
     destroy() { M.alive = false; cancelAnimationFrame(M.raf); ro.disconnect(); io.disconnect(); cv.remove(); leaveLand(land); },
   };
 }

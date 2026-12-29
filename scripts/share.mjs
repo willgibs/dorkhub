@@ -89,7 +89,7 @@ if (!due.length && !front) { console.log('Every known page has its picture. (--a
 await buildSite(pub);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain', '.webp': 'image/webp' };
 const base = 'https://dorkhub.test';
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : [])] });
 const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: 'light' });
 await ctx.route('**/*', async route => {
   const u = new URL(route.request().url());
@@ -141,7 +141,7 @@ for (const p of due) {
     /* a picture whose original is under 960 px wide comes whole (the page shows it at 500), so it stays sharp here */
     const big = pic ? (/&w=500$/.test(pic.src) ? `${pic.src}&o=1` : pic.src) : '';
     const shown = await page.evaluate(({ kind, title, line, src, small, credit, from }) => {
-      document.querySelectorAll('.share-frame,style.sf-art').forEach(e => e.remove());
+      document.querySelectorAll('.share-frame,style.sf-art').forEach(e => e.remove()); document.documentElement.dataset.theme = 'light';
       const k = { concept: 'concept', idea: 'concept', phenomenon: 'phenomenon', mechanism: 'mechanism', technique: 'mechanism', place: 'place', person: 'person', event: 'event', era: 'event', thing: 'thing', creature: 'thing', work: 'thing', mystery: 'mystery' }[kind] || 'concept';
       const f = document.createElement('article'); f.className = `wc share-frame ${from === 'picture' ? 'sf-pic' : 'sf-type'}`; f.dataset.kind = k;
       f.innerHTML = `${src ? '<div class="wc-art"><img alt=""></div>' : '<p class="sf-mark">dorkhub</p>'}<div class="wc-cap"><p class="wc-kind"><span class="kind" data-kind="${k}"></span></p><h3 class="wc-t"></h3><p class="wc-line"></p></div>${credit ? '<p class="wc-cr"></p>' : ''}`;
@@ -161,15 +161,13 @@ for (const p of due) {
   index.pages[p.word] = { file, from, title: p.title, kind: p.kind, line: p.line, alt: alt.replace(/\s+/g, ' ').slice(0, 400), ...(credit ? { credit } : {}) };
   say(p.title, file, n);
 }
-/* the front page's: the hero as a visitor first sees it, under the wordmark; also what any page without one shows */
+/* the front page's: a wide screen's first view, whole, without what only works on the page; also what any page without a
+   picture of its own shows. Its horizon needs a graphics card (13-globe-body.js), and which thread is lit is left to
+   chance there, so chance is fixed here */
 if (front) {
-  await open();
-  await page.evaluate(() => {
-    document.querySelectorAll('.top-r,.hero-foot,.hero-cap,.seed-err,.prog,.globe,.globe-dots').forEach(e => { /** @type {HTMLElement} */ (e).style.visibility = 'hidden'; });
-    const h = /** @type {HTMLElement} */ (document.querySelector('.hero')); [...h.parentNode.children].forEach(e => { if (e !== h) e.remove(); });
-    /** @type {HTMLElement} */ (document.querySelector('.ckey')).style.visibility = 'hidden';
-    const r = h.getBoundingClientRect(); h.style.transform = `translateY(${Math.round((630 - r.height) / 2 - r.top + 14)}px) scale(1.18)`;
-  });
+  await page.addInitScript(() => { let n = 7; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647; });
+  await open(); await page.waitForTimeout(1500);
+  await page.addStyleTag({ content: '.top-r,.hero-foot,.hero-cap,.hero-more,.globe-dots,.ckey{visibility:hidden!important}.hero-core{inset:36px 0 30%!important}.hero-core>.s-h{font-size:82px!important}.top .logo{transform:scale(1.35);transform-origin:0 0}' });
   const n = await shoot(GENERIC.image); index.generic = { file: GENERIC.image, from: 'front', alt: GENERIC.alt }; say('the front page', GENERIC.image, n);
 }
 await browser.close();

@@ -3,7 +3,7 @@ import { capFirst, clip, hookOf, keyOf, parseArticle, titleIsLocked, typeset } f
 import { addStep, asksQuestion, pageId, routeOf } from '../shared/world.js';
 import { placeKeyOf } from '../shared/atlas.js';
 import { LENSES } from './01-data.js';
-import { KEPT, become, reducedMotion, save, store } from './02-util.js';
+import { KEPT, become, reducedMotion, save, store, turnsTo } from './02-util.js';
 import { touchWorld } from './05-render.js';
 import { homeAt } from './13-landing.js';
 import { route } from './16-router.js';
@@ -76,9 +76,10 @@ function endMove(m) {
   due(m, 'update'); due(m, 'finish');
   if (MOVE === m) { MOVE = null; HERO = PLATE = false; }
 }
-/** runs a prepared move as a view transition; run makes the new view @param {Move} m @param {() => any} run */
-export function startTransition(m, run) {
-  try { const t = document.startViewTransition(() => { startMove(m); return run(); }); quiet(t); t.finished.finally(() => endMove(m)).catch(() => {}); }
+/** runs a prepared move as a view transition; run makes the new view, at `path` @param {Move} m @param {string} path @param {() => any} run */
+export function startTransition(m, path, run) {
+  const make = () => { startMove(m); return run(); }, turn = turnsTo(path);
+  try { const t = turn ? relight(turn, make) : quiet(document.startViewTransition(make)); t.finished.finally(() => endMove(m)).catch(() => {}); }
   catch (e) { startMove(m); run(); endMove(m); }
 }
 /* what travels is one box the reader can see: a link broken over two lines is two boxes, and can't travel as one */
@@ -96,8 +97,15 @@ export function go(url, { src = null, plate = null, replace = false, seed = '' }
   if (!canVT()) { startMove(m); run(); endMove(m); return; }
   if (src && inView(src)) { nameFor(m, src, 'hero'); m.hero = true; }
   if (plate && plate.isConnected) { nameFor(m, plate, 'plate'); m.plate = true; }
-  startTransition(m, run);
+  startTransition(m, url.split('?')[0], run);
 }
+/** a transition in which the theme changes too (src/styles.css .theming); a second one takes over from the first
+    @param {string} turn on a move, whether it is to 'day' or to 'night' @param {() => any} make */
+export function relight(turn, make) {
+  const el = document.documentElement; el.classList.add('theming'); el.dataset.turn = turn; const t = LIT = quiet(document.startViewTransition(make));
+  t.finished.catch(() => {}).then(() => { if (LIT === t) { el.classList.remove('theming'); delete el.dataset.turn; } }); return t;
+}
+let LIT = /** @type {ViewTransition | null} */ (null);
 /* a transition that is skipped (a hidden tab, a second click mid-flight) is fine: the page still changes */
 export const quiet = t => { for (const k of ['ready', 'updateCallbackDone', 'finished']) if (t && t[k]) t[k].catch(() => {}); return t; };
 /** @param {object | null} [at] where the move leaving this entry began (go) */

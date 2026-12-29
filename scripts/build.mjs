@@ -33,7 +33,7 @@ const buildData = (env, topics) => Object.entries({
   TOPICS: Object.fromEntries(topics.map(f => [f.name, f.path])),
   TRIAL_PAGES: trialConfig(env).pages,
   FRONT: FRONT.map(({ t, k, h }) => ({ t, k, h, a: CARDS.find(x => x.t === t)?.alt, c: PLATES.find(x => x.t === t)?.size })),
-  CARDS: CARDS.map(({ t, size, tab, alt, hook }) => { const f = FRONT.find(x => x.t === t); return { t, k: f?.k, size, tab, alt, hook: hook || f?.h }; }),
+  CARDS: CARDS.map(({ t, size, tab, wide, alt }) => ({ t, k: FRONT.find(x => x.t === t)?.k, size, tab, wide, alt })),
   THREADS: THREADS.map(({ a, b, l }) => ({ a, b, l })),
   EARLIER,
 }).map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};`).join('\n');
@@ -66,7 +66,7 @@ export async function buildSite(out, env = process.env) {
   });
   const files = Object.entries(metafile.outputs);
   const asset = (/** @type {string} */ entry) => { const [f] = files.find(([, o]) => o.entryPoint?.endsWith(entry)) || []; if (!f) throw new Error(`nothing was built from ${entry}`); return `/assets/${basename(f)}`; };
-  const js = asset('src/app/main.js'), css = asset('src/page.css');
+  const js = asset('src/app/main.js'), css = asset('src/page.css'), near = asset('src/app/13-globe-near.js');
   /* what the entry imports at once, fetched with it rather than after it */
   const shared = files.filter(([f]) => metafile.outputs[Object.keys(metafile.outputs).find(k => k.endsWith(basename(js))) || '']?.imports.some(i => i.path === f && i.kind === 'import-statement')).map(([f]) => `/assets/${basename(f)}`);
 
@@ -81,7 +81,8 @@ export async function buildSite(out, env = process.env) {
       with: the address it is drawn for, its page, and its first screen */
   const pageHTML = (meta, { at = '', id = '', kind = 'concept', view = '', cls = '', more = '', text = '' } = {}) => {
     const body = fill(src('body.html'), { 'view-class': cls, theme: firstTheme(), free: String(trialConfig(env).pages), view }); return [
-    fill(src('head.html'), { html: ` data-accent="${kind}"${at ? ` data-at="${attr(at)}"` : ''}${id ? ` data-here="${attr(id)}"` : ''}`, early: `sha256-${hash}`, meta: metaTags(meta, site) }),
+    /* the front page is dark in either theme (02-util.js applyTheme), from its first frame */
+    fill(src('head.html'), { bar: at === '/' ? '#050506' : '#FCFCFB', html: ` data-accent="${kind}"${at === '/' ? ' data-theme="dark"' : ''}${at ? ` data-at="${attr(at)}"` : ''}${id ? ` data-here="${attr(id)}"` : ''}`, early: `sha256-${hash}`, meta: metaTags(meta, site) }),
     ...shared.map(f => link('modulepreload', f)),
     /* a page that arrives drawn shows at once, by the styles it needs for that; the rest are at its end, which holds up nothing
        but the script. One that can't say yet what it will be shows nothing until its script has run */
@@ -91,7 +92,7 @@ export async function buildSite(out, env = process.env) {
     /* a known page brings its own text, as data, so it opens without asking the server for it (16-router.js) */
     ...(text ? [`<script type="application/json" id="here">${JSON.stringify(text).replace(/</g, '\\u003c')}</script>`] : []), '</body>', '</html>', '',
   ].join('\n'); };
-  writeFileSync(join(out, 'index.html'), pageHTML(frontMeta(), { at: '/', view: firstFront(), cls: 'at-start side-closed' }));
+  writeFileSync(join(out, 'index.html'), pageHTML(frontMeta(), { at: '/', view: firstFront(), cls: 'at-start side-closed', more: link('preload', near, ' as="script" crossorigin media="(min-width:1100px)"') }));
   /* every address without a page of its own (vercel.json): the same page, with nothing drawn */
   writeFileSync(join(out, 'page.html'), pageHTML(frontMeta(), { cls: 'side-closed' }));
   /* every page written ahead of time has its own copy of the page at its address (cleanUrls serves black-holes.html at
