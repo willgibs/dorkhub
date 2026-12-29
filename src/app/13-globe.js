@@ -5,12 +5,15 @@
    a light runs one road and lands, and where it lands the topic is named, with what ties it to the one it left. Then on,
    from there; with no road in view to light, the globe turns to the nearest. One at a time, well clear of the box, and the
    words always in one place and one form: a name, and a line under it. Every topic is a link, an unseen anchor on its point;
-   with attention it is named the same way, with its hook for the line, and light runs out along all its roads. */
+   with attention it is named the same way, with its hook for the line, and light runs out along all its roads.
+   On a wide screen (Will, 2026-12-29, of eleven he compared: "Still is more beautiful as a single view") it is a horizon:
+   the world from close to (13-globe-near.js), low on the page, with a sun behind its edge in the colour of whatever is lit.
+   There the sky is the composer's, and one line on the ground says all there is to say: the thread that is lit, whole, or a
+   topic and its hook. */
 import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { kattr } from './01-data.js';
 import { $, $$, esc, reducedMotion } from './02-util.js';
-import { globeBody } from './13-globe-body.js';
-import { frontNow, globeSpot, skyFor } from './13-fronts.js';
+import { comeNear, globeBody } from './13-globe-body.js';
 
 const TAU = 6.283185307179586, TILT = -.42, PLACES = 41, SUN = -.58;
 /* a thread's light runs, is held with its words, and lets go; then a breath before the next (ms) */
@@ -18,7 +21,7 @@ const RUN = 2400, HOLD = 4600, FADE = 1100, REST = 1500, TURN = .000024;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const smooth = x => { const s = clamp(x); return s * s * (3 - 2 * s); };
 const out = x => 1 - (1 - clamp(x)) ** 3;
-const wayAttrs = n => `href="${esc(routeOf({ title: n.t, lens: 'encyclopedic', q: asksQuestion(n.t), ctx: '', bridge: null }))}" data-way="${esc(n.t)}" data-fk="${esc(n.k)}" data-h="${esc(n.h)}"`;
+const wayAttrs = n => `href="${esc(routeOf({ title: n.t, lens: 'encyclopedic', q: asksQuestion(n.t), ctx: '', bridge: null }))}" data-way="${esc(n.t)}"`;
 
 /* ---------- a ball: x runs right, y down, z towards you ---------- */
 const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -36,11 +39,11 @@ const fib = (n, i, lo = -1, hi = 1) => { const y = lo + (i + .5) * (hi - lo) / n
    clear of the box, the first and the last on a phone too */
 const seats = (/** @type {number} */ of, /** @type {number[]} */ spots) => Object.fromEntries(['Black holes', 'Atlantis', 'Time travel', 'DNA'].map((n, i) => [n, fib(of, spots[i], -.93, .25)]));
 const FIRST_YAW = 2.8, NAMED = seats(34, [0, 9, 10, 1]);
-/* and where the globe is a horizon (13-fronts.js globeSpot), so little of it shows that they have places of their own: one low
-   by the middle, one to each side, and one on the crest, or where the composer is on the crest, out beside it */
-const OVER = seats(76, [40, 32, 27, 19]), BESIDE = seats(76, [52, 39, 44, 26]);
+/* and on a horizon, which shows so little of the ball that they have places of their own: one low by the middle, one to
+   each side, and one on the crest. It is tipped back, since its crown is bare */
+const WIDE = '(min-width:1100px)', OVER = { yaw: .06, tilt: .85, seats: seats(76, [40, 32, 27, 19]) };
 /* each other topic's spot: swapped in pairs for as long as that draws tied topics nearer to each other */
-function seat(names, tied, spots, SEATS = NAMED) {
+function seat(names, tied, spots, SEATS) {
   const at = names.map((_, i) => i), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), swap = (i, j) => { [at[i], at[j]] = [at[j], at[i]]; };
   /* the spot nearest to where each of the four should be, however many topics there are */
   const taken = new Set(); for (const [n, v] of Object.entries(SEATS)) { const i = names.indexOf(n); if (i < 0) continue; const s = spots.map((p, k) => [taken.has(k) ? 9 : far(p, v), k]).sort((a, b) => a[0] - b[0])[0][1]; taken.add(s); swap(i, at.indexOf(s)); }
@@ -66,7 +69,7 @@ export const tellGlobe = title => { TOLD = title; };
 /** @param {HTMLElement | null} stage the front page's hero @param {{ topics: { t: string, k: string, h: string }[], threads: { a: string, b: string, l: string }[] }} front @param {Set<string>} read topics read, by key */
 export function mountGlobe(stage, front, read) {
   stopGlobe(); if (!stage) return; LIVE = globe(stage, front, read);
-  /* a topic asked for before there was a globe: in a tab opened behind another, it is made only when that is looked at */
+  /* a topic asked for before there was this globe: in a tab opened behind another, it is made only when that is looked at */
   if (PICKED.title) LIVE.heed();
 }
 export function stopGlobe() { if (LIVE) LIVE.stop(); LIVE = null; }
@@ -79,13 +82,15 @@ let PICKED = { kind: '', y: /** @type {number | null} */ (null), title: /** @typ
 export const lightBox = (kind, y, title) => { const was = PICKED.title; PICKED = { kind, y, title }; if (LIVE) { if (was !== title) LIVE.heed(); LIVE.wake(); } };
 
 function globe(stage, data, read) {
-  const canvas = /** @type {HTMLCanvasElement} */ ($('.globe', stage)), ctx = canvas.getContext('2d'), host = $('.globe-dots', stage), box = /** @type {HTMLTextAreaElement} */ ($('#seedIn'));
+  /* a horizon, or the whole ball: a window drawn wider or narrower than that gets the other, made anew */
+  const wide = matchMedia(WIDE), horizon = wide.matches;
+  const canvas = /** @type {HTMLCanvasElement} */ ($('.globe:not(.globe-body)', stage)), ctx = canvas.getContext('2d'), host = $('.globe-dots', stage), box = /** @type {HTMLTextAreaElement} */ ($('#seedIn'));
   const body = globeBody(stage);
   const nodes = data.topics.map(f => ({ t: f.t, k: f.k, h: f.h, read: read.has(topicKey(f.t)), x: 0, y: 0, z: 0, a: 0, want: 0, was: 0, back: false, flip: false, side: null, mute: false, dy: 0, w: 0, at: 0, el: null, tag: null, c: '' }));
   const at = new Map(nodes.map((n, i) => [n.t, i]));
   const edges = data.threads.filter(e => at.has(e.a) && at.has(e.b)).map(e => ({ a: at.get(e.a), b: at.get(e.b), l: e.l, arc: [] }));
   const touching = i => edges.filter(e => e.a === i || e.b === i);
-  const home = seat(nodes.map(n => n.t), nodes.map((_, i) => touching(i).map(e => (e.a === i ? e.b : e.a))), nodes.map((_, i) => fib(nodes.length, i, -.93, .25)), { '': NAMED, crest: BESIDE }[frontNow()] || OVER);
+  const home = seat(nodes.map(n => n.t), nodes.map((_, i) => touching(i).map(e => (e.a === i ? e.b : e.a))), nodes.map((_, i) => fib(nodes.length, i, -.93, .25)), horizon ? OVER.seats : NAMED);
   edges.forEach(e => { e.arc = arcOf(home[e.a], home[e.b]); });
   body?.world(home, edges);
   host.innerHTML = nodes.map((n, i) => `<a class="globe-dot" ${wayAttrs(n)}${kattr(n.k)} aria-label="${esc(n.t)}: ${esc(n.h)}" tabindex="${i ? -1 : 0}"><span>${esc(n.t)}</span></a>`).join('') + '<p class="globe-why" aria-hidden="true"></p>';
@@ -94,17 +99,21 @@ function globe(stage, data, read) {
 
   /* `turns`: the ball itself moves, not only the light on its threads */
   const motion = !reducedMotion(), turns = motion && !body?.soft;
-  let rim = { l: 0, r: 0, t: 0, b: 0 }, W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, face = /** @type {{ pitch: number, side: number } | null} */ (null), sunAt = SUN, lean = .8, tilt = TILT, R = 0, cx = 0, cy = 0;
+  let rim = { l: 0, r: 0, t: 0, b: 0 }, W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, R = 0, cx = 0, cy = 0;
+  /* how it is tipped; where its light stands, and how far that leans after the pointer */
+  const tilt = horizon ? OVER.tilt : TILT, sunAt = horizon ? 0 : SUN, lean = horizon ? .3 : .8;
   let ink = '', tint = [1, 1, 1];
-  /* the sun behind the edge, where a front page has one (13-fronts.js): its light takes the colour of what is lit, and keeps it,
-     lower, till something else is */
-  const day = { on: /** @type {{ wide: number, after: number } | null} */ (null), c: /** @type {number[] | null} */ (null), from: [1, 1, 1], to: [1, 1, 1], k: 1, s: 0, x: 0, v: 0, up: 0 };
-  /* and one line of words, where it has that: the thread that is lit, told whole, in one place */
-  const cap = $('.hero-cap', stage); let told_ = '', up_ = /** @type {string | null} */ (null);
+  /* the sun behind the horizon: its light takes the colour of what is lit, and keeps it, lower, till something else is */
+  const day = { on: horizon && !!body && !body.soft, c: /** @type {number[] | null} */ (null), from: [1, 1, 1], to: [1, 1, 1], k: 1, s: 0, x: 0, v: 0, up: 0 };
+  const cap = horizon ? $('.hero-cap', stage) : null; let told_ = '';
   /* what is lit on the ground (13-globe-body.js); where the body can't show it, the line drawn over it says it all */
   const ground = !!body && !body.soft, DARK = { spark: [0, 0, 0, 0], hue: [1, 1, 1, 90], wave: [0, 0], road: [-5, -5, 0, 0], tail: 0 }; let glow = DARK;
-  let { yaw, pitch } = LEFT || { yaw: FIRST_YAW, pitch: TILT }, spin = 0, B = held(yaw, pitch), drag = null;  let hover = -1, seek = -1, near = -1, hits = [], mouse = null, kept = -1, keptTill = 0;
-  let alive = true, seen = true, raf = 0, last = 0, beat = 0, drawn = '', sunX = SUN, come = turns && !RISEN && stage.classList.contains('intro') ? 0 : 1; RISEN = true;
+  const left = LEFT?.horizon === horizon ? LEFT : null;
+  let { yaw, pitch } = left || { yaw: horizon ? OVER.yaw : FIRST_YAW, pitch: tilt }, spin = 0, B = held(yaw, pitch), drag = null;
+  let hover = -1, seek = -1, near = -1, hits = [], mouse = null, kept = -1, keptTill = 0;
+  let alive = true, seen = true, raf = 0, last = 0, beat = 0, drawn = '', sunX = sunAt, come = turns && !RISEN && stage.classList.contains('intro') ? 0 : 1; RISEN = true;
+  /* a horizon rises once its looks are here */
+  let here = !day.on; if (day.on) comeNear().then(() => { here = true; drawn = ''; wake(); });
 
   const project = (v, basis = B) => { const p = see(basis, v); return { x: cx + p[0] * R, y: cy + p[1] * R, z: p[2], r: Math.hypot(p[0], p[1]) }; };
   /* how far out of the box's clearing a point is: under 1 is inside it */
@@ -226,8 +235,8 @@ function globe(stage, data, read) {
   const along = (e, s) => { const f = clamp(s) * (PLACES - 1), i = Math.min(PLACES - 2, f | 0); return see(B, unit(e.arc[i].map((x, d) => x + (e.arc[i + 1][d] - x) * (f - i)))); };
   const say = (i, text, a) => { if (line.of !== i || line.text !== text) { line.of = i; line.text = text; why.textContent = text; line.a = 0; line.w = why.offsetWidth; line.h = why.offsetHeight; } line.want = a; };
 
-  /* how the ball is held to show a topic: to one side of the box, or over it on a phone */
-  const shows = i => { const g = home[i]; if (sideOf.i !== i) sideOf = { i, s: narrow ? 0 : (face ? face.side : .74) * (nodes[i].x < core.x ? -1 : 1) }; return { yaw: Math.atan2(-g[0], g[2]) + sideOf.s, pitch: Math.atan2(g[1], Math.hypot(g[0], g[2])) + (narrow ? .86 : face ? face.pitch : .62) }; };
+  /* how the ball is held to show a topic: to one side of the box, over it on a phone, or under it on a horizon */
+  const shows = i => { const g = home[i]; if (sideOf.i !== i) sideOf = { i, s: narrow || horizon ? 0 : .74 * (nodes[i].x < core.x ? -1 : 1) }; return { yaw: Math.atan2(-g[0], g[2]) + sideOf.s, pitch: Math.atan2(g[1], Math.hypot(g[0], g[2])) + (narrow ? .86 : horizon ? Math.asin((cy - H * .8) / R) : .62) }; };
   let sideOf = { i: -1, s: 0 }, away = 0;
   /* a topic has the reader's attention: its words, and the names it is tied to, find their places once, for where the
      ball will come to rest */
@@ -255,7 +264,7 @@ function globe(stage, data, read) {
 
   /* its body is drawn again only when something about it has changed */
   const show = sun => {
-    const veil = ground ? { ...quiet(), ...glow } : { words: [0, 0, 1, 1], said: 0, ...DARK }, sky = day.on && day.c ? { dawn: [...day.c, day.s * smooth(day.up)], rise: [day.x, day.on.wide * (.4 + .6 * smooth(day.up)), day.up] } : {}, now = [yaw, pitch, sunX, ...(ground ? Object.values(glow).flat() : []), ...Object.values(sky).flat()].map(v => v.toFixed(4)).concat(String(come), ...veil.words.map(v => v.toFixed(1)), veil.said.toFixed(3), ink).join();
+    const veil = ground ? { ...quiet(), ...glow } : { words: [0, 0, 1, 1], said: 0, ...DARK }, sky = day.on && day.c ? { dawn: [...day.c, day.s * smooth(day.up)], rise: [day.x, W * .2 * (.4 + .6 * smooth(day.up)), day.up] } : {}, now = [yaw, pitch, sunX, ...(ground ? Object.values(glow).flat() : []), ...Object.values(sky).flat()].map(v => v.toFixed(4)).concat(String(come), ...veil.words.map(v => v.toFixed(1)), veil.said.toFixed(3), ink).join();
     if (body && (body.stale || now !== drawn)) { drawn = now; body.draw({ turn: B.flat(), ball: [cx, cy, R], sun, ink: tint, room: [W, H], calm: [core.x, core.y, core.rx, core.ry], ...veil, ...sky, dpr: D, come: smooth(come) }); }
   };
 
@@ -268,7 +277,7 @@ function globe(stage, data, read) {
     if (day.k < 1) { day.k = motion ? Math.min(1, day.k + dt / 1300) : 1; const e = smooth(day.k), pale = .8 * Math.sin(Math.PI * e); day.c = day.from.map((v, j) => { const m = v + (day.to[j] - v) * e; return m + (tint[j] - m) * pale; }); }
     day.s += ((typing || c ? 1 : .62) - day.s) * (motion ? Math.min(1, dt / 900) : 1); day.up = motion ? Math.min(1, day.up + dt / 2600) : 1;
     /* it goes a little way along the edge after what is lit, and gets there with no hurry */
-    const want = i >= 0 ? clamp(nodes[i].x - cx, -1.4 * W * day.on.after, 1.4 * W * day.on.after) * .7 : day.x, w = 1.5, s = dt / 1000;
+    const want = i >= 0 ? clamp(nodes[i].x - cx, -.28 * W, .28 * W) * .7 : day.x, w = 1.5, s = dt / 1000;
     if (!motion) { day.x = want; return; } const off = day.x - want, step = (day.v + w * off) * s, fall = Math.exp(-w * s); day.x = want + (off + step) * fall; day.v = (day.v - w * step) * fall;
   }
   /* the line: the topic the light left, what ties it to the next, and then the next, as the light gets there */
@@ -292,7 +301,7 @@ function globe(stage, data, read) {
       spin *= .93;
     }
     B = held(yaw, pitch);
-    if (come < 1) come = Math.min(1, come + dt / 1500);
+    if (come < 1 && here) come = Math.min(1, come + dt / 1500);
     /* the light leans the way the pointer is */
     sunX += ((mouse && turns ? clamp(mouse.x / W * 2 - 1, -1, 1) * lean : sunAt) - sunX) * Math.min(1, dt / 700);
     const sun = unit([sunX, -1, -.12]);
@@ -315,7 +324,6 @@ function globe(stage, data, read) {
     if (!same || !want.length) { heat = heat < .06 ? 0 : heat * (1 - soon(on || told >= 0 ? 45 : 90)); if (!heat) { lit = want; since = 0; naming = !on; } }
     else { share = share < .06 ? 0 : share * (1 - soon(60)); if (!share) heat += (1 - heat) * soon(150); }
     if (!heat && !want.length && told < 0) share += (1 - share) * soon(220);
-    if (cap) { const t = on ? (ids.length === 1 ? nodes[ids[0]].t : '') : box.value.trim() ? '' : null; if (t !== up_) skyFor(up_ = t); }
     if (on && ids.length === 1) { if (cap) tell(`${ids[0]}`, `${link(ids[0])}<span>${esc(nodes[ids[0]].h)}</span>`, settled() > .5 ? 3 : 0); else say(ids[0], nodes[ids[0]].h, settled()); }
     else if (cap && !leg) cap.dataset.at = '0';
     glow = DARK; if (heat && lit.length) lightTopic(dt); else if (told < 0) lightPath(dt, on || !!drag || near >= 0, share);
@@ -443,9 +451,8 @@ function globe(stage, data, read) {
       W = w; H = h; narrow = w < 700; D = Math.min(2, devicePixelRatio || 1);
       canvas.width = w * D; canvas.height = h * D; ctx.setTransform(D, 0, 0, D, 0, 0); body?.size(w, h, D);
       /* a world wider than the box by as much again: its crown rises over the heading, and its foot is under the cards. On
-         an upright screen it is wider than the page, a horizon */
-      R = Math.max(Math.min(W * .46, H * .8), H * .5); cx = core.x; cy = H * .15 + R; leg = null; face = null;
-      const spot = globeSpot(W, H, { x: core.x, ...rim }); day.on = (!body?.soft && spot?.dawn) || null; sunAt = SUN; lean = .8; tilt = TILT; if (spot) { ({ R, cx, cy, face } = spot); if (spot.sun) [sunAt, lean] = spot.sun; if (spot.tilt != null) { tilt = spot.tilt; if (!last && !LEFT) [yaw, pitch] = [spot.yaw, tilt]; } stage.style.setProperty('--gr', `${R}px`); stage.style.setProperty('--gy', `${cy}px`); stage.style.setProperty('--foot', `${foot}px`); } if (!last) sunX = sunAt;
+         an upright screen it is wider than the page */
+      R = horizon ? W * 1.12 : Math.max(Math.min(W * .46, H * .8), H * .5); cx = core.x; cy = H * (horizon ? .68 : .15) + R; leg = null;
       /* a new size clears both canvases, so the picture is drawn at once, not a frame later */
       if (last || !raf) picture(0);
     }
@@ -491,15 +498,15 @@ function globe(stage, data, read) {
     hover = seek = -1; attend(); wake();
   };
   listen(box, 'input', heed);
-  listen(document, 'visibilitychange', wake);
+  listen(document, 'visibilitychange', wake); listen(wide, 'change', () => mountGlobe(stage, data, read));
   const ro = new ResizeObserver(size); ro.observe(stage); ro.observe($('.composer', stage));
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }); io.observe(stage);
   paint(); size();
   /* a globe that can't turn to a thread starts where one is ready */
-  if (!LEFT && W && !turns && !next()) { yaw = ready() ?? yaw; B = held(yaw, pitch); picture(0); }
+  if (!left && W && !turns && !next()) { yaw = ready() ?? yaw; B = held(yaw, pitch); picture(0); }
 
   return {
-    stop() { alive = false; LEFT = { yaw, pitch }; cancelAnimationFrame(raf); off.forEach(f => f()); ro.disconnect(); io.disconnect(); },
+    stop() { alive = false; LEFT = { yaw, pitch, horizon }; cancelAnimationFrame(raf); off.forEach(f => f()); ro.disconnect(); io.disconnect(); },
     wake, heed,
     name(title) {
       const i = nodes.findIndex(n => topicKey(n.t) === topicKey(title)); if (i < 0) return null;

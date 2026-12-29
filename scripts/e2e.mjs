@@ -48,6 +48,17 @@ const journeys = {
     need(new URL(page.url()).pathname === '/octopuses' && await page.locator('.a-plate img').first().isVisible() && await page.locator('.keyfacts > *').count() === 3, 'its cover and key facts');
     await page.goBack(); await page.waitForSelector('#ways'); await page.waitForFunction(y => Math.abs(scrollY - y) < 5, was); need(writes() === 0, 'nothing was written');
   },
+  'the front page on a wide screen: one view, the way down to its covers, and every other topic at its foot': async page => {
+    await page.goto(base); need((await page.locator('.hero').boundingBox())?.height === 900, 'the first view fills the window'); await page.screenshot({ path: `${shots}/front-wide.png` });
+    /* the line on the ground tells the thread that is lit, and both its topics open */
+    await page.locator('.hero-cap[data-at="3"] a').first().waitFor(); const cap = page.locator('.hero-cap a').last(), to = String(await cap.textContent());
+    await cap.click(); await done(page, to); await page.goBack(); await page.waitForSelector('.hero-more');
+    await page.locator('.hero-more').click(); await page.waitForFunction(() => { const y = document.querySelector('[data-card="black-holes"]')?.getBoundingClientRect().top || 0; return y > 50 && y < 140; });
+    const covers = () => page.locator('.bento > .wc:visible').count(), index = page.locator('.lf-more a[data-way="Fireworks"]'); need(await covers() === 12, `${await covers()} covers`);
+    await index.click(); await done(page, 'Fireworks'); await page.goBack(); await index.waitFor(); await fits(page);
+    /* a narrower window has the whole globe, and the covers the wide one leaves out */
+    await page.setViewportSize({ width: 1000, height: 900 }); await page.locator('[data-card="fireworks"]').waitFor(); need(await covers() === 23 && !await index.isVisible() && !await page.locator('.hero-more').isVisible(), 'every cover, and no topic twice'); await fits(page);
+  },
   'the globe: a topic typed or walked to is named on it, opens from it, and comes home to it': async page => {
     await page.goto(base);
     await page.fill('#seedIn', 'Volcanoes'); await page.locator('.globe-dots a.on[data-way="Volcanoes"]').waitFor({ state: 'attached' }); await page.locator('.globe-why', { hasText: 'magma' }).waitFor();
@@ -142,7 +153,7 @@ const journeys = {
     const steps = await page.evaluate(() => JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').trails.map((/** @type {any} */ t) => t.steps.map((/** @type {any} */ s) => s[3]).join()).join(' | ')); need(steps === 'start,link', `trails: ${steps}`);
     await next.keyboard.press('g'); await next.waitForSelector('#woMap .mp'); await page.keyboard.press('s');
     await next.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').map || {}).length === 2, null, { timeout: 5000 }).catch(() => need(false, 'the places on the map were lost'));
-    await page.goto(base); await page.locator('[data-card="enigma-machine"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); const top = () => page.locator('[data-card="enigma-machine"]').evaluate(e => Math.round(e.getBoundingClientRect().top)), at = await top();
+    await page.goto(base); await page.locator('[data-card="diamonds"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); const top = () => page.locator('[data-card="diamonds"]').evaluate(e => Math.round(e.getBoundingClientRect().top)), at = await top();
     await page.reload(); await page.waitForSelector('#ways .wc'); await page.waitForTimeout(800); need(Math.abs(await top() - at) < 5, `the card was at ${at}, now ${await top()}`);
   },
   'the first screen is there before the script, stays put when it comes, and keeps what was asked of it': async (page, { context }) => {

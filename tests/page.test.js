@@ -56,10 +56,11 @@ test('all a page asks for ships with it, and nothing runs or loads from anywhere
   assert.doesNotMatch(html, /<script(?!>|[^>]*\ssrc=|[^>]*application\/json)|\son[a-z]+="|(?:src|href)="(?:https?:)?\/\//, 'the policy would block it');
 });
 
-/* the front page itself is some 20 KB of it: its first screen, its cards, its index, and the styles they need */
+/* the front page itself is some 20 KB of it: its first screen, its cards, its index, and the styles they need. What only a wide
+   screen has, its horizon, is counted, and a phone doesn't load it */
 test('a first visit loads less than 145 KB of page, script and style, compressed', () => {
   const html = read('index.html'), n = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(m => m[1]).filter((f, i, all) => all.indexOf(f) === i).reduce((s, f) => s + gzipSync(readFileSync(join(out, f))).length, gzipSync(html).length);
-  assert.ok(n < 145 * 1024, `${(n / 1024).toFixed(0)} KB`);
+  assert.ok(n < 145 * 1024, `${(n / 1024).toFixed(0)} KB`); assert.match(html, /<link rel="preload" href="\/assets\/13-globe-near-[^"]+" as="script" crossorigin media="\(min-width:1100px\)">/);
 });
 
 test('a page brings the styles its first screen needs, and no others', () => {

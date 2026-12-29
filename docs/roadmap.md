@@ -9,7 +9,9 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
   topics and along their threads. Then the composer: lit by the globe, one colour at a time, with a plain dice; then
   suggestions as you type, from a deep list of topics. Then 35 more pages, in
   true neighbourhoods, so the globe's threads are ones a reader would follow ("it feels like we're forcing a lot of the
-  connections"), and ten covers for the strongest of them, so 23 cards in all (`scripts/covers`).
+  connections"), and ten covers for the strongest of them, so 23 cards in all (`scripts/covers`). Then a front page for wide screens
+  (2026-12-29), chosen from eleven built side by side: the globe as a horizon, one still view, twelve covers below. The front page is
+  dark for everyone; the theme is an article's.
 - **The tools around a page, held to real answers** (2026-12-23): they read the article, "Skeptic mode" became a check against
   Wikipedia with both sides in their own words, and "Around this" came out, as its topics repeated the page's links.
   The recap became the trail's own page: a line worth keeping from each page, then where they lead.

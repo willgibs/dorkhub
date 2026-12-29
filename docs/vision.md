@@ -88,12 +88,17 @@ never suggested, and atrocities only when typed in earnest; anyone may still ask
 
 Behind it is a world at night: its lights gather around the topics and run along the threads between them, and its face is dark
 where the words are. It is connected knowledge as a visual, never a rival to the box: ink, but for what is lit, turning slowly,
-fading down into the cards that peek in below. As the heading names a topic, its lights come up there. Then one at a time a light
-runs from topic to topic, and where it lands, the topic is named with what ties the two. The composer has no glow of its own: the
+fading down into the cards that peek in below. On a wide screen it is a horizon with the sun behind it, and the heading and the box have
+the sky. That first screen is one picture, whole ("Still is more beautiful as a single view"): no cards peek in, and a small mark at its
+foot leads down to them. As the heading names a topic, its lights come up there. Then one at a time a light
+runs from topic to topic, and where it lands, the topic is named with what ties the two (on the horizon, the whole thread is told in one line under it). The composer has no glow of its own: the
 edge nearest to whatever is lit takes its colour, so heading, globe and box always say one thing. It is one light: it glides
 round the edge to where it is wanted, never out in one place and on in another.
 Words on it are always whole and legible, in that one form, clear of the box and of every line; faint labels scattered along the
 threads were "can't say I love this".
+
+The covers are the ways in made by hand. A wide screen shows twelve, all alike, three to a row, with room around them: the versions
+with more "get a bit too crowded". The rest of their topics are then in the index.
 
 The page ends as a tool does, not a toy: an index of every other page that is ready to read, then the fine print. The wordmark
 drawn across it in lamps "feels a bit junior and playful, not for a sleek modern tool".

@@ -1,6 +1,7 @@
 /* ================= the front page's cards, and the frame a page's drawing sits in ================= */
 /* ways in: hand-made cards in a bento that closes at every width. The rows follow the columns, so every card keeps
-   its shape on a narrower screen and no cover loses its light: six columns down to 960, four below */
+   its shape on a narrower screen and no cover loses its light: six columns down to 960, four below. A wide screen has its
+   own, at the end */
 .ways{max-width:1180px;margin:0 auto;padding:0 28px}
 .bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:min(168px,calc((100vw - 126px)/6*.957));grid-auto-flow:dense;gap:14px}
 /* a card is its picture, edge to edge, with only its kind and title in the top corner (Will, 2026-10-16: the
@@ -64,3 +65,21 @@ a.wc-open:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
   .bento{display:flex;flex-direction:column;gap:12px}
   .wc{aspect-ratio:1.05}
 }
+/* a wide screen: twelve covers alike, their names under them, and air (Will, 2026-12-28: calm, not crowded). The topics of the
+   rest are in the index at the page's foot */
+@media (min-width:1100px){
+  .ways{padding-top:36px;scroll-margin-top:8px}
+  .bento{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:44px 32px}
+  .bento>.wc{grid-area:auto;overflow:visible;border-radius:0;background:none;box-shadow:none}
+  .bento>.wc-extra{display:none}
+  .bento>.wc:hover{transform:none}
+  .bento .wc-art{position:relative;inset:auto;aspect-ratio:2.126;border-radius:var(--r-2);overflow:hidden;background:#06070B}
+  .bento .wc-art::after,.bento .wc-open{display:none}
+  .bento .cv{transition:transform .9s var(--ease-out)}
+  .bento>.wc:hover .cv{transform:scale(1.025)}
+  .bento .wc-cap{display:flex;align-items:baseline;gap:12px;max-width:none;padding:13px 2px 0}
+  .bento .wc-t{order:-1;margin:0;font-size:16.5px;font-weight:600}
+  .bento>.wc:has(a:focus-visible){box-shadow:none}
+  .bento>.wc:has(a:focus-visible) .wc-art{outline:2px solid var(--acc);outline-offset:3px}
+}
+@media (prefers-reduced-motion:reduce){ .bento .cv{transition:none} }

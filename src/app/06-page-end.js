@@ -149,7 +149,7 @@ export function toolStateHTML(code, { full = false, retry = '' } = {}) {
 /* the ways on: the end's cards (kind, title, hook), each opening a page written ahead of time, free and at once */
 /** @param {{ t: string, k?: string, h?: string }[]} doors */
 export function waysOf(doors) {
-  const ways = doors.map(d => `<a class="way" href="${esc(routeOf({ title: d.t }))}" data-way="${esc(d.t)}" data-fk="${esc(d.k || '')}" data-h="${esc(d.h || '')}"${kattr(d.k)}><span class="cd-top">${kindOf(d.k) ? `<span class="kind"${kattr(d.k)}>${esc(capFirst(d.k))}</span>` : '<span></span>'}</span><span class="cd-t">${esc(d.t)}</span>${d.h ? `<span class="cd-h">${esc(d.h)}</span>` : ''}</a>`);
+  const ways = doors.map(d => `<a class="way" href="${esc(routeOf({ title: d.t }))}" data-way="${esc(d.t)}"${kattr(d.k)}><span class="cd-top">${kindOf(d.k) ? `<span class="kind"${kattr(d.k)}>${esc(capFirst(d.k))}</span>` : '<span></span>'}</span><span class="cd-t">${esc(d.t)}</span>${d.h ? `<span class="cd-h">${esc(d.h)}</span>` : ''}</a>`);
   return ways.length ? `<section class="st-ways"><h2 class="eh">Free to read now</h2><div class="st-list">${ways.join('')}</div></section>` : '';
 }
 /** what follows a state's head: the one thing to do, then the ways on @param {any} p @param {NonNullable<ReturnType<typeof stateOf>>} st */

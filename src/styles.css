@@ -947,7 +947,8 @@ body.at-start .omni-btn{display:none}
 /* ================= the front page: one composer to start from, a globe of topics behind it ================= */
 /* the hero fills the first screen but for the top of the feed, which peeks in so there is clearly more below: a card's
    name and the edge of its drawing, no more, so the composer has the screen to itself (Will, 2026-10-19). It starts at
-   the very top, under the bar, which is clear until the page is scrolled */
+   the very top, under the bar, which is clear until the page is scrolled. A wide screen has none of the feed on its first
+   screen (below, where the front page is wide) */
 body.at-start:not(.scrolled) .top{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .hero{--peek:116px;position:relative;width:100%;height:clamp(536px,calc(100svh - env(safe-area-inset-top,0px) - var(--peek)),1016px);margin-top:calc(-1 * var(--top-h));text-align:center;touch-action:pan-y;cursor:grab}
 .hero:active{cursor:grabbing}
@@ -1084,6 +1085,38 @@ details.leaving>.pop,details.leaving>.more-pop{animation:popout var(--d-quick) v
 .credit{max-width:78ch;text-wrap:pretty}
 .lf-cr{margin:-6px 0;padding:6px 0;color:inherit;text-decoration-color:var(--line-2)}
 .lf-cr:hover{color:var(--ink)}
+.lf-extra{display:none}
+/* ---------- the front page on a wide screen ----------
+   Will (2026-12-29): "Still is more beautiful as a single view". The heading and the composer have the sky, the globe is a
+   horizon under them (13-globe.js), and one line on the ground tells the thread that is lit. The window's width is used from
+   the wordmark's edge to the last button's (--edge) */
+.hero-cap,.hero-more{display:none}
+@media (min-width:1100px){
+  .at-start{--edge:clamp(34px,2.6vw,72px)}
+  .at-start .top{padding-inline:calc(var(--edge) - 32px) calc(var(--edge) - 10px)}
+  .at-start :is(.ways,.land-foot){max-width:none;padding-inline:var(--edge)}
+  .hero{height:max(620px,100svh)}
+  .hero-core{inset:var(--top-h) 0 34%}
+  .hero-core>*{width:clamp(680px,41.7vw,960px)}
+  /* the heading is one line, whatever it names */
+  .hero-core>.s-h{width:auto;white-space:nowrap;font-size:clamp(54px,4.2vw,84px)}
+  .hero .globe{-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+  .hero-cap{position:absolute;left:0;right:0;bottom:max(70px,7.5svh);z-index:2;display:flex;justify-content:center;align-items:baseline;gap:18px;margin:0;font:400 clamp(16px,1vw,22px)/1.4 var(--f-ui);letter-spacing:-.006em;color:var(--mute);pointer-events:none}
+  .hero-cap>*{opacity:0;transition:opacity .9s var(--ease-in-out)}
+  .hero-cap a{font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--kc) 70%,transparent);text-decoration-thickness:1.5px;text-underline-offset:5px;pointer-events:auto}
+  .hero-cap[data-at="1"]>:nth-child(1),.hero-cap[data-at="2"]>:nth-child(-n+2),.hero-cap[data-at="3"]>*{opacity:1}
+  /* the cards wait below the first screen, and this says so: it opens the way down, and goes once that has been found */
+  .hero-more{position:absolute;left:50%;bottom:8px;z-index:2;display:grid;place-items:center;width:72px;height:44px;margin:0 0 0 -36px;padding:0;border:0;border-radius:var(--r-pill);background:none;color:var(--ink);cursor:pointer;opacity:.5;transition:opacity .5s var(--ease-out)}
+  .hero-more svg{width:26px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible;animation:leaddown 5.2s 7s var(--ease-in-out) infinite}
+  .hero.intro .hero-more{animation:fade 1.6s 1.4s var(--ease-out) backwards}
+  .hero-more:hover,.hero-more:focus-visible{opacity:1}
+  .scrolled .hero-more:not(:focus-visible),.hero:has(.composer.open) .hero-more{opacity:0;pointer-events:none}
+  .scrolled .hero-more svg{animation-play-state:paused}
+  .lf-more ul{columns:6}
+  .lf-extra{display:list-item}
+}
+@keyframes leaddown{0%,44%,100%{transform:none}18%{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){ .hero-more svg,.hero.intro .hero-more{animation:none} .hero-cap>*{transition:none} }
 @media (max-width:900px){ .lf-more{grid-template-columns:minmax(0,1fr);gap:8px} .lf-more ul{columns:3} .lf-base{grid-template-columns:minmax(0,1fr);gap:12px} }
 @media (max-width:560px){
   /* the hero is exactly one screen */

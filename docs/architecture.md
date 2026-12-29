@@ -110,6 +110,10 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
   (`scripts/first-styles.mjs`). The whole stylesheet follows at the page's end, and the script waits for it. The script keeps what is
   drawn and adds to it, so nothing on screen is made twice; what is drawn must stand exactly where the script would put it, which is
   why a page's key facts, laid out by measuring, come with its text. On a slow phone the heading shows in half the time.
+- **One front page serves every width**, since it is drawn once: the stylesheet decides what a screen of 1100 px or more shows (its
+  layout, which covers, which topics the index adds), so its first frame is right. Only the globe asks the width itself, and is made anew when a
+  window is drawn across it. The horizon's looks (`src/app/13-globe-near.js`) are a file of their own, fetched with the page there and never
+  by a phone.
 - **What is drawn is a first visitor's, so `src/early.js` says how much is true for this reader** before the first frame: their theme (the
   front page has one, dark: `applyTheme` goes by the address, and the build writes it into that page), and
   `data-wait` on the page: all of it (`new`), all but what their own world and keys change (`back`), or none, because their own copy of

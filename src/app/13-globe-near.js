@@ -1,5 +1,5 @@
 /* ================= the globe from close to: its edge a horizon, and the sun about to come over it =================
-   Drawn by 13-globe-body.js in place of its usual look, for the front pages that ask for it (13-fronts.js). So near, one point
+   What a wide screen has (13-globe.js), drawn by 13-globe-body.js in place of the whole ball. So near, one point
    every thirty pixels is only dust: here the lights gather, thick at each topic, thinner along its roads, in webs over the land and
    hardly any at sea, and there are enough of them, small enough, to be a country seen at night. The air over the edge is lit
    from behind, white where the sun is and in the colour of whatever is lit further out. */
