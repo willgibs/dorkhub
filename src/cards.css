@@ -1,0 +1,83 @@
+/* cards for a wide screen, to compare (src/app/13-cards.js). A trial: the one that stays goes into front.css */
+.cards-sw,.wc-hook{display:none}
+@media (min-width:1100px){
+  .cards-sw{position:fixed;left:50%;top:11px;z-index:45;display:flex;gap:2px;padding:3px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:inset 0 0 0 1px var(--line);transform:translateX(-50%)}
+  .cards-sw button{padding:5px 11px;border:0;border-radius:var(--r-pill);background:none;font:500 12.5px/18px var(--f-ui);color:var(--mute);cursor:pointer}
+  .cards-sw button:hover{color:var(--ink)}
+  .cards-sw button[aria-pressed="true"]{background:var(--sunken);color:var(--ink)}
+
+  /* ---------- what the new ones share ---------- */
+  html:not([data-cards="now"]) .bento{
+    .wc-kind{display:none}
+    .wc-art{border-radius:var(--r-3);transition:filter .7s var(--ease-out)}
+    /* a hairline, since many of the pictures are as dark at their edges as the page */
+    .wc-art::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);pointer-events:none}
+    .wc-t{font-weight:600;letter-spacing:-.022em;text-shadow:0 0 18px rgba(4,4,6,.5)}
+    .wc-t a{text-decoration:underline transparent;text-decoration-thickness:1.5px;text-underline-offset:.24em;transition:text-decoration-color var(--d-fast) var(--ease-out)}
+    .wc:hover .wc-t a,.wc:focus-within .wc-t a{text-decoration-color:var(--kc,currentColor)}
+    .wc-hook{display:block;margin:0;font:400 15px/1.45 var(--f-ui);letter-spacing:-.006em;color:rgba(236,236,238,.82);text-wrap:pretty}
+    /* the others' light goes down, once the pointer has stayed */
+    &:has(>.wc:hover)>.wc:not(:hover) .wc-art{filter:brightness(.62);transition-delay:.14s}
+  }
+
+  /* ---------- words in the picture: in its top corner, which every cover keeps dark for them ---------- */
+  html:is([data-cards="inside"],[data-cards="posters"],[data-cards="mosaic"]) .bento{
+    gap:20px;
+    .wc-cap{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:22px 26px;pointer-events:none}
+    .wc-t{order:0}
+    .wc-t a{pointer-events:auto}
+    .wc-hook{max-width:27ch;margin-top:9px;opacity:0;transform:translateY(-4px);transition:opacity var(--d-fast) var(--ease-out),transform var(--d-medium) var(--ease-out)}
+    .wc:hover .wc-hook,.wc:focus-within .wc-hook,.wc-world .wc-hook{opacity:1;transform:none}
+    /* the corner is dark enough for the title, and darker, further down, while there is a hook to read in it */
+    .wc-art::after,.wc-cap::before{content:"";display:block;position:absolute;inset:0;background:linear-gradient(150deg,rgba(4,4,6,.7),rgba(4,4,6,.34) 30%,transparent 56%)}
+    .wc-cap::before{z-index:-1;border-radius:var(--r-3);background:linear-gradient(168deg,rgba(4,4,6,.84) 12%,rgba(4,4,6,.66) 40%,transparent 74%);opacity:0;transition:opacity var(--d-medium) var(--ease-out)}
+    .wc:hover .wc-cap::before,.wc:focus-within .wc-cap::before{opacity:1}
+    .wc-world .wc-cap::before{display:none}
+  }
+  html[data-cards="inside"] .bento{
+    .wc-t{font-size:clamp(22px,1.6vw,32px);line-height:1.12}
+    .wc-hook{max-width:23ch}
+    .wc-cap::before{background:linear-gradient(100deg,rgba(4,4,6,.8),rgba(4,4,6,.6) 44%,transparent 76%)}
+  }
+  html[data-cards="posters"] .bento{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    .wc-art{aspect-ratio:.8}
+    .cv{object-position:var(--px,60%) 100%}
+    .wc-t{font-size:clamp(22px,1.65vw,34px);line-height:1.1}
+    .wc-art::after{background:linear-gradient(rgba(4,4,6,.7),rgba(4,4,6,.3) 24%,transparent 44%)}
+    .wc-cap::before{background:linear-gradient(rgba(4,4,6,.84) 14%,rgba(4,4,6,.62) 36%,transparent 62%)}
+    .wc[data-card="black-holes"]{--px:92%}
+    .wc[data-card="northern-lights"]{--px:28%}
+    .wc[data-card="tutankhamun"]{--px:42%}
+    .wc[data-card="lightning"]{--px:72%}
+    .wc[data-card="stonehenge"]{--px:32%}
+    .wc[data-card="solar-eclipses"]{--px:74%}
+    .wc[data-card="wormholes"]{--px:84%}
+    .wc[data-card="diamonds"]{--px:42%}
+  }
+  /* a square one is the shape of its picture, and a wide one is two of them and the gap: the shape of a wide picture */
+  html[data-cards="mosaic"] .bento{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    .wc-art{aspect-ratio:auto;height:calc((100vw - 2*var(--edge) - 60px)/4/1.05)}
+    .is-w{grid-column:span 2}
+    .wc-t{font-size:clamp(21px,1.5vw,30px);line-height:1.12}
+    .is-w .wc-t{font-size:clamp(26px,1.95vw,40px);letter-spacing:-.028em}
+    .is-w .wc-hook{max-width:30ch;font-size:16.5px}
+    .is-w .wc-cap::before{background:linear-gradient(100deg,rgba(4,4,6,.7),rgba(4,4,6,.4) 34%,transparent 60%)}
+  }
+
+  /* ---------- words under the picture, and enough of them to say why to open it ---------- */
+  html[data-cards="facts"] .bento{
+    gap:52px 28px;
+    .wc-art{aspect-ratio:1.6}
+    .cv{object-position:var(--px,92%) 50%}
+    .wc-cap{flex-direction:column;align-items:flex-start;gap:7px;padding:18px 2px 0}
+    .wc-t{order:0;font-size:21px;line-height:1.2;text-shadow:none}
+    .wc-hook{max-width:44ch;font-size:15.5px;line-height:1.5;color:var(--mute);text-wrap:balance}
+    .wc[data-card="northern-lights"]{--px:42%}
+    .wc[data-card="lightning"]{--px:88%}
+    .wc[data-card="stonehenge"]{--px:36%}
+    .wc[data-card="pompeii"]{--px:70%}
+  }
+}
+@media (prefers-reduced-motion:reduce){ .bento .wc-hook,.bento .wc-art,.bento .wc-art::after{transition:none!important} }

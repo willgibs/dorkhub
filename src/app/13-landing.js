@@ -15,6 +15,7 @@ import { CUR, curMove, inView, onMove, openTopic, pageOf, worldCount } from './0
 import { worldIndex } from './05-render.js';
 import { renderVoice, trialLine } from './09-start.js';
 import { globeName, mountGlobe, stopGlobe, tellGlobe } from './13-globe.js';
+import { dressCards, undressCards } from './13-cards.js';
 import { closeOffers } from './13-suggest.js';
 import { leaveCard, mountWorldCard, worldSum } from './11-world.js';
 import { tipAttrs } from './14-map-tips.js';
@@ -118,7 +119,7 @@ function renderFront() {
   /* without motion every card is lit from the start, so its dark picture is never fetched */
   if (!motionOK()) $$('.armed', grid).forEach(el => el.classList.remove('armed'));
   for (const on of ['pointerover', 'focusin']) $('#ways').addEventListener(on, warm);
-  nearPics();
+  dressCards(); nearPics();
   /* the globe, and what lies below the fold, wait on arriving at the top for the heading and the composer to be shown;
      coming back to a place further down, everything is there first */
   const after = () => { if (!grid.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); const wc = $('#worldStage'); if (wc) mountWorldCard(wc); startFx(); };
@@ -293,7 +294,7 @@ export function startLanding(popped = false) {
   if (popped && AT && AT.k === 'seed' && i) { i.value = AT.t; growSeed(); syncSend(); }
   if (i && innerWidth < 360) i.placeholder = 'Ask anything…';
   livingWord(); renderVoice(); renderKeyBtn(); syncSend(); renderFront(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
-export function stopLanding() { closeOffers(); stopLiving(); stopStage(); stopGlobe(); leaveCard(); }
+export function stopLanding() { undressCards(); closeOffers(); stopLiving(); stopStage(); stopGlobe(); leaveCard(); }
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {
