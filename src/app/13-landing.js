@@ -3,7 +3,7 @@
    below it lead into the front page's topics, chosen and drawn by hand (lib/front.js; the build puts the
    topics in FRONT, the cards in CARDS). Each opens a page written ahead of time. Surprise me, and the doors a paused or used-up page offers, open only those, and the pages
    written before them (EARLIER): free and instant. */
-import { CARDS, EARLIER, FRONT, THREADS } from 'dorkhub:build';
+import { CARDS as SIZES, EARLIER, FRONT, THREADS } from 'dorkhub:build';
 import { capFirst, clip } from '../shared/article.js';
 import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { cardCover, cover } from '../shared/covers.js';
@@ -15,13 +15,14 @@ import { CUR, curMove, inView, onMove, openTopic, pageOf, worldCount } from './0
 import { worldIndex } from './05-render.js';
 import { renderVoice, trialLine } from './09-start.js';
 import { globeName, mountGlobe, stopGlobe, tellGlobe } from './13-globe.js';
-import { dressCards, undressCards } from './13-cards.js';
 import { closeOffers } from './13-suggest.js';
 import { leaveCard, mountWorldCard, worldSum } from './11-world.js';
 import { tipAttrs } from './14-map-tips.js';
 import { renderKeyBtn } from './15-keys.js';
 import { FIRST } from './16-router.js';
 export const DOORS = [...FRONT, ...EARLIER];
+/* the cards: each is a topic, with its picture's words, at its size in each layout */
+const CARDS = SIZES.map(c => ({ ...FRONT.find(f => f.t === c.t), ...c }));
 /* Surprise me opens a page written ahead of time, so it's free and instant */
 export function surprise() {
   /* the composer's whole edge lights: a page is asked for */
@@ -39,13 +40,16 @@ const slugOfCard = t => topicKey(t).replace(/[^a-z0-9]+/g, '-');
 /* a card's light comes on once a visit, on its turn (see stage); without motion every card shows lit */
 const PLAYED = new Set();
 const motionOK = () => !reducedMotion() && typeof IntersectionObserver === 'function';
+/* a card's size in each layout, and what a wide screen's says under its title */
+const sizes = c => `wc-${c.size}${c.tab ? ` wc-tab-${c.tab}` : ''} ${c.desk ? `wc-desk-${c.desk}` : 'wc-extra'}`;
+const hook = text => `<p class="wc-hook">${esc(text)}</p>`;
 function wayHTML(c) {
   const href = routeOf({ title: c.t, lens: 'encyclopedic', q: asksQuestion(c.t), ctx: '', bridge: null });
   const slug = slugOfCard(c.t); const go = `href="${esc(href)}" data-way="${esc(c.t)}"`;
   /* the whole card opens its page; the arrow in its corner says so */
-  return `<article class="wc wc-${c.size}${c.tab ? ` wc-tab-${c.tab}` : ''}${c.wide ? '' : ' wc-extra'} wc-night${PLAYED.has(slug) ? '' : ' armed'}" data-card="${slug}"${kattr(c.k)}>
-  <div class="wc-art">${holdPics(cardCover(slug, c.size, c.tab, c.wide, esc(c.alt)))}</div>
-  <div class="wc-cap"><p class="wc-kind"><span class="kind"${kattr(c.k)}>${esc(capFirst(c.k))}</span></p><h2 class="wc-t"><a ${go}>${esc(c.t)}</a></h2></div>
+  return `<article class="wc ${sizes(c)} wc-night${PLAYED.has(slug) ? '' : ' armed'}" data-card="${slug}"${kattr(c.k)}>
+  <div class="wc-art">${holdPics(cardCover(slug, c.size, c.tab, c.desk, esc(c.a)))}</div>
+  <div class="wc-cap"><p class="wc-kind"><span class="kind"${kattr(c.k)}>${esc(capFirst(c.k))}</span></p><h2 class="wc-t"><a ${go}>${esc(c.t)}</a></h2>${c.desk ? hook(c.h) : ''}</div>
   <span class="wc-open" aria-hidden="true">${ic('arrow')}</span>
 </article>`;
 }
@@ -119,7 +123,7 @@ function renderFront() {
   /* without motion every card is lit from the start, so its dark picture is never fetched */
   if (!motionOK()) $$('.armed', grid).forEach(el => el.classList.remove('armed'));
   for (const on of ['pointerover', 'focusin']) $('#ways').addEventListener(on, warm);
-  dressCards(); nearPics();
+  nearPics();
   /* the globe, and what lies below the fold, wait on arriving at the top for the heading and the composer to be shown;
      coming back to a place further down, everything is there first */
   const after = () => { if (!grid.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); const wc = $('#worldStage'); if (wc) mountWorldCard(wc); startFx(); };
@@ -127,7 +131,7 @@ function renderFront() {
 }
 /* a reader's world takes the last card's slot, at its size: all of it, edge to edge */
 function worldCardHTML(slot) {
-  return `<article class="wc wc-${slot.size}${slot.tab ? ` wc-tab-${slot.tab}` : ''} wc-world wc-night"><div class="wc-art"><div class="ww-map" id="worldStage"></div></div><div class="wc-cap"><p class="wc-kind"><span class="ww-you">${esc(worldSum())}</span></p><h2 class="wc-t"><a href="/world">Your world</a></h2></div><span class="wc-open" aria-hidden="true">${ic('arrow')}</span></article>`;
+  return `<article class="wc ${sizes(slot)} wc-world wc-night"><div class="wc-art"><div class="ww-map" id="worldStage"></div></div><div class="wc-cap"><p class="wc-kind"><span class="ww-you">${esc(worldSum())}</span></p><h2 class="wc-t"><a href="/world">Your world</a></h2>${hook(worldSum())}</div><span class="wc-open" aria-hidden="true">${ic('arrow')}</span></article>`;
 }
 /* ---------- one card at a time ----------
    Will (2026-10-16): when everything moves at once, nothing is seen. So a card's light comes on once a
@@ -267,7 +271,7 @@ ${footHTML()}`;
    way in as free and instant as a card. A wide screen shows fewer cards, so the rest of their topics are here too, there
    alone. One already read keeps a point in its kind's colour. */
 function footHTML() {
-  const cards = new Map(CARDS.map(c => [c.t, c.wide])), read = worldIndex().read; if (worldCount() > 0) cards.delete(LAST.t);
+  const cards = new Map(CARDS.map(c => [c.t, c.desk])), read = worldIndex().read; if (worldCount() > 0) cards.delete(LAST.t);
   const rest = DOORS.filter(d => !cards.get(d.t)).sort((a, b) => a.t.localeCompare(b.t));
   const cls = (/** @type {(string | false)[]} */ ...c) => { const on = c.filter(Boolean).join(' '); return on ? ` class="${on}"` : ''; };
   const item = d => `<li${cls(cards.has(d.t) && 'lf-extra', read.has(topicKey(d.t)) && 'read')}${kattr(d.k)}><a href="${esc(routeOf({ title: d.t, lens: 'encyclopedic', q: asksQuestion(d.t), ctx: '', bridge: null }))}" data-way="${esc(d.t)}">${esc(d.t)}</a></li>`;
@@ -294,7 +298,7 @@ export function startLanding(popped = false) {
   if (popped && AT && AT.k === 'seed' && i) { i.value = AT.t; growSeed(); syncSend(); }
   if (i && innerWidth < 360) i.placeholder = 'Ask anything…';
   livingWord(); renderVoice(); renderKeyBtn(); syncSend(); renderFront(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
-export function stopLanding() { undressCards(); closeOffers(); stopLiving(); stopStage(); stopGlobe(); leaveCard(); }
+export function stopLanding() { closeOffers(); stopLiving(); stopStage(); stopGlobe(); leaveCard(); }
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {

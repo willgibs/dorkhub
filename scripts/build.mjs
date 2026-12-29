@@ -33,7 +33,7 @@ const buildData = (env, topics) => Object.entries({
   TOPICS: Object.fromEntries(topics.map(f => [f.name, f.path])),
   TRIAL_PAGES: trialConfig(env).pages,
   FRONT: FRONT.map(({ t, k, h }) => ({ t, k, h, a: CARDS.find(x => x.t === t)?.alt, c: PLATES.find(x => x.t === t)?.size })),
-  CARDS: CARDS.map(({ t, size, tab, wide, alt }) => ({ t, k: FRONT.find(x => x.t === t)?.k, size, tab, wide, alt })),
+  CARDS: CARDS.map(({ t, size, tab, desk }) => ({ t, size, tab, desk })),
   THREADS: THREADS.map(({ a, b, l }) => ({ a, b, l })),
   EARLIER,
 }).map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};`).join('\n');
@@ -57,6 +57,8 @@ export async function buildSite(out, env = process.env) {
   /** @type {import('esbuild').Plugin[]} */ const plugins = [{ name: 'dorkhub-build', setup(b) {
     b.onResolve({ filter: /^dorkhub:build$/ }, () => ({ path: 'build', namespace: 'dorkhub' }));
     b.onLoad({ filter: /.*/, namespace: 'dorkhub' }, () => ({ contents: buildData(env, topics), loader: 'js' }));
+    /* the drawings' styles are words in their script, which puts them in the few pages that have one */
+    b.onLoad({ filter: /[\\/]plates\.css$/ }, async ({ path }) => ({ contents: (await transform(readFileSync(path, 'utf8'), { loader: 'css', minify: true, charset: 'utf8' })).code.trim(), loader: 'text', watchFiles: [path] }));
   } }];
   /* names carry a hash of what is inside, so a browser keeps them for good (vercel.json). A module imported on demand
      (the drawings) is a file of its own */
@@ -77,6 +79,8 @@ export async function buildSite(out, env = process.env) {
   const attr = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   const link = (/** @type {string} */ rel, /** @type {string} */ href, more = '') => `<link rel="${rel}" href="${href}"${more}>`;
   const rules = rulesOf(readFileSync(join(out, css), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+  /* a wide screen's cards are all below its first screen, so how they look can come with the rest */
+  const later = (/** @type {string} */ selector, /** @type {string} */ within) => /min-width:\s*1100px/.test(within) && selector.startsWith('.bento');
   /** @param {import('../lib/share.js').Meta} meta @param {{ at?: string, id?: string, kind?: string, view?: string, cls?: string, more?: string, text?: string }} [o] what the page arrives
       with: the address it is drawn for, its page, and its first screen */
   const pageHTML = (meta, { at = '', id = '', kind = 'concept', view = '', cls = '', more = '', text = '' } = {}) => {
@@ -86,7 +90,7 @@ export async function buildSite(out, env = process.env) {
     ...shared.map(f => link('modulepreload', f)),
     /* a page that arrives drawn shows at once, by the styles it needs for that; the rest are at its end, which holds up nothing
        but the script. One that can't say yet what it will be shows nothing until its script has run */
-    ...(view ? [`<style>${firstStyles(rules, body)}</style>`, link('preload', css, ' as="style"'), `<script>${early}</script>`] : [`<script>${early}</script>`, link('stylesheet', css)]),
+    ...(view ? [`<style>${firstStyles(rules, body, later)}</style>`, link('preload', css, ' as="style"'), `<script>${early}</script>`] : [`<script>${early}</script>`, link('stylesheet', css)]),
     `<script type="module" src="${js}"${view ? '' : ' blocking="render"'}></script>${more}`, '</head>',
     body, ...(view ? [link('stylesheet', css)] : []),
     /* a known page brings its own text, as data, so it opens without asking the server for it (16-router.js) */

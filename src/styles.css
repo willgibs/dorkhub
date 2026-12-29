@@ -110,7 +110,6 @@ kbd{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;padding:
 .btn.glow:hover{background:color-mix(in srgb,var(--ink) 86%,var(--base))}
 .btn.ghost{border-color:var(--line-2)}
 .btn:disabled{opacity:.45;cursor:default}
-.linkish{padding:0;border:0;background:none;color:var(--mute);font:600 13px var(--f-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* The writer can send a word no column holds (a Welsh village, a German law, a lung disease). Wherever its words appear,
    one breaks where it must, and a long word never decides how wide its box is (Will, 2026-10-19: design for what the
    writer sends). A line of controls keeps its own rule (nowrap, or a clipped name a tap away from the whole of it). */
@@ -119,7 +118,6 @@ kbd{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;padding:
    running text (longWords): broken at a syllable, with a hyphen; at any letter only where no syllable is known, so no box
    ever grows past the screen for it */
 [data-hy],.hy,.keyfacts [data-hy]{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
-.linkish:hover{color:var(--ink)}
 
 /* ================= top bar ================= */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;display:flex;align-items:center;gap:6px;height:var(--top-h);padding:0 20px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color var(--d-fast) var(--ease-out);view-transition-name:topbar}
@@ -1197,7 +1195,6 @@ body.at-start :is(#keyBtn,#voice,.theme-btn){display:none}
 .ks-pro{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute)}
 .ks-pro .lbl:first-child{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .soon{padding:1px 7px;border:1px solid var(--line-2);border-radius:var(--r-pill)}
-.status .linkish{font-size:inherit}
 
 /* ================= Your world: a map, and a column that says what is on it =================
    The map is the whole window, under the bar; the column stands on it at the left, on the page's own paper, which gives out

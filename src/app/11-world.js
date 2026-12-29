@@ -285,9 +285,7 @@ export function worldGrew(/** @type {any} */ p) { if (VIEW === 'page' && !sideCl
 /* ================= on the front page: the last card ================= */
 export function mountWorldCard(/** @type {HTMLElement} */ host) {
   leaveCard(); const atlas = atlasNow(); if (!atlas.places.length) return;
-  /* its title stands over it, or, on a wide screen, under it */
-  const title = /** @type {HTMLElement} */ (host.closest('.wc')?.querySelector('.wc-cap')), over = () => title.offsetTop < host.offsetHeight;
-  CARD.put(host, { still: true, few: true, max: 1.05, pad: [30, 26], room: () => ({ l: 0, t: over() ? 70 : 8, r: 0, b: 8 }) }).then(m => { m?.set(atlas); m?.show({}, { instant: true }); });
+  CARD.put(host, { still: true, few: true, max: 1.05, pad: [30, 26], room: () => ({ l: 0, t: 70, r: 0, b: 8 }) }).then(m => { m?.set(atlas); m?.show({}, { instant: true }); });
 }
 export const leaveCard = () => CARD.leave();
 export const worldSum = () => { const { places, regions } = atlasNow(), big = regions.filter(r => r.places.length > 1).length; return `${s(places.length, 'topic')}${big > 1 ? ` in ${s(big, 'region')}` : ''}`; };

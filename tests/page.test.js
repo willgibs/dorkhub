@@ -65,7 +65,8 @@ test('a first visit loads less than 145 KB of page, script and style, compressed
 
 test('a page brings the styles its first screen needs, and no others', () => {
   const css = '.a{color:red}.a .b,.c{top:0}.d:not(.x){left:0}#e::before{content:"}{"}@media (min-width:9px){.f{top:0}.a{top:1px}}@media print{.f{top:0}}@keyframes in{from{top:0}}@keyframes out{to{top:0}}.a:hover{animation:in 1s}[data-w] :is(.x,.y){top:0}p{margin:0}';
-  assert.equal(firstStyles(rulesOf(css), '<p class="a d"><i id="e"></i></p>'), '.a{color:red}.d:not(.x){left:0}#e::before{content:"}{"}@media (min-width:9px){.a{top:1px}}@keyframes in{from{top:0}}.a:hover{animation:in 1s}[data-w] :is(.x,.y){top:0}p{margin:0}');
+  assert.equal(firstStyles(rulesOf(css), '<p class="a d"><i id="e"></i></p>'), '.a{color:red}.d:not(.x){left:0}#e::before{content:"}{"}@media (min-width:9px){.a{top:1px}}[data-w] :is(.x,.y){top:0}p{margin:0}');
+  assert.equal(firstStyles(rulesOf('.a{top:0}.a:hover,.a:focus-visible{top:1px}.a:hover,#e{left:0}@keyframes in{from{top:0}}.a:not(:hover){animation:in 1s}@media (min-width:9px){.a{top:2px}#e{top:0}}'), '<p class="a" id="e"></p>', (s, within) => within.includes('9px') && s === '.a'), '.a{top:0}.a:hover,#e{left:0}@keyframes in{from{top:0}}.a:not(:hover){animation:in 1s}@media (min-width:9px){#e{top:0}}', 'what answers the pointer, or can wait, comes with the rest');
   assert.throws(() => rulesOf('.a{color:red'), /can't be read/);
   const inside = (/** @type {string} */ f) => /<style>([\s\S]*?)<\/style>/.exec(read(f))?.[1] || ''; assert.ok(inside('index.html').includes('.cbox{') && !inside('index.html').includes('.deck{') && inside('black-holes.html').includes('.deck{') && !inside('black-holes.html').includes('.cbox{'));
   assert.equal(inside('page.html'), '', 'a page with nothing drawn waits for all of them');

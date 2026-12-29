@@ -28,7 +28,7 @@ test('every card is a cover, there in every shape the card and its page ask for,
   assert.equal(new Set(CARDS.map(c => c.t)).size, CARDS.length);
   for (const c of CARDS) {
     const slug = slugOf(c.t); assert.ok(titles.has(c.t) && c.src.length && c.src.every(https) && c.alt.length >= 40 && !/["<&]/.test(c.alt), c.t);
-    for (const [, src] of (cardCover(slug, c.size, c.tab, c.alt) + cover(slug, 'wide', c.alt)).matchAll(/\b(?:src|srcset)="([^"]*)"/g)) {
+    for (const [, src] of (cardCover(slug, c.size, c.tab, c.desk, c.alt) + cover(slug, 'wide', c.alt)).matchAll(/\b(?:src|srcset)="([^"]*)"/g)) {
       const [, shape, state] = /-([a-z]+)-(lit|dark)\.webp$/.exec(src) || [], b = readFileSync(new URL(`../src/static${src}`, import.meta.url));
       assert.deepEqual([b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff], SHAPES[shape], src); assert.ok(b.length < (state === 'lit' ? 200 : 60) * 1024, `${src}: ${b.length} bytes`);
     }
@@ -53,9 +53,9 @@ function holes(/** @type {number[][]} */ items, /** @type {number} */ cols) {
   }
   return g.flat().filter(x => !x).length;
 }
-test('the cards tile without holes, on a laptop and a tablet, and in whole rows on a wide screen', () => {
+test('the cards tile without holes, on a laptop, a tablet and a wide screen', () => {
   const size = /** @type {Record<string, number[]>} */ ({ hero: [4, 3], tall: [2, 3], big: [4, 2], wide: [4, 1], sq: [2, 2] });
   assert.equal(holes(CARDS.map(c => size[c.size]), 6), 0); assert.equal(holes(CARDS.map(c => size[c.tab || c.size]), 4), 0);
   /* the last card's place becomes the reader's world (13-landing.js), so a wide screen has it too */
-  assert.equal(CARDS.filter(c => c.wide).length % 3, 0); assert.ok(CARDS[CARDS.length - 1].wide);
+  const desk = { large: [2, 2], tall: [1, 2], wide: [2, 1], one: [1, 1] }; assert.equal(holes(CARDS.flatMap(c => (c.desk ? [desk[c.desk]] : [])), 4), 0); assert.ok(CARDS[CARDS.length - 1].desk);
 });
