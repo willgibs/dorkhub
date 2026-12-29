@@ -251,6 +251,12 @@ const journeys = {
     await over.locator('[data-act="keys"]').click(); await page.fill('#keyIn', 'sk-ant-bad-0000000000'); await page.locator('[data-act="key-save"]').click(); await page.locator('#keyMsg', { hasText: 'turned that key down' }).waitFor();
     await page.fill('#keyIn', 'sk-ant-test-0000000000'); await page.locator('[data-act="key-save"]').click(); await done(page, 'One topic too many');
   },
+  'a voice is heard before it is chosen, a sheet closes from beside it, and a key says whose it is': async page => {
+    await page.goto(base); await page.locator('.cvoice summary').click(); const said = () => page.locator('.cvoice q.on').textContent(); const own = await said();
+    await page.locator('.cvoice label').nth(3).hover(); need(await said() !== own, 'pointing at a voice says its line'); await page.locator('.cvoice label').nth(1).click(); await page.waitForFunction(() => !document.querySelector('.cvoice[open]') && document.querySelector('#seedVoice')?.textContent === 'Storyteller');
+    await page.locator('#seedKey').click(); await page.fill('#keyIn', 'vck_0'); await page.locator('#keyMsg', { hasText: 'Vercel AI Gateway key' }).waitFor(); await page.fill('#keyIn', 'hello'); await page.keyboard.press('Enter'); await page.locator('#keyMsg', { hasText: 'start with sk-ant-' }).waitFor(); await page.screenshot({ path: `${shots}/keys.png` });
+    await page.mouse.click(40, 450); await page.locator('#sheet').waitFor({ state: 'hidden' });
+  },
   'live writing is paused: the page says so and offers pages that are free': async page => {
     await intercept(page, b => (b.task === 'page' && /moths/i.test(b.input.title) ? refusal(503, 'trial_paused') : null));
     await page.goto(base); await ask(page, 'Why do moths fly toward lights?'); const way = page.locator('.state[data-state="trial_paused"] .way').first(); const to = String(await way.getAttribute('data-way')); await way.click(); await done(page, to);

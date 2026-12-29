@@ -50,37 +50,23 @@
     <div class="sh-foot" id="sheetFoot"></div>
   </div>
 </dialog>
-<dialog id="help" aria-labelledby="helpTitle">
+<dialog id="help" data-sheet="help" aria-labelledby="helpTitle">
   <div class="sh-in">
     <div class="sh-head"><h2 id="helpTitle">Getting around</h2><button class="tool ib sh-x" type="button" id="helpX" data-tip="Close" data-key="esc" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
     <div class="sh-body" tabindex="-1" autofocus>
-      <dl class="keys">
-        <dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Open one of the topics to keep exploring</dd>
-        <dt><kbd>S</kbd></dt><dd>Save this page to Your world</dd>
-        <dt><kbd>G</kbd></dt><dd>Your world: everything you’ve read, as a map</dd>
-        <dt><kbd>T</kbd></dt><dd>How did I get here? Your trail, step by step</dd>
-        <dt><kbd>F</kbd></dt><dd>Recap this trail</dd>
-        <dt><kbd>C</kbd></dt><dd>Connect this page to another topic you’ve read</dd>
-        <dt><kbd>P</kbd></dt><dd>Listen: read this page aloud</dd>
-        <dt><kbd>D</kbd></dt><dd>Check this page against Wikipedia</dd>
-        <dt><kbd>Q</kbd></dt><dd>What stuck? A quiz on this trail</dd>
-        <dt><kbd>R</kbd></dt><dd>Rewrite this page in your voice</dd>
-        <dt><kbd>I</kbd></dt><dd>The index of everything you’ve met</dd>
-        <dt><kbd>A</kbd></dt><dd>Ask your own question</dd>
-        <dt><kbd>/</kbd></dt><dd>Search or ask anything, from anywhere</dd>
-        <dt><kbd>M</kbd></dt><dd>Open or close the sidebar</dd>
-        <dt><kbd>N</kbd></dt><dd>Start a new topic</dd>
-        <dt><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd></dt><dd>On a map: move from topic to topic (<kbd>Home</kbd>: where you are)</dd>
-        <dt><kbd>↵</kbd> <kbd>esc</kbd></dt><dd>On a map: open that topic, or let it go</dd>
-        <dt><kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></dt><dd>On Your world: zoom in, zoom out, fit everything</dd>
-      </dl>
-      <p class="keys-note">Hover a link (or tap it on a phone) for a one-line hook, then <b>Peek</b> to read about it right where you are. Hover a paragraph and press <b>¶</b> to expand it. Select any phrase to open a page on it.</p>
+      <div class="keys">
+        <section><h3>This page</h3><dl><div><dt>Open a way on</dt><dd><kbd>1–6</kbd></dd></div><div><dt>Ask your own question</dt><dd><kbd>A</kbd></dd></div><div><dt>Save it</dt><dd><kbd>S</kbd></dd></div><div><dt>Listen to it</dt><dd><kbd>P</kbd></dd></div><div><dt>Check it against Wikipedia</dt><dd><kbd>D</kbd></dd></div><div><dt>Rewrite it in your voice</dt><dd><kbd>R</kbd></dd></div><div><dt>Connect it to another topic</dt><dd><kbd>C</kbd></dd></div></dl></section>
+        <section><h3>Your trail</h3><dl><div><dt>How you got here</dt><dd><kbd>T</kbd></dd></div><div><dt>Recap it</dt><dd><kbd>F</kbd></dd></div><div><dt>What stuck? A quiz</dt><dd><kbd>Q</kbd></dd></div></dl></section>
+        <section><h3>Anywhere</h3><dl><div><dt>Search or ask</dt><dd><kbd>/</kbd></dd></div><div><dt>Start a new topic</dt><dd><kbd>N</kbd></dd></div><div><dt>Your world</dt><dd><kbd>G</kbd></dd></div><div><dt>Your index</dt><dd><kbd>I</kbd></dd></div><div><dt>The sidebar</dt><dd><kbd>M</kbd></dd></div></dl></section>
+        <section><h3>On a map</h3><dl><div><dt>Topic to topic</dt><dd><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd></dd></div><div><dt>Open it</dt><dd><kbd>↵</kbd></dd></div><div><dt>Let it go</dt><dd><kbd>esc</kbd></dd></div><div><dt>Where you are</dt><dd><kbd>home</kbd></dd></div><div><dt>Nearer, further, all of it</dt><dd><kbd>+</kbd><kbd>-</kbd><kbd>0</kbd></dd></div></dl></section>
+      </div>
+      <p class="keys-note"><b>Point at a link</b> for what it leads to, and peek without leaving. <b>Point at a paragraph</b> and press ¶ to have it opened up. <b>Select any words</b> for a page on them.</p>
     </div>
   </div>
 </dialog>
-<dialog id="omni" class="omni" aria-label="Search or ask anything">
+<dialog id="omni" class="omni" data-sheet="omni" aria-label="Search or ask anything">
   <div class="om-in">
-    <div class="om-row"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="omniIn" role="combobox" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="Ask a question, name a topic, or find a page" aria-controls="omniList" aria-autocomplete="list"><kbd>esc</kbd></div>
+    <div class="om-row"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.3"/><path d="m15.7 15.7 4.3 4.3"/></svg><input id="omniIn" role="combobox" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="Ask a question, name a topic, or find a page" aria-controls="omniList" aria-autocomplete="list"><kbd>esc</kbd></div>
     <div class="om-list" id="omniList" role="listbox" aria-label="Suggestions"></div>
     <p class="om-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to choose</span><span><kbd>↵</kbd> to open</span></p>
   </div>

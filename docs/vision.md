@@ -69,6 +69,15 @@ dark, and Back takes the light up again.
 
 **Streaming never surprises.** Nothing appears above where the reader already is, and nothing shown changes.
 
+## Panes
+
+Whatever opens over a page is one family: sheets, menus, the card on a link, search, tips. They had been "trailing behind our new
+homepage UI": grey slabs with the browser's own blue circles in them. Now each is near black (paper, on a light article) with a hair
+of light round it, brightest nearest to what opened it, in the colour of the topic that is lit there. The one thing in it to read is
+large; the rest stands back. What is chosen is lit, a point of light, never a form control. A thing is shown rather than described:
+a voice says a line about black holes, the free pages are ten lamps, a trail is a thread with its pages on it. One box takes any key
+and says whose it is. A sheet comes up from the bottom edge on a phone.
+
 ## The front page
 
 The composer stands in the middle of the first screen, under "Learn about anything", whose last word steps once through a few

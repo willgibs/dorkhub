@@ -2,7 +2,7 @@
    While you read, the only trace of your world growing is this count, its changed digits popping in
    (transitions.dev's Number pop-in). Nothing else on the page moves. */
 import { cardsOf, isQuestion, plain } from '../shared/article.js';
-import { addStep, routeOf } from '../shared/world.js';
+import { addStep, routeOf, topicKey } from '../shared/world.js';
 import { LENSES, kattr } from './01-data.js';
 import { $, $$, afterMotion, applyTheme, auth, esc, leave, pagesLeft, reducedMotion, relTime, save, settle, stay, store } from './02-util.js';
 import { ic } from './03-icons.js';
@@ -11,6 +11,7 @@ import { toWorld } from './16-router.js';
 import { WV, worldIndex } from './05-render.js';
 import { toggleSave } from './06-page-end.js';
 import { closePMenu, hideCard } from './07-reading.js';
+import { show } from './08-pop.js';
 import { exportTrail, openSheet } from './08-sheets.js';
 import { renderVoice } from './09-start.js';
 import { keysSheet, modelName } from './15-keys.js';
@@ -37,7 +38,7 @@ export let omni, omniIn, omniList; let OM = { items: [], i: 0 };
 export function openOmni(prefill = '') {
   hideCard(); closePMenu(); closeMenu();
   omniIn.value = prefill; renderOmni();
-  if (!omni.open) omni.showModal();
+  show(omni);
   omniIn.focus(); omniIn.select();
 }
 /* every topic your pages mention, once, for finding things you've only met */
@@ -51,19 +52,19 @@ export const openPage = (p, via, src = null) => { if (p.id !== CUR) { addStep(st
 function omniItems(q) {
   /** @type {Record<string, any>[]} */ const out = []; const cur = curPage(); const qq = q.trim(); const ql = qq.toLowerCase(); const W = worldIndex();
   if (qq) {
-    out.push({ sec: 'Open', icon: '↵', title: `A page on <q>${esc(qq)}</q>`, hook: isQuestion(qq) ? 'Answered on its own page' : '', run: () => openTopic(qq, { via: 'search' }) });
+    out.push({ sec: 'Open', icon: 'go', title: `A page on <q>${esc(qq)}</q>`, hook: isQuestion(qq) ? 'Answered on its own page' : '', run: () => openTopic(qq, { via: 'search' }) });
     [...W.read.values()].filter(p => p.id !== CUR && p.title.toLowerCase().includes(ql)).sort((a, b) => b.last - a.last).slice(0, 5)
-      .forEach(p => out.push({ sec: 'In your world', icon: '●', k: p.kind, title: esc(p.title), hook: p.deck ? esc(plain(p.deck)) : '', tag: relTime(p.last), run: () => openPage(p, 'search') }));
+      .forEach(p => out.push({ sec: 'In your world', icon: 'read', k: p.kind, title: esc(p.title), hook: p.deck ? esc(plain(p.deck)) : '', tag: relTime(p.last), run: () => openPage(p, 'search') }));
     metTopics().filter(e => e.name.toLowerCase().includes(ql) || (e.hook || '').toLowerCase().includes(ql)).sort((a, b) => b.n - a.n).slice(0, 5)
-      .forEach(e => out.push({ sec: 'Mentioned on your pages', icon: '○', k: e.kind, title: esc(e.name), hook: esc(e.hook || ''), tag: e.kind || '', run: () => openTopic(e.name, { via: 'search', hint: { gloss: e.hook, kind: e.kind } }) }));
+      .forEach(e => out.push({ sec: 'Mentioned on your pages', icon: 'new', k: e.kind, title: esc(e.name), hook: esc(e.hook || ''), tag: e.kind || '', run: () => openTopic(e.name, { via: 'search', hint: { gloss: e.hook, kind: e.kind } }) }));
   } else {
     if (cur && cur.text) {
       const A = parsed(cur);
-      cardsOf(A).forEach((c, i) => out.push({ sec: 'Keep exploring', icon: i + 1, k: c.kind, title: esc(c.label), hook: esc(plain(c.teaser || '')), run: () => openTopic(c.target, { via: 'card' }) }));
-      A.questions.slice(0, 3).forEach(x => out.push({ sec: 'Open questions', icon: '?', k: 'mystery', title: esc(x), run: () => openTopic(x, { via: 'question', q: true }) }));
+      cardsOf(A).forEach(c => out.push({ sec: 'Keep exploring', icon: W.read.has(topicKey(c.target)) ? 'read' : 'new', k: c.kind, title: esc(c.label), hook: esc(plain(c.teaser || '')), run: () => openTopic(c.target, { via: 'card' }) }));
+      A.questions.slice(0, 3).forEach(x => out.push({ sec: 'Open questions', icon: 'ask', k: 'mystery', title: esc(x), run: () => openTopic(x, { via: 'question', q: true }) }));
     }
     [...W.read.values()].filter(p => p.id !== CUR).sort((a, b) => b.last - a.last).slice(0, 4)
-      .forEach(p => out.push({ sec: 'Recently read', icon: '●', k: p.kind, title: esc(p.title), hook: '', tag: relTime(p.last), run: () => openPage(p, 'search') }));
+      .forEach(p => out.push({ sec: 'Recently read', icon: 'read', k: p.kind, title: esc(p.title), hook: '', tag: relTime(p.last), run: () => openPage(p, 'search') }));
   }
   return out.slice(0, 16);
 }
@@ -71,7 +72,7 @@ function renderOmni() {
   const items = omniItems(omniIn.value); OM = { items, i: 0 }; let h = '', sec = '';
   items.forEach((it, i) => {
     if (it.sec !== sec) { sec = it.sec; h += `<p class="om-sec lbl">${esc(sec)}</p>`; }
-    h += `<button class="om-i" type="button" role="option" id="om${i}" data-om="${i}" aria-selected="${i === 0}"${kattr(it.k)}><span class="oi">${it.icon}</span><span class="ot">${it.title}</span>${it.tag ? `<span class="od lbl">${esc(String(it.tag))}</span>` : '<span></span>'}${it.hook ? `<span class="oh">${it.hook}</span>` : ''}</button>`;
+    h += `<button class="om-i" type="button" role="option" id="om${i}" data-om="${i}" aria-selected="${i === 0}"${kattr(it.k)}><span class="oi" data-i="${it.icon}"></span><span class="ot">${it.title}</span>${it.tag ? `<span class="od lbl">${esc(String(it.tag))}</span>` : '<span></span>'}${it.hook ? `<span class="oh">${it.hook}</span>` : ''}</button>`;
   });
   omniList.innerHTML = h || `<p class="om-none">Type anything: a question, a topic, a half-remembered fact.</p>`;
   omniIn.setAttribute('aria-expanded', String(items.length > 0));
@@ -167,7 +168,6 @@ omniIn.addEventListener('keydown', e => {
   else if (e.key === 'Enter') { e.preventDefault(); runOmni(OM.i); }
 });
 omniList.addEventListener('click', e => { const b = e.target.closest('[data-om]'); if (b) runOmni(+b.dataset.om); });
-omni.addEventListener('click', e => { if (e.target === omni) omni.close(); });
 $('#omniBtn').addEventListener('click', () => openOmni());
 menu = $('#menu');
 menuBtn = $('#menuBtn');
@@ -178,9 +178,9 @@ menu.addEventListener('click', e => {
   /* the item goes with the menu, so focus waits on its button: a sheet opened from here gives focus back there */
   closeMenu(true);
   if (a === 'keys') keysSheet();
-  else if (a === 'voice') { openSheet('Voice', '<div class="voice-pop"></div>'); renderVoice(); }
+  else if (a === 'voice') { openSheet('voice', 'Voice', '<div class="voice-pop"></div>'); renderVoice(); }
   else if (a === 'export') exportTrail();
-  else if (a === 'help') $('#help').showModal();
+  else if (a === 'help') show($('#help'));
 });
 menu.addEventListener('keydown', e => {
   const items = $$('.mn-i', menu); const i = items.indexOf(document.activeElement);

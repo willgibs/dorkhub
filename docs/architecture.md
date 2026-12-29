@@ -131,6 +131,9 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
   at most, so they never change font as they are read.
 - **Files in `/assets` are named by their content.** Browsers keep them, checking once a day, so one found missing during a
   deployment heals. A page left open over a deployment may ask for a drawing that is gone; it reads on without it.
+- What opens over a page is styled in `src/pop.css` and opened by `show()` in `src/app/08-pop.js`, which says where its light is.
+  Nothing is open as a page arrives, so the build leaves these styles out of a page's first ones. What is inside a `<details>` is
+  out of reach of `*{box-sizing:inherit}`, so a menu in one says how it is measured itself.
 - Motion lengths live in `src/styles.css`. Scripts wait for the motion to end rather than keep a copy of its length.
 
 ## Your world
