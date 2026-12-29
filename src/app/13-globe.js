@@ -60,7 +60,11 @@ let TOLD = /** @type {string | null} */ (null);
 export const tellGlobe = title => { TOLD = title; };
 
 /** @param {HTMLElement | null} stage the front page's hero @param {{ topics: { t: string, k: string, h: string }[], threads: { a: string, b: string, l: string }[] }} front @param {Set<string>} read topics read, by key */
-export function mountGlobe(stage, front, read) { stopGlobe(); if (stage) LIVE = globe(stage, front, read); }
+export function mountGlobe(stage, front, read) {
+  stopGlobe(); if (!stage) return; LIVE = globe(stage, front, read);
+  /* a topic asked for before there was a globe: in a tab opened behind another, it is made only when that is looked at */
+  if (PICKED.title) LIVE.heed();
+}
 export function stopGlobe() { if (LIVE) LIVE.stop(); LIVE = null; }
 /** the name on the globe that a page's title travels to or from (16-router.js) @param {string} title */
 export const globeName = title => (LIVE ? LIVE.name(title) : null);
