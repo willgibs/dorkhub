@@ -827,13 +827,20 @@ dialog[open]::backdrop{animation:fade var(--d-fast) var(--ease-out)}
 
 /* the theme's change is one picture turning into another: the new one comes down over the old like daylight, behind one
    soft edge, so the page never stands in the grey between the two. Nothing else moves: `still` holds every transition off
-   while the colours change */
+   while the colours change. From the front page, which is always dark, to a page in the light, it is the same, with what you
+   clicked travelling over it; and Back takes the light up again (04-pages.js relight) */
 .still,.still *,.still *::before,.still *::after{transition:none!important}
 .theming :is(.top,.side){view-transition-name:none!important}
 .theming::view-transition{pointer-events:none}
 .theming::view-transition-old(root){animation:none;mix-blend-mode:normal}
 .theming::view-transition-new(root){-webkit-mask:linear-gradient(#000 40%,rgb(0 0 0/.9) 44%,rgb(0 0 0/.5) 50%,rgb(0 0 0/.1) 56%,transparent 60%) 0 0/100% 250% no-repeat;mask:linear-gradient(#000 40%,rgb(0 0 0/.9) 44%,rgb(0 0 0/.5) 50%,rgb(0 0 0/.1) 56%,transparent 60%) 0 0/100% 250% no-repeat;mix-blend-mode:normal;animation:daylight var(--d-theme) var(--ease-in-out) both}
 @keyframes daylight{from{-webkit-mask-position:0 100%;mask-position:0 100%}}
+[data-turn="day"]::view-transition-new(root),[data-turn="night"]::view-transition-new(root){animation-timing-function:cubic-bezier(.3,.7,.3,1)}
+[data-turn="night"]::view-transition-new(root){-webkit-mask-image:linear-gradient(to top,#000 40%,rgb(0 0 0/.9) 44%,rgb(0 0 0/.5) 50%,rgb(0 0 0/.1) 56%,transparent 60%);mask-image:linear-gradient(to top,#000 40%,rgb(0 0 0/.9) 44%,rgb(0 0 0/.5) 50%,rgb(0 0 0/.1) 56%,transparent 60%);-webkit-mask-position:0 100%;mask-position:0 100%;animation-name:nightfall}
+@keyframes nightfall{from{-webkit-mask-position:0 0;mask-position:0 0}}
+/* the words on their way are light where it is dark and dark where it is light, the edge going through them included */
+[data-turn="day"]::view-transition-group(hero),[data-turn="night"]::view-transition-group(hero){mix-blend-mode:difference}
+[data-turn="day"]::view-transition-new(hero),[data-turn="night"]::view-transition-old(hero){filter:invert(1)}
 
 /* ================= search or ask anything ================= */
 body.at-start .omni-btn{display:none}
@@ -899,7 +906,7 @@ body.at-start .omni-btn{display:none}
   /* while a link's card is docked at the bottom, the button steps aside: one thing leads at a time */
   .fab{transition:opacity var(--d-fast) var(--ease-out),transform var(--d-fast) var(--ease-out)}
   body.hc-docked .fab{opacity:0;visibility:hidden;transform:translateY(var(--dist-medium));transition:opacity var(--d-quick) var(--ease-out),transform var(--d-quick) var(--ease-out),visibility 0s linear var(--d-quick)}
-  .top .omni-btn,.top #keyBtn,.top #voice,.top .world-btn,.top .side-btn,body:not(.at-start) .top .theme-btn{display:none!important}
+  .top .omni-btn,.top #keyBtn,.top #voice,.top .world-btn,.top .side-btn,.top .theme-btn{display:none!important}
   body:not(.at-start) .menu-btn{display:inline-flex}
   body:not(.at-start) .toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   body.hc-docked:not(.at-start) .toasts{bottom:calc(var(--hc-h,0px) + 24px + env(safe-area-inset-bottom,0px))}
@@ -1103,9 +1110,9 @@ details.leaving>.pop,details.leaving>.more-pop{animation:popout var(--d-quick) v
   .lf-more ul{columns:2}
   .lf-more a{padding:6px 0}
 }
-/* on the landing the top bar is the wordmark alone: keys and voice live in the composer. The theme switch is on every
-   page (on a phone, in the menu) */
-body.at-start #keyBtn,body.at-start #voice{display:none}
+/* on the landing the top bar is the wordmark and Your world: keys and voice live in the composer, and there is one theme. The
+   theme switch is on every other page (on a phone, in the menu) */
+body.at-start :is(#keyBtn,#voice,.theme-btn){display:none}
 .theme-btn{color:var(--faint)}
 .theme-btn:hover{color:var(--ink)}
 

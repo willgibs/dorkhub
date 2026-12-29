@@ -21,13 +21,13 @@ export const nearShaders = n => {
       float line,low,mist,sky;
       if(h>0.){line=exp(-h/.8);low=exp(-h/(3.+15.*core*s))*mid*s;mist=exp(-h/(16.+50.*mid*s))*mid*s;sky=exp(-h/(60.+135.*far*s))*far*s;}
       else{line=exp(h/.8);low=exp(h/(2.+5.*core))*mid*s;mist=exp(h/(12.+34.*core))*mid*s*.55;sky=exp(h/130.)*far*s*.42;}
-      vec3 warm=mix(dawn.rgb,vec3(1.),mix(.82,.1,paper)),soft=mix(dawn.rgb,ink,.12);
-      float edge=line*(.1+mix(.62,.34,paper)*mid*s);vec3 l=mix(ink,warm,.6)*edge+warm*low*mix(.62,.2,paper)+mix(soft,warm,.35*core)*mist*mix(.36,.15,paper)+soft*sky*mix(.2,.1,paper);
-      float a=edge+low*mix(.62,.2,paper)+mist*mix(.36,.15,paper)+sky*mix(.2,.1,paper);
-      vec2 g=v/ball.z-spark.xy;float pool=d<ball.z?spark.w*exp(-dot(g,g)*hue.w*2.2)*mix(.2,.14,paper)*smoothstep(0.,-14.,h)*smoothstep(.9,1.6,clear(p)):0.;
+      vec3 warm=mix(dawn.rgb,vec3(1.),.82),soft=mix(dawn.rgb,ink,.12);
+      float edge=line*(.1+.62*mid*s);vec3 l=mix(ink,warm,.6)*edge+warm*low*.62+mix(soft,warm,.35*core)*mist*.36+soft*sky*.2;
+      float a=edge+low*.62+mist*.36+sky*.2;
+      vec2 g=v/ball.z-spark.xy;float pool=d<ball.z?spark.w*exp(-dot(g,g)*hue.w*2.2)*.2*smoothstep(0.,-14.,h)*smoothstep(.9,1.6,clear(p)):0.;
       /* the ground: its lights run together from here, brightest where the webs cross */
       if(h<-2.){vec3 n=vec3(v/ball.z,sqrt(max(0.,1.-d*d/(ball.z*ball.z)))),o=n*turn;float land=landAt(o),big=ridge(vn(o*14.+21.),9.),mid_=ridge(vn(o*31.+3.),7.),fine=ridge(vn(o*83.+5.),4.),dust=vn(o*240.);
-        float g_=land*(.05+.5*big*(.35+.65*fine)+.34*mid_*fine+.1*fine*dust)*(.45+.55*dust)*smoothstep(0.,.3,n.z)*smoothstep(.86,1.5,clear(p))*hush(p)*come;l+=ink*g_*mix(.3,.2,paper);a+=g_*mix(.3,.2,paper);}
+        float g_=land*(.05+.5*big*(.35+.65*fine)+.34*mid_*fine+.1*fine*dust)*(.45+.55*dust)*smoothstep(0.,.3,n.z)*smoothstep(.86,1.5,clear(p))*hush(p)*come;l+=ink*g_*.3;a+=g_*.3;}
       float n=(grain(p)+grain(p+7.31)-1.)/255.;l=l*(1.-pool)+hue.rgb*pool;a=clamp(a*(1.-pool)+pool,0.,1.);
       gl_FragColor=vec4(clamp(l,0.,1.)+n*step(.002,a),a);}`],
     /* `part`: the land, drawn over and over, each time turned another way (`also`); past 90, a topic's own lights; past 190, its glow;
@@ -49,7 +49,7 @@ export const nearShaders = n => {
       gl_Position=put(p);
       /* the furthest are lost in the lit air; the nearest are as clear as they get */
       float seen=smoothstep(0.,.16,n.z)*(.42+.58*smoothstep(.1,.55,n.z));
-      a=(w*mix(1.25,.85,paper)*seen*smoothstep(.86,1.5,box)+(glow*(.12+1.1*w)*step(part,189.)+glow*.16*step(190.,part)*step(part,289.)+lit*1.15)*smoothstep(1.02,1.4,box))*hush(p)*risen(n.xy/max(length(n.xy),.0001),.3*r);
+      a=(w*1.25*seen*smoothstep(.86,1.5,box)+(glow*(.12+1.1*w)*step(part,189.)+glow*.16*step(190.,part)*step(part,289.)+lit*1.15)*smoothstep(1.02,1.4,box))*hush(p)*risen(n.xy/max(length(n.xy),.0001),.3*r);
       c=mix(ink,hue.rgb,min(1.,glow*1.8+lit*1.4));gl_PointSize=part>189.&&part<290.?size*dpr:(size*1.25+.35*min(1.,glow)+.6*lit)*dpr+.8;}`,
     'varying float a;varying vec3 c;varying float soft;void main(){float r=length(gl_PointCoord-.5)*2.;float k=soft>0.?1.-smoothstep(soft,1.,r):exp(-r*r*5.)*(1.-r);gl_FragColor=vec4(c,1.)*clamp(a*max(k,0.),0.,1.);}'],
   };

@@ -36,7 +36,7 @@
   [data-front] .wc-open{display:none}
 
   /* ---------- dawn: the light behind it is a ring just outside the globe (13-fronts.js globeSpot), strongest at its crest ---------- */
-  [data-front="dawn"] .hero::before{--r:68vw;--lit:5%;content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% calc(60% + var(--r)),transparent var(--r),color-mix(in srgb,var(--ink) var(--lit),transparent) var(--r),color-mix(in srgb,var(--ink) calc(var(--lit) / 3),transparent) calc(var(--r) + 70px),transparent calc(var(--r) + 250px));-webkit-mask-image:radial-gradient(ellipse 36vw 300px at 50% 60%,#000,transparent);mask-image:radial-gradient(ellipse 36vw 300px at 50% 60%,#000,transparent);pointer-events:none}
+  [data-front="dawn"] .hero::before{--r:68vw;--lit:21%;content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% calc(60% + var(--r)),transparent var(--r),color-mix(in srgb,var(--ink) var(--lit),transparent) var(--r),color-mix(in srgb,var(--ink) calc(var(--lit) / 3),transparent) calc(var(--r) + 70px),transparent calc(var(--r) + 250px));-webkit-mask-image:radial-gradient(ellipse 36vw 300px at 50% 60%,#000,transparent);mask-image:radial-gradient(ellipse 36vw 300px at 50% 60%,#000,transparent);pointer-events:none}
   [data-front="dawn"] .hero.intro::before{animation:fade 2.4s .5s var(--ease-out) both}
 
   /* ---------- crest: the composer on the horizon ---------- */
@@ -57,13 +57,11 @@
   [data-front="sky"] .hero{height:max(620px,100svh)}
   [data-front="sky"] .hero-core{inset:var(--top-h) 0 56%}
   /* it stands behind the globe, and clears the words over it */
-  .sky{position:absolute;inset:0;overflow:hidden;mix-blend-mode:var(--on,multiply);-webkit-mask:radial-gradient(circle at 50% var(--gy,200%),transparent calc(var(--gr,0px) - 1px),#000 calc(var(--gr,0px) + 1px)),linear-gradient(transparent calc(var(--foot,34%) + 6px),#000 calc(var(--foot,34%) + 11%));-webkit-mask-composite:source-in;mask:radial-gradient(circle at 50% var(--gy,200%),transparent calc(var(--gr,0px) - 1px),#000 calc(var(--gr,0px) + 1px)),linear-gradient(transparent calc(var(--foot,34%) + 6px),#000 calc(var(--foot,34%) + 11%));mask-composite:intersect}
+  .sky{position:absolute;inset:0;overflow:hidden;mix-blend-mode:screen;-webkit-mask:radial-gradient(circle at 50% var(--gy,200%),transparent calc(var(--gr,0px) - 1px),#000 calc(var(--gr,0px) + 1px)),linear-gradient(transparent calc(var(--foot,34%) + 6px),#000 calc(var(--foot,34%) + 11%));-webkit-mask-composite:source-in;mask:radial-gradient(circle at 50% var(--gy,200%),transparent calc(var(--gr,0px) - 1px),#000 calc(var(--gr,0px) + 1px)),linear-gradient(transparent calc(var(--foot,34%) + 6px),#000 calc(var(--foot,34%) + 11%));mask-composite:intersect}
   .sky-p{position:absolute;--wide:calc(var(--w) * min(100vw,179svh));left:calc(50% - var(--x) * var(--wide));top:calc(var(--at) * 100% - var(--y) / var(--ar) * var(--wide));width:var(--wide);aspect-ratio:var(--ar);opacity:0;visibility:hidden;transform:translateY(5vh);transition:opacity .9s var(--ease-in-out),visibility 0s .9s,transform 0s .9s;--mask:radial-gradient(ellipse calc(var(--r) * 100%) calc(var(--r) * var(--ar) * 112%) at calc(var(--x) * 100%) calc(var(--y) * 100%),#000 46%,transparent);-webkit-mask-image:var(--mask);mask-image:var(--mask)}
   /* it comes up over the edge */
   .sky-p.up{opacity:1;visibility:visible;transform:none;transition:opacity .9s var(--ease-in-out),transform 2.4s var(--ease-out)}
-  /* light things in the dark; on paper the same picture as a print of it: what was dark is the paper, and the colours stay */
-  .sky-p .cv{width:100%;height:100%;object-fit:cover;filter:var(--print,invert(1) hue-rotate(180deg))}
-  .sky-p.as-is .cv{filter:none}
+  .sky-p .cv{width:100%;height:100%;object-fit:cover}
   .sky{transition:opacity .6s var(--ease-in-out)}
   .sky.dim{opacity:.16}
   .sky-hit{position:absolute;left:50%;top:38%;z-index:1;width:min(30vw,54svh);height:31%;transform:translateX(-50%);cursor:pointer}
@@ -76,6 +74,3 @@
   [data-front="sky"] .hero-cap a{font-size:clamp(19px,1.22vw,27px);letter-spacing:-.014em}
 }
 @media (prefers-reduced-motion:reduce){ .hero-cap>*,.sky-p,.sky-p.up,[data-front] .wc .cv{transition:none!important} }
-/* light on the dark; on paper, only a little shade */
-@media (min-width:1100px) and (prefers-color-scheme:dark){ :root:not([data-theme="light"])[data-front="dawn"] .hero::before{--lit:21%} :root:not([data-theme="light"]) .sky{--on:screen;--print:none} }
-@media (min-width:1100px){ :root[data-theme="dark"][data-front="dawn"] .hero::before{--lit:21%} :root[data-theme="dark"] .sky{--on:screen;--print:none} }

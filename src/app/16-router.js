@@ -7,7 +7,7 @@
 import { clip, plain } from '../shared/article.js';
 import { addStep, pageId, parseRoute, topicKey } from '../shared/world.js';
 import { LENSES } from './01-data.js';
-import { $, $$, AUTH_KEY, WORLD_KEY, atOnce, changed, esc, isLeaving, leave, readAuth, save, settle, shut, stay, store, takeIn, write } from './02-util.js';
+import { $, $$, AUTH_KEY, WORLD_KEY, applyTheme, atOnce, changed, esc, isLeaving, leave, readAuth, save, settle, shut, stay, store, takeIn, write } from './02-util.js';
 import { orbHTML, rethemeOrbs } from './03-orbs.js';
 import { ACTIVE, CUR, HERO, OPENED, PLATE, STEP, canVT, cleanTitle, curMove, curPage, curTrail, ensurePage, go, inView, nameFor, openTopic, pageInput, pageOf, prepMove, setCUR, startTransition, setSTEP } from './04-pages.js';
 import { backfillLinks, columnHTML, fill, generate, paint, rethemePics, secFor, setACC, touchWorld, wakePics } from './05-render.js';
@@ -18,7 +18,7 @@ import { renderVoice } from './09-start.js';
 import { IDXKIND, applySide, bridgeSheet, listen, makeBridge, narrow, openIndexEntry, recall, renderIndex, renderIndexList, renderQuiz, renderSide, setIDXKIND, setIDXSORT, setSIDE, stopListening, toggleSide } from './10-tools.js';
 import { leaveStrip, leaveWorld, rethemeMaps, showWorld, stepOut, worldTitle } from './11-world.js';
 import { closeMenu, omni, openOmni, openPage, renderThemeBtn, renderWorldBtn, setFab, syncFab } from './12-chrome.js';
-import { drawStart, homeEnd, mountPlate, rethemeLanding, seedMirror, startLanding, stopLanding, stopPlate, surprise } from './13-landing.js';
+import { drawStart, homeEnd, mountPlate, seedMirror, startLanding, stopLanding, stopPlate, surprise } from './13-landing.js';
 import { forgetKey, keysSheet, renderKeyBtn, saveKey } from './15-keys.js';
 import { keepOf, recapTrail, showTrail, walked } from './17-share.js';
 import { count } from './18-count.js';
@@ -32,7 +32,7 @@ function setView(v) {
   if (VIEW === 'world' && v !== 'world') leaveWorld();
   if (VIEW === 'home' && v !== 'home') stopLanding();
   if (VIEW === 'page' && v !== 'page') { stopPlate(); leaveStrip(); }
-  VIEW = v; document.body.classList.toggle('at-start', v === 'home'); document.body.classList.toggle('at-world', v === 'world'); document.body.classList.toggle('at-trail', v === 'trail'); document.body.classList.remove('titled');
+  VIEW = v; document.body.classList.toggle('at-start', v === 'home'); document.body.classList.toggle('at-world', v === 'world'); document.body.classList.toggle('at-trail', v === 'trail'); document.body.classList.remove('titled'); applyTheme();
 }
 /* a route change clears everything at once: nothing that was leaving is left over the new view */
 function closeFloating() { settle(); hideSel(true); hideCard(true); closePMenu(false, true); closeMenu(false, true); stopListening(); setFab(false); if (sheet.open) sheet.close(); if (omni.open) omni.close(); if ($('#help').open) $('#help').close(); }
@@ -105,7 +105,7 @@ function travel() {
     const into = world ? (VIEW === 'page' ? ownEnd() : { hero: worldTitle() }) : back ? (leaving ? sourceOf(leaving, leaving.req.title, true) : null) : (VIEW === 'page' ? ownEnd() : null);
     for (const n of named) { const el = into && into[n]; if (el && inView(el)) { nameFor(m, el, n); if (n === 'hero') el.classList.remove('enter'); } }
   };
-  startTransition(m, () => { route(); if (named.length) land(); });
+  startTransition(m, location.pathname, () => { route(); if (named.length) land(); });
 }
 const fromHere = () => { try { return !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) { return false; } };
 function showPage(input) {
@@ -174,7 +174,7 @@ function rewrite(p) {
   openTopic(p.req.title, { via: 'link', lens, ctx: p.req.ctx, q: p.req.q, bridge: p.req.bridge });
 }
 /* everything drawn on a canvas in the theme's colours draws again in the new ones */
-const rerenderTheme = () => { rethemeMaps(); rethemeLanding(); rethemeOrbs(); rethemePics(); };
+const rerenderTheme = () => { rethemeMaps(); rethemeOrbs(); rethemePics(); };
 let wasNarrow, sheetW = 0, sizeT = 0;
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */

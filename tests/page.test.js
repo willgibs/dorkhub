@@ -38,6 +38,9 @@ test('each known page is the same page under a head of its own, and arrives with
 test('the front page arrives drawn; an address with no page of its own arrives with nothing drawn', async () => {
   const view = VIEW.exec(read('index.html'))?.[1] || ''; assert.match(view, /<h1[^>]*>Learn about /); assert.match(view, /Your first \d+ pages are on us/);
   for (const p of await knownPages()) assert.ok(view.includes(`href="${p.path}"`), `the front page leads to ${p.title}`);
+  /* it is dark in either theme, from the first frame; a page is in the reader's */
+  const front = read('index.html'); assert.match(front, /<html[^>]* data-theme="dark"/); assert.equal(front.match(/name="theme-color" content="#050506"/g)?.length, 2);
+  for (const f of ['black-holes.html', 'page.html']) { assert.doesNotMatch(read(f), /<html[^>]* data-theme/); assert.match(read(f), /content="#FCFCFB" media="\(prefers-color-scheme: light\)"/); }
   const plain = read('page.html'); assert.equal(VIEW.exec(plain)?.[1], ''); assert.match(plain, /blocking="render"/); assert.doesNotMatch(plain, /data-at=/);
   for (const r of vercel.rewrites) assert.ok(r.has || r.destination === '/page', `${r.source} serves the page with nothing drawn`);
 });

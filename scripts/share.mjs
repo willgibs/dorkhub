@@ -141,7 +141,7 @@ for (const p of due) {
     /* a picture whose original is under 960 px wide comes whole (the page shows it at 500), so it stays sharp here */
     const big = pic ? (/&w=500$/.test(pic.src) ? `${pic.src}&o=1` : pic.src) : '';
     const shown = await page.evaluate(({ kind, title, line, src, small, credit, from }) => {
-      document.querySelectorAll('.share-frame,style.sf-art').forEach(e => e.remove());
+      document.querySelectorAll('.share-frame,style.sf-art').forEach(e => e.remove()); document.documentElement.dataset.theme = 'light';
       const k = { concept: 'concept', idea: 'concept', phenomenon: 'phenomenon', mechanism: 'mechanism', technique: 'mechanism', place: 'place', person: 'person', event: 'event', era: 'event', thing: 'thing', creature: 'thing', work: 'thing', mystery: 'mystery' }[kind] || 'concept';
       const f = document.createElement('article'); f.className = `wc share-frame ${from === 'picture' ? 'sf-pic' : 'sf-type'}`; f.dataset.kind = k;
       f.innerHTML = `${src ? '<div class="wc-art"><img alt=""></div>' : '<p class="sf-mark">dorkhub</p>'}<div class="wc-cap"><p class="wc-kind"><span class="kind" data-kind="${k}"></span></p><h3 class="wc-t"></h3><p class="wc-line"></p></div>${credit ? '<p class="wc-cr"></p>' : ''}`;

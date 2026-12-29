@@ -8,7 +8,7 @@
    with attention it is named the same way, with its hook for the line, and light runs out along all its roads. */
 import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { kattr } from './01-data.js';
-import { $, $$, esc, isDark, reducedMotion } from './02-util.js';
+import { $, $$, esc, reducedMotion } from './02-util.js';
 import { globeBody } from './13-globe-body.js';
 import { globeSpot, skyFor } from './13-fronts.js';
 
@@ -62,7 +62,6 @@ export const tellGlobe = title => { TOLD = title; };
 /** @param {HTMLElement | null} stage the front page's hero @param {{ topics: { t: string, k: string, h: string }[], threads: { a: string, b: string, l: string }[] }} front @param {Set<string>} read topics read, by key */
 export function mountGlobe(stage, front, read) { stopGlobe(); if (stage) LIVE = globe(stage, front, read); }
 export function stopGlobe() { if (LIVE) LIVE.stop(); LIVE = null; }
-export function rethemeGlobe() { if (LIVE) LIVE.retheme(); }
 /** the name on the globe that a page's title travels to or from (16-router.js) @param {string} title */
 export const globeName = title => (LIVE ? LIVE.name(title) : null);
 
@@ -88,7 +87,7 @@ function globe(stage, data, read) {
   /* `turns`: the ball itself moves, not only the light on its threads */
   const motion = !reducedMotion(), turns = motion && !body?.soft;
   let rim = { l: 0, r: 0, t: 0, b: 0 }, W = 0, H = 0, D = 1, narrow = false, core = { x: 0, y: 0, rx: 1, ry: 1 }, face = /** @type {{ pitch: number, side: number } | null} */ (null), sunAt = SUN, lean = .8, tilt = TILT, R = 0, cx = 0, cy = 0;
-  let ink = '', tint = [1, 1, 1], dark = true;
+  let ink = '', tint = [1, 1, 1];
   /* the sun behind the edge, where a front page has one (13-fronts.js): its light takes the colour of what is lit, and keeps it,
      lower, till something else is */
   const day = { on: /** @type {{ wide: number, after: number } | null} */ (null), c: /** @type {number[] | null} */ (null), from: [1, 1, 1], to: [1, 1, 1], k: 1, s: 0, x: 0, v: 0, up: 0 };
@@ -249,7 +248,7 @@ function globe(stage, data, read) {
   /* its body is drawn again only when something about it has changed */
   const show = sun => {
     const veil = ground ? { ...quiet(), ...glow } : { words: [0, 0, 1, 1], said: 0, ...DARK }, sky = day.on && day.c ? { dawn: [...day.c, day.s * smooth(day.up)], rise: [day.x, day.on.wide * (.4 + .6 * smooth(day.up)), day.up] } : {}, now = [yaw, pitch, sunX, ...(ground ? Object.values(glow).flat() : []), ...Object.values(sky).flat()].map(v => v.toFixed(4)).concat(String(come), ...veil.words.map(v => v.toFixed(1)), veil.said.toFixed(3), ink).join();
-    if (body && (body.stale || now !== drawn)) { drawn = now; body.draw({ turn: B.flat(), ball: [cx, cy, R], sun, ink: tint, room: [W, H], calm: [core.x, core.y, core.rx, core.ry], ...veil, ...sky, dpr: D, paper: dark ? 0 : 1, come: smooth(come) }); }
+    if (body && (body.stale || now !== drawn)) { drawn = now; body.draw({ turn: B.flat(), ball: [cx, cy, R], sun, ink: tint, room: [W, H], calm: [core.x, core.y, core.rx, core.ry], ...veil, ...sky, dpr: D, come: smooth(come) }); }
   };
 
   /** @param {number} dt @param {number} who the topic that has the light, or -1 */
@@ -422,7 +421,7 @@ function globe(stage, data, read) {
   };
   const wake = () => { if (!raf && alive) raf = requestAnimationFrame(frame); };
   const paint = () => {
-    const cs = getComputedStyle(stage); ink = cs.getPropertyValue('--ink').trim(); dark = isDark();
+    const cs = getComputedStyle(stage); ink = cs.getPropertyValue('--ink').trim();
     tint = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16) / 255);
     nodes.forEach(n => { n.c = getComputedStyle(n.el).getPropertyValue('--kc').trim() || ink; });
   };
@@ -493,8 +492,6 @@ function globe(stage, data, read) {
 
   return {
     stop() { alive = false; LEFT = { yaw, pitch }; cancelAnimationFrame(raf); off.forEach(f => f()); ro.disconnect(); io.disconnect(); },
-    /* at once, so the theme's change finds it already in its new ink */
-    retheme() { paint(); picture(0); wake(); },
     wake, heed,
     name(title) {
       const i = nodes.findIndex(n => topicKey(n.t) === topicKey(title)); if (i < 0) return null;

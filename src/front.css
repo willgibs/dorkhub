@@ -32,14 +32,12 @@ span.wc-open{pointer-events:none}
 .wc:hover .wc-open .ic,a.wc-open:hover .ic{transform:translateX(2px)}
 a.wc-open:hover{background:var(--sunken)}
 a.wc-open:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-/* a cover: a picture in the dark, black in either theme, with light words, and the kinds' colours as they are on dark.
+/* a cover: a picture in the dark, blacker than the page, with light words.
    Its light is out until its turn, then comes on over .7 s and stays: the lit picture is the card, and the dark one lies
    over it while the card waits, then clears. Both are cropped from the bottom, so the light is whole on any card
    (src/styles.css .cv), and darkened behind the arrow */
 .wc-night{--ink:#ECECEE;--mute:rgba(236,236,238,.78);--faint:rgba(236,236,238,.6);--surface:#06070B;--sunken:rgba(255,255,255,.08);--line:rgba(236,236,238,.09);background:#06070B;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
 .wc-night:hover,.wc-night:focus-within{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 16px 36px -18px rgba(0,0,0,.7)}
-.wc-night [data-kind="concept"]{--kc:#93B4FF}.wc-night [data-kind="phenomenon"]{--kc:#5CD0D8}.wc-night [data-kind="mechanism"]{--kc:#7FD483}.wc-night [data-kind="place"]{--kc:#F5B94A}
-.wc-night [data-kind="person"]{--kc:#FF9F6E}.wc-night [data-kind="event"]{--kc:#FF8A9E}.wc-night [data-kind="thing"]{--kc:#F08CF5}.wc-night [data-kind="mystery"]{--kc:#B89CFF}
 .wc-night .wc-art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0,rgba(8,8,11,.9),rgba(8,8,11,.72) 56px,rgba(8,8,11,0) 168px)}
 .wc.armed:not(.seen) .cv-lit{visibility:hidden}
 /* a picture still waiting for its address draws nothing, not the browser's empty box */

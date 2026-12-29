@@ -81,7 +81,8 @@ export async function buildSite(out, env = process.env) {
       with: the address it is drawn for, its page, and its first screen */
   const pageHTML = (meta, { at = '', id = '', kind = 'concept', view = '', cls = '', more = '', text = '' } = {}) => {
     const body = fill(src('body.html'), { 'view-class': cls, theme: firstTheme(), free: String(trialConfig(env).pages), view }); return [
-    fill(src('head.html'), { html: ` data-accent="${kind}"${at ? ` data-at="${attr(at)}"` : ''}${id ? ` data-here="${attr(id)}"` : ''}`, early: `sha256-${hash}`, meta: metaTags(meta, site) }),
+    /* the front page is dark in either theme (02-util.js applyTheme), from its first frame */
+    fill(src('head.html'), { bar: at === '/' ? '#050506' : '#FCFCFB', html: ` data-accent="${kind}"${at === '/' ? ' data-theme="dark"' : ''}${at ? ` data-at="${attr(at)}"` : ''}${id ? ` data-here="${attr(id)}"` : ''}`, early: `sha256-${hash}`, meta: metaTags(meta, site) }),
     ...shared.map(f => link('modulepreload', f)),
     /* a page that arrives drawn shows at once, by the styles it needs for that; the rest are at its end, which holds up nothing
        but the script. One that can't say yet what it will be shows nothing until its script has run */

@@ -60,7 +60,7 @@ const SKY = [
   { t: 'Octopuses', s: 'square', x: .52, y: .6, w: .29, r: .48, at: .535 }, { t: 'Fireworks', s: 'wide', x: .6, y: .62, w: .56, r: .4, at: .55 }, { t: 'Venus flytraps', s: 'square', x: .56, y: .6, w: .3, r: .44, at: .57 }, { t: 'Snowflakes', s: 'square', x: .59, y: .62, w: .29, r: .42, at: .62 }, { t: 'Fractals', s: 'square', x: .6, y: .6, w: .36, r: .42, at: .62 }, { t: 'Diamonds', s: 'square', x: .48, y: .56, w: .33, r: .44, at: .565 },
 ];
 let UP = -1, turn = 0;
-const skyHTML = (/** @type {{ t: string, s: string, x: number, y: number, w: number, r: number, at: number }} */ s) => { return `<div class="sky-p${s.t === 'Stonehenge' ? ' as-is' : ''}" style="--x:${s.x};--y:${s.y};--w:${s.w};--r:${s.r};--at:${s.at};--ar:${s.s === 'wide' ? 2.126 : 1.05}">${cover(slugOf(s.t), /** @type {any} */ (s.s), '').replace(/ (src|srcset)="\/covers\//g, ' data-$1="/covers/')}</div>`; };
+const skyHTML = (/** @type {{ t: string, s: string, x: number, y: number, w: number, r: number, at: number }} */ s) => { return `<div class="sky-p" style="--x:${s.x};--y:${s.y};--w:${s.w};--r:${s.r};--at:${s.at};--ar:${s.s === 'wide' ? 2.126 : 1.05}">${cover(slugOf(s.t), /** @type {any} */ (s.s), '').replace(/ (src|srcset)="\/covers\//g, ' data-$1="/covers/')}</div>`; };
 const show = (/** @type {Element | undefined} */ el) => el?.querySelectorAll('[data-src],[data-srcset]').forEach(x => ['srcset', 'src'].forEach(k => { const v = x.getAttribute(`data-${k}`); if (v) { x.removeAttribute(`data-${k}`); x.setAttribute(k, v); } }));
 /** @param {number} i the one to bring up */
 function sky(i) {

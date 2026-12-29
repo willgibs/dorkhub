@@ -14,7 +14,7 @@ import { ic } from './03-icons.js';
 import { CUR, curMove, inView, onMove, openTopic, pageOf, worldCount } from './04-pages.js';
 import { worldIndex } from './05-render.js';
 import { renderVoice, trialLine } from './09-start.js';
-import { globeName, mountGlobe, rethemeGlobe, stopGlobe, tellGlobe } from './13-globe.js';
+import { globeName, mountGlobe, stopGlobe, tellGlobe } from './13-globe.js';
 import { TOLD, covered, dressFront, frontNow, tellFront, waysOf } from './13-fronts.js';
 import { closeOffers } from './13-suggest.js';
 import { leaveCard, mountWorldCard, worldSum } from './11-world.js';
@@ -290,8 +290,6 @@ export function startLanding(popped = false) {
   if (popped && AT && AT.k === 'seed' && i) { i.value = AT.t; growSeed(); syncSend(); }
   if (i && innerWidth < 360) i.placeholder = 'Ask anything…';
   livingWord(); renderVoice(); renderKeyBtn(); syncSend(); renderFront(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#seedIn')?.focus({ preventScroll: true }); }
-/* the theme changed: the globe and the world card redraw in its colours (the magnet's filings follow it themselves) */
-export function rethemeLanding() { rethemeGlobe(); }
 export function stopLanding() { $('.fronts')?.remove(); closeOffers(); stopLiving(); stopStage(); stopGlobe(); leaveCard(); }
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */

@@ -9,7 +9,7 @@
    once and holds still. */
 import { ALSO, nearShaders, towns } from './13-globe-near.js';
 const LAND = 36000, ROAD = 200;
-const HEAD = 'precision highp float;uniform mat3 turn;uniform vec3 ball,sun,ink;uniform vec2 room,wave;uniform vec4 calm,words,spark,hue,road;uniform float dpr,paper,come,said,tail;';
+const HEAD = 'precision highp float;uniform mat3 turn;uniform vec3 ball,sun,ink;uniform vec2 room,wave;uniform vec4 calm,words,spark,hue,road;uniform float dpr,come,said,tail;';
 /* how much of the light reaches a point facing n: all of it at the crown, a little of it along the whole edge */
 const LIGHT = 'float light(vec3 n){float day=max(0.,dot(n,sun));float edge=pow(1.-abs(n.z),3.);float up=.5-.5*n.y;return day*.85+edge*(.08+.45*up*up)*(.45+.55*smoothstep(-.6,.6,-n.x));}'
   /* it comes up from the crown, down both sides, as the page arrives */
@@ -24,11 +24,11 @@ const SHADERS = {
     `varying vec2 p;float grain(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}
     void main(){vec2 v=(p-ball.xy)/ball.z;float d=length(v);vec2 n=v/max(d,.0001);
     float top=max(0.,dot(n,normalize(sun.xy))),lit=pow(top,2.8),px=(d-1.)*ball.z;
-    float line=exp(-px*px/.5)*(.05+mix(.6,.36,paper)*lit);
-    float in_=d<1.?light(vec3(v,sqrt(max(0.,1.-d*d))))*mix(.062,.03,paper)+smoothstep(.8,1.,d)*lit*mix(.075,.024,paper):0.;
-    float out_=d>1.?exp(-(d-1.)*17.)*lit*mix(.085,.018,paper):0.;
+    float line=exp(-px*px/.5)*(.05+.6*lit);
+    float in_=d<1.?light(vec3(v,sqrt(max(0.,1.-d*d))))*.062+smoothstep(.8,1.,d)*lit*.075:0.;
+    float out_=d>1.?exp(-(d-1.)*17.)*lit*.085:0.;
     float a=(line+in_*smoothstep(.72,1.6,clear(p))+out_)*risen(n,0.);a+=(grain(p)-.5)/255.;
-    vec2 g=v-spark.xy;float pool=d<1.?spark.w*exp(-dot(g,g)*hue.w*.8)*mix(.2,.12,paper)*smoothstep(1.,.985,d)*smoothstep(.9,1.6,clear(p)):0.;
+    vec2 g=v-spark.xy;float pool=d<1.?spark.w*exp(-dot(g,g)*hue.w*.8)*.2*smoothstep(1.,.985,d)*smoothstep(.9,1.6,clear(p)):0.;
     gl_FragColor=vec4(ink,1.)*clamp(a,0.,1.)*(1.-pool)+vec4(hue.rgb,1.)*pool;}`],
   /* `at`: a point and how bright it is. `way`: the two topics whose road it is on, and how far along; nowhere for the rest.
      `spark`: a light on the ground, its colour and reach in `hue`; `wave`: a ring going out from it, how far and how strong.
@@ -40,9 +40,9 @@ const SHADERS = {
     float glow=spark.w*exp(-away*away*hue.w)+wave.y*exp(-ring*ring);
     float any=step(road.y,-.5),out_=same(way.x,road.x)*max(any,same(way.y,road.y)),back=same(way.y,road.x)*max(any,same(way.x,road.y));
     float past=road.z-mix(1.-way.z,way.z,out_),lit=max(out_,back)*road.w*smoothstep(0.,.015,past)*(.25+.75*exp(-max(0.,past)*tail));
-    float rest=w*mix(.6,.4,paper)+(.1+1.5*w)*l*mix(.8,.5,paper),box=clear(p);
+    float rest=w*.6+(.1+1.5*w)*l*.8,box=clear(p);
     a=smoothstep(-.02,.14,n.z)*(rest*smoothstep(.8,1.6,box)+(glow*(.22+1.3*w)+lit*1.25)*smoothstep(1.02,1.4,box))*hush(p)*risen(n.xy/max(length(n.xy),.0001),.3*fract(at.x*917.));
-    c=mix(ink,hue.rgb,min(1.,glow*1.6+lit*1.4));gl_PointSize=(mix(.85,.7,paper)+.8*w+.25*l+.6*glow+.7*lit)*dpr+1.;}`,
+    c=mix(ink,hue.rgb,min(1.,glow*1.6+lit*1.4));gl_PointSize=(.85+.8*w+.25*l+.6*glow+.7*lit)*dpr+1.;}`,
   'varying float a;varying vec3 c;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c,1.)*clamp(a,0.,1.)*(1.-smoothstep(.45,1.,r));}'],
 };
 
@@ -112,7 +112,7 @@ function make() {
     return { p, at: gl.getAttribLocation(p, 'at'), way: gl.getAttribLocation(p, 'way'), u: name => gl.getUniformLocation(p, name) };
   };
   /* where each of what is drawn from (draw's `o`) goes in a program */
-  const known = prog => ({ ...prog, u: Object.fromEntries(['turn', 'ball', 'sun', 'ink', 'room', 'wave', 'calm', 'words', 'spark', 'hue', 'road', 'dpr', 'paper', 'come', 'said', 'tail', 'also', 'homes', 'part', 'dawn', 'rise'].map(n => [n, prog.u(n)])) });
+  const known = prog => ({ ...prog, u: Object.fromEntries(['turn', 'ball', 'sun', 'ink', 'room', 'wave', 'calm', 'words', 'spark', 'hue', 'road', 'dpr', 'come', 'said', 'tail', 'also', 'homes', 'part', 'dawn', 'rise'].map(n => [n, prog.u(n)])) });
   const fill = () => { if (kit && lights) { kit.land = buffer(lights.land); kit.roads = buffer(lights.roads); } };
   const buffer = data => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
   const build = () => {
@@ -143,7 +143,7 @@ function make() {
     size(w, h, d) { canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); stale = true; },
     /** what it is a world of @param {number[][]} homes @param {{ a: number, b: number, arc: number[][] }[]} ways */
     world(homes, ways) { if (lights) return; lights = world(homes, ways); LAID = { homes, ways }; fill(); stale = true; },
-    /** @param {{ turn: number[], ball: number[], sun: number[], ink: number[], room: number[], wave: number[], calm: number[], words: number[], spark: number[], hue: number[], road: number[], said: number, dpr: number, paper: number, come: number, tail: number, dawn?: number[], rise?: number[] }} o */
+    /** @param {{ turn: number[], ball: number[], sun: number[], ink: number[], room: number[], wave: number[], calm: number[], words: number[], spark: number[], hue: number[], road: number[], said: number, dpr: number, come: number, tail: number, dawn?: number[], rise?: number[] }} o */
     draw(o) {
       if (!kit || !lights) return; stale = false;
       gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);

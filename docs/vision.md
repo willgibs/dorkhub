@@ -64,16 +64,19 @@ band. The wordmark is always ink.
 **Motion says what changed and where it came from.** What you click travels to where it goes, and travels home on Back:
 "people are going back and forth often, so we should not expect tunneling only." What opens also closes. Nothing loops while
 nothing is happening, apart from the globe, which turns slowly. Reduced motion turns all of it off. The theme changes as one
-picture, daylight coming down over the page behind one soft edge.
+picture, daylight coming down over the page behind one soft edge; so does opening a light page from the front page, which is always
+dark, and Back takes the light up again.
 
 **Streaming never surprises.** Nothing appears above where the reader already is, and nothing shown changes.
 
 ## The front page
 
 The composer stands in the middle of the first screen, under "Learn about anything", whose last word steps once through a few
-topics on a first visit. It is one line tall until what is typed needs more, and one line under it says what reading costs and
-opens keys. Nothing else stands there: Will hated the gap a hook once left between the two. Its one solid thing is the arrow, there
-once there is something to send; until then the slot holds a dice, as plain as the voice beside it.
+topics on a first visit. The page is dark whatever the reader's theme: on it dark is "drop dead gorgeous", and light "rough at
+best". The theme is a choice made on an article, about articles. The composer is one line tall until what is typed needs more,
+and one line under it says what reading costs and opens keys. Nothing else stands there: Will hated the gap a hook once left
+between the two. Its one solid thing is the arrow, there once there is something to send; until then the slot holds a dice, as
+plain as the voice beside it.
 
 As someone types, the box opens downward and offers what the words may become: "the suggested search as someone begins typing
 would be incredible", and "a deep range of suggested topics over trying to force the relatively incredibly small pool of
