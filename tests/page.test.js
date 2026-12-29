@@ -36,7 +36,7 @@ test('each known page is the same page under a head of its own, and arrives with
 });
 
 test('the front page arrives drawn; an address with no page of its own arrives with nothing drawn', async () => {
-  const view = VIEW.exec(read('index.html'))?.[1] || ''; assert.match(view, /<h1[^>]*>Learn about /); assert.match(view, /Your first \d+ pages are on us/);
+  const view = VIEW.exec(read('index.html'))?.[1] || ''; assert.match(view, /<h1[^>]*>Learn about /); assert.match(view, /\d+ free pages</);
   for (const p of await knownPages()) assert.ok(view.includes(`href="${p.path}"`), `the front page leads to ${p.title}`);
   /* it is dark in either theme, from the first frame; a page is in the reader's */
   const front = read('index.html'); assert.match(front, /<html[^>]* data-theme="dark"/); assert.equal(front.match(/name="theme-color" content="#050506"/g)?.length, 2);

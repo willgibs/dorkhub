@@ -50,9 +50,10 @@ const journeys = {
   },
   'the front page on a wide screen: one view, the way down to its covers, and every other topic at its foot': async page => {
     await page.goto(base); need((await page.locator('.hero').boundingBox())?.height === 900, 'the first view fills the window'); await page.screenshot({ path: `${shots}/front-wide.png` });
-    /* the line on the ground tells the thread that is lit, and both its topics open */
-    await page.locator('.hero-cap[data-at="3"] a').first().waitFor(); const cap = page.locator('.hero-cap a').last(), to = String(await cap.textContent());
-    await cap.click(); await done(page, to); await page.goBack(); await page.waitForSelector('.hero-more');
+    /* nothing on the horizon speaks until it is pointed at: then it says its name and its hook, and opens */
+    const way = await page.waitForFunction(() => [...document.querySelectorAll('.globe-dot:not(.back)')].find(d => { const r = d.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.globe-dot') === d; })?.getAttribute('data-way')).then(h => h.jsonValue());
+    const town = page.locator(`.globe-dot[data-way="${way}"]`), why = page.locator('.globe-why:visible'); need(await why.count() === 0, 'words on the horizon before it is pointed at');
+    await town.hover(); await why.first().waitFor(); await town.click(); await done(page, String(way)); await page.goBack(); await page.waitForSelector('.hero-more');
     await page.locator('.hero-more').click(); await page.waitForFunction(() => { const y = document.querySelector('[data-card="black-holes"]')?.getBoundingClientRect().top || 0; return y > 50 && y < 140; });
     const covers = () => page.locator('.bento > .wc:visible').count(), index = page.locator('.lf-more a[data-way="Fireworks"]'); need(await covers() === 12, `${await covers()} covers`);
     await index.click(); await done(page, 'Fireworks'); await page.goBack(); await index.waitFor(); await fits(page);

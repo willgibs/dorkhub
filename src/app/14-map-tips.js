@@ -8,7 +8,8 @@ function showTip(el) {
   TIPEL.classList.add('on'); tipFor = el;
   const r = el.getBoundingClientRect(); const tw = TIPEL.offsetWidth, th = TIPEL.offsetHeight;
   const x = Math.max(8, Math.min(r.left + r.width / 2 - tw / 2, innerWidth - tw - 8));
-  let y = r.top - th - 8; if (y < 8) y = r.bottom + 8;
+  /* over what it is about, but never over the box above it that is being typed in */
+  let y = r.top - th - 8; if (y < 8 || el.closest('.hero-foot')) y = r.bottom + 8;
   TIPEL.style.left = `${x}px`; TIPEL.style.top = `${y}px`;
 }
 function hideTip() { clearTimeout(tipT); TIPEL.classList.remove('on'); tipFor = null; }

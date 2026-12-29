@@ -8,8 +8,9 @@
    with attention it is named the same way, with its hook for the line, and light runs out along all its roads.
    On a wide screen (Will, 2026-12-29, of eleven he compared: "Still is more beautiful as a single view") it is a horizon:
    the world from close to (13-globe-near.js), low on the page, with a sun behind its edge in the colour of whatever is lit.
-   There the sky is the composer's, and one line on the ground says all there is to say: the thread that is lit, whole, or a
-   topic and its hook. */
+   There the sky is the composer's, and the light goes from town to town without a word: a line that told each thread was
+   "distracting ..., not helpful/intuitive" (Will, the same day). A topic is named, with its hook, only to whoever points at it
+   or types it. */
 import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { kattr } from './01-data.js';
 import { $, $$, esc, reducedMotion } from './02-util.js';
@@ -105,7 +106,6 @@ function globe(stage, data, read) {
   let ink = '', tint = [1, 1, 1];
   /* the sun behind the horizon: its light takes the colour of what is lit, and keeps it, lower, till something else is */
   const day = { on: horizon && !!body && !body.soft, c: /** @type {number[] | null} */ (null), from: [1, 1, 1], to: [1, 1, 1], k: 1, s: 0, x: 0, v: 0, up: 0 };
-  const cap = horizon ? $('.hero-cap', stage) : null; let told_ = '';
   /* what is lit on the ground (13-globe-body.js); where the body can't show it, the line drawn over it says it all */
   const ground = !!body && !body.soft, DARK = { spark: [0, 0, 0, 0], hue: [1, 1, 1, 90], wave: [0, 0], road: [-5, -5, 0, 0], tail: 0 }; let glow = DARK;
   const left = LEFT?.horizon === horizon ? LEFT : null;
@@ -176,16 +176,16 @@ function globe(stage, data, read) {
   /** @param {number} [y] with the globe turned so */
   function next(y = yaw) {
     /* worth lighting: both ends face you now and will once its words have been read, the line is long enough to watch,
-       and it runs clear of the box. Told as a line it runs the way the words read */
+       and it runs clear of the box */
     const both = [held(y, pitch), held(y + (turns ? TURN * (RUN + HOLD) : 0), turns ? tilt : pitch)];
     const good = o => both.every(b => {
       const a = project(o.e.arc[0], b), z = project(o.e.arc[PLACES - 1], b);
-      return [a, z].every(p => p.z > .02 && p.y > 76 && p.y < H * (narrow ? .92 : cap ? .97 : .86) && p.x > 10 && p.x < W - 10) && Math.hypot(a.x - z.x, a.y - z.y) > (narrow ? 60 : 110) && !o.e.arc.some(v => inBox(project(v, b), 14));
+      return [a, z].every(p => p.z > .02 && p.y > 76 && p.y < H * (narrow ? .92 : horizon ? .97 : .86) && p.x > 10 && p.x < W - 10) && Math.hypot(a.x - z.x, a.y - z.y) > (narrow ? 60 : 110) && !o.e.arc.some(v => inBox(project(v, b), 14));
     });
-    const lit = edges.filter(e => good({ e })), ways = lit.flatMap(e => [{ e, from: e.a, to: e.b }, { e, from: e.b, to: e.a }]).filter(o => !recent.includes(o.to) && !(cap && o.from === o.e.b));
+    const lit = edges.filter(e => good({ e })), ways = lit.flatMap(e => [{ e, from: e.a, to: e.b }, { e, from: e.b, to: e.a }]).filter(o => !recent.includes(o.to));
     const on = ways.filter(o => o.from === from), pool = (on.length ? on : ways).sort(() => Math.random() - .5);
     /* and its words have somewhere to stand, now and then */
-    if (cap) return pool[0] || null;
+    if (horizon) return pool[0] || null;
     for (const o of pool) { const taken = [[], []]; if (placeSaid(o.to, o.e.l, [o.e], both, taken) < 9) { o.named = placeName(o.from, [o.e], both, taken) < 5; return o; } }
     return null;
   }
@@ -210,8 +210,7 @@ function globe(stage, data, read) {
     /* the ground takes its light as it goes by; where it lands the topic's own lights come up, and a ripple goes out over the land */
     const land = smooth((t - RUN * .86) / 1000), ring = (t - RUN * .94) / 1700;
     glow = { spark: [...along(leg.e, leg.e.a === leg.from ? s : 1 - s), (.75 + .25 * land) * stay], hue: [...rgb(to.c), 700 - 590 * land], wave: ripple(ring, .5 * much), road: [leg.from, leg.to, s, (1 - .3 * settled) * stay], tail: 6 * (1 - settled) };
-    if (cap) tell(`${leg.from}-${leg.to}`, `${link(leg.from)}<span>${esc(leg.e.l)}</span>${link(leg.to)}`, t > RUN + HOLD || much < .5 ? 0 : t < 300 ? 0 : s < .3 ? 1 : s < .86 ? 2 : 3);
-    else {
+    if (!horizon) {
       nodes[leg.from].want = leg.named ? .72 * stay * smooth(t / 500) : 0;
       if (s > .9) { to.want = stay; say(leg.to, leg.e.l, stay); }
     }
@@ -280,9 +279,6 @@ function globe(stage, data, read) {
     const want = i >= 0 ? clamp(nodes[i].x - cx, -.28 * W, .28 * W) * .7 : day.x, w = 1.5, s = dt / 1000;
     if (!motion) { day.x = want; return; } const off = day.x - want, step = (day.v + w * off) * s, fall = Math.exp(-w * s); day.x = want + (off + step) * fall; day.v = (day.v - w * step) * fall;
   }
-  /* the line: the topic the light left, what ties it to the next, and then the next, as the light gets there */
-  const tell = (key, html, at) => { if (!cap) return; if (told_ !== key) { told_ = key; cap.innerHTML = html; } cap.dataset.at = String(at); };
-  const link = i => `<a ${wayAttrs(nodes[i])}${kattr(nodes[i].k)} tabindex="-1">${esc(nodes[i].t)}</a>`;
 
   function draw(dt) {
     const found = hits.length ? hits[0] : seek, goal = home[found]; if (goal || drag || hover >= 0) aim = null;
@@ -324,8 +320,7 @@ function globe(stage, data, read) {
     if (!same || !want.length) { heat = heat < .06 ? 0 : heat * (1 - soon(on || told >= 0 ? 45 : 90)); if (!heat) { lit = want; since = 0; naming = !on; } }
     else { share = share < .06 ? 0 : share * (1 - soon(60)); if (!share) heat += (1 - heat) * soon(150); }
     if (!heat && !want.length && told < 0) share += (1 - share) * soon(220);
-    if (on && ids.length === 1) { if (cap) tell(`${ids[0]}`, `${link(ids[0])}<span>${esc(nodes[ids[0]].h)}</span>`, settled() > .5 ? 3 : 0); else say(ids[0], nodes[ids[0]].h, settled()); }
-    else if (cap && !leg) cap.dataset.at = '0';
+    if (on && ids.length === 1) say(ids[0], nodes[ids[0]].h, settled());
     glow = DARK; if (heat && lit.length) lightTopic(dt); else if (told < 0) lightPath(dt, on || !!drag || near >= 0, share);
     if (day.on) dawns(dt, on && lit.length === 1 ? lit[0] : told >= 0 ? told : -1);
     show(sun);
@@ -355,7 +350,7 @@ function globe(stage, data, read) {
       if (!on) w *= clamp((q(n) - .95) / .2);
       if (on || with_) w *= settled();
       if (n.back && !on) w = 0; if (n.mute && (with_ || hits.length > 1) && i !== hover) w = 0;
-      if (cap && i !== hover) w = 0;
+      if (horizon && !on) w = 0;
       n.a += (w - n.a) * ease;
       const a = n.a < .02 ? 0 : n.a > .985 ? 1 : n.a;
       if (a !== n.was && (a === 0 || a === 1 || Math.abs(a - n.was) > .015)) { n.was = a; n.tag.style.opacity = a.toFixed(2); }

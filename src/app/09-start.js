@@ -10,12 +10,11 @@ import { ic } from './03-icons.js';
 import { voiceName } from './13-landing.js';
 import { modelName } from './15-keys.js';
 export function trialLine() {
-  /* one line under the composer: what a page costs, and the way to change that */
+  /* a few words under the composer: what a page costs, and the way to change that. Its tip says the rest (15-keys.js) */
   const say = words => `<button class="status" type="button" id="seedKey" data-act="keys">${ic('key')}<span>${words}</span></button>`;
   if (auth.byok) return say(`Writing with ${esc(modelName(auth.byok.model))}`);
   const n = pagesLeft();
-  if (n > 0) return say(`${n >= TRIAL_PAGES ? `Your first ${n} pages are on us.` : `${n} more free page${n === 1 ? '' : 's'} on this device.`} No account needed.`);
-  return say('You’ve read your free pages. <u>Add your own key</u> to keep going.');
+  return say(n > 0 ? `${n} free page${n === 1 ? '' : 's'}${n < TRIAL_PAGES ? ' left' : ''}` : 'No free pages left. <u>Add your own key</u>');
 }
 /* ================= voice menu: in the top bar while reading, in the composer on the front page ================= */
 export function renderVoice() {

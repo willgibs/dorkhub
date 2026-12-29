@@ -167,7 +167,7 @@ for (const p of due) {
 if (front) {
   await page.addInitScript(() => { let n = 7; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647; });
   await open(); await page.waitForTimeout(1500);
-  await page.addStyleTag({ content: '.top-r,.hero-foot,.hero-cap,.hero-more,.globe-dots,.ckey{visibility:hidden!important}.hero-core{inset:36px 0 30%!important}.hero-core>.s-h{font-size:82px!important}.top .logo{transform:scale(1.35);transform-origin:0 0}' });
+  await page.addStyleTag({ content: '.top-r,.hero-foot,.hero-more,.globe-dots,.ckey{visibility:hidden!important}.hero-core{inset:36px 0 30%!important}.hero-core>.s-h{font-size:82px!important}.top .logo{transform:scale(1.35);transform-origin:0 0}' });
   const n = await shoot(GENERIC.image); index.generic = { file: GENERIC.image, from: 'front', alt: GENERIC.alt }; say('the front page', GENERIC.image, n);
 }
 await browser.close();

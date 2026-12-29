@@ -50,8 +50,8 @@ off its coast. It is what makes people want one more page, and it stays out of t
 ## The look
 
 Modern, sleek and sophisticated; light, seamless, fluid. Paper and ink, a hairline before a box, a rule before a shadow. Dark
-is near black. Inter for everything read; the dot face (Doto) for the wordmark and for a number standing alone, never for one
-inside a sentence, where it "makes you think, 'Why is that different?'". Labels live in tooltips, since icons invite trying.
+is near black. Inter for everything read, numbers too: in the dot face (Doto), which is the wordmark's alone, a count "feels
+forced". Labels live in tooltips, since icons invite trying.
 Voice: warm, specific, plain. The name is Dorkhub, and no digging, dirt or tunnels.
 
 **Colour is information.** Eight kinds of topic each have a colour: ideas, phenomena, mechanisms, places, people, events,

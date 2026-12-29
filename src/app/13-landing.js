@@ -256,7 +256,6 @@ export function viewStart(intro) {
   </div>
   <canvas class="globe" aria-hidden="true"></canvas>
   <div class="globe-dots" role="group" aria-label="Topics and their threads"></div>
-  <p class="hero-cap" aria-hidden="true"></p>
   <button class="hero-more" type="button" data-act="ways"${tipAttrs('More topics')}><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1.5 1.5 13 8l11.5-6.5"/></svg></button>
 </section>
 ${frontShellHTML()}

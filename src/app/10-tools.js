@@ -172,7 +172,7 @@ export function renderQuiz() {
   if (R.i >= R.qs.length) {
     t.recallLast = { score: R.score, of: R.qs.length, at: Date.now() }; save();
     const verdict = R.score === R.qs.length ? 'Everything stuck.' : R.score >= R.qs.length * .6 ? 'Most of it stuck.' : 'Some of it slipped away. That’s what going back is for.';
-    openSheet('What stuck?', `<p class="lbl">Your score</p><p class="qz-score"><b class="dotnum">${R.score}</b> of ${R.qs.length}<span class="dots" aria-hidden="true">${R.qs.map((_, i) => `<i${i < R.score ? ' class="on"' : ''}></i>`).join('')}</span></p><p>${verdict} Questions you missed link back to the page where the answer lives.</p>`, `<button class="btn glow" type="button" data-act="recall-new">New questions</button><button class="btn ghost" type="button" data-act="sheet-close">Back to reading</button>`);
+    openSheet('What stuck?', `<p class="lbl">Your score</p><p class="qz-score"><b class="bignum">${R.score}</b> of ${R.qs.length}<span class="dots" aria-hidden="true">${R.qs.map((_, i) => `<i${i < R.score ? ' class="on"' : ''}></i>`).join('')}</span></p><p>${verdict} Questions you missed link back to the page where the answer lives.</p>`, `<button class="btn glow" type="button" data-act="recall-new">New questions</button><button class="btn ghost" type="button" data-act="sheet-close">Back to reading</button>`);
     return;
   }
   const q = R.qs[R.i]; const done = R.picked != null; const last = R.i === of - 1; const src = pageOf(q.pid);
