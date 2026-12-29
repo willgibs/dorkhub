@@ -50,8 +50,15 @@ a.wc-open:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 /* a reader's world, in the last slot: their map, edge to edge, and how far it reaches */
 .ww-stage{position:absolute;inset:0;background:var(--stage)}
 .ww-you{color:var(--faint)}
-.ww-stats{position:absolute;left:18px;bottom:15px;z-index:1;font:500 12px/1.3 var(--f-ui);color:var(--mute);pointer-events:none}
-.ww-stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* a drawing's place in its page (styles.css frames it), there before the drawing (src/plates.css): filling the plate, it gives
+   up its own corners and edge. Origami's is the table its sheet lies on */
+.a-plate .wc{transform:none!important}
+.a-plate.pl-big .wc{border-radius:0;box-shadow:none}
+@media (max-width:760px){ .a-plate .wc{border-radius:0;box-shadow:none} }
+.wc[data-card="origami"]{--fd-table:#F5F3EF;--fd-lit:#F5F3EF;background:radial-gradient(80% 90% at 46% 52%,var(--fd-lit),var(--fd-table));touch-action:pan-y}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wc[data-card="origami"]{--fd-table:#0F1013;--fd-lit:#202126}}
+:root[data-theme="dark"] .wc[data-card="origami"]{--fd-table:#0F1013;--fd-lit:#202126}
 
 @media (max-width:960px){
   .bento{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:calc((100vw - 98px)/4*.957)}
@@ -65,21 +72,68 @@ a.wc-open:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
   .bento{display:flex;flex-direction:column;gap:12px}
   .wc{aspect-ratio:1.05}
 }
-/* a wide screen: twelve covers alike, their names under them, and air (Will, 2026-12-28: calm, not crowded). The topics of the
-   rest are in the index at the page's foot */
+/* ---------- a wide screen: a mosaic ----------
+   Will (2026-12-29), of four built side by side: "Let's go with Mosaic". Twelve covers: one large, two tall, three wide and six
+   single, which close at five rows of four (tests/front.test.js). A card's title stands in its picture, and so does its topic's
+   hook: always on the large and the wide, whose pictures have dark to spare beside the thing, and when pointed at on the rest.
+   The topics of the cards it leaves out are in the index at the page's foot */
+.wc-hook{display:none}
 @media (min-width:1100px){
   .ways{padding-top:36px;scroll-margin-top:8px}
-  .bento{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:44px 32px}
-  .bento>.wc{grid-area:auto;overflow:visible;border-radius:0;background:none;box-shadow:none}
-  .bento>.wc-extra{display:none}
-  .bento>.wc:hover{transform:none}
-  .bento .wc-art{position:relative;inset:auto;aspect-ratio:2.126;border-radius:var(--r-2);overflow:hidden;background:#06070B}
-  .bento .wc-art::after,.bento .wc-open{display:none}
-  .bento .cv{transition:transform .9s var(--ease-out)}
-  .bento>.wc:hover .cv{transform:scale(1.025)}
-  .bento .wc-cap{display:flex;align-items:baseline;gap:12px;max-width:none;padding:13px 2px 0}
-  .bento .wc-t{order:-1;margin:0;font-size:16.5px;font-weight:600}
+  .bento{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:calc((100vw - 2*var(--edge) - 60px)/4*.82);gap:20px;isolation:isolate}
+  /* --tint is the picture's own dark, for the shade its words stand on, and --glow its light, which spills when it is pointed
+     at. The shade runs --to, from --from, over --fade; --hook is how far down it goes deeper for a hook that has just come */
+  .bento>.wc{--tint:oklch(.13 .012 270);--glow:oklch(.6 .04 270);--fade:48%;--hook:52%;grid-area:auto;overflow:visible;border-radius:0;background:none;box-shadow:none;transition:z-index 0s .7s}
+  .bento>.wc-extra,.bento .wc-kind,.bento .wc-open{display:none}
+  .bento>.wc-desk-large{grid-area:span 2/span 2;--fade:46%}
+  .bento>.wc-desk-tall{grid-row:span 2;--fade:40%;--hook:26%}
+  .bento>.wc-desk-wide{grid-column:span 2;--to:to right;--from:12%;--fade:52%}
+  .bento>[data-card="black-holes"]{--tint:oklch(.14 .016 58);--glow:oklch(.64 .17 45)}
+  .bento>[data-card="northern-lights"]{--tint:oklch(.15 .04 158);--glow:oklch(.66 .16 152)}
+  .bento>[data-card="tutankhamun"]{--tint:oklch(.165 .03 78);--glow:oklch(.68 .13 72);--py:30%}
+  .bento>[data-card="snowflakes"]{--tint:oklch(.15 .03 260);--glow:oklch(.7 .08 256)}
+  .bento>[data-card="lightning"]{--tint:oklch(.15 .055 278);--glow:oklch(.6 .16 283)}
+  .bento>[data-card="octopuses"]{--tint:oklch(.14 .04 264);--glow:oklch(.62 .14 44);--py:52%}
+  .bento>[data-card="stonehenge"]{--tint:oklch(.17 .04 257);--glow:oklch(.7 .11 62);--py:34%}
+  .bento>[data-card="solar-eclipses"]{--tint:oklch(.14 .008 256);--glow:oklch(.74 .02 256)}
+  .bento>[data-card="wormholes"]{--tint:oklch(.14 .045 325);--glow:oklch(.6 .16 340)}
+  .bento>[data-card="venus-flytraps"]{--tint:oklch(.14 .035 145);--glow:oklch(.62 .19 28);--py:36%}
+  .bento>[data-card="diamonds"]{--tint:oklch(.14 .012 250);--glow:oklch(.78 .03 230)}
+  .bento>[data-card="pompeii"]{--tint:oklch(.15 .034 34);--glow:oklch(.62 .2 35)}
+  .bento .wc-art{border-radius:var(--r-3);background:var(--tint);overflow:hidden;transition:filter .7s var(--ease-out),box-shadow .7s var(--ease-out)}
+  .bento .cv{object-position:50% var(--py,100%);transition:transform 1.2s var(--ease-out)}
+  /* the edge: many of the pictures are blacker than the page, so without one they float. A hair of light, more of it along
+     the top, that takes on what is beside it in the picture. More of it when pointed at */
+  .bento .wc-art::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);pointer-events:none}
+  @supports (mask-composite:exclude){
+    .bento .wc-art::before{padding:1px;box-shadow:none;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.17) 30%,rgba(255,255,255,.12));mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;transition:background-color var(--d-medium) var(--ease-out)}
+    .bento>[data-card] .wc-art::before{-webkit-backdrop-filter:blur(20px) brightness(2.4) saturate(1.5);backdrop-filter:blur(20px) brightness(2.4) saturate(1.5)}
+    .bento>.wc:is(:hover,:focus-within) .wc-art::before{background-color:rgba(255,255,255,.2)}
+  }
+  /* the shade: the picture goes down into its own dark behind the words, eased so that no line shows where it ends */
+  .bento .wc-art::after,.bento .wc-cap::before{content:"";position:absolute;inset:0;pointer-events:none}
+  .bento .wc-art::after{z-index:1;background:linear-gradient(var(--to,to bottom),color-mix(in oklab,var(--tint) 92%,transparent) var(--from,0%),color-mix(in oklab,var(--tint) 78%,transparent) calc(var(--from,0%) + var(--fade)*.22),color-mix(in oklab,var(--tint) 54%,transparent) calc(var(--from,0%) + var(--fade)*.44),color-mix(in oklab,var(--tint) 27%,transparent) calc(var(--from,0%) + var(--fade)*.66),color-mix(in oklab,var(--tint) 8%,transparent) calc(var(--from,0%) + var(--fade)*.86),transparent calc(var(--from,0%) + var(--fade)))}
+  .bento .wc-cap{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:flex-start;max-width:none;padding:26px 28px;pointer-events:none}
+  /* inside the edge, which it would put out */
+  .bento .wc-cap::before{z-index:-1;inset:1px;border-radius:calc(var(--r-3) - 1px);background:linear-gradient(color-mix(in oklab,var(--tint) 84%,transparent) calc(var(--hook)*.5),color-mix(in oklab,var(--tint) 58%,transparent) var(--hook),transparent calc(var(--hook)*1.7));opacity:0;transition:opacity var(--d-medium) var(--ease-out)}
+  .bento .wc-t{margin:0;font-size:clamp(21px,1.5vw,31px);font-weight:600;line-height:1.1;letter-spacing:-.024em;color:#F4F4F5}
+  .bento .wc-t a{pointer-events:auto}
+  .bento .wc-hook{display:block;max-width:27ch;margin:9px 0 0;font:400 clamp(14px,.9vw,18px)/1.45 var(--f-ui);letter-spacing:-.008em;color:rgba(240,240,243,.84);text-wrap:pretty;opacity:0;transform:translateY(-5px);transition:opacity var(--d-fast) var(--ease-out),transform var(--d-medium) var(--ease-out)}
+  .bento>:is(.wc-desk-large,.wc-desk-tall,.wc-desk-wide) .wc-t{font-size:clamp(27px,2.05vw,42px);line-height:1.02;letter-spacing:-.034em}
+  .bento>.wc-desk-large .wc-t{margin-top:-3px;font-size:clamp(38px,3.1vw,64px);letter-spacing:-.042em}
+  .bento>:is(.wc-desk-large,.wc-desk-wide) .wc-hook{max-width:20.5ch;margin-top:auto;font-size:clamp(16px,1.05vw,21px);line-height:1.42}
+  .bento>.wc-desk-large .wc-hook{max-width:27ch;margin-top:16px}
+  .bento>:is(.wc-desk-large,.wc-desk-wide,.wc-world,:hover,:focus-within) .wc-hook{opacity:1;transform:none}
+  .bento>.wc:is(:hover,:focus-within) .wc-cap::before{opacity:1}
+  .bento>:is(.wc-desk-large,.wc-desk-wide,.wc-world) .wc-cap::before,.bento>.wc-world .wc-art::after{display:none}
+  /* pointed at: its light spills on the page, behind the cards beside it, the picture comes nearer, and the others go down, once the pointer has stayed */
+  .bento>.wc:hover{z-index:-1;transform:none;transition-delay:0s}
+  .bento>.wc:hover .wc-art{box-shadow:0 0 70px -6px color-mix(in oklab,var(--glow) 42%,transparent)}
+  .bento>.wc:hover .cv{transform:scale(1.035)}
+  .bento:has(>.wc:hover)>.wc:not(:hover) .wc-art{filter:brightness(.66);transition-delay:.14s}
   .bento>.wc:has(a:focus-visible){box-shadow:none}
   .bento>.wc:has(a:focus-visible) .wc-art{outline:2px solid var(--acc);outline-offset:3px}
 }
-@media (prefers-reduced-motion:reduce){ .bento .cv{transition:none} }
+/* narrower cards, longer hooks */
+@media (min-width:1100px) and (max-width:1439px){ .bento>.wc{--hook:70%} .bento>.wc-desk-tall{--hook:32%} }
+@media (prefers-reduced-motion:reduce){ .bento :is(.wc-art,.wc-hook,.cv),.bento :is(.wc-art,.wc-cap)::before{transition:none} }

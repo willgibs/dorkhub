@@ -5,9 +5,9 @@ declare module 'dorkhub:build' {
   /** the front page's topics: title, kind, hook, what its cover shows if it has a card (a), and the size of the drawing
       its page opens with, if it has one (c) */
   export const FRONT: { t: string, k: string, h: string, a?: string, c?: string }[];
-  /** the front page's cards, in their order: title, kind, size, its size on a tablet, whether a wide screen shows it, and
-      the cover's alt text */
-  export const CARDS: { t: string, k: string, size: string, tab?: string, wide?: boolean, alt: string }[];
+  /** the front page's cards, in their order: the topic, its size, its size on a tablet, and its size on a wide screen, if
+      that shows it */
+  export const CARDS: { t: string, size: string, tab?: string, desk?: 'large' | 'tall' | 'wide' | 'one' }[];
   /** the threads between topics: a pair, and why one leads to the other */
   export const THREADS: { a: string, b: string, l: string }[];
   /** where the topics to suggest are: ours, the most-read, and the rest */
@@ -15,3 +15,5 @@ declare module 'dorkhub:build' {
   /** the pages written before the front page's topics */
   export const EARLIER: { t: string, k: string, h: string }[];
 }
+/* the drawings' styles, as words (scripts/build.mjs) */
+declare module '*/plates.css' { const styles: string; export default styles; }

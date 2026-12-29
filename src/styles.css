@@ -70,7 +70,7 @@
 .readings dt{font:var(--lbl);letter-spacing:var(--lbl-track);text-transform:uppercase;color:var(--faint)}
 .readings dd{margin:0;font:500 15px/1.4 var(--f-ui);color:var(--ink);overflow-wrap:anywhere;text-wrap:pretty}
 /* a number the instrument reads out, at display size only: the dot face is the machine's hand */
-.dotnum{font-family:var(--f-dot);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0}
+.bignum{font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
 /* Three controls, on one height scale: a bare icon (.tb, .tool), a pill (.btn: ink for the one thing to do, a hairline for
    the rest) and a chip for a topic (.door). A control standing on its own (the top bar, a sheet's foot, Continue) is
    --ctl tall; one inside a card is --ctl-s. Radii come from --r-*: a pill is round, an icon's target is --r-2. */
@@ -83,7 +83,7 @@
 :is(.pop,.hcard){padding:14px 16px}
 :is(.more-pop,.menu,.pmenu){padding:5px}
 :is(.mi,.mn-i,.pmenu button,.om-i){border-radius:var(--r-2)}
-:is(.tip,.toast){border-radius:var(--r-2);background:var(--ink);color:var(--base);font:500 13px/1.4 var(--f-ui);box-shadow:var(--sh-2)}
+:is(.tip,.toast){text-wrap:balance;border-radius:var(--r-2);background:var(--ink);color:var(--base);font:500 13px/1.4 var(--f-ui);box-shadow:var(--sh-2)}
 
 /* ================= base ================= */
 *,*::before,*::after{box-sizing:inherit}
@@ -110,7 +110,6 @@ kbd{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;padding:
 .btn.glow:hover{background:color-mix(in srgb,var(--ink) 86%,var(--base))}
 .btn.ghost{border-color:var(--line-2)}
 .btn:disabled{opacity:.45;cursor:default}
-.linkish{padding:0;border:0;background:none;color:var(--mute);font:600 13px var(--f-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* The writer can send a word no column holds (a Welsh village, a German law, a lung disease). Wherever its words appear,
    one breaks where it must, and a long word never decides how wide its box is (Will, 2026-10-19: design for what the
    writer sends). A line of controls keeps its own rule (nowrap, or a clipped name a tap away from the whole of it). */
@@ -119,7 +118,6 @@ kbd{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;padding:
    running text (longWords): broken at a syllable, with a hyphen; at any letter only where no syllable is known, so no box
    ever grows past the screen for it */
 [data-hy],.hy,.keyfacts [data-hy]{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
-.linkish:hover{color:var(--ink)}
 
 /* ================= top bar ================= */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;display:flex;align-items:center;gap:6px;height:var(--top-h);padding:0 20px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color var(--d-fast) var(--ease-out);view-transition-name:topbar}
@@ -141,9 +139,9 @@ body.scrolled .top:has(>.prog:not([hidden])){border-bottom-color:transparent}
 .tb.ib{width:var(--ctl);padding:0}
 .tb:hover,.tb[aria-expanded="true"],.voice[open]>.tb{background:var(--panel);color:var(--ink)}
 .tb::-webkit-details-marker{display:none}
-/* a count is part of its icon, not a badge. It stands alone, so it is set in lamps (the dot face), lit in ink beside
-   its quieter icon, and set on the icon's optical middle (cap height to baseline) */
-.tb-c{font:900 17px/1 var(--f-dot);letter-spacing:.02em;color:var(--ink);text-box:trim-both cap alphabetic}
+/* a count is part of its icon, not a badge: in ink beside its quieter icon, and set on the icon's optical middle (cap
+   height to baseline). In the face everything is read in: in dots, like the wordmark, it "feels forced" (Will, 2026-12-29) */
+.tb-c{font:600 14px/1 var(--f-ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--ink);text-box:trim-both cap alphabetic}
 .tb-c:empty{display:none}
 .voice{position:relative}
 .pop{position:absolute;right:0;top:calc(100% + 8px);z-index:50;width:min(330px,86vw);transform-origin:top right;animation:popin var(--d-fast) var(--ease-out) both}
@@ -799,7 +797,7 @@ dialog[open]::backdrop{animation:fade var(--d-fast) var(--ease-out)}
 .qz-o button.right .lbl{color:var(--ink)}
 .qz-o button.wrong>span:last-child{text-decoration:line-through;color:var(--faint)}
 .sh-body .qz-score{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;margin:4px 0 14px;font:500 15px/1.4 var(--f-ui);color:var(--mute)}
-.qz-score b{font-size:64px;line-height:1;color:var(--ink)}
+.qz-score b{font-size:60px;line-height:1;color:var(--ink)}
 .qz-score .dots{margin-left:4px}
 .field{display:grid;gap:6px;margin-top:14px;font:600 13.5px var(--f-ui)}
 .field input{padding:9px 11px;border:1px solid var(--line-2);border-radius:var(--r-2);background:transparent;font:16px var(--f-read)}
@@ -1088,9 +1086,9 @@ details.leaving>.pop,details.leaving>.more-pop{animation:popout var(--d-quick) v
 .lf-extra{display:none}
 /* ---------- the front page on a wide screen ----------
    Will (2026-12-29): "Still is more beautiful as a single view". The heading and the composer have the sky, the globe is a
-   horizon under them (13-globe.js), and one line on the ground tells the thread that is lit. The window's width is used from
-   the wordmark's edge to the last button's (--edge) */
-.hero-cap,.hero-more{display:none}
+   horizon under them (13-globe.js), and nothing on it speaks until it is pointed at. The window's width is used from the
+   wordmark's edge to the last button's (--edge) */
+.hero-more{display:none}
 @media (min-width:1100px){
   .at-start{--edge:clamp(34px,2.6vw,72px)}
   .at-start .top{padding-inline:calc(var(--edge) - 32px) calc(var(--edge) - 10px)}
@@ -1101,10 +1099,11 @@ details.leaving>.pop,details.leaving>.more-pop{animation:popout var(--d-quick) v
   /* the heading is one line, whatever it names */
   .hero-core>.s-h{width:auto;white-space:nowrap;font-size:clamp(54px,4.2vw,84px)}
   .hero .globe{-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
-  .hero-cap{position:absolute;left:0;right:0;bottom:max(70px,7.5svh);z-index:2;display:flex;justify-content:center;align-items:baseline;gap:18px;margin:0;font:400 clamp(16px,1vw,22px)/1.4 var(--f-ui);letter-spacing:-.006em;color:var(--mute);pointer-events:none}
-  .hero-cap>*{opacity:0;transition:opacity .9s var(--ease-in-out)}
-  .hero-cap a{font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--kc) 70%,transparent);text-decoration-thickness:1.5px;text-underline-offset:5px;pointer-events:auto}
-  .hero-cap[data-at="1"]>:nth-child(1),.hero-cap[data-at="2"]>:nth-child(-n+2),.hero-cap[data-at="3"]>*{opacity:1}
+  /* a town is bigger from so close, so there is more of it to point at, and what it says is read from further off */
+  .globe-dot{left:-23px;top:-23px;width:46px;height:46px}
+  .globe-dot span{left:39px;top:calc(14px + var(--dy,0px));font-size:15px;font-weight:600}
+  .globe-dot.flip span{right:39px}
+  .globe-why{top:11px;max-width:232px;font-size:14px;line-height:19px}
   /* the cards wait below the first screen, and this says so: it opens the way down, and goes once that has been found */
   .hero-more{position:absolute;left:50%;bottom:8px;z-index:2;display:grid;place-items:center;width:72px;height:44px;margin:0 0 0 -36px;padding:0;border:0;border-radius:var(--r-pill);background:none;color:var(--ink);cursor:pointer;opacity:.5;transition:opacity .5s var(--ease-out)}
   .hero-more svg{width:26px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible;animation:leaddown 5.2s 7s var(--ease-in-out) infinite}
@@ -1116,7 +1115,7 @@ details.leaving>.pop,details.leaving>.more-pop{animation:popout var(--d-quick) v
   .lf-extra{display:list-item}
 }
 @keyframes leaddown{0%,44%,100%{transform:none}18%{transform:translateY(5px)}}
-@media (prefers-reduced-motion:reduce){ .hero-more svg,.hero.intro .hero-more{animation:none} .hero-cap>*{transition:none} }
+@media (prefers-reduced-motion:reduce){ .hero-more svg,.hero.intro .hero-more{animation:none} }
 @media (max-width:900px){ .lf-more{grid-template-columns:minmax(0,1fr);gap:8px} .lf-more ul{columns:3} .lf-base{grid-template-columns:minmax(0,1fr);gap:12px} }
 @media (max-width:560px){
   /* the hero is exactly one screen */
@@ -1196,7 +1195,6 @@ body.at-start :is(#keyBtn,#voice,.theme-btn){display:none}
 .ks-pro{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute)}
 .ks-pro .lbl:first-child{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .soon{padding:1px 7px;border:1px solid var(--line-2);border-radius:var(--r-pill)}
-.status .linkish{font-size:inherit}
 
 /* ================= Your world: a map, and a column that says what is on it =================
    The map is the whole window, under the bar; the column stands on it at the left, on the page's own paper, which gives out
@@ -1263,7 +1261,7 @@ body.at-world .top{background:transparent;-webkit-backdrop-filter:none;backdrop-
 .wo-acts .tool::before{content:"";position:absolute;inset:-3px}
 /* watching it grow: the map alone, how much of it there is, and the day */
 .wo-when{position:absolute;right:28px;top:calc(var(--top-h) + 20px);z-index:2;display:grid;justify-items:end;gap:10px;pointer-events:none}
-.wo-when .dotnum{font-size:54px;line-height:.8;color:var(--ink)}
+.wo-when .bignum{font-size:52px;line-height:.8;color:var(--ink)}
 .wo.growing .wo-col{opacity:0;pointer-events:none}
 /* what is pointed at, in a line */
 .wo-say{position:absolute;z-index:3;width:max-content;max-width:300px;padding:10px 13px 11px;border-radius:var(--r-2);background:color-mix(in srgb,var(--surface) 94%,transparent);box-shadow:var(--sh-2);font:400 13.5px/1.45 var(--f-ui);color:var(--ink);text-wrap:pretty;opacity:0;transform:translateY(3px);pointer-events:none;transition:opacity var(--d-quick) var(--ease-out),transform var(--d-quick) var(--ease-out)}
@@ -1300,7 +1298,7 @@ body.at-world .top{background:transparent;-webkit-backdrop-filter:none;backdrop-
   .wo-t{font-size:28px}
   .wo-find input{font-size:16px}
   .wo-when{right:20px}
-  .wo-when .dotnum{font-size:40px}
+  .wo-when .bignum{font-size:38px}
 }
 /* at a page's end: where it is in Your world, on the land beside it. The map runs out into the page at its sides */
 .ws{position:relative;display:block;margin-top:56px;color:var(--ink);text-decoration:none}

@@ -21,7 +21,13 @@ export function renderKeyBtn() {
   const k = auth.byok; const n = pagesLeft(); const label = keyLabel(); const state = k ? 'key' : n > 0 ? 'trial' : 'out';
   const slot = $('#statusSlot'); if (slot) slot.innerHTML = trialLine();
   /* the top bar's key while reading, and the line under the composer on the front page */
-  for (const b of [$('#keyBtn'), $('#seedKey')]) { if (!b) continue; b.dataset.state = state; b.dataset.tip = label; b.setAttribute('aria-label', `Keys. ${label}`); }
+  for (const b of [$('#keyBtn'), $('#seedKey')]) {
+    if (!b) continue; b.dataset.state = state;
+    /* the bar has only an icon and a number, so its tip says it all; the line says it itself, so its tip only adds to it */
+    const more = b.id === 'keyBtn' ? '' : k ? 'Change your key or model' : n > 0 ? 'No account needed, or use your own key' : '', tip = more || (b.id === 'keyBtn' ? label : '');
+    if (tip) b.dataset.tip = tip; else delete b.dataset.tip;
+    b.setAttribute('aria-label', b.id === 'keyBtn' ? `Keys. ${label}` : [b.textContent.trim(), more].filter(Boolean).join('. '));
+  }
   const kb = $('#keyBtn .tb-c');
   if (kb) { const v = k ? '' : String(n); if (v !== kb.textContent.replace(/\s+/g, '')) { if (v && KCOUNT >= 0 && n < KCOUNT && !reducedMotion()) setDigits(kb, v); else kb.textContent = v; } KCOUNT = k ? -1 : n; }
 }

@@ -1,8 +1,9 @@
 /* ================= the drawings five topics' pages open with =================
-   Loaded only on those pages (13-landing.js mountPlate): the drawings (src/shared/drawings.js), and what makes them move
-   and answer the pointer. What it needs of the page is handed to it, so it shares no code with the rest and stays one
+   Loaded only on those pages (13-landing.js mountPlate): the drawings (src/shared/drawings.js), their styles, and what makes
+   them move and answer the pointer. What it needs of the page is handed to it, so it shares no code with the rest and stays one
    small file. */
 import { DRAWINGS } from '../shared/drawings.js';
+import STYLES from '../plates.css';
 import { BAR, FOLD, barField, filings, foldHand, foldLight, foldView } from '../shared/plates.js';
 
 /** @param {string} s @param {any} r */
@@ -19,6 +20,8 @@ const FX_PLAY = new WeakMap(); /** @type {(() => void)[]} */ const FX_STOP = [];
  */
 export function drawPlate(el, topic, page) {
   isDark = page.dark; still = page.still;
+  /* the first one brings the styles of all five, after the page's own */
+  if (!$('#plateCss', document)) document.body.insertAdjacentHTML('beforeend', `<style id="plateCss">${STYLES}</style>`);
   const { art, fx } = DRAWINGS[topic], play = !still() && !PLAYED.has(topic);
   el.classList.add(play ? 'armed' : 'seen'); el.innerHTML = `<div class="wc-art">${art()}</div>`;
   if (fx === 'origami') origamiFx(el); else if (fx === 'magnets') magnetsFx(el);

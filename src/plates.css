@@ -1,5 +1,6 @@
 /* ================= the drawings five pages open with =================
-   Origami, Magnets, Rubik's Cube, Giant squid and Infinity: src/shared/drawings.js, moved by src/app/13-plates.js. */
+   Origami, Magnets, Rubik's Cube, Giant squid and Infinity: src/shared/drawings.js, moved by src/app/13-plates.js, which
+   brings these styles with it. The drawing's place in its page is there before them (src/front.css). */
 /* what the pointer is on, said beside it: a drawing's parts carry their readings (data-read) */
 .wc-read{position:absolute;left:0;top:0;z-index:5;max-width:min(280px,80%);padding:5px 9px;border-radius:7px;background:var(--surface);box-shadow:0 0 0 1px var(--line-2),0 6px 18px -8px rgba(0,0,0,.35);font:500 11.5px/1.35 var(--f-ui);color:var(--ink);font-variant-numeric:tabular-nums;pointer-events:none;opacity:0;transition:opacity var(--d-quick) var(--ease-out)}
 .wc.reading .wc-read{opacity:1}
@@ -31,9 +32,6 @@
    day, a lit sheet on a dark table at night, where the light lies round it. The page draws the sheet on a canvas, each
    point of it as bright as the light worked out there (src/shared/plates.js). Round it, the outline of the whole sheet;
    on its free corner, a ring to pull it by, which is a slider to the keyboard */
-.wc[data-card="origami"]{--fd-table:#F5F3EF;--fd-lit:#F5F3EF;background:radial-gradient(80% 90% at 46% 52%,var(--fd-lit),var(--fd-table));touch-action:pan-y}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wc[data-card="origami"]{--fd-table:#0F1013;--fd-lit:#202126}}
-:root[data-theme="dark"] .wc[data-card="origami"]{--fd-table:#0F1013;--fd-lit:#202126}
 .vz .fd-ghost{fill:none;stroke:var(--ink);stroke-opacity:.34;stroke-dasharray:2.5 3.5}
 .fd-l{position:absolute;left:18px;bottom:17px;font:600 10px/1 var(--f-ui);letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
 .fd-cv{position:absolute;inset:0;width:100%;height:100%}
@@ -112,11 +110,4 @@
 .wc.armed.seen .in-c{animation:vzpop .45s var(--ease-pop) calc(var(--w,0s)*1.1 - .11s) both}
 .wc.armed.seen .in-band{animation:vzrise .4s var(--ease-out) calc(var(--w,0s)*1.1 - .05s) both}
 
-/* a drawing as its page's plate (styles.css frames it): filling the plate, it gives up its own corners and edge */
-.a-plate .wc{transform:none!important}
-.a-plate.pl-big .wc{border-radius:0;box-shadow:none}
-@media (max-width:760px){
-  .vz-w{display:none}
-  .vz-n{display:block}
-  .a-plate .wc{border-radius:0;box-shadow:none}
-}
+@media (max-width:760px){ .vz-w{display:none} .vz-n{display:block} }

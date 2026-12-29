@@ -25,16 +25,19 @@ function needs(selector) {
   let s = selector; for (let was = ''; was !== s;) { was = s; s = s.replace(/\([^()]*\)/g, ''); }
   return [...s.replace(/\[[^\]]*\]/g, '').matchAll(/[.#](-?[A-Za-z_][\w-]*)/g)].map(m => m[1]);
 }
+/** whether it waits for the reader to point at something, or to reach it by keyboard: nobody has yet @param {string} selector */
+const answers = selector => /:(hover|active|focus)/.test(selector.replace(/\([^()]*\)/g, ''));
 /** a list of selectors, split at the commas between them @param {string} head */
 const selectors = head => { let depth = 0; return [...head].reduce((/** @type {string[]} */ all, c) => { if (c === '(' || c === '[') depth++; else if (c === ')' || c === ']') depth--; if (c === ',' && !depth) all.push(''); else all[all.length - 1] += c; return all; }, ['']); };
 
 /** The rules that could apply to anything in `html` as it stands, in their order: a rule stays if every class and id one of its
-    selectors names is somewhere in the page. @param {Rule[]} rules @param {string} html @returns {string} */
-export function firstStyles(rules, html) {
+    selectors names is somewhere in the page, unless it answers the pointer or the keyboard, or `later` says it can wait.
+    @param {Rule[]} rules @param {string} html @param {(selector: string, within: string) => boolean} [later] @returns {string} */
+export function firstStyles(rules, html, later = () => false) {
   const has = new Set([...html.matchAll(/\s(?:class|id)="([^"]*)"/g)].flatMap(m => m[1].split(/\s+/)));
-  const pick = (/** @type {Rule[]} */ list) => list.flatMap((/** @type {Rule} */ r) => {
-    if (r.inside) { const kept = pick(r.inside); return kept.length ? [{ ...r, inside: kept }] : []; }
-    return r.head[0] === '@' || selectors(r.head).some(s => needs(s).every(n => has.has(n))) ? [r] : [];
+  const pick = (/** @type {Rule[]} */ list, within = '') => list.flatMap((/** @type {Rule} */ r) => {
+    if (r.inside) { const kept = pick(r.inside, within + r.head); return kept.length ? [{ ...r, inside: kept }] : []; }
+    return r.head[0] === '@' || selectors(r.head).some(s => !answers(s) && !later(s, within) && needs(s).every(n => has.has(n))) ? [r] : [];
   });
   const text = (/** @type {Rule[]} */ list) => list.map((/** @type {Rule} */ r) => `${r.head}{${r.inside ? text(r.inside) : r.body}}`).join('');
   /* a movement is kept if a rule that is kept names it */

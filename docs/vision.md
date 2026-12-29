@@ -50,8 +50,8 @@ off its coast. It is what makes people want one more page, and it stays out of t
 ## The look
 
 Modern, sleek and sophisticated; light, seamless, fluid. Paper and ink, a hairline before a box, a rule before a shadow. Dark
-is near black. Inter for everything read; the dot face (Doto) for the wordmark and for a number standing alone, never for one
-inside a sentence, where it "makes you think, 'Why is that different?'". Labels live in tooltips, since icons invite trying.
+is near black. Inter for everything read, numbers too: in the dot face (Doto), which is the wordmark's alone, a count "feels
+forced". Labels live in tooltips, since icons invite trying.
 Voice: warm, specific, plain. The name is Dorkhub, and no digging, dirt or tunnels.
 
 **Colour is information.** Eight kinds of topic each have a colour: ideas, phenomena, mechanisms, places, people, events,
@@ -97,8 +97,11 @@ round the edge to where it is wanted, never out in one place and on in another.
 Words on it are always whole and legible, in that one form, clear of the box and of every line; faint labels scattered along the
 threads were "can't say I love this".
 
-The covers are the ways in made by hand. A wide screen shows twelve, all alike, three to a row, with room around them: the versions
-with more "get a bit too crowded". The rest of their topics are then in the index.
+The covers are the ways in made by hand. A wide screen shows twelve, as a mosaic: one large, two tall, three wide, six small, so the
+eye has somewhere to start. The rest of their topics are then in the index: the versions with more "get a bit too crowded". Each has
+a "subtle yet beautiful" edge, a hair of light in the picture's own colours, because dark cards on a dark page "blend a bit too much as
+more floating images". The title stands in the picture, on a shade of that picture's own dark, never plain black. The large and the wide
+say their topic's hook under it; the others say theirs when pointed at, while the card's light spills on the page and the rest go down.
 
 The page ends as a tool does, not a toy: an index of every other page that is ready to read, then the fine print. The wordmark
 drawn across it in lamps "feels a bit junior and playful, not for a sleek modern tool".

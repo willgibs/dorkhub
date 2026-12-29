@@ -12,7 +12,8 @@ or *Lewis gun*. Keep a script under about 20 page loads a minute on the live sit
    topic's own lights come up on the globe as it is named, and then a light runs one road at a time. Move the pointer along it, and type *volcanoes*.
    From 1100 px wide the globe is a horizon with a sun behind it: film that at 1728 × 963, with a graphics card (a headless
    browser needs `--enable-gpu`), or it is drawn plainer and holds still.
-2. The covers, whose lights come on one at a time as you scroll. Strongest: Black holes, Tutankhamun, Northern lights,
+2. The covers, whose lights come on one at a time as you scroll. From 1100 px wide they are a mosaic: rest the pointer on Tutankhamun,
+   whose light spills on the page and whose hook comes up. Strongest: Black holes, Tutankhamun, Northern lights,
    Diamonds, Wormholes, Octopuses, Lightning; and, on a narrower screen only, Fractals, Roman concrete and Enigma machine.
 3. The index at the foot: every other page that is ready to read.
 4. A page, such as `/black-holes`. Then `/origami` and `/magnets`, whose drawings follow the pointer.

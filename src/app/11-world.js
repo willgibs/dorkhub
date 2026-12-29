@@ -189,7 +189,7 @@ export function showWorld() {
   document.title = 'Your world: dorkhub'; const seen = store.settings.worldSeen || 0, first = !Object.keys(store.map).length, atlas = atlasNow(), { places } = atlas; QUERY = ''; PAST = 0; NEWS = first ? 0 : seen;
   if (!places.length) startIn(atlas);
   const act = (/** @type {string} */ w, /** @type {string} */ icon, /** @type {string} */ name) => `<button class="tool ib" type="button" data-wo="${w}"${tipAttrs(name)}>${ic(icon)}</button>`;
-  $('#view').innerHTML = `<section class="wo"><div class="wo-map" id="woMap"><p class="wo-when" aria-hidden="true" hidden><b class="dotnum"></b><span class="lbl"></span></p><div class="wo-acts" role="toolbar" aria-label="The map">${act('out', 'minus', 'Further out')}${act('in', 'plus', 'Closer')}${act('fit', 'fit', 'See all of it')}${places.length ? act('image', 'image', 'Save a picture of it') : ''}</div>${places.length > 3 ? railHTML(places) : ''}<p class="wo-say" aria-hidden="true"></p></div><div class="wo-col"><div class="wo-in"></div></div></section>`;
+  $('#view').innerHTML = `<section class="wo"><div class="wo-map" id="woMap"><p class="wo-when" aria-hidden="true" hidden><b class="bignum"></b><span class="lbl"></span></p><div class="wo-acts" role="toolbar" aria-label="The map">${act('out', 'minus', 'Further out')}${act('in', 'plus', 'Closer')}${act('fit', 'fit', 'See all of it')}${places.length ? act('image', 'image', 'Save a picture of it') : ''}</div>${places.length > 3 ? railHTML(places) : ''}<p class="wo-say" aria-hidden="true"></p></div><div class="wo-col"><div class="wo-in"></div></div></section>`;
   const room = () => { if (!wide()) return { l: 0, t: 50, r: 0, b: places.length > 3 ? 84 : 62 }; const col = $('.wo-col'); return { l: col && !$('.wo.growing') ? col.offsetLeft + col.offsetWidth : 0, t: 56, r: 0, b: 44 }; };
   const map = WORLD.put($('#woMap'), { room, label: `A map of ${places.length ? `the ${s(places.length, 'topic')} you have read` : 'your world, with nothing on it yet'}. Arrow keys go between them, Enter opens one, and the column beside it lists them.`,
     onPick: (hit, how) => { if (!hit) { if (ON.k !== 'all') turnTo('all'); return; } if (ON.k === 'link') { if (hit.place != null && hit.place !== ON.i) connect(hit.place); return; } if (how === 'open') { openAt(hit); return; } if (hit.land && ON.k !== 'all') { if (!(ON.k === 'region' && ON.i === hit.region)) turnTo('all'); return; } turnTo(hit.place != null ? `p:${hit.place}` : hit.shore ? `u:${hit.shore}` : `g:${hit.region}`); },
@@ -285,9 +285,7 @@ export function worldGrew(/** @type {any} */ p) { if (VIEW === 'page' && !sideCl
 /* ================= on the front page: the last card ================= */
 export function mountWorldCard(/** @type {HTMLElement} */ host) {
   leaveCard(); const atlas = atlasNow(); if (!atlas.places.length) return;
-  /* its title stands over it, or, on a wide screen, under it */
-  const title = /** @type {HTMLElement} */ (host.closest('.wc')?.querySelector('.wc-cap')), over = () => title.offsetTop < host.offsetHeight;
-  CARD.put(host, { still: true, few: true, max: 1.05, pad: [30, 26], room: () => ({ l: 0, t: over() ? 70 : 8, r: 0, b: 8 }) }).then(m => { m?.set(atlas); m?.show({}, { instant: true }); });
+  CARD.put(host, { still: true, few: true, max: 1.05, pad: [30, 26], room: () => ({ l: 0, t: 70, r: 0, b: 8 }) }).then(m => { m?.set(atlas); m?.show({}, { instant: true }); });
 }
 export const leaveCard = () => CARD.leave();
 export const worldSum = () => { const { places, regions } = atlasNow(), big = regions.filter(r => r.places.length > 1).length; return `${s(places.length, 'topic')}${big > 1 ? ` in ${s(big, 'region')}` : ''}`; };

@@ -228,7 +228,7 @@ document.addEventListener('click', e => {
   /* a card's title travels; from the globe, the name on its dot */
   const wy = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('a[data-way]')); if (wy) {
     if (!plainClick(e)) return; e.preventDefault(); const d = DOORS.find(x => x.t === wy.dataset.way);
-    openTopic(wy.dataset.way, { via: 'start', src: wy.closest('.globe-dots') ? $('span', wy) : wy.closest('.wc-t, .lf-more, .hero-cap') ? wy : null, plate: wy.closest('.wc[data-card]'), hint: { kind: d?.k || '', gloss: d?.h || '' } }); return;
+    openTopic(wy.dataset.way, { via: 'start', src: wy.closest('.globe-dots') ? $('span', wy) : wy.closest('.wc-t, .lf-more') ? wy : null, plate: wy.closest('.wc[data-card]'), hint: { kind: d?.k || '', gloss: d?.h || '' } }); return;
   }
   /* any other address of ours opens here, without a reload */
   const a = /** @type {HTMLAnchorElement} */ (/** @type {HTMLElement} */ (e.target).closest('a[href^="/"]'));
