@@ -1,21 +1,22 @@
-/* ================= cards for a wide screen, to compare =================
-   Will (2026-12-29): "let's also explore better card design UI". ?cards= shows one, and the bar's switch goes between them
-   where you stand. Under 1100 pixels the cards are as they were. This is a trial: the one that stays becomes the cards, and
-   this file and src/cards.css go.
-   What they share: the covers were composed with a dark corner for words, which a caption underneath leaves empty. So the
-   words go back in the picture. The kind goes: the picture and the title say it. Pointed at, a card says its topic's hook, and
-   the others' light goes down.
-   - mosaic: four columns, each row one wide picture and two square ones, the wide one in another place each time.
-   - posters: upright, four to a row, the title at the top and the thing below it.
-   - inside: today's grid, closer, with the title in the picture.
-   - facts: the picture closer in, and under it the title with its hook in full, always. */
+/* ================= two cards for a wide screen, to compare =================
+   Will (2026-12-29), of four: "I'm split between Posters and Mosaic. Can you enhance both for a better comparison of each's full
+   potential?" ?cards= shows one, and the bar's switch goes between them where you stand. Under 1100 pixels the cards are as
+   they were. This is a trial: the one that stays becomes the cards, and this file and src/cards.css go.
+   What they share: the title stands in the picture, on a shade of the picture's own colour; pointed at, a card says its topic's
+   hook, its light spills on the page, and the others' goes down.
+   - posters: upright, four to a row, the title large, a word to a line, and the thing below it.
+   - mosaic: one large, two tall, three wide and six single; the large and the wide say their hook always. */
 import { $, $$ } from './02-util.js';
 import { DOORS } from './13-landing.js';
 
 /** @type {Record<string, string>} */
-const NAMES = { now: 'Now', posters: 'Posters', mosaic: 'Mosaic', inside: 'Inside', facts: 'Facts' }, FIRST = 'posters', KEY = 'dorkhub:cards', WIDE = '(min-width:1100px)';
-/* the mosaic's wide ones, one to a row */
-const BIG = ['black-holes', 'octopuses', 'solar-eclipses', 'venus-flytraps'];
+const NAMES = { posters: 'Posters', mosaic: 'Mosaic' }, FIRST = 'posters', KEY = 'dorkhub:cards', WIDE = '(min-width:1100px)';
+/* each design's sizes, for the cards that don't take its usual one, and the picture a size takes. In the cards' own order the
+   mosaic's close at five rows of four; two of the posters have an upright picture of their own */
+/** @type {Record<string, Record<string, string>>} */
+const SIZE = { posters: { 'northern-lights': 't', lightning: 't' }, mosaic: { 'black-holes': 'b', 'northern-lights': 't', lightning: 't', octopuses: 'w', wormholes: 'w', 'venus-flytraps': 'w' } };
+/** @type {Record<string, string>} */
+const PIC = { b: 'hero', t: 'tall', w: 'wide' };
 let NOW = '';
 /* the address says which, and a visit keeps it */
 function which() {
@@ -30,12 +31,12 @@ const at = (/** @type {Element} */ el, /** @type {string} */ name) => (el.hasAtt
 export function dressCards() {
   const k = which(); document.documentElement.dataset.cards = k;
   for (const el of $$('#ways .wc')) {
-    const big = BIG.includes(el.dataset.card || ''), shape = k === 'posters' || (k === 'mosaic' && !big) ? 'square' : 'wide'; el.classList.toggle('is-w', k === 'mosaic' && big);
+    const size = SIZE[k][el.dataset.card || ''] || '', shape = PIC[size] || 'square'; for (const x of Object.keys(PIC)) el.classList.toggle(`is-${x}`, x === size);
     for (const p of $$('picture', el)) {
       /* a card whose own picture is the wide one has no other for a wide screen yet */
       let s = $(`source[media="${WIDE}"]`, p); const img = $('img', p);
       if (!s) { s = document.createElement('source'); s.setAttribute('media', WIDE); s.setAttribute(img.hasAttribute('src') ? 'srcset' : 'data-srcset', img.getAttribute(at(img, 'src')) || ''); p.prepend(s); }
-      const name = at(s, 'srcset'), is = s.getAttribute(name) || '', to = is.replace(/-(wide|square)-(lit|dark)/, `-${shape}-$2`); if (to !== is) s.setAttribute(name, to);
+      const name = at(s, 'srcset'), is = s.getAttribute(name) || '', to = is.replace(/-(wide|square|hero|tall)-(lit|dark)/, `-${shape}-$2`); if (to !== is) s.setAttribute(name, to);
     }
     if (!$('.wc-hook', el)) { const d = DOORS.find(x => x.t === $('.wc-t a', el).dataset.way), p = document.createElement('p'); p.className = 'wc-hook'; p.textContent = d ? d.h : $('.ww-you', el)?.textContent || ''; $('.wc-cap', el).append(p); }
   }
