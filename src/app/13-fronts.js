@@ -8,7 +8,8 @@
    - dawn: as he chose it.
    - light: dawn, with that world and that light.
    - crest: the composer stands on the horizon, and the sun comes up behind it.
-   - still: nothing but the sky, the composer and a long low horizon; one line under it tells the thread that is lit.
+   - still: nothing but the sky, the composer and a long low horizon; one line under it tells the thread that is lit,
+     and a mark at its foot leads down to the covers, none of which shows at first.
    - sky: what the heading names is up there in the sky, over the horizon.
    This is a trial: the one that stays becomes the front page, and this file goes. */
 import { CARDS, FRONT } from 'dorkhub:build';
@@ -16,6 +17,7 @@ import { cover } from '../shared/covers.js';
 import { routeOf, topicKey } from '../shared/world.js';
 import { $, reducedMotion } from './02-util.js';
 import { lightBox } from './13-globe.js';
+import { tipAttrs } from './14-map-tips.js';
 
 const NAMES = { now: 'Now', dawn: 'Dawn', light: 'First light', crest: 'Crest', still: 'Still', sky: 'Sky' };
 /** which is shown (src/early.js reads it from the address), '' for the front page as it is */
@@ -25,10 +27,9 @@ export const frontNow = () => (typeof document === 'object' && document.document
 const TWELVE = ['Stonehenge', 'Northern lights', 'Tutankhamun', 'Black holes', 'Octopuses', 'Snowflakes', 'Venus flytraps', 'Solar eclipses', 'Wormholes', 'Diamonds', 'Lightning', 'Pompeii'];
 /** the topics with a cover on this front page: the rest are in the index at its foot */
 export const covered = () => new Set(frontNow() ? TWELVE : CARDS.map(c => c.t));
-/* the topics the heading names as a visit starts, where they are not the usual ones: over the horizon, or in the sky, just then */
-const OVER = [['woolly mammoths', 'Woolly mammoths'], ['Atlantis', 'Atlantis'], ['Tutankhamun', 'Tutankhamun'], ['origami', 'Origami']];
+/* the topics the heading names as a visit starts, where they are not the usual ones: those there is a picture of */
 /** @type {Record<string, string[][]>} */
-export const TOLD = { dawn: OVER, light: OVER, crest: OVER, still: OVER, sky: [['black holes', 'Black holes'], ['lightning', 'Lightning'], ['Stonehenge', 'Stonehenge'], ['northern lights', 'Northern lights']] };
+export const TOLD = { sky: [['black holes', 'Black holes'], ['lightning', 'Lightning'], ['Stonehenge', 'Stonehenge'], ['northern lights', 'Northern lights']] };
 
 /** the ways in, as this front page lays them out @param {(c: any) => string} way a card's HTML @param {string} world the reader's own world's, if they have one */
 export function waysOf(way, world) {
@@ -47,6 +48,10 @@ export function dressFront() {
   if (document.documentElement.dataset.wait && matchMedia('(hover: hover) and (pointer: fine)').matches) setTimeout(() => { if (document.activeElement === document.body) $('#seedIn')?.focus({ preventScroll: true }); }, 80);
   const hero = $('#view .hero');
   if (front === 'still' || front === 'sky') hero.insertAdjacentHTML('beforeend', '<p class="hero-cap" aria-hidden="true"></p>');
+  if (front === 'still') {
+    hero.insertAdjacentHTML('beforeend', `<button class="hero-more" type="button"${tipAttrs('More topics')}><svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1.5 1.5 13 8l11.5-6.5"/></svg></button>`);
+    $('.hero-more').addEventListener('click', () => $('#ways').scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }));
+  }
   if (front === 'sky') { hero.insertAdjacentHTML('afterbegin', `<div class="sky" aria-hidden="true">${SKY.map(skyHTML).join('')}</div>`); hero.insertAdjacentHTML('beforeend', '<a class="sky-hit" aria-hidden="true" tabindex="-1"></a>'); if (!$('.lw[data-live]')) { sky(UP >= 0 ? UP : SKY.findIndex(s => s.t === 'Northern lights')); turn = window.setTimeout(rest, 400); } }
 }
 
@@ -100,9 +105,9 @@ export function globeSpot(w, h, box) {
   /* so held, a topic comes to rest `dx` to the side of the middle, `y` down the page */
   const face = (/** @type {number} */ R, /** @type {number} */ cy, /** @type {number} */ dx, /** @type {number} */ y) => { const up = cy - y, side = Math.asin(Math.min(.94, Math.min(dx, Math.sqrt(Math.max(0, R * R - up * up)) * .86) / R)); return { side, pitch: Math.asin(Math.min(1, up / (R * Math.cos(side)))) }; };
   /* so low only its crown shows, and that is bare: tipped back, its topics come over the horizon */
-  const at = (/** @type {number} */ R, /** @type {number} */ top, /** @type {number} */ dx, /** @type {number} */ y) => ({ R, cx: x, cy: top + R, face: face(R, top + R, dx, y), sun: [0, .3], tilt: .85, yaw: .42 });
+  const at = (/** @type {number} */ R, /** @type {number} */ top, /** @type {number} */ dx, /** @type {number} */ y) => ({ R, cx: x, cy: top + R, face: face(R, top + R, dx, y), sun: [0, .3], tilt: .85, yaw: .06 });
   if (front === 'light') return { ...at(w * 1.02, h * .6, w * .2, h * .76), dawn: { wide: w * .17, after: .2 } };
-  if (front === 'crest') { const top = box.t + 3; return { ...at(w * .94, top, w * .22, h * .7), dawn: { wide: (box.r - box.l) * .52, after: 0 } }; }
+  if (front === 'crest') { const top = box.t + 3; return { ...at(w * .94, top, w * .22, h * .7), yaw: 3.76, dawn: { wide: (box.r - box.l) * .52, after: 0 } }; }
   if (front === 'still') return { ...at(w * 1.12, h * .68, 0, h * .8), dawn: { wide: w * .2, after: .2 } };
   if (front === 'sky') return { ...at(w * 1.02, h * .7, 0, h * .775), dawn: { wide: w * .2, after: 0 } };
   return at(w * .68, h * .6, w * .2, h * .76);

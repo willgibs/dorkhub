@@ -10,7 +10,7 @@ import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { kattr } from './01-data.js';
 import { $, $$, esc, reducedMotion } from './02-util.js';
 import { globeBody } from './13-globe-body.js';
-import { globeSpot, skyFor } from './13-fronts.js';
+import { frontNow, globeSpot, skyFor } from './13-fronts.js';
 
 const TAU = 6.283185307179586, TILT = -.42, PLACES = 41, SUN = -.58;
 /* a thread's light runs, is held with its words, and lets go; then a breath before the next (ms) */
@@ -34,9 +34,13 @@ const fib = (n, i, lo = -1, hi = 1) => { const y = lo + (i + .5) * (hi - lo) / n
 
 /* the topics the heading names as a visit starts (13-landing.js), and the spots they take: all four face the reader then,
    clear of the box, the first and the last on a phone too */
-const FIRST_YAW = 2.8, SEATS = Object.fromEntries(Object.entries({ 'Black holes': 0, Atlantis: 9, 'Time travel': 10, DNA: 1 }).map(([n, i]) => [n, fib(34, i, -.93, .25)]));
+const seats = (/** @type {number} */ of, /** @type {number[]} */ spots) => Object.fromEntries(['Black holes', 'Atlantis', 'Time travel', 'DNA'].map((n, i) => [n, fib(of, spots[i], -.93, .25)]));
+const FIRST_YAW = 2.8, NAMED = seats(34, [0, 9, 10, 1]);
+/* and where the globe is a horizon (13-fronts.js globeSpot), so little of it shows that they have places of their own: one low
+   by the middle, one to each side, and one on the crest, or where the composer is on the crest, out beside it */
+const OVER = seats(76, [40, 32, 27, 19]), BESIDE = seats(76, [52, 39, 44, 26]);
 /* each other topic's spot: swapped in pairs for as long as that draws tied topics nearer to each other */
-function seat(names, tied, spots) {
+function seat(names, tied, spots, SEATS = NAMED) {
   const at = names.map((_, i) => i), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), swap = (i, j) => { [at[i], at[j]] = [at[j], at[i]]; };
   /* the spot nearest to where each of the four should be, however many topics there are */
   const taken = new Set(); for (const [n, v] of Object.entries(SEATS)) { const i = names.indexOf(n); if (i < 0) continue; const s = spots.map((p, k) => [taken.has(k) ? 9 : far(p, v), k]).sort((a, b) => a[0] - b[0])[0][1]; taken.add(s); swap(i, at.indexOf(s)); }
@@ -81,7 +85,7 @@ function globe(stage, data, read) {
   const at = new Map(nodes.map((n, i) => [n.t, i]));
   const edges = data.threads.filter(e => at.has(e.a) && at.has(e.b)).map(e => ({ a: at.get(e.a), b: at.get(e.b), l: e.l, arc: [] }));
   const touching = i => edges.filter(e => e.a === i || e.b === i);
-  const home = seat(nodes.map(n => n.t), nodes.map((_, i) => touching(i).map(e => (e.a === i ? e.b : e.a))), nodes.map((_, i) => fib(nodes.length, i, -.93, .25)));
+  const home = seat(nodes.map(n => n.t), nodes.map((_, i) => touching(i).map(e => (e.a === i ? e.b : e.a))), nodes.map((_, i) => fib(nodes.length, i, -.93, .25)), { '': NAMED, crest: BESIDE }[frontNow()] || OVER);
   edges.forEach(e => { e.arc = arcOf(home[e.a], home[e.b]); });
   body?.world(home, edges);
   host.innerHTML = nodes.map((n, i) => `<a class="globe-dot" ${wayAttrs(n)}${kattr(n.k)} aria-label="${esc(n.t)}: ${esc(n.h)}" tabindex="${i ? -1 : 0}"><span>${esc(n.t)}</span></a>`).join('') + '<p class="globe-why" aria-hidden="true"></p>';
