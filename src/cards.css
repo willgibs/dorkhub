@@ -10,8 +10,15 @@
   html:not([data-cards="now"]) .bento{
     .wc-kind{display:none}
     .wc-art{border-radius:var(--r-3);transition:filter .7s var(--ease-out)}
-    /* a hairline, since many of the pictures are as dark at their edges as the page */
-    .wc-art::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);pointer-events:none}
+    /* the edge: many of the pictures are blacker than the page, so without one they float. A hair of light, more of it along
+       the top, that takes on what is beside it in the picture: orange by the octopus, green under the aurora. More of it
+       when pointed at */
+    .wc-art::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);pointer-events:none}
+    @supports (mask-composite:exclude){
+      .wc-art::before{padding:1px;box-shadow:none;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.17) 30%,rgba(255,255,255,.12));mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;transition:background-color var(--d-medium) var(--ease-out)}
+      .wc:not(.wc-world) .wc-art::before{-webkit-backdrop-filter:blur(20px) brightness(2.4) saturate(1.5);backdrop-filter:blur(20px) brightness(2.4) saturate(1.5)}
+      .wc:hover .wc-art::before,.wc:focus-within .wc-art::before{background-color:rgba(255,255,255,.2)}
+    }
     .wc-t{font-weight:600;letter-spacing:-.022em;text-shadow:0 0 18px rgba(4,4,6,.5)}
     .wc-t a{text-decoration:underline transparent;text-decoration-thickness:1.5px;text-underline-offset:.24em;transition:text-decoration-color var(--d-fast) var(--ease-out)}
     .wc:hover .wc-t a,.wc:focus-within .wc-t a{text-decoration-color:var(--kc,currentColor)}
@@ -30,7 +37,8 @@
     .wc:hover .wc-hook,.wc:focus-within .wc-hook,.wc-world .wc-hook{opacity:1;transform:none}
     /* the corner is dark enough for the title, and darker, further down, while there is a hook to read in it */
     .wc-art::after,.wc-cap::before{content:"";display:block;position:absolute;inset:0;background:linear-gradient(150deg,rgba(4,4,6,.7),rgba(4,4,6,.34) 30%,transparent 56%)}
-    .wc-cap::before{z-index:-1;border-radius:var(--r-3);background:linear-gradient(168deg,rgba(4,4,6,.84) 12%,rgba(4,4,6,.66) 40%,transparent 74%);opacity:0;transition:opacity var(--d-medium) var(--ease-out)}
+    /* (inside the edge, which it would put out) */
+    .wc-cap::before{z-index:-1;inset:1px;border-radius:calc(var(--r-3) - 1px);background:linear-gradient(168deg,rgba(4,4,6,.84) 12%,rgba(4,4,6,.66) 40%,transparent 74%);opacity:0;transition:opacity var(--d-medium) var(--ease-out)}
     .wc:hover .wc-cap::before,.wc:focus-within .wc-cap::before{opacity:1}
     .wc-world .wc-cap::before{display:none}
   }
@@ -80,4 +88,4 @@
     .wc[data-card="pompeii"]{--px:70%}
   }
 }
-@media (prefers-reduced-motion:reduce){ .bento .wc-hook,.bento .wc-art,.bento .wc-art::after{transition:none!important} }
+@media (prefers-reduced-motion:reduce){ .bento .wc-hook,.bento .wc-art,.bento .wc-art::before,.bento .wc-cap::before{transition:none!important} }
