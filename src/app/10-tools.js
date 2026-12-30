@@ -4,11 +4,12 @@ import { routeOf } from '../shared/world.js';
 import { placeKeyOf } from '../shared/atlas.js';
 import { KIND_LABEL, kattr, kindOf } from './01-data.js';
 import { $, $$, esc, reducedMotion, relTime, save, store, toast, writeError, writeList } from './02-util.js';
+import { ic } from './03-icons.js';
 import { waitHTML } from './03-orbs.js';
 import { CUR, curPage, curTrail, openTopic, pageOf, parsed, shownTitle, trailPages } from './04-pages.js';
 import { buildIndex, secFor, worldIndex } from './05-render.js';
 import { paintTools, toolStateHTML } from './06-page-end.js';
-import { openSheet, sheet } from './08-sheets.js';
+import { lampsHTML, openSheet, sheet } from './08-sheets.js';
 import { renderMini, sleepMini } from './11-world.js';
 import { openPage } from './12-chrome.js';
 import { VIEW } from './16-router.js';
@@ -101,9 +102,9 @@ export function bridgeSheet(p = curPage()) {
   if (!p || p.status !== 'done') return;
   const others = [...worldIndex().read.values()].filter(o => o.id !== p.id && !o.req.bridge && placeKeyOf(o) !== placeKeyOf(p)).sort((a, b) => b.last - a.last);
   if (!others.length) { toast('Read another page first, then connect them.'); return; }
-  openSheet('Connect to…', `<p>Pick another topic from your world. Dorkhub will write the page that connects <b>${esc(p.title)}</b> to it, one link in the chain at a time.</p>
-<label class="sr" for="bq">Filter your topics</label><input id="bq" class="sheet-q" type="search" placeholder="Filter your topics" autocomplete="off">
-<ul class="bridge-list" id="bridgeList">${others.slice(0, 200).map(o => `<li><button type="button" data-bridge="${esc(o.id)}" data-name="${esc(o.title.toLowerCase())}"${kattr(o.kind)}><span class="bl-d"></span><b>${esc(o.title)}</b><span class="lbl">${esc(relTime(o.last))}</span></button></li>`).join('')}</ul>`);
+  openSheet('connect', `Connect ${clip(p.title, 60)} to…`, `<p>You get a page on what ties the two together.</p>
+${others.length > 6 ? `<label class="sr" for="bq">Find one of your topics</label><div class="sheet-q">${ic('search')}<input id="bq" type="search" placeholder="Find one of your topics" autocomplete="off"></div>` : ''}
+<ul class="bridge-list" id="bridgeList">${others.slice(0, 200).map(o => `<li><button type="button" data-bridge="${esc(o.id)}" data-name="${esc(o.title.toLowerCase())}"${kattr(o.kind)}><b>${esc(o.title)}</b><span>${esc(relTime(o.last))}</span></button></li>`).join('')}</ul>`);
   setTimeout(() => { if (matchMedia('(hover: hover)').matches) $('#bq')?.focus(); }, 60);
 }
 export function makeBridge(otherId) {
@@ -141,10 +142,10 @@ export async function recall(fresh) {
   const t = curTrail(); const done = trailPages(t).filter(p => p.text && p.status === 'done');
   if (done.length < 2) { toast('Read at least two pages, then see what stuck.'); return; }
   if (ASKING === t || (t.recall && !fresh && t.recall.i < t.recall.qs.length)) { renderQuiz(); return; }
-  openSheet('What stuck?', quizWait());
+  openSheet('quiz', 'What stuck?', quizWait());
   ASKING = t; t.recall = null; const R = { qs: [], i: 0, score: 0, picked: null, at: Date.now() };
   const pages = done.slice(-8).map(p => { const A = parsed(p); return { title: p.title, text: [A.deck, ...panelLines(A), ...A.blocks.filter(b => b.t === 'p').slice(0, 4).map(b => b.s)].map(plain).join('\n').slice(0, 900) }; });
-  const mine = () => sheet.open && $('#sheetTitle').textContent === 'What stuck?';
+  const mine = () => sheet.open && sheet.dataset.sheet === 'quiz';
   const take = list => {
     const waiting = R.i >= R.qs.length, before = R.qs.length;
     for (const q of list.filter(q => q && q.q && q.right && Array.isArray(q.wrong) && q.wrong.length >= 2).slice(before, 5)) {
@@ -160,25 +161,24 @@ export async function recall(fresh) {
   if (R.qs.length && R.i >= R.qs.length && mine()) renderQuiz();
 }
 const quizWait = () => `<p class="digging">${waitHTML('solving', 'Writing questions from your trail')}</p>`;
-/* the quiz: the question as a sheet's heading, its options as rows on hairlines lettered in small capitals (the answer
-   marked once it is chosen, in ink: colour is a kind's), and the score read out as the machine reads its numbers, in
-   dots, with a dot a question */
+/* the quiz: the question is what is read, large; how far along it is stands over it, a lamp a question; and the answer is
+   marked once one is chosen, in ink: colour is a kind's */
 const LETTERS = 'ABCD';
 export function renderQuiz() {
   const t = curTrail(); const R = t && t.recall, more = !!t && ASKING === t; if (!R && !more) return;
   /* the next question may still be on its way */
-  if (more && (!R || R.i >= R.qs.length)) { openSheet('What stuck?', quizWait()); return; }
+  if (more && (!R || R.i >= R.qs.length)) { openSheet('quiz', 'What stuck?', quizWait()); return; }
   const of = more ? Math.max(5, R.qs.length) : R.qs.length;
   if (R.i >= R.qs.length) {
     t.recallLast = { score: R.score, of: R.qs.length, at: Date.now() }; save();
     const verdict = R.score === R.qs.length ? 'Everything stuck.' : R.score >= R.qs.length * .6 ? 'Most of it stuck.' : 'Some of it slipped away. That’s what going back is for.';
-    openSheet('What stuck?', `<p class="lbl">Your score</p><p class="qz-score"><b class="bignum">${R.score}</b> of ${R.qs.length}<span class="dots" aria-hidden="true">${R.qs.map((_, i) => `<i${i < R.score ? ' class="on"' : ''}></i>`).join('')}</span></p><p>${verdict} Questions you missed link back to the page where the answer lives.</p>`, `<button class="btn glow" type="button" data-act="recall-new">New questions</button><button class="btn ghost" type="button" data-act="sheet-close">Back to reading</button>`);
+    openSheet('quiz', 'What stuck?', `<p class="qz-score"><b class="bignum">${R.score}</b><span>of ${R.qs.length}</span></p>${lampsHTML(R.score, R.qs.length)}<p class="qz-why">${verdict}</p>`, `<button class="btn glow" type="button" data-act="recall-new">New questions</button><button class="btn ghost" type="button" data-act="sheet-close">Back to reading</button>`);
     return;
   }
   const q = R.qs[R.i]; const done = R.picked != null; const last = R.i === of - 1; const src = pageOf(q.pid);
   const mark = j => (!done ? LETTERS[j] : j === q.answer ? '✓' : j === R.picked ? '✕' : LETTERS[j]);
-  openSheet('What stuck?', `<p class="lbl qz-n">Question ${R.i + 1} of ${of}${q.from ? `, from ${esc(clip(q.from, 40))}` : ''}</p><p class="qz-q">${esc(q.q)}</p>
-<div class="qz-o">${q.options.map((o, j) => `<button type="button" data-qz="${j}"${done ? ' disabled' : ''} class="${done ? (j === q.answer ? 'right' : j === R.picked ? 'wrong' : '') : ''}"><span class="lbl" aria-hidden="true">${mark(j)}</span><span>${esc(o)}</span></button>`).join('')}</div>
+  openSheet('quiz', 'What stuck?', `<p class="qz-n">${lampsHTML(R.i + 1, of)}<span>${R.i + 1} of ${of}${q.from ? `, from ${esc(clip(q.from, 40))}` : ''}</span></p><p class="qz-q">${esc(q.q)}</p>
+<div class="qz-o">${q.options.map((o, j) => `<button type="button" data-qz="${j}"${done ? ' disabled' : ''} class="${done ? (j === q.answer ? 'right' : j === R.picked ? 'wrong' : 'rest') : ''}"><span class="qz-l" aria-hidden="true">${mark(j)}</span><span>${esc(o)}</span></button>`).join('')}</div>
 ${done ? `<p class="qz-why"><b>${R.picked === q.answer ? 'Yes.' : 'Not quite.'}</b> ${esc(q.why)}</p>` : ''}`,
     done ? `<button class="btn glow" type="button" data-act="qz-next">${last ? 'See your score' : 'Next question'}</button>${src && R.picked !== q.answer ? `<a class="btn ghost" href="${esc(routeOf(src.req))}" data-goto="${esc(src.id)}">Revisit ${esc(clip(q.from, 30))}</a>` : ''}` : '');
 }

@@ -12,6 +12,7 @@ import { orbHTML, rethemeOrbs } from './03-orbs.js';
 import { ACTIVE, CUR, HERO, OPENED, PLATE, STEP, canVT, cleanTitle, curMove, curPage, curTrail, ensurePage, go, inView, nameFor, openTopic, pageInput, pageOf, prepMove, setCUR, startTransition, setSTEP } from './04-pages.js';
 import { backfillLinks, columnHTML, fill, generate, paint, rethemePics, secFor, setACC, touchWorld, wakePics } from './05-render.js';
 import { doubtPage, stateBodyHTML, stateOf, toggleSave } from './06-page-end.js';
+import { show } from './08-pop.js';
 import { PF, closePMenu, hc, hcard, hideCard, hideSel, keepsSheet, lastTouch, openPMenu, pm, showCard, syncTopTitle, tapPara, updateProg } from './07-reading.js';
 import { exportTrail, sheet, sheetTrail, trailSheet } from './08-sheets.js';
 import { renderVoice } from './09-start.js';
@@ -261,7 +262,7 @@ document.addEventListener('click', e => {
   else if (x === 'key-forget') forgetKey();
   else if (x === 'bridge') bridgeSheet(p);
   else if (x === 'listen') listen(p);
-  else if (x === 'help') $('#help').showModal();
+  else if (x === 'help') show($('#help'));
   else if (x === 'side-toggle') toggleSide();
   else if (x === 'recap') recapTrail(sheetTrail());
   else if (x === 'recap-again') keepOf();
@@ -285,7 +286,7 @@ document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (VIEW === 'home') $('#seedIn')?.focus(); else openOmni(); return; }
   if (['input', 'textarea', 'select'].includes(tag) || /** @type {HTMLElement} */ (e.target).isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
   if (omni.open || sheet.open || $('#help').open || pm) return;
-  if (e.key === '?') { e.preventDefault(); $('#help').showModal(); return; }
+  if (e.key === '?') { e.preventDefault(); show($('#help')); return; }
   const k = e.key.toLowerCase();
   if (VIEW === 'home') { if (e.key === '/') { e.preventDefault(); $('#seedIn')?.focus(); } else if (k === 'g') go('/world'); return; }
   if (e.key === '/') { e.preventDefault(); openOmni(); return; }

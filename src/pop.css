@@ -1,0 +1,206 @@
+/* ================= what opens over a page: sheets, menus, cards, tips =================
+   One family (docs/vision.md, Panes). A pane is near black with a hair of light round it, more of it at the edge nearest to
+   what opened it (--lx, --ly), in the colour of what is lit there (src/app/08-pop.js). Behind a sheet that light comes up as it
+   does behind the globe. What is chosen in one is lit; the rest stands back. Nothing in the first frame is open, so none of
+   this is among a page's first styles (scripts/build.mjs) */
+:root{--pane:var(--surface);--pane-edge:color-mix(in srgb,var(--ink) 13%,transparent);--pane-sh:0 1px 3px rgba(16,17,20,.06),0 30px 70px -28px rgba(16,17,20,.42);--pick:color-mix(in srgb,var(--ink) 6%,transparent);--scrim:rgba(24,24,27,.26)}
+:root[data-theme="dark"]{--pane:#0D0E11;--pane-sh:0 30px 80px -20px #000;--scrim:rgba(3,3,4,.74)}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){--pane:#0D0E11;--pane-sh:0 30px 80px -20px #000;--scrim:rgba(3,3,4,.74)} }
+:is(.pop,.more-pop,.menu,.pmenu,.hcard,dialog){--glow:var(--kc,var(--acc));color:var(--ink)}
+:is(.pop,.more-pop,.menu,.pmenu,.hcard){border-radius:18px;background:var(--pane);box-shadow:var(--pane-sh)}
+:is(.pop,.more-pop,.menu,.pmenu,.hcard,dialog)::after{content:"";position:absolute;inset:0;z-index:5;padding:1px;border-radius:inherit;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+:is(.pop,.more-pop,.menu,.pmenu,.hcard)::after{background:radial-gradient(420px 220px at var(--lx,50%) var(--ly,0%),color-mix(in srgb,var(--glow) 78%,transparent),transparent),linear-gradient(var(--pane-edge),var(--pane-edge))}
+/* a note is said, not opened: the same pane, small, with no light */
+:is(.tip,.toast){text-wrap:balance;border-radius:12px;background:color-mix(in srgb,var(--surface) 94%,var(--ink));color:var(--ink);font:500 13px/1.4 var(--f-ui);box-shadow:inset 0 0 0 1px var(--pane-edge),0 12px 30px -12px rgba(0,0,0,.5)}
+.tip kbd{color:var(--mute)}
+.toast{padding:11px 18px;border-radius:var(--r-pill);font-size:14px}
+
+/* a <details>' own box is outside `*`, so what is in one has to be told how it is measured */
+:is(.pop,.more-pop){box-sizing:border-box}
+
+/* ---------- menus ---------- */
+:is(.more-pop,.menu,.pmenu){padding:7px}
+:is(.mi,.mn-i,.pmenu button){border-radius:12px}
+:is(.mi,.mn-i,.pmenu button):is(:hover,:focus-visible){background:var(--pick);outline:none}
+.mi{min-height:38px;padding:8px 12px;letter-spacing:-.005em}
+.mn-i{min-height:46px;padding:10px 12px}
+.more-pop{top:calc(100% + 8px);width:272px;--lx:100%}
+.menu{top:calc(100% + 8px);--lx:100%}
+.pmenu{width:248px;--lx:0%}
+/* a link's card in the margin is lit where the line from its link comes in */
+.hcard.in-margin{--lx:0%}
+.pmenu p{padding:9px 12px 6px}
+.pmenu button{gap:1px;padding:9px 12px}
+
+/* ---------- the voice: each heard, one line at a time ---------- */
+.pop{width:min(360px,86vw);padding:20px 10px 8px;--lx:86%}
+:is(.pop,.voice-pop) fieldset{margin:0;padding:0;border:0;min-width:0}
+:is(.pop,.voice-pop) legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.v-say{display:grid;margin:0 14px 16px;font:500 17px/1.42 var(--f-ui);letter-spacing:-.014em}
+.v-say q{grid-area:1/1;quotes:none;text-wrap:pretty;opacity:0;transition:opacity var(--d-quick) var(--ease-out)}
+.v-say q.on{opacity:1;transition:opacity var(--d-medium) var(--ease-out) 60ms}
+:is(.pop,.voice-pop) label{position:relative;display:grid;grid-template-columns:8px minmax(0,1fr);align-items:center;gap:14px;height:40px;padding:0 14px;border-radius:12px;color:var(--mute);cursor:pointer;transition:color var(--d-quick) var(--ease-out)}
+:is(.pop,.voice-pop) label b{grid-column:2;font:500 15px/1 var(--f-ui);letter-spacing:-.005em}
+:is(.pop,.voice-pop) label:hover{background:var(--pick);color:var(--ink)}
+:is(.pop,.voice-pop) .fine{margin:6px 14px 8px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint)}
+/* in a sheet its words stand on the sheet's own edge */
+.sh-body .voice-pop{margin:0 -14px}
+.sh-body .v-say{margin:4px 14px 18px}
+.sh-body .voice-pop .fine{margin:8px 14px 0}
+/* a choice is a point of light. The radio is still there, for the keyboard and for whoever is read to */
+:is(.pop,.voice-pop,.tile) input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+:is(.pop,.voice-pop) label::before,.lamps i{content:"";width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--faint);transition:background-color var(--d-fast) var(--ease-out),box-shadow var(--d-fast) var(--ease-out)}
+:is(.pop,.voice-pop) label:has(:checked){color:var(--ink)}
+:is(.pop,.voice-pop) label:has(:checked)::before,.lamps i.on{background:var(--glow,var(--acc));box-shadow:0 0 0 0 transparent,0 0 12px 1px color-mix(in srgb,var(--glow,var(--acc)) 60%,transparent)}
+:is(.pop label,.voice-pop label,.tile):has(:focus-visible){outline:2px solid var(--glow);outline-offset:-2px}
+
+/* ---------- sheets: a light comes up behind each, over its top edge (Will, 2026-12-29, of three he compared) ---------- */
+dialog{width:min(600px,calc(100vw - 32px));max-height:min(88vh,860px);padding:0;border:0;border-radius:28px;overflow:visible;transform-origin:50% 0;background:radial-gradient(74% 200px at 50% -50px,color-mix(in srgb,var(--glow) 26%,transparent),transparent),var(--pane);box-shadow:0 -46px 90px -52px color-mix(in srgb,var(--glow) 55%,transparent),var(--pane-sh)}
+dialog::after{background:radial-gradient(44% 90px at 50% 0,color-mix(in srgb,var(--glow) 45%,#fff),color-mix(in srgb,var(--glow) 62%,transparent) 48%,transparent),linear-gradient(var(--pane-edge),color-mix(in srgb,var(--pane-edge) 45%,transparent))}
+/* so what is in one is what is cut to its corners, and the light isn't */
+:is(.sh-in,.om-in){border-radius:inherit;overflow:hidden}
+dialog[open]{animation:sheetin var(--d-medium) var(--ease-out)}
+@keyframes sheetin{from{opacity:0;transform:translateY(var(--dist-medium)) scale(var(--scale-m))}}
+dialog::backdrop{background:var(--scrim)}
+dialog[open]::backdrop{animation:fade var(--d-medium) var(--ease-out)}
+/* closing is quicker and quieter than opening; browsers that can't keep a closing dialog on top close it at once */
+@supports (overlay:auto){
+  dialog{transition:opacity var(--d-quick) var(--ease-out),transform var(--d-quick) var(--ease-out),overlay var(--d-quick) allow-discrete,display var(--d-quick) allow-discrete}
+  dialog:not([open]){opacity:0;transform:scale(var(--scale-xs))}
+  dialog::backdrop{transition:opacity var(--d-quick) var(--ease-out),overlay var(--d-quick) allow-discrete,display var(--d-quick) allow-discrete}
+  dialog:not([open])::backdrop{opacity:0}
+}
+.sh-in{position:relative;display:flex;flex-direction:column;max-height:inherit}
+.sh-head{display:flex;align-items:flex-start;gap:16px;padding:32px 20px 0 34px}
+.sh-head h2{flex:1;min-width:0;font:600 30px/1.12 var(--f-ui);letter-spacing:-.036em;text-wrap:balance;overflow-wrap:anywhere}
+.sh-x{flex:none;margin:-6px 0 0;color:var(--faint)}
+.tool.ib.sh-x{width:var(--ctl);height:var(--ctl);border-radius:50%}
+.sh-x:hover{background:var(--pick);color:var(--ink)}
+.sh-body{overflow:auto;overscroll-behavior:contain;padding:14px 34px 34px;font:400 16px/1.6 var(--f-ui);scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.sh-body:focus{outline:none}
+.sh-body p{margin:0}
+.sh-body>p:first-child{color:var(--mute);text-wrap:pretty}
+.sh-body h3{font:600 17px/1.3 var(--f-ui);letter-spacing:-.018em}
+.sh-foot{display:flex;flex-wrap:wrap;gap:8px;padding:0 34px 32px}
+.sh-body:has(+.sh-foot:not([hidden])){padding-bottom:26px}
+.fine{font-size:13px;line-height:1.5;color:var(--faint)}
+.fine a{color:var(--mute)}
+.fine a:hover{color:var(--ink)}
+
+/* lamps: how many there are, and how many are lit */
+.lamps{display:inline-flex;gap:9px}
+.lamps i{width:9px;height:9px}
+
+/* keys: what is true now, then who writes, then the key, in one box that takes any */
+.ks-now .lamps{display:flex;margin:8px 0 18px}
+.ks-now p{color:var(--mute);text-wrap:pretty}
+#keyForm{margin-top:34px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 12px}
+.tile{position:relative;display:grid;align-content:start;padding:15px 16px 14px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute);cursor:pointer;transition:box-shadow var(--d-fast) var(--ease-out),background-color var(--d-fast) var(--ease-out),color var(--d-fast) var(--ease-out)}
+.tile:hover{background:var(--pick)}
+.tile b{font:600 16px/1.25 var(--f-ui);letter-spacing:-.016em}
+.tile-n{font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
+.tile em{font-style:normal}
+.tile-s{margin-top:9px;font-size:12.5px;line-height:1.4;color:var(--faint);text-wrap:pretty}
+.tile:has(:checked){background:radial-gradient(120% 90% at 50% 0,color-mix(in srgb,var(--glow) 17%,transparent),transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--glow) 62%,transparent);color:var(--ink)}
+.keybox,.sheet-q{display:flex;align-items:center;gap:6px;padding:7px;border-radius:29px;background:color-mix(in srgb,var(--ink) 4%,transparent);box-shadow:inset 0 0 0 1px var(--pane-edge);transition:box-shadow var(--d-fast) var(--ease-out)}
+:is(.keybox,.sheet-q):focus-within{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--glow) 72%,transparent)}
+:is(.keybox,.sheet-q,.om-row) input{flex:1;min-width:0;height:44px;padding:0 0 0 17px;border:0;background:transparent;font:400 16.5px/1 var(--f-ui);letter-spacing:-.008em;color:var(--ink);outline:none;text-overflow:ellipsis}
+:is(.keybox,.sheet-q,.om-row) input::placeholder{color:var(--faint);opacity:1}
+.keybox .go{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--base);cursor:pointer;transition:opacity var(--d-quick) var(--ease-out),background-color var(--d-quick) var(--ease-out),color var(--d-quick) var(--ease-out)}
+.keybox .go:disabled{background:transparent;color:var(--faint);cursor:default}
+#keyForm[data-busy] .go{opacity:.45}
+#keyMsg{margin-top:14px}
+.sh-body .ks-pro{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.quiet{padding:0;border:0;background:none;color:var(--mute);font:500 14px/1.4 var(--f-ui);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;cursor:pointer}
+.quiet:hover{color:var(--ink)}
+
+/* a trail: the pages in the order they were read, on one thread */
+.trail-list,.bridge-list{list-style:none;margin:0;padding:0}
+.trail-list{margin:10px -14px 0}
+.trail-list li{position:relative}
+.trail-list a{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:2px 18px;align-items:baseline;padding:11px 14px;border-radius:14px;color:var(--ink);text-decoration:none}
+.trail-list a:hover,.trail-list a:focus-visible{background:var(--pick);outline:none}
+.trail-list a::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--kc,var(--faint));align-self:center}
+.trail-list b{font:600 17px/1.3 var(--f-ui);letter-spacing:-.018em;overflow-wrap:anywhere}
+.trail-list span,.trail-list time{font-size:13px;line-height:1.4;color:var(--faint)}
+.trail-list span{grid-column:2/-1}
+/* the thread leaves a page in its colour and comes to the next in that one's */
+.trail-list li:not(:last-child)::after{content:"";position:absolute;z-index:1;left:18px;top:31px;bottom:-13px;width:1px;background:linear-gradient(var(--kc,var(--faint)),var(--line-2));pointer-events:none}
+.trail-list [aria-current]::before{box-shadow:0 0 0 4px color-mix(in srgb,var(--kc,var(--faint)) 22%,transparent),0 0 18px 2px color-mix(in srgb,var(--kc,var(--faint)) 60%,transparent)}
+
+/* another topic of yours, found or picked */
+.sheet-q{margin:20px 0 0}
+.sheet-q .ic{flex:none;margin:0 -6px 0 15px;color:var(--faint)}
+.sheet-q input::-webkit-search-cancel-button{display:none}
+.bridge-list{margin:14px -14px 0}
+.bridge-list button,.om-i{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:0 14px;width:100%;min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.bridge-list button::before,.oi{content:"";width:7px;height:7px;border-radius:50%;background:var(--kc,var(--faint))}
+.bridge-list button:is(:hover,:focus-visible),.om-i[aria-selected="true"]{background:color-mix(in srgb,var(--kc,var(--ink)) 9%,transparent);outline:none}
+.bridge-list b,.om-i .ot{font:500 16px/1.35 var(--f-ui);letter-spacing:-.01em;overflow-wrap:anywhere}
+.bridge-list span{font-size:13px;color:var(--faint);white-space:nowrap}
+
+/* what stuck: the question is what is read, and the sheet's own name stands back */
+#sheet[data-sheet="quiz"] h2{padding-top:5px;font:500 15px/1.4 var(--f-ui);letter-spacing:-.005em;color:var(--mute)}
+.sh-body .qz-n{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.qz-n>span:last-child{font-size:13px;color:var(--faint)}
+.sh-body .qz-q{margin:22px 0 20px;font:600 28px/1.2 var(--f-ui);letter-spacing:-.034em;text-wrap:pretty}
+.qz-o{display:grid;gap:8px}
+.qz-o button{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:baseline;gap:14px;width:100%;padding:14px 18px;border:0;border-radius:16px;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:400 16px/1.45 var(--f-ui);text-align:left;cursor:pointer;transition:background-color var(--d-quick) var(--ease-out),box-shadow var(--d-fast) var(--ease-out),color var(--d-fast) var(--ease-out)}
+.qz-o button:hover:not(:disabled){background:var(--pick);box-shadow:inset 0 0 0 1px var(--line-2)}
+.qz-o button:disabled{cursor:default}
+.qz-l{font:500 13px/1 var(--f-ui);color:var(--faint)}
+.qz-o .right{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 55%,transparent);background:var(--pick);font-weight:600}
+.qz-o .right .qz-l{color:var(--ink)}
+.qz-o .rest,.qz-o .wrong{color:var(--faint)}
+.qz-o .wrong>span:last-child{text-decoration:line-through}
+.sh-body .qz-why{margin-top:20px;color:var(--mute);text-wrap:pretty}
+.qz-why b{color:var(--ink)}
+.sh-body .qz-score{display:flex;align-items:baseline;gap:12px;margin:6px 0 20px;font-size:17px;color:var(--mute)}
+.qz-score b{font-size:88px;line-height:.9;color:var(--ink)}
+
+/* getting around: by where you are */
+#help{width:min(880px,calc(100vw - 32px))}
+.keys{columns:2;column-gap:56px;margin-top:14px}
+.keys section{break-inside:avoid;margin-bottom:28px}
+.keys dl{margin:8px 0 0;font-size:15px;color:var(--mute)}
+.keys dl>div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:35px}
+.keys dd{display:flex;gap:4px;margin:0}
+.sh-body .keys-note{padding-top:20px;border-top:1px solid var(--line);font-size:14.5px;color:var(--mute);text-wrap:pretty}
+.keys-note b{font-weight:600;color:var(--ink)}
+.keys kbd{min-width:26px;height:24px;padding:0 7px;border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font-size:11.5px}
+
+/* search or ask: the composer, wherever you are */
+.omni{width:min(680px,calc(100vw - 24px));margin-top:12vh;border-radius:31px}
+.om-row{display:flex;align-items:center;gap:4px;height:62px;padding:0 20px 0 22px;color:var(--faint)}
+.om-row input{padding-left:12px;font-size:18px}
+.om-list{max-height:min(58vh,500px);overflow:auto;padding:2px 9px 9px;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.om-list:not(:empty){border-top:1px solid var(--line)}
+.om-sec{padding:16px 14px 8px;font-size:13px;color:var(--faint)}
+.om-none{padding:14px;color:var(--faint)}
+.om-i .ot q{quotes:"“" "”"}
+.om-i .oh{grid-column:2/-1;font-size:13.5px;line-height:1.4;color:var(--mute)}
+.om-i .od{font-size:12px;color:var(--faint);white-space:nowrap}
+/* a topic's point is whole once it has been read, and open until then */
+.oi[data-i="new"]{background:none;box-shadow:inset 0 0 0 1.5px var(--kc,var(--faint))}
+.oi:is([data-i="ask"],[data-i="go"]){background:var(--ink)}
+.om-foot{display:flex;gap:18px;padding:12px 23px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint)}
+.om-foot kbd{margin-right:4px}
+@media (hover:none),(max-width:560px){ .om-i .od,.om-foot,.om-row kbd{display:none} }
+
+/* ---------- on a phone a sheet comes up from the bottom edge, where a thumb is ---------- */
+@media (max-width:560px){
+  dialog:not(.omni),#help{width:100%;max-width:none;max-height:calc(100dvh - 28px - env(safe-area-inset-top,0px));margin:auto 0 0;border-radius:28px 28px 0 0;transform-origin:50% 100%}
+  dialog:not(.omni)[open]{animation-name:sheetup}
+  .omni{margin-top:12px}
+  .sh-head{padding:26px 14px 0 24px}
+  .sh-head h2{font-size:27px}
+  .sh-body{padding:12px 24px calc(28px + env(safe-area-inset-bottom,0px))}
+  .sh-foot{padding:0 24px calc(24px + env(safe-area-inset-bottom,0px))}
+  .tiles{grid-template-columns:minmax(0,1fr)}
+  .tile{grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px;padding:12px 16px}
+  .tile-s{grid-column:1/-1;margin-top:3px}
+  .keys{columns:1}
+}
+@keyframes sheetup{from{transform:translateY(60px);opacity:0}}
+@media (prefers-reduced-motion:reduce){ dialog[open]{animation-name:fade!important} }

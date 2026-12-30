@@ -5,7 +5,6 @@ import { $, $$, auth, esc, pagesLeft, save, shut, store, toast } from './02-util
 import { curPage } from './04-pages.js';
 import { secFor } from './05-render.js';
 import { paintTools } from './06-page-end.js';
-import { sheet } from './08-sheets.js';
 import { ic } from './03-icons.js';
 import { voiceName } from './13-landing.js';
 import { modelName } from './15-keys.js';
@@ -18,10 +17,14 @@ export function trialLine() {
 }
 /* ================= voice menu: in the top bar while reading, in the composer on the front page ================= */
 export function renderVoice() {
-  const fieldset = `<fieldset><legend class="lbl">Voice</legend>${Object.entries(LENSES).map(([k, [n, d]]) => `<label><input type="radio" name="lens" value="${k}"${store.settings.lens === k ? ' checked' : ''}><b>${n}</b><span>${d}</span></label>`).join('')}</fieldset>`;
-  $('#voicePop').innerHTML = `${fieldset}<p class="fine">Applies to new pages. Press R to rewrite the one you are reading.</p>`;
-  $$('.voice-pop').forEach(el => { el.innerHTML = `${fieldset}<p class="fine">The pages you open from here are written in this voice.</p>`; });
+  /* the same thing said in each voice, one at a time: the one it is in, or the one pointed at. They share a place, so nothing moves */
+  const all = Object.entries(LENSES), html = note => `<fieldset><legend class="lbl">Voice</legend><p class="v-say" aria-hidden="true">${all.map(([k, [, said]]) => `<q data-v="${k}">${esc(said)}</q>`).join('')}</p>${all.map(([k, [n, said]]) => `<label data-v="${k}"><input type="radio" name="lens" value="${k}" aria-description="${esc(said)}"${store.settings.lens === k ? ' checked' : ''}><b>${n}</b></label>`).join('')}</fieldset><p class="fine">${note}</p>`;
+  $('#voicePop').innerHTML = html('For the pages you open next. <kbd>R</kbd> rewrites this one.');
+  $$('.voice-pop').forEach(el => { el.innerHTML = html('For the pages you open from here.'); });
+  $$('.pop,.voice-pop').forEach(el => hear(el));
 }
+/** the line of the voice pointed at in this menu, or of the one that is on */
+const hear = (el, v = store.settings.lens) => $$('q[data-v]', el).forEach(q => q.classList.toggle('on', q.dataset.v === v));
 export function setLens(lens) {
   store.settings.lens = lens; save(); renderVoice();
   const name = $('#seedVoice'); if (name) name.textContent = voiceName();
@@ -32,10 +35,14 @@ export function setLens(lens) {
 export function init() {
 document.addEventListener('change', e => {
   if (/** @type {HTMLInputElement} */ (e.target).name !== 'lens' || !LENSES[/** @type {HTMLInputElement} */ (e.target).value]) return;
-  const cv = /** @type {HTMLDetailsElement} */ (/** @type {HTMLElement} */ (e.target).closest('.cvoice')); /* found before the menu is redrawn under it */
-  const inSheet = !!/** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('#sheet'));
-  setLens(/** @type {HTMLInputElement} */ (e.target).value); if (cv) shut(cv); if (inSheet) sheet.close();
-  toast(`${LENSES[store.settings.lens][0]} voice for new pages.`);
+  /* a click settles it, and the menu goes. The arrow keys, and a thumb, go on listening to one after another. All found
+     before the menu is redrawn under them */
+  const at = /** @type {HTMLInputElement} */ (e.target), v = at.value, d = /** @type {HTMLDetailsElement} */ (at.closest('details.voice')), box = at.closest('.pop,.voice-pop'), keys = at.matches(':focus-visible');
+  setLens(v); /** @type {HTMLElement} */ ($(`input[value="${v}"]`, box))?.focus({ preventScroll: true });
+  if (d && !keys && matchMedia('(hover: hover)').matches) { shut(d); toast(`${LENSES[v][0]} voice for new pages.`); }
 });
+/* a move, not merely being there: the arrow keys may be going through them with the pointer at rest on one */
+document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const t = /** @type {HTMLElement} */ (e.target), box = t.closest?.('.pop,.voice-pop'); if (box) hear(box, /** @type {HTMLElement} */ (t.closest('label[data-v]'))?.dataset.v); });
+document.addEventListener('pointerout', e => { const box = /** @type {HTMLElement} */ (e.target).closest?.('.pop,.voice-pop'); if (box && !box.contains(/** @type {Node} */ (e.relatedTarget))) hear(box); });
 document.addEventListener('click', e => { $$('details.voice[open]').forEach(v => { if (!v.contains(e.target)) shut(/** @type {HTMLDetailsElement} */ (v)); }); });
 }

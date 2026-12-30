@@ -108,6 +108,7 @@ export function showCard(a) {
 ${wn.line ? `<p class="hc-else">${wn.line}</p>` : ''}
 <div class="hc-actions"><button class="btn glow" type="button" data-hc="open">${wn.read ? 'Go there' : 'Open page'}<span class="hc-key" aria-hidden="true"> ↵</span></button>${c.i >= 0 ? `<button class="btn ghost" type="button" data-hc="peek">Peek here</button>` : ''}</div>
 ${!wn.read ? `<div class="hc-lens"><span class="lbl">Or read it as</span>${Object.keys(LENS_SHORT).map(key => `<button type="button" data-hc="lens" data-lens="${key}">${esc(LENS_SHORT[key])}</button>`).join('')}</div>` : ''}`;
+  hcard.dataset.kind = kindOf(kind);
   stay(hcard); hcard.hidden = false; hcY = scrollY;
   placeCard(a); fitWord($('.hc-title', hcard), .66);
 }
@@ -132,6 +133,7 @@ function placeCard(a) {
     hcard.style.setProperty('--ly', `${Math.round(Math.max(14, Math.min(ch - 14, mid - top)))}px`);
     return;
   }
+  hcard.style.removeProperty('--ly');
   const w = 320; let x = r.left + scrollX; x = Math.max(12 + scrollX, Math.min(x, scrollX + innerWidth - w - 12));
   const below = r.bottom + 10 + ch < innerHeight;
   hcard.style.left = `${x}px`; hcard.style.top = `${(below ? r.bottom + 8 : r.top - ch - 8) + scrollY}px`;

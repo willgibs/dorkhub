@@ -11,14 +11,14 @@ export const KIND_HEX = {
 };
 export const kindOf = k => KIND_GROUP[k] || '';
 export const kattr = k => { const g = kindOf(k); return g ? ` data-kind="${g}"` : ''; };
-/* Voices: the name and description shown in the voice menu. The wording the writer actually
-   gets lives on the server, in lib/prompts.js. */
+/* Voices: each one's name, and how it would tell you about black holes, which is what the voice menu shows of it. The
+   wording the writer actually gets lives on the server, in lib/prompts.js. */
 export const LENSES = {
-  encyclopedic: ['Encyclopedic', 'Precise and dense, like the best reference writing, but warm.'],
-  story: ['Storyteller', 'Built around people, moments and scenes.'],
-  nerd: ['Deep nerd', 'Mechanisms, numbers and jargon, briefly glossed.'],
-  kid: ['Curious kid', 'For a sharp 12-year-old. Never condescending.'],
-  skeptic: ['Skeptic', 'Separates what is known from what is claimed.'],
+  encyclopedic: ['Encyclopedic', 'A black hole is a region of space where gravity is so strong that nothing gets out, not even light.'],
+  story: ['Storyteller', 'In 1783 a country rector, John Michell, imagined a star so heavy that its own light would fall back to it.'],
+  nerd: ['Deep nerd', 'Pack a mass inside r = 2GM/c² and the light cones tip over: every path, even light’s, leads inward.'],
+  kid: ['Curious kid', 'Squash the whole Earth to the size of a marble, and even light couldn’t get out.'],
+  skeptic: ['Skeptic', 'The famous picture shows hot gas around a shadow. Nobody has seen the hole itself.'],
 };
 export const LENS_SHORT = { story: 'a story', nerd: 'deep nerd', kid: 'for a kid', skeptic: 'a skeptic' };
 export const LENS_PHRASE = { encyclopedic: 'encyclopedic', story: 'told as a story', nerd: 'for deep nerds', kid: 'for a curious kid', skeptic: 'through a skeptic’s eyes' };

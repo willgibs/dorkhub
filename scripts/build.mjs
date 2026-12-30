@@ -79,8 +79,9 @@ export async function buildSite(out, env = process.env) {
   const attr = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   const link = (/** @type {string} */ rel, /** @type {string} */ href, more = '') => `<link rel="${rel}" href="${href}"${more}>`;
   const rules = rulesOf(readFileSync(join(out, css), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
-  /* a wide screen's cards are all below its first screen, so how they look can come with the rest */
-  const later = (/** @type {string} */ selector, /** @type {string} */ within) => /min-width:\s*1100px/.test(within) && selector.startsWith('.bento');
+  /* a wide screen's cards are all below its first screen, and nothing is open over a page as it arrives (src/pop.css), so how
+     they look can come with the rest */
+  const later = (/** @type {string} */ selector, /** @type {string} */ within) => (/min-width:\s*1100px/.test(within) && selector.startsWith('.bento')) || /\bdialog\b|\.(sh|om|hc|mi|mn)-|^\.(mi|keys|omni|hcard|pmenu|pop|menu|more-pop|tip|toast)\b|^:is\(\.(pop|more-pop|mi|tip)\b/.test(selector);
   /** @param {import('../lib/share.js').Meta} meta @param {{ at?: string, id?: string, kind?: string, view?: string, cls?: string, more?: string, text?: string }} [o] what the page arrives
       with: the address it is drawn for, its page, and its first screen */
   const pageHTML = (meta, { at = '', id = '', kind = 'concept', view = '', cls = '', more = '', text = '' } = {}) => {

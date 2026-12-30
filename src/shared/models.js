@@ -9,10 +9,10 @@
 export const TRIAL_MODEL = 'anthropic/claude-sonnet-5.5';
 
 export const PROVIDERS = {
-  anthropic: { name: 'Anthropic', enabled: true, keyPrefix: 'sk-ant-', keyHint: 'sk-ant-…', keyWhere: 'console.anthropic.com, under API keys', quick: 'anthropic/claude-haiku-5.5' },
-  gateway: { name: 'Vercel AI Gateway', enabled: true, keyPrefix: 'vck_', keyHint: 'vck_…', keyWhere: 'vercel.com, under AI Gateway, then API keys', quick: 'anthropic/claude-haiku-5.5' },
-  openai: { name: 'OpenAI', enabled: false, keyPrefix: 'sk-', keyHint: 'sk-…', keyWhere: 'platform.openai.com, under API keys', quick: 'openai/gpt-6-luna' },
-  google: { name: 'Google Gemini', enabled: false, keyPrefix: 'AIza', keyHint: 'AIza…', keyWhere: 'aistudio.google.com, under Get API key', quick: 'google/gemini-3.8-flash' },
+  anthropic: { name: 'Anthropic', enabled: true, keyPrefix: 'sk-ant-', keyAt: 'https://platform.claude.com/settings/keys', quick: 'anthropic/claude-haiku-5.5' },
+  gateway: { name: 'Vercel AI Gateway', enabled: true, keyPrefix: 'vck_', keyAt: 'https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys', quick: 'anthropic/claude-haiku-5.5' },
+  openai: { name: 'OpenAI', enabled: false, keyPrefix: 'sk-', keyAt: 'https://platform.openai.com/api-keys', quick: 'openai/gpt-6-luna' },
+  google: { name: 'Google Gemini', enabled: false, keyPrefix: 'AIza', keyAt: 'https://aistudio.google.com/api-keys', quick: 'google/gemini-3.8-flash' },
 };
 
 export const MODELS = [

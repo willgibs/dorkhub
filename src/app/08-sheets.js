@@ -1,11 +1,19 @@
 import { capFirst, clip, keyOf, panelLines, parseArticle, plain } from '../shared/article.js';
 import { routeOf } from '../shared/world.js';
 import { kattr } from './01-data.js';
-import { $, esc, relTime, toast } from './02-util.js';
-import { curTrail, pageOf, trailPages } from './04-pages.js';
+import { $, esc, toast } from './02-util.js';
+import { show } from './08-pop.js';
+import { CUR, curTrail, pageOf, trailPages } from './04-pages.js';
 
 export let sheet;
-export function openSheet(title, bodyHTML, footHTML = '') { $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = bodyHTML; $('#sheetFoot').innerHTML = footHTML; $('#sheetFoot').hidden = !footHTML; if (!sheet.open) sheet.showModal(); }
+/** what fills the sheet: its name (data-sheet, which the stylesheet lays it out by), its title, and what is in it
+    @param {string} name @param {string} title @param {string} bodyHTML @param {string} [footHTML] */
+export function openSheet(name, title, bodyHTML, footHTML = '') {
+  sheet.dataset.sheet = name; $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = bodyHTML; $('#sheetFoot').innerHTML = footHTML; $('#sheetFoot').hidden = !footHTML;
+  show(sheet);
+}
+/** lamps: one a thing there is, lit for as many as are left, or got */
+export const lampsHTML = (on, of) => `<span class="lamps" aria-hidden="true">${Array.from({ length: of }, (_, i) => `<i${i < on ? ' class="on"' : ''}></i>`).join('')}</span>`;
 /* the trail the sheet is about: its Recap and Share act on that one, which may be an older trail than yours now */
 let ABOUT = null;
 export const sheetTrail = () => (sheet.open && ABOUT) || curTrail();
@@ -15,16 +23,17 @@ const VIA = { start: 'where you started', link: 'a link on', card: 'kept explori
 function viaLine(step) {
   const [, at, from, via] = step; const f = pageOf(from); const when = new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const how = VIA[via] || 'opened'; const needsFrom = !['start', 'search', 'world', 'index', 'trail'].includes(via);
-  return `${esc(capFirst(how))}${needsFrom && f ? ` ${esc(clip(f.title, 40))}` : ''} · ${esc(when)}`;
+  return [`${esc(capFirst(how))}${needsFrom && f ? ` ${esc(clip(f.title, 40))}` : ''}`, esc(when)];
 }
 function trailHTML(t) {
   const steps = t.steps.filter(s => pageOf(s[0]));
-  return `<p class="lbl tr-sum">${steps.length} step${steps.length === 1 ? '' : 's'}, from ${esc(relTime(steps[0][1]))}</p><ol class="trail-list">${steps.map((s, i) => { const p = pageOf(s[0]); return `<li><a href="${esc(routeOf(p.req))}" data-goto="${esc(p.id)}"${kattr(p.kind || (p.hint && p.hint.kind))}><span class="lbl tl-n">${i + 1}</span><b><i class="kdot3" aria-hidden="true"></i>${esc(p.title)}</b><span>${viaLine(s)}</span></a></li>`; }).join('')}</ol>`;
+  /* a thread from each page to the next, in the colour of what it leaves; the last is where you stand */
+  return `<ol class="trail-list">${steps.map((s, i) => { const p = pageOf(s[0]), [how, when] = viaLine(s), here = i === steps.length - 1 && p.id === CUR && t === curTrail(); return `<li${kattr(p.kind || (p.hint && p.hint.kind))}><a href="${esc(routeOf(p.req))}" data-goto="${esc(p.id)}"${here ? ' aria-current="page"' : ''}><b>${esc(p.title)}</b><time>${when}</time><span>${how}${here ? ', and where you are' : ''}</span></a></li>`; }).join('')}</ol>`;
 }
 export function trailSheet(t = curTrail()) {
   if (!t || !t.steps.length) { toast('Your trail starts with your first page.'); return; }
   ABOUT = t;
-  openSheet('How you got here', trailHTML(t), `<a class="btn glow" href="/world?trail=${esc(t.id)}">See it in Your world</a><button class="btn ghost" type="button" data-act="recap">Recap this trail</button><button class="btn ghost" type="button" data-act="share-trail">Share this trail</button>`);
+  openSheet('trail', 'How you got here', trailHTML(t), `<a class="btn glow" href="/world?trail=${esc(t.id)}">See it in Your world</a><button class="btn ghost" type="button" data-act="recap">Recap this trail</button><button class="btn ghost" type="button" data-act="share-trail">Share this trail</button>`);
 }
 
 /* ================= export: the trail you're on, as Markdown ================= */
