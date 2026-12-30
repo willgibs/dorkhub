@@ -1,11 +1,10 @@
-/* ================= the four looks of Your world, to compare (trial) =================
-   Each is the first view of 11-yw.js drawn another way, from the same regions and the same points of light (11-yw-gl.js):
-   orbit: the front page's own horizon, with one region at a time coming over it;
-   night: the whole planet from space, lit where you've read;
-   planets: a planet for each region, as big as what you know of it;
-   sky: your topics as stars over the horizon, each region a constellation.
+/* ================= the looks of Your world, to compare (trial) =================
+   Each is the first view of 11-yw.js drawn another way, from the same points of light (11-yw-gl.js):
+   globe: one planet to hold. You arrive at its horizon, draw back until all of it is before you, and go down to a field of it;
+   orbit: the horizon alone, with one region at a time coming over it;
+   night: the whole planet from space, lit where you've read.
    A look says where its camera is for what is chosen (`view`), where a topic (`spot`) or a region's name (`middle`) then is, and
-   what to draw (`parts`, `lines`). */
+   what to draw (`parts`, `lines`). Planets and Sky were two more (c. 7c1ac98). */
 import { bell, noise, pen, reseed, rnd, web } from './11-yw-gl.js';
 
 const { sin, cos, sqrt, hypot, exp, PI, min, max, abs } = Math;
@@ -136,101 +135,88 @@ function night(/** @type {any} */ S) {
   function this_view() { const R = base(); return [S.W / 2, S.narrow ? S.H * .36 : 56 + (S.H - 56) * .04 + R]; }
 }
 
-/* ================= planets ================= */
-function planets(/** @type {any} */ S) {
-  S.tint = tint; const { groups, of } = S, n = groups.length, figs = groups.map(figure); let balls = /** @type {{ x: number, y: number, r: number }[]} */ ([]), runs = /** @type {{ from: number, count: number }[]} */ ([]); const loc = /** @type {number[][]} */ ([]); let t0 = 0, last = -1;
-  groups.forEach((/** @type {any} */ g, /** @type {number} */ k) => g.places.forEach((/** @type {number} */ i, /** @type {number} */ j) => { const m = g.places.length, s = m < 3 ? .45 : m < 5 ? .64 : .86; loc[i] = [figs[k][j][0] * s, figs[k][j][1] * s * .92]; }));
-  /** in rows, the biggest in the middle of each, on the front page's own curve: as many rows as let them be biggest */
-  function pack() {
-    const { W, H, narrow } = S, top = narrow ? H * .34 : H * .335, low = H - (narrow ? 96 : 50), side = narrow ? 14 : 84, tag = narrow ? 34 : 58, gap = narrow ? 12 : 40, order = groups.map((/** @type {any} */ _, /** @type {number} */ i) => i).sort((/** @type {number} */ a, /** @type {number} */ b) => groups[b].places.length - groups[a].places.length);
-    const R = (/** @type {number} */ g, /** @type {number} */ u) => u * (groups[g].places.length > 1 ? .34 + .56 * sqrt(groups[g].places.length) : .52), wide = (/** @type {number} */ g, /** @type {number} */ u) => max(R(g, u), S.tags[g].firstElementChild.offsetWidth / 2 - (narrow ? 7 : 4)); let best = /** @type {any} */ (null);
-    for (let rows = 1; rows <= (narrow ? 5 : 3) && rows <= n; rows++) {
-      /* the first and biggest to the longest row, and the rows' ends to the smallest */
-      const sets = Array.from({ length: rows }, () => /** @type {number[]} */ ([])); order.forEach((/** @type {number} */ g, /** @type {number} */ k) => { const turn_ = Math.floor(k / rows) % 2 ? rows - 1 - k % rows : k % rows; sets[turn_].push(g); }); sets.sort((a, b) => a.length - b.length);
-      for (let u = narrow ? 70 : 118; u > 8; u *= .97) {
-        const span = sets.map(s => s.reduce((t, g) => t + wide(g, u) * 2, 0) + gap * (s.length - 1)), tall = sets.map(s => 2 * max(...s.map(g => R(g, u))) + tag), sum = tall.reduce((t, v) => t + v, 0) + (rows - 1) * (narrow ? 10 : 18), dip = rows > 1 || narrow ? 0 : H * .085; if (max(...span) > W - side * 2 || sum + dip > low - top) continue;
-        if (!best || u > best.u * 1.06) best = { u, sets, span, tall, sum, dip }; break;
-      }
-    }
-    const out = /** @type {any[]} */ ([]), { u, sets, span, tall, sum, dip } = best; let y = (top + low - sum - dip) / 2 - (narrow ? 0 : 6);
-    sets.forEach((/** @type {number[]} */ s, /** @type {number} */ k) => { const row = /** @type {number[]} */ ([]); s.forEach((g, j) => (j % 2 ? row.push(g) : row.unshift(g))); if (k % 2) row.reverse(); let x = W / 2 - span[k] / 2; for (const g of row) { const w = wide(g, u), cx = x + w; out[g] = { x: cx, y: y + (tall[k] - tag) / 2 + ((cx - W / 2) / (W / 2)) ** 2 * dip, r: R(g, u) }; x += w * 2 + gap; } y += tall[k] + (narrow ? 10 : 18); });
-    return out;
+/* ================= globe =================
+   The ten fields (11-yw-fields.js) stand about its waist, always in the same places. The camera is where the planet is turned to (`yaw`,
+   `pitch`), how big it is and where its top is; `q` is how far you have drawn back: 0 at the horizon, 1 with all of it in view. */
+function globe(/** @type {any} */ S) {
+  S.tint = tint; const { groups, of, atlas } = S, { places } = atlas, n = groups.length, STEP = PI * 2 / n, IN = .47, DOWN = PI / 2 - IN, figs = groups.map((/** @type {any} */ g) => (g.places.length ? figure(g) : []));
+  /* one north of the waist, the next south; and the way round goes by the middle of each */ const NORTH = .17, lon = (/** @type {number} */ g) => g * STEP, lat = (/** @type {number} */ g) => (g % 2 ? -NORTH : NORTH), way = (/** @type {number} */ yaw) => cos(yaw * n / 2) * NORTH, point = (/** @type {number} */ l, /** @type {number} */ f, r = 1) => [sin(l) * cos(f) * r, -sin(f) * r, cos(l) * cos(f) * r], ground = (/** @type {number} */ l, /** @type {number} */ f) => point(l, f);
+  const wrap = (/** @type {number} */ a) => mod(a + PI, PI * 2) - PI, near = (/** @type {number} */ l, /** @type {any} */ cam) => (cam ? cam.yaw + wrap(l - cam.yaw) : l), step = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  /** where each topic is, in longitude and latitude, and as a direction @type {number[][]} */ let at = [], /** @type {number[][]} */ dir = [];
+  const seat = () => groups.forEach((/** @type {any} */ g, /** @type {number} */ k) => g.places.forEach((/** @type {number} */ i, /** @type {number} */ j) => { const [x, y] = figs[k][j], many = min(1, .42 + g.places.length * .075); at[i] = S.narrow ? [lon(k) + x * .155 * max(.8, many), lat(k) - y * .23 * many] : [lon(k) + x * .29 * many, lat(k) - y * .23 * many]; dir[i] = point(at[i][0], at[i][1]); }));
+  const south = (/** @type {number} */ k) => (groups[k].places.length ? min(...groups[k].places.map((/** @type {number} */ i) => at[i][1])) : lat(k)); /** @type {number[]} */ let foot = [];
+  /* somewhere to start in each field that is dark */
+  S.seeds = groups.flatMap((/** @type {any} */ g, /** @type {number} */ k) => (g.places.length ? [] : g.first.slice(0, 3).map((/** @type {any} */ u, /** @type {number} */ m) => ({ g: k, n: m, u, dir: point(lon(k) + [0, -.13, .12][m], lat(k) + [0, .11, -.1][m]) }))));
+  let runs = /** @type {{ from: number, count: number }[]} */ ([]), land = 0, over = { from: 0, count: 0 }, vel = 0, spin = 1, held_ = false;
+  const late = places.reduce((/** @type {number} */ b, /** @type {any} */ p, /** @type {number} */ i) => (p.last > (places[b]?.last ?? -1) ? i : b), 0), home = places.length ? lon(of[late]) : 0;
+  /* one turn of the matrix a frame */
+  let key = '', T = /** @type {number[]} */ ([]); const turned = (/** @type {any} */ c) => { const k = `${c.yaw},${c.pitch},${c.roll}`; if (k !== key) { key = k; T = facing(c.yaw, c.pitch); if (c.roll) { const a = cos(c.roll), b = sin(c.roll); T = [0, 3, 6].flatMap(i => [T[i] * a - T[i + 1] * b, T[i] * b + T[i + 1] * a, T[i + 2]]); } } return T; }, mid = (/** @type {any} */ c) => [S.W / 2, c.top + c.R], see = (/** @type {number[]} */ d, /** @type {any} */ c) => { const v = through(turned(c), d), [x, y] = mid(c); return [x + v[0] * c.R, y + v[1] * c.R, v[2], v[0], v[1]]; };
+  /** the camera for all of it, so far drawn back */
+  function all(/** @type {any} */ c) {
+    const { W, H, narrow } = S, e = c.q * c.q * (3 - 2 * c.q), high = clamp(H * .218, 188, 260), R1 = narrow ? min(W * .44, H * .25) : min((H - high - 104) / 2, W * .3), room = narrow ? max(H * .24, H * .525 - R1) : high, R0 = W * (narrow ? 1.5 : .54);
+    c.R = exp(lerp(Math.log(R0), Math.log(R1), e)); c.top = lerp(H * (narrow ? .43 : H < 800 ? .475 : .455), room, e); c.pitch = lerp(way(c.yaw) * .86 - DOWN + (narrow ? .06 : 0), .02, e) + c.nod; c.roll = .3 * e; return c;
   }
-  const seeB = (/** @type {number} */ g, /** @type {any} */ c) => { const b = balls[g]; return [S.W / 2 + (b.x - c.x) * c.z, c.y0 + (b.y - c.y) * c.z, b.r * c.z]; }, spin = (/** @type {number} */ g, /** @type {any} */ c) => { const me = focused() === g ? 1 : 0; return facing(sin(t0 / 7000 + g * 1.7) * .13 * (1 - c.f) + c.sx * me, .04 * (1 - c.f) - c.sy * me); }, focused = () => { const on = S.on(); return on.k === 'region' ? on.i : on.k === 'place' ? of[on.i] : last; };
+  const edge = (/** @type {number} */ x) => clamp((min(x, S.W - x) - (S.narrow ? 46 : 80)) / 60, 0, 1);
   return {
-    dims: false, off: 17,
-    order: () => groups.map((/** @type {any} */ _, /** @type {number} */ i) => i).sort((/** @type {number} */ a, /** @type {number} */ b) => (abs(balls[a].y - balls[b].y) > balls[a].r + balls[b].r ? balls[a].y - balls[b].y : balls[a].x - balls[b].x)),
+    dims: true, off: 20, free: true, every: true,
     build() {
-      balls = n ? pack() : [{ x: S.W / 2, y: S.H * .63, r: S.narrow ? S.W * .36 : S.H * .27 }]; reseed(5); const out = pen(120000);
-      runs = groups.map((/** @type {any} */ g, /** @type {number} */ k) => {
-        const from = out.n, much = 5200 + 1500 * g.places.length, o = k * 5.3, near = 1.35 / sqrt(g.places.length + 2);
-        for (let q = 0; q < much; q++) { const z = rnd() * 1.25 - .25, a = rnd() * PI * 2, r = sqrt(max(0, 1 - z * z)), p = [r * cos(a), r * sin(a), z], big = web(p[0] + o, p[1], p[2], 3.2, 6), fine = web(p[0] + o, p[1], p[2], 9, 6), where = clamp((noise(p[0] * 1.6 + o, p[1] * 1.6, p[2] * 1.6) - .36) * 4, 0, 1); if (rnd() > where * (.08 + .7 * big + .4 * fine * (.3 + big))) continue; out.put(p[0], p[1], p[2], .1 + .24 * big * rnd() + .16 * rnd() ** 6, -1, -1, -1, INK); }
-        g.places.forEach((/** @type {number} */ i) => { const [x, y] = loc[i]; town(out, onBall, x, y, .3 * near + .05, 620, k, i, S.rgb(i)); town(out, onBall, x, y, .7 * near + .08, 420, k, i, S.rgb(i), .45); });
-        for (const w of g.ways) road(out, onBall, loc[w.a], loc[w.b], 170, k, w.a, w.b, S.rgb(w.a), S.rgb(w.b), .1, .005); return { from, count: out.n - from };
-      }); return out.data;
+      at = []; dir = []; seat(); foot = groups.map((/** @type {any} */ _, /** @type {number} */ k) => south(k)); reseed(7); const out = pen(140000), small = S.narrow ? .5 : 1;
+      /* its ground: lights strung thinly over all of it, and more about its waist, where you come close */
+      for (let k = 0; k < 210000 * small; k++) { const f = k % 5 < 2 ? Math.asin(rnd() * 2 - 1) : bell() * .5, p = point(rnd() * PI * 2, f), big = web(p[0], p[1], p[2], 11, 8), fine = web(p[0], p[1], p[2], 31, 6), where = clamp((noise(p[0] * 2.9 + 9, p[1] * 2.9 + 4, p[2] * 2.9) - .37) * 3.6, 0, 1); if (rnd() > where * (.045 + .75 * big + .4 * fine * (.3 + big))) continue; out.put(p[0], p[1], p[2], .1 + .2 * big * rnd() + .2 * rnd() ** 8, -1, -1, -1, INK); }
+      land = out.n; runs = groups.map((/** @type {any} */ g, /** @type {number} */ k) => {
+        const from = out.n; g.places.forEach((/** @type {number} */ i) => { const [u, t] = at[i]; town(out, ground, u, t, .062, 1400 * small, k, i, S.rgb(i)); town(out, ground, u, t, .15, 640 * small, k, i, S.rgb(i), .5); });
+        for (const w of g.ways) if (w.true_) road(out, ground, at[w.a], at[w.b], 320 * small, k, w.a, w.b, S.rgb(w.a), S.rgb(w.b), .1, .0016); return { from, count: out.n - from };
+      });
+      /* and where a page led from one field into another, a stream of light over the ground between */
+      const from = out.n, ties = atlas.ties.filter((/** @type {any} */ t) => (t.link || t.went) && of[t.a] !== of[t.b]).sort((/** @type {any} */ a, /** @type {any} */ b) => b.w - a.w).slice(0, 48);
+      for (const { a, b } of ties) {
+        const p = dir[a], q = dir[b], w = Math.acos(clamp(p[0] * q[0] + p[1] * q[1] + p[2] * q[2], -1, 1)); if (w < .02) continue; /* one that goes most of the way round keeps to the ground between, over the north */ const long = w > 2.3, l0 = at[a][0], dl = wrap(at[b][0] - l0); const m = Math.round((90 + 190 * w) * small), up = .012 + .075 * w, cut = sin(w);
+        for (let k = 0; k < m; k++) { const t = (k + rnd()) / m; if (long) { const f = point(l0 + dl * t, lerp(at[a][1], at[b][1], t) + sin(PI * t) * .75, 1 + up * 4 * t * (1 - t)); out.put(f[0], f[1], f[2], .14 + .26 * abs(2 * t - 1) ** 4 + .12 * rnd(), -1, a, b, t < .5 ? S.rgb(a) : S.rgb(b)); continue; } const x = sin((1 - t) * w) / cut, y = sin(t * w) / cut, r = 1 + up * 4 * t * (1 - t) + bell() * .0012, end = abs(2 * t - 1); out.put((p[0] * x + q[0] * y) * r + bell() * .0009, (p[1] * x + q[1] * y) * r + bell() * .0009, (p[2] * x + q[2] * y) * r, .14 + .26 * end ** 4 + .12 * rnd(), -1, a, b, t < .5 ? S.rgb(a) : S.rgb(b)); }
+      }
+      over = { from, count: out.n - from }; return out.data;
     },
-    view(/** @type {any} */ on) {
-      const { W, H, narrow } = S; if (on.k === 'all' || !n) return { x: W / 2, y: H / 2, y0: H / 2, z: 1, f: 0, sx: 0, sy: 0 }; const g = last = on.k === 'region' ? on.i : of[on.i], b = balls[g], r = narrow ? min(W * .44, H * .27) : H * (H < 800 ? .285 : .302);
-      /* a topic of it: the same planet, turned to bring that to the front */
-      const at = on.k === 'place' ? loc[on.i] : [0, 0]; return { x: b.x, y: b.y, y0: narrow ? H * .62 : H - r - 40, z: r / b.r, f: 1, sx: at[0] * .85, sy: at[1] * .75 };
+    view(/** @type {any} */ on, /** @type {any} */ cam) {
+      const { W, H, narrow } = S, wide = narrow ? 2.6 : 1; if (on.k === 'all') return all({ yaw: cam ? cam.yaw : home, nod: 0, q: S.scroll, f: 0, R: 0, top: 0, pitch: 0, roll: 0 });
+      const t = narrow ? .53 : IN; if (on.k === 'region') return { yaw: near(lon(on.i), cam), pitch: lat(on.i) - PI / 2 + t, roll: 0, R: W * 1.08 * wide, top: H * .42, nod: 0, q: 0, f: 1 };
+      const R = W * 1.5 * wide, y = H * .66; return { yaw: near(at[on.i][0], cam), pitch: at[on.i][1] - PI / 2 + t, roll: 0, R, top: clamp(y - R * (1 - cos(t)), max(H * .39, S.narrow ? 0 : 308), H * .52), nod: 0, q: 0, f: 1 };
     },
-    spot(/** @type {number} */ i, /** @type {any} */ cam) { const g = of[i], [x, y, r] = seeB(g, cam), v = through(spin(g, cam), onBall(loc[i][0], loc[i][1])), on = S.on(), h = on.k === 'region' ? on.i : on.k === 'place' ? of[on.i] : g; return [x + v[0] * r, y + v[1] * r, v[2] < .1 ? 0 : g !== h ? (S.narrow ? 0 : .1) : on.k === 'place' && on.i !== i && !mates(S, on.i).includes(i) ? .35 : .95, on.k === 'place' && on.i === i ? 1.7 : on.k === 'all' ? .7 : 1.1]; },
-    middle(/** @type {number} */ g, /** @type {any} */ cam) { const [x, y, r] = seeB(g, cam); return [x, y + r + 26, clamp(1 - cam.f * 2, 0, 1)]; },
-    named: (/** @type {any} */ on) => named(S, on, 1), tagged: (/** @type {any} */ on) => on.k === 'all' && n > 1,
-    start: () => (S.narrow ? [S.W / 2, balls[0].y, S.W * .32, balls[0].r * .8] : [S.W / 2, balls[0].y, S.W * .27, balls[0].r * .5]), ground: (/** @type {number} */ x, /** @type {number} */ y) => y > S.H * .4,
-    drift(/** @type {any} */ cam, /** @type {number} */ dt, /** @type {any} */ on, /** @type {boolean} */ held) { if (on.k !== 'all' || !n) return false; cam.v = lerp(cam.v || 0, held ? 0 : 1, 1 - exp(-dt / 500)); t0 += dt * cam.v; return true; },
+    /* from far off, it comes at you evenly */
+    along(/** @type {any} */ c, /** @type {any} */ fly, /** @type {number} */ e) { c.R = exp(lerp(Math.log(fly.from.R), Math.log(fly.to.R), e)); return c; },
+    ms: (/** @type {any} */ a, /** @type {any} */ b) => 1000 + min(3.2, abs(b.yaw - a.yaw)) * 330 + abs(a.q - b.q) * 350,
+    spot(/** @type {number} */ i, /** @type {any} */ cam) { const [x, y, z] = see(dir[i], cam), on = S.on(), mine = on.k !== 'place' || on.i === i || mates(S, on.i).includes(i); return [x, y, step(.03, .22, z) * (mine ? on.k === 'region' && of[i] !== on.i ? .5 : .95 : .35), on.k === 'place' && on.i === i ? 1.7 : on.k === 'region' ? 1.15 : lerp(.8, .55, cam.q)]; },
+    seed(/** @type {any} */ o, /** @type {any} */ cam) { const [x, y, z] = see(o.dir, cam), on = S.on(); return [x, y, on.k === 'all' && !o.n ? step(.12, .4, z) : on.k === 'region' && on.i === o.g ? 1 : 0]; },
+    /** a field's name: on the horizon over it, and as you draw back, on its own ground */
+    middle(/** @type {number} */ g, /** @type {any} */ cam) {
+      const v = see(point(lon(g), lat(g)), cam), a = Math.atan2(v[3], -v[4]), [cx, cy] = mid(cam), k = cam.R + (S.narrow ? 40 : 56), hx = cx + sin(a) * k, hy = cy - cos(a) * k, w = see(point(lon(g), foot[g]), cam), e = step(.12, .8, cam.q);
+      w[1] += S.narrow ? 23 : 27; return [lerp(hx, w[0], e), lerp(hy, w[1], e), clamp((S.H - (S.narrow ? 190 : 112) - lerp(hy, w[1], e)) / 24, 0, 1) * (1 - cam.f) * lerp(abs(a) < 1.2 && v[2] > 0 ? edge(hx) : 0, step(.25, .6, w[2]), e)];
+    },
+    named(/** @type {any} */ on) { if (on.k !== 'all') return on.k === 'region' ? [...groups[on.i].places].sort((a, b) => places[b].deg - places[a].deg) : mates(S, on.i); return places.map((/** @type {any} */ _, /** @type {number} */ i) => i).sort((/** @type {number} */ a, /** @type {number} */ b) => places[b].deg - places[a].deg); },
+    most: (/** @type {any} */ on, /** @type {any} */ cam) => (on.k !== 'all' ? 18 : places.length < 13 ? 12 : S.narrow ? 4 : cam.q > .5 ? 7 : 9),
+    tagged: (/** @type {any} */ on) => on.k === 'all', start: () => [0, 0, 0, 0], ground: (/** @type {number} */ x, /** @type {number} */ y, /** @type {any} */ cam) => { const [a, b] = mid(cam); return hypot(x - a, y - b) < cam.R - 34; },
+    front: (/** @type {any} */ cam) => mod(Math.round(cam.yaw / STEP), n),
+    /** the field under a point, if one is */
+    under(/** @type {number} */ x, /** @type {number} */ y, /** @type {any} */ cam) { let best = -1, far = .4; for (let g = 0; g < n; g++) { const v = see(point(lon(g), lat(g)), cam); if (v[2] < .1) continue; const d = hypot(x - v[0], (y - v[1]) / max(.45, v[2])) / cam.R; if (d < far) { far = d; best = g; } } return best; },
+    drift(/** @type {any} */ cam, /** @type {number} */ dt, /** @type {any} */ on, /** @type {boolean} */ held, /** @type {boolean} */ holding) {
+      if (on.k !== 'all') { vel = 0; return false; } const was = cam.q; cam.q = S.still || abs(S.scroll - cam.q) < .0006 ? S.scroll : lerp(cam.q, S.scroll, 1 - exp(-dt / 95));
+      if (!holding && !S.still) { cam.yaw += vel * dt; vel *= exp(-dt / 620); if (abs(vel) < 2e-6) vel = 0; spin = lerp(spin, held ? 0 : 1, 1 - exp(-dt / 500)); cam.yaw += dt * .0000136 * spin; cam.nod *= exp(-dt / (cam.q < .4 ? 900 : 5000)); } held_ = holding; all(cam); return !S.still || cam.q !== was;
+    },
+    /** how fast it goes round, past which its names can't be read */
+    get rush() { return held_ || abs(vel) > .00022; },
+    pull(/** @type {any} */ cam, /** @type {any} */ from, /** @type {number} */ dx, /** @type {number} */ dy, /** @type {number} */ v) { const r = cam.roll || 0; [dx, dy] = [dx * cos(r) + dy * sin(r), dy * cos(r) - dx * sin(r)]; cam.yaw = from.yaw - dx / cam.R; vel = clamp(-v / cam.R, -.006, .006); const up = dy / cam.R; if (S.on().k === 'all') { cam.nod = S.narrow ? 0 : clamp(from.nod + up, lerp(-.12, -.8, cam.q), lerp(.3, .8, cam.q)); all(cam); } },
+    turnBy(/** @type {any} */ cam, /** @type {number} */ dx) { cam.yaw += dx / cam.R; vel = 0; },
+    let(/** @type {any} */ cam) { return mod(Math.round((cam.yaw + clamp(vel * 260, -STEP, STEP)) / STEP), n); },
+    lines(/** @type {CanvasRenderingContext2D} */ c, /** @type {any} */ cam) {
+      const [x, y] = mid(cam); /* where there is no light to draw with, its edge alone */ if (S.bare) { c.globalAlpha = .5; c.strokeStyle = '#ECECEE'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, cam.R, 0, PI * 2); c.stroke(); c.globalAlpha = 1; }
+      const a = (1 - cam.f) * clamp(1 - cam.q * 3.2, 0, 1); if (a < .02) return;
+      groups.forEach((/** @type {any} */ g, /** @type {number} */ k) => { const v = see(point(lon(k), lat(k)), cam), r = Math.atan2(v[3], -v[4]), s = sin(r), o = cos(r), e = edge(x + s * (cam.R + 56)) * a * (g.places.length ? 1 : .4); if (abs(r) > 1.2 || v[2] < 0 || !e) return; const f = cam.R - 30, t = cam.R + (S.narrow ? 12 : 16), l = c.createLinearGradient(x + s * t, y - o * t, x + s * f, y - o * f); l.addColorStop(0, 'rgba(236,236,238,.5)'); l.addColorStop(1, 'rgba(236,236,238,0)'); c.globalAlpha = e; c.strokeStyle = l; c.lineWidth = 1; c.beginPath(); c.moveTo(x + s * t, y - o * t); c.lineTo(x + s * f, y - o * f); c.stroke(); }); c.globalAlpha = 1;
+    },
     parts(/** @type {any} */ cam, /** @type {any} */ lv) {
-      const out = /** @type {any[]} */ ([]), sx = S.W / 2, sy = -S.H * .1; if (!n) { const b = balls[0]; return [{ ball: [b.x, b.y, b.r], hue: COOL, sun: [0, .9, .4, 1], air_: .8, land_: [.16, .4, 0, 0] }]; }
-      groups.forEach((/** @type {any} */ g, /** @type {number} */ k) => { const [x, y, r] = seeB(k, cam); if (x + r * 2 < 0 || x - r * 2 > S.W || y - r * 2 > S.H || y + r * 2 < 0) return; const me = lv.on[0] === k ? lv.on[1] : lv.was[0] === k ? lv.was[1] : 0, dim = lerp(1, lerp(S.narrow ? 0 : .28, 1, me), cam.f), h = mix3(tint(g.hue), INK, .06), lit = Math.atan2(sx - x, y - sy) * .85; out.push({ ball: [x, y, r], hue: h, sun: [lit, 1.02, .6 + .18 * me, 1], air_: 1.05, alpha: dim, turn: spin(k, cam), land_: [.34, clamp(r / 420, .22, .6), k * 5.3, 0] }); out.push({ ball: [x, y, r], ...runs[k], turn: spin(k, cam), alpha: dim, size: clamp(.5 + r / 420, .62, 1.15), tinted: .5, on: lv.on[2] >= 0 ? lv.on : [-1, 0, -1, 0], was: [-1, 0, -1, 0] }); }); return out;
+      const [x, y] = mid(cam), ball = [x, y, cam.R], hue = S.on().k === 'place' ? mix3(hueAt(S, lv.on, lv.was), S.rgb(S.on().i), lv.on[3]) : hueAt(S, lv.on, lv.was), read = places.length, e = cam.q * cam.q * (3 - 2 * cam.q), turn = turned(cam), wide = (S.narrow ? .3 : .21) * S.W / cam.R + .02;
+      const out = [{ ball, hue, sun: [lerp(0, -.62, e), lerp(wide, .95, e), lerp(read ? .82 + .12 * cam.f : .5, read ? .74 : .5, e), clamp(cam.q * 4, 0, 1)], air_: lerp(1, .82, e), turn, land_: [lerp(read ? .3 : .22, read ? .26 : .22, e), .84, 0, 0] }, { ball, from: 0, count: land, turn, alpha: lerp(.8, .5, e), on: [-1, 0, -1, 0], was: [-1, 0, -1, 0], size: lerp(.82, .72, e) }];
+      if (over.count) out.push(/** @type {any} */ ({ ball, ...over, turn, size: lerp(.85, .72, e), tinted: .55, alpha: lerp(.9, 1.15, e) }));
+      groups.forEach((/** @type {any} */ g, /** @type {number} */ k) => { if (g.places.length && see(point(lon(k), lat(k)), cam)[2] > -.35) out.push(/** @type {any} */ ({ ball, ...runs[k], turn, size: lerp(.95 + .2 * cam.f, .8, e), alpha: lerp(1, .8, e), tinted: lerp(.42, .55, e) })); }); return out;
     },
   };
 }
 
-/* ================= sky ================= */
-function sky(/** @type {any} */ S) {
-  S.tint = tint; const { groups, of, atlas } = S, { places } = atlas, n = groups.length, figs = groups.map(figure), loc = /** @type {number[][]} */ ([]); let cells = /** @type {{ x: number, y: number, w: number, h: number, tag: number }[]} */ ([]), stars = 0, dust = 0, t0 = 0;
-  /** each constellation has a part of the sky to itself, about where it lies on the map */
-  function seat() {
-    const { W, narrow } = S, top = narrow ? 84 : 92, low = crest() - (narrow ? 62 : 60), side = narrow ? 18 : 70, w = W - side * 2, h = low - top; if (!n) return;
-    const xs = groups.map((/** @type {any} */ g) => g.x), ys = groups.map((/** @type {any} */ g) => g.y), x0 = min(...xs), x1 = max(...xs), y0 = min(...ys), y1 = max(...ys), tag = narrow ? 34 : 52, part = n < 2 ? 0 : n < 4 ? .5 : .8;
-    const half = (/** @type {any} */ c) => max(c.w, c.tag) + (narrow ? 8 : 24);
-    /* as large as they can be with none in another's way */
-    for (let u = narrow ? 1 : 1.9; u > .2; u *= .93) {
-      cells = groups.map((/** @type {any} */ g, /** @type {number} */ i) => { const m = sqrt(g.places.length), one = m > 1 ? u : 0; return { x: W / 2 + (g.x - (x0 + x1) / 2) / max(1, x1 - x0) * w * part, y: (top + low) / 2 + (g.y - (y0 + y1) / 2) / max(1, y1 - y0) * h * part, w: (30 + 40 * m) * one, h: (14 + 23 * m) * one, tag: S.tags[i].firstElementChild.offsetWidth / 2 }; }); let bad = 0;
-      for (let q = 0; q < 260; q++) { bad = 0; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) { const a = cells[i], b = cells[j], up = a.y < b.y ? a : b, ox = half(a) + half(b) - abs(a.x - b.x), oy = a.h + b.h + tag + (narrow ? 10 : 34) - abs(a.y - b.y); if (ox > 1 && oy > 1) { bad += min(ox, oy); if (ox / w < oy / h * .7) { const f = ox * .27 * (a.x < b.x ? -1 : 1); a.x += f; b.x -= f; } else { const f = oy * .27 * (a === up ? -1 : 1); a.y += f; b.y -= f; } } } for (const c of cells) { c.x = clamp(c.x, side + half(c), W - side - half(c)); c.y = clamp(c.y, top + c.h, low - c.h - tag * .4); } if (!bad) break; }
-      if (bad < 4) break;
-    }
-    groups.forEach((/** @type {any} */ g, /** @type {number} */ c) => g.places.forEach((/** @type {number} */ i, /** @type {number} */ j) => { loc[i] = [cells[c].x + figs[c][j][0] * cells[c].w, cells[c].y + figs[c][j][1] * cells[c].h]; }));
-  }
-  const crest = () => (S.narrow ? S.H * .635 : min(S.H * .752, S.H - 236)), near = (/** @type {any} */ c) => clamp(min(S.W * (S.narrow ? .36 : .33) / max(1, c.w), S.H * (S.narrow ? .16 : .245) / max(1, c.h)), 1, 5), see = (/** @type {number} */ x, /** @type {number} */ y, /** @type {any} */ c) => [S.W / 2 + (x - c.x) * c.z, c.y0 + (y - c.y) * c.z];
-  return {
-    dims: true,
-    build() {
-      seat(); reseed(9); const out = pen(60000), { W, H } = S, d = hypot(W, H);
-      /* the dust: thin everywhere, and thick along one band across it, broken as the real one is */
-      for (let k = 0; k < 170000 * (S.narrow ? .4 : 1); k++) { const x = (rnd() * 1.5 - .25) * W, y = (rnd() * 1.4 - .3) * H, off = ((y - H * .36) * .9 + (x - W / 2) * .34) / d, band = exp(-off * off * 95), cloud = noise(x / d * 9, y / d * 9, 3), rift = clamp((noise(x / d * 13 + 5, y / d * 13, 8) - .3) * 3, 0, 1); if (rnd() > .035 + .62 * band * cloud * cloud * rift) continue; out.put(x, y, .3, .07 + .2 * band * rnd() + .6 * rnd() ** 14, -1, -1, -1, INK); }
-      dust = out.n; places.forEach((/** @type {any} */ _, /** @type {number} */ i) => { const [x, y] = loc[i]; out.put(x, y, 1, 1, of[i], i, -1, S.rgb(i)); }); stars = out.n;
-      return out.data;
-    },
-    view(/** @type {any} */ on) {
-      const { W, H, narrow } = S; if (on.k === 'all' || !n) return { x: W / 2, y: H / 2, y0: H / 2, z: 1, f: 0 };
-      if (on.k === 'region') { const c = cells[on.i]; return { x: c.x, y: c.y, y0: H * (narrow ? .33 : .395), z: near(c), f: 1 }; }
-      const c = cells[of[on.i]], [x, y] = loc[on.i]; return { x, y, y0: H * (narrow ? .34 : .4), z: near(c) * 1.25, f: 1 };
-    },
-    spot(/** @type {number} */ i, /** @type {any} */ cam) { const [x, y] = see(loc[i][0], loc[i][1], cam), on = S.on(), mine = on.k === 'all' || (on.k === 'region' ? of[i] === on.i : on.i === i || mates(S, on.i).includes(i)); return [x, y, y > crest() - 14 ? 0 : mine ? 1 : on.k === 'place' && of[i] === of[on.i] ? .4 : .12, on.k === 'place' && on.i === i ? 1.7 : .7 + .45 * cam.f]; },
-    middle(/** @type {number} */ g, /** @type {any} */ cam) { const c = cells[g], [x, y] = see(c.x, c.y + c.h * max(0, ...figs[g].map((/** @type {number[]} */ p) => p[1])), cam); return [x, y + 30, clamp(1 - cam.f * 2, 0, 1)]; },
-    named: (/** @type {any} */ on) => named(S, on), tagged: (/** @type {any} */ on) => on.k === 'all' && n > 1,
-    start: () => (S.narrow ? [S.W / 2, S.H * .32, S.W * .32, S.H * .15] : [S.W / 2, S.H * .37, S.W * .29, S.H * .15]), ground: (/** @type {number} */ x, /** @type {number} */ y) => y < crest() - 50,
-    drift(/** @type {any} */ cam, /** @type {number} */ dt) { t0 += dt; if (t0 - (cam.last || 0) < 48) return true; cam.last = t0; return true; },
-    lines(/** @type {CanvasRenderingContext2D} */ c, /** @type {any} */ cam, /** @type {any} */ lv, /** @type {number} */ upto) {
-      const on = S.on(), h = crest() - 14; c.lineWidth = 1; groups.forEach((/** @type {any} */ g, /** @type {number} */ k) => { const me = lv.on[0] === k ? lv.on[1] : 0, away = lv.on[0] >= 0 && lv.on[0] !== k ? 1 - .82 * lv.on[1] : 1, a = (.17 + .2 * me) * away; for (const w of g.ways) { if (w.a >= upto || w.b >= upto) continue; const p = see(loc[w.a][0], loc[w.a][1], cam), q = see(loc[w.b][0], loc[w.b][1], cam); if (p[1] > h || q[1] > h) continue; const dx = q[0] - p[0], dy = q[1] - p[1], d = hypot(dx, dy) || 1, gap = min(d * .3, 8 + 4 * cam.f), hot = on.k === 'place' && (w.a === on.i || w.b === on.i); c.globalAlpha = hot ? .6 : a; c.strokeStyle = g.hue; c.beginPath(); c.moveTo(p[0] + dx / d * gap, p[1] + dy / d * gap); c.lineTo(q[0] - dx / d * gap, q[1] - dy / d * gap); c.stroke(); } }); c.globalAlpha = 1;
-    },
-    parts(/** @type {any} */ cam, /** @type {any} */ lv) {
-      const { W, H, narrow } = S, R = W * (narrow ? 2.4 : 1.25), top = crest(), ball = [W / 2, cam.y0, cam.z], hue = hueAt(S, lv.on, lv.was);
-      return [{ ball: [W / 2 + sin(t0 / 60000) * 14, cam.y0, 1 + (cam.z - 1) * .16], cam: [W / 2 + (cam.x - W / 2) * .1, cam.y * .1 + H / 2 * .9].map(v => v / .3), from: 0, count: dust, flat_: 1, size: .62, alpha: 1 - .3 * cam.f, on: [-1, 0, -1, 0], was: [-1, 0, -1, 0] },
-        { ball, cam: [cam.x, cam.y], from: dust, count: stars - dust, flat_: 1, soft_: 1, size: 9 + 5 * cam.f, tinted: .85, alpha: .5 },
-        { ball: [W / 2, top + R, R], hue, sun: [0, .26 * W / R, places.length ? .72 : .5, 1], air_: 1 }];
-    },
-  };
-}
-export const LOOKS = /** @type {Record<string, (S: any) => any>} */ ({ orbit, night, planets, sky });
+export const LOOKS = /** @type {Record<string, (S: any) => any>} */ ({ globe, orbit, night });
