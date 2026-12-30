@@ -1,0 +1,37 @@
+/* ================= the foot of the front page: dusk =================
+   What else is ready to read, on the far side of the hero's world, down to its lit edge; under that, the way back to the box, for
+   everything that isn't written yet; then the fine print. The world, and each name's place on it, are src/app/13-foot.js.
+   Nobody's first screen has any of this, so none of it is among a page's first styles (scripts/build.mjs) */
+.land-foot{position:relative;isolation:isolate;box-sizing:border-box;padding:150px 28px 40px;overflow:clip;overflow-anchor:none}
+/* until the names have their places, as tall as it was the last time */
+.land-foot:not(.set){min-height:var(--foot-h,0px)}
+.land-foot:not(.set) .lf-more{opacity:0}
+/* drawn as the hero is, with its edge at the top, and turned over */
+.lf-world{position:absolute;left:0;top:0;z-index:-1;width:100%;pointer-events:none;transform:scaleY(-1)}
+.lf-world canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .42s linear}
+.lf-more h2{margin-bottom:18px;font:500 15px/20px var(--f-ui);color:var(--faint)}
+.lf-more ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));justify-content:space-between;margin:0;padding:0;list-style:none;font-size:15.5px}
+.lf-more a{display:inline-block;padding:4px 0;font:400 1em/1.55 var(--f-ui);letter-spacing:-.003em;white-space:nowrap;color:rgba(236,236,238,.7);text-decoration:underline transparent;text-underline-offset:4px;transition:color var(--d-quick) var(--ease-out),text-decoration-color var(--d-quick) var(--ease-out)}
+.lf-more :is(a:hover,a:focus-visible,.read a){color:var(--ink)}
+.lf-more :is(a:hover,a:focus-visible){text-decoration-color:var(--kc)}
+/* already read: a point in its kind's colour */
+.lf-more .read a::after{content:"";display:inline-block;width:5px;height:5px;margin-left:7px;border-radius:50%;background:var(--kc);vertical-align:2px}
+/* the topics of the cards that a wide screen leaves out */
+.lf-extra{display:none}
+.lf-ask{display:block;margin:clamp(70px,5.4vw,120px) auto 0;padding:10px 24px;border:0;background:none;color:var(--ink);font:650 clamp(40px,4.2vw,84px)/1.05 var(--f-ui);letter-spacing:-.045em;cursor:pointer}
+.lf-ask svg{display:block;width:26px;height:10px;margin:22px auto 0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.5;transition:opacity var(--d-fast) var(--ease-out),transform var(--d-medium) var(--ease-out)}
+.lf-ask:is(:hover,:focus-visible) svg{opacity:1;transform:translateY(-5px)}
+/* the fine print: the wordmark at one side, the credits at the other */
+.lf-base{display:grid;grid-template-columns:80px minmax(0,1fr) 80px;align-items:baseline;gap:32px;margin-top:clamp(52px,3.6vw,90px);color:var(--faint)}
+.lf-mark{font:900 19px/1 var(--f-dot);letter-spacing:-.02em;color:var(--ink)}
+.credit,.lf-cr{font:400 12.5px/1.6 var(--f-ui)}
+.credit{justify-self:center;max-width:104ch;text-align:center;text-wrap:balance}
+.lf-cr{justify-self:end;margin:-6px 0;padding:6px 0;color:inherit;text-decoration-color:var(--line-2)}
+.lf-cr:hover{color:var(--ink)}
+@media (min-width:1100px){ .lf-extra{display:list-item} }
+@media (max-width:760px){
+  .lf-base{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .credit{max-width:36ch}
+}
+@media (max-width:560px){ .land-foot{padding:150px 16px 36px} }
+@media (prefers-reduced-motion:reduce){ .lf-world canvas{transition:none} }

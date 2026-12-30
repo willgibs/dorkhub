@@ -115,8 +115,12 @@ a "subtle yet beautiful" edge, a hair of light in the picture's own colours, bec
 more floating images". The title stands in the picture, on a shade of that picture's own dark, never plain black. The large and the wide
 say their topic's hook under it; the others say theirs when pointed at, while the card's light spills on the page and the rest go down.
 
-The page ends as a tool does, not a toy: an index of every other page that is ready to read, then the fine print. The wordmark
-drawn across it in lamps "feels a bit junior and playful, not for a sleek modern tool".
+The page ends where the hero began, on the far side of the same world: the other pages that are ready to read stand on it in columns,
+down to its lit edge, and in the sky under that is one question, "Anything else?", which goes back up to the box. Then the fine print.
+Will chose it from three (2026-12-30): "Dusk definitely wins by bringing that hero concept to a nice conclusion at the bottom." The
+light is white until a name is pointed at, and then its kind's colour. The two halves mirror each other, which needs names of
+about a length: the "overly long topics" and a "stray question" stay out of it (`FOOT` in `lib/front.js`). It is a tool's end, not a toy's: the
+wordmark drawn across it in lamps "feels a bit junior and playful, not for a sleek modern tool".
 
 A card is a cover. "The goal of these visuals is to capture attention and get people into reading articles, not playing with
 demos." A gorgeous picture in the dark, one light that comes on as its turn comes, a kind and a title. Each opens a page that

@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { before, test } from 'node:test';
 import { gzipSync } from 'node:zlib';
-import { CARDS } from '../lib/front.js';
+import { CARDS, FOOT } from '../lib/front.js';
 import { GENERIC, images, knownPages } from '../lib/share.js';
 import { count, onlyPlace } from '../src/app/18-count.js';
 import { buildSite } from '../scripts/build.mjs';
@@ -37,7 +37,8 @@ test('each known page is the same page under a head of its own, and arrives with
 
 test('the front page arrives drawn; an address with no page of its own arrives with nothing drawn', async () => {
   const view = VIEW.exec(read('index.html'))?.[1] || ''; assert.match(view, /<h1[^>]*>Learn about /); assert.match(view, /\d+ free pages</);
-  for (const p of await knownPages()) assert.ok(view.includes(`href="${p.path}"`), `the front page leads to ${p.title}`);
+  /* its cards and the index at its foot name every page there is, but for the few the index leaves out for their length */
+  for (const p of await knownPages()) assert.equal(view.includes(`href="${p.path}"`), FOOT[p.title] !== '', `the front page leads to ${p.title}`);
   /* it is dark in either theme, from the first frame; a page is in the reader's */
   const front = read('index.html'); assert.match(front, /<html[^>]* data-theme="dark"/); assert.equal(front.match(/name="theme-color" content="#050506"/g)?.length, 2);
   for (const f of ['black-holes.html', 'page.html']) { assert.doesNotMatch(read(f), /<html[^>]* data-theme/); assert.match(read(f), /content="#FCFCFB" media="\(prefers-color-scheme: light\)"/); }

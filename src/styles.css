@@ -956,25 +956,6 @@ details.leaving>.pop,details.leaving>.more-pop{animation:popout var(--d-quick) v
 .dc-mark{display:inline-flex;flex:none;margin-left:-3px;color:var(--kc,var(--acc))}
 .dc-mark .ic{width:13px;height:13px;fill:currentColor;stroke:none}
 .door:hover{background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent),0 6px 16px -10px rgba(16,17,20,.3)}
-/* the footer: an index of what else is ready to read, as wide as the cards above it, then the fine print on one line */
-.land-foot{max-width:1180px;margin:clamp(72px,8vw,112px) auto 0;padding:0 28px 40px}
-.lf-more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:24px;padding:28px 0 clamp(48px,5vw,72px);border-top:1px solid var(--line-2)}
-.lf-more h2{font:600 14px/28px var(--f-ui);letter-spacing:-.006em}
-.lf-more ul{columns:4;column-gap:24px;margin:0;padding:0;list-style:none}
-.lf-more li{break-inside:avoid}
-.lf-more a{display:inline-block;padding:4px 0;font:400 14px/20px var(--f-ui);letter-spacing:-.003em;color:var(--mute);text-decoration:underline transparent;text-underline-offset:4px;transition:color var(--d-quick) var(--ease-out),text-decoration-color var(--d-quick) var(--ease-out)}
-.lf-more a:hover,.lf-more a:focus-visible{color:var(--ink);text-decoration-color:var(--kc)}
-/* already read: a point in its kind's colour */
-.lf-more .read a{color:var(--ink)}
-.lf-more .read a::after{content:"";display:inline-block;width:5px;height:5px;margin-left:7px;border-radius:50%;background:var(--kc);vertical-align:2px}
-.lf-base{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);align-items:baseline;gap:24px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint)}
-.lf-fine{display:flex;justify-content:space-between;align-items:baseline;gap:24px}
-.lf-mark{font:900 19px/1 var(--f-dot);letter-spacing:-.02em;color:var(--ink)}
-.credit,.lf-cr{font:400 12.5px/1.6 var(--f-ui)}
-.credit{max-width:78ch;text-wrap:pretty}
-.lf-cr{margin:-6px 0;padding:6px 0;color:inherit;text-decoration-color:var(--line-2)}
-.lf-cr:hover{color:var(--ink)}
-.lf-extra{display:none}
 /* ---------- the front page on a wide screen ----------
    Will (2026-12-29): "Still is more beautiful as a single view". The heading and the composer have the sky, the globe is a
    horizon under them (13-globe.js), and nothing on it speaks until it is pointed at. The window's width is used from the
@@ -1002,12 +983,9 @@ details.leaving>.pop,details.leaving>.more-pop{animation:popout var(--d-quick) v
   .hero-more:hover,.hero-more:focus-visible{opacity:1}
   .scrolled .hero-more:not(:focus-visible),.hero:has(.composer.open) .hero-more{opacity:0;pointer-events:none}
   .scrolled .hero-more svg{animation-play-state:paused}
-  .lf-more ul{columns:6}
-  .lf-extra{display:list-item}
 }
 @keyframes leaddown{0%,44%,100%{transform:none}18%{transform:translateY(5px)}}
 @media (prefers-reduced-motion:reduce){ .hero-more svg,.hero.intro .hero-more{animation:none} }
-@media (max-width:900px){ .lf-more{grid-template-columns:minmax(0,1fr);gap:8px} .lf-more ul{columns:3} .lf-base{grid-template-columns:minmax(0,1fr);gap:12px} }
 @media (max-width:560px){
   /* the hero is exactly one screen */
   .hero{--peek:120px}
@@ -1029,9 +1007,6 @@ details.leaving>.pop,details.leaving>.more-pop{animation:popout var(--d-quick) v
   .cvoice .pop{left:0;right:0;top:calc(100% + 8px);width:auto}
   /* no room for its name beside what is typed: the voice's button takes the accent instead */
   .ctool b{display:none}.ctool:has(b:not(:empty)){color:var(--acc)}
-  .land-foot{padding:0 16px 36px}
-  .lf-more ul{columns:2}
-  .lf-more a{padding:6px 0}
 }
 /* on the landing the top bar is the wordmark and Your world: keys and voice live in the composer, and there is one theme. The
    theme switch is on every other page (on a phone, in the menu) */
