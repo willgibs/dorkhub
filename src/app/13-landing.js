@@ -3,7 +3,7 @@
    below it lead into the front page's topics, chosen and drawn by hand (lib/front.js; the build puts the
    topics in FRONT, the cards in CARDS). Each opens a page written ahead of time. Surprise me, and the doors a paused or used-up page offers, open only those, and the pages
    written before them (EARLIER): free and instant. */
-import { CARDS as SIZES, EARLIER, FRONT, THREADS } from 'dorkhub:build';
+import { CARDS as SIZES, EARLIER, FOOT, FRONT, THREADS } from 'dorkhub:build';
 import { capFirst, clip } from '../shared/article.js';
 import { asksQuestion, routeOf, topicKey } from '../shared/world.js';
 import { cardCover, cover } from '../shared/covers.js';
@@ -126,7 +126,7 @@ function renderFront() {
   nearPics();
   /* the globe, and what lies below the fold, wait on arriving at the top for the heading and the composer to be shown;
      coming back to a place further down, everything is there first */
-  const after = () => { if (!grid.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); const wc = $('#worldStage'); if (wc) mountWorldCard(wc); startFx(); import('./13-foot.js').then(m => m.dressFoot()); };
+  const after = () => { if (!grid.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); const wc = $('#worldStage'); if (wc) mountWorldCard(wc); startFx(); import('./13-foot.js').then(m => m.dressFoot(), () => $('.land-foot')?.classList.add('set')); };
   if (FIRST && !(history.state && history.state.y)) requestAnimationFrame(() => setTimeout(after)); else after();
 }
 /* a reader's world takes the last card's slot, at its size: all of it, edge to edge */
@@ -269,15 +269,17 @@ ${footHTML()}`;
 /* ================= the footer: every other page that is ready to read, and the fine print =================
    The cards show a third of what is written ahead of time; the rest close the front page as an index, in order, each a
    way in as free and instant as a card. A wide screen shows fewer cards, so the rest of their topics are here too, there
-   alone. One already read keeps a point in its kind's colour. */
+   alone. One already read keeps a point in its kind's colour. What isn't written yet has the composer, so the page ends by
+   asking for it. 13-foot.js sets all this on the far side of the hero's world. */
 function footHTML() {
   const cards = new Map(CARDS.map(c => [c.t, c.desk])), read = worldIndex().read; if (worldCount() > 0) cards.delete(LAST.t);
-  const rest = DOORS.filter(d => !cards.get(d.t)).sort((a, b) => a.t.localeCompare(b.t));
+  const rest = DOORS.map(d => ({ ...d, n: FOOT[d.t] ?? d.t })).filter(d => d.n && !cards.get(d.t)).sort((a, b) => a.n.localeCompare(b.n));
   const cls = (/** @type {(string | false)[]} */ ...c) => { const on = c.filter(Boolean).join(' '); return on ? ` class="${on}"` : ''; };
-  const item = d => `<li${cls(cards.has(d.t) && 'lf-extra', read.has(topicKey(d.t)) && 'read')}${kattr(d.k)}><a href="${esc(routeOf({ title: d.t, lens: 'encyclopedic', q: asksQuestion(d.t), ctx: '', bridge: null }))}" data-way="${esc(d.t)}">${esc(d.t)}</a></li>`;
+  const item = d => `<li${cls(cards.has(d.t) && 'lf-extra', read.has(topicKey(d.t)) && 'read')}${kattr(d.k)}><a href="${esc(routeOf({ title: d.t, lens: 'encyclopedic', q: asksQuestion(d.t), ctx: '', bridge: null }))}" data-way="${esc(d.t)}">${esc(d.n)}</a></li>`;
   return `<footer class="land-foot">
   <nav class="lf-more" aria-labelledby="footH"><h2 id="footH">More to read</h2><ul>${rest.map(item).join('')}</ul></nav>
-  <div class="lf-base"><span class="lf-mark" aria-hidden="true">dorkhub</span><div class="lf-fine"><p class="credit">Every page is written by AI and can contain mistakes, so check anything you plan to repeat. Your world stays in this browser. Visits are counted, without cookies; what you read never is.</p><a class="lf-cr" href="/licenses.txt">Credits</a></div></div>
+  <button type="button" class="lf-ask">Anything else?<svg viewBox="0 0 26 10" aria-hidden="true"><path d="M1.5 8.5 13 2l11.5 6.5"/></svg></button>
+  <div class="lf-base"><span class="lf-mark" aria-hidden="true">dorkhub</span><p class="credit">Every page is written by AI and can contain mistakes, so check anything you plan to repeat. Your world stays in this browser. Visits are counted, without cookies; what you read never is.</p><a class="lf-cr" href="/licenses.txt">Credits</a></div>
 </footer>`;
 }
 /* The front page is put in the view, or, when the page arrived with it drawn (19-first.js), kept as it stands, with what is

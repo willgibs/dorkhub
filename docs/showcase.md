@@ -15,7 +15,8 @@ or *Lewis gun*. Keep a script under about 20 page loads a minute on the live sit
 2. The covers, whose lights come on one at a time as you scroll. From 1100 px wide they are a mosaic: rest the pointer on Tutankhamun,
    whose light spills on the page and whose hook comes up. Strongest: Black holes, Tutankhamun, Northern lights,
    Diamonds, Wormholes, Octopuses, Lightning; and, on a narrower screen only, Fractals, Roman concrete and Enigma machine.
-3. The index at the foot: every other page that is ready to read.
+3. The foot: the index on the far side of the same world, whose light comes up as the page ends. Rest the pointer on Volcanoes, then on
+   Origami, and the light takes each kind's colour; then press "Anything else?", which goes back up to the box.
 4. A page, such as `/black-holes`. Then `/origami` and `/magnets`, whose drawings follow the pointer.
 5. The moves: a card's picture and title travel into its page, and travel home on Back. The same for links and Your world.
 6. Your world, after reading six or more pages so it has a shape.

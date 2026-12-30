@@ -31,7 +31,7 @@ const unit = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return v.map(x 
 /* v turned about the axis k */
 const turned = (v, k, th) => { const c = Math.cos(th), s = Math.sin(th), d = dot3(k, v) * (1 - c), x = cross(k, v); return [v[0] * c + x[0] * s + k[0] * d, v[1] * c + x[1] * s + k[1] * d, v[2] * c + x[2] * s + k[2] * d]; };
 /* how the ball is held: where its three axes point, turned about the upright and then tipped */
-const held = (yaw, pitch) => [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(v => turned(turned(v, [0, 1, 0], yaw), [1, 0, 0], pitch));
+export const held = (yaw, pitch) => [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(v => turned(turned(v, [0, 1, 0], yaw), [1, 0, 0], pitch));
 const see = (B, v) => [B[0][0] * v[0] + B[1][0] * v[1] + B[2][0] * v[2], B[0][1] * v[0] + B[1][1] * v[1] + B[2][1] * v[2], B[0][2] * v[0] + B[1][2] * v[1] + B[2][2] * v[2]];
 /* the i-th of n points spread evenly between two heights */
 const fib = (n, i, lo = -1, hi = 1) => { const y = lo + (i + .5) * (hi - lo) / n, r = Math.sqrt(1 - y * y); return [Math.cos(i * 2.39996) * r, y, Math.sin(i * 2.39996) * r]; };
@@ -264,7 +264,7 @@ function globe(stage, data, read) {
   /* its body is drawn again only when something about it has changed */
   const show = sun => {
     const veil = ground ? { ...quiet(), ...glow } : { words: [0, 0, 1, 1], said: 0, ...DARK }, sky = day.on && day.c ? { dawn: [...day.c, day.s * smooth(day.up)], rise: [day.x, W * .2 * (.4 + .6 * smooth(day.up)), day.up] } : {}, now = [yaw, pitch, sunX, ...(ground ? Object.values(glow).flat() : []), ...Object.values(sky).flat()].map(v => v.toFixed(4)).concat(String(come), ...veil.words.map(v => v.toFixed(1)), veil.said.toFixed(3), ink).join();
-    if (body && (body.stale || now !== drawn)) { drawn = now; body.draw({ turn: B.flat(), ball: [cx, cy, R], sun, ink: tint, room: [W, H], calm: [core.x, core.y, core.rx, core.ry], ...veil, ...sky, dpr: D, come: smooth(come) }); }
+    if (body && (body.stale || now !== drawn)) { drawn = now; body.size(W, H, D); body.draw({ turn: B.flat(), ball: [cx, cy, R], sun, ink: tint, room: [W, H], calm: [core.x, core.y, core.rx, core.ry], ...veil, ...sky, dpr: D, come: smooth(come) }); }
   };
 
   /** @param {number} dt @param {number} who the topic that has the light, or -1 */

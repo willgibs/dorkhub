@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { CARDS, DOORS, EARLIER, FRONT, PLATES, THREADS } from '../lib/front.js';
+import { CARDS, DOORS, EARLIER, FOOT, FRONT, PLATES, THREADS } from '../lib/front.js';
 import { KINDS } from '../src/shared/article.js';
 import { SHAPES, cardCover, cover } from '../src/shared/covers.js';
 import { DRAWINGS } from '../src/shared/drawings.js';
-import { slugOf, topicKey } from '../src/shared/world.js';
+import { asksQuestion, slugOf, topicKey } from '../src/shared/world.js';
 
 const titles = new Set(FRONT.map(t => t.t));
 const https = (/** @type {string} */ u) => /^https:\/\/[^\s"]+$/.test(u);
@@ -58,4 +58,11 @@ test('the cards tile without holes, on a laptop, a tablet and a wide screen', ()
   assert.equal(holes(CARDS.map(c => size[c.size]), 6), 0); assert.equal(holes(CARDS.map(c => size[c.tab || c.size]), 4), 0);
   /* the last card's place becomes the reader's world (13-landing.js), so a wide screen has it too */
   const desk = { large: [2, 2], tall: [1, 2], wide: [2, 1], one: [1, 1] }; assert.equal(holes(CARDS.flatMap(c => (c.desk ? [desk[c.desk]] : [])), 4), 0); assert.ok(CARDS[CARDS.length - 1].desk);
+});
+
+test('the index at the foot of the front page has short names, no two alike, and no question', () => {
+  const by = new Map(DOORS.map(d => [d.t, d])); for (const t of Object.keys(FOOT)) assert.ok(by.has(t), `${t} is a topic`);
+  for (const c of CARDS) assert.notEqual(FOOT[c.t], '', `${c.t} has a card, and its name in the index where the card isn't shown`);
+  const names = DOORS.map(d => FOOT[d.t] ?? d.t).filter(Boolean); assert.equal(new Set(names).size, names.length);
+  for (const n of names) assert.ok(n.length <= 17 && !asksQuestion(n), `${n} is too long for its column, or a question`);
 });

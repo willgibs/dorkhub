@@ -101,10 +101,10 @@ export function globeBody(stage) {
 /** the same world, drawn once on a canvas of its own: the foot of the front page (13-foot.js), while the hero is out of sight. False where
     it can't be @param {HTMLCanvasElement} to @param {number} w @param {number} h @param {number} d @param {any} o as draw's */
 export function worldOn(to, w, h, d, o) {
-  if (!KEPT || !LAID) return false; const { canvas } = KEPT, was = [canvas.width, canvas.height];
+  if (!KEPT || !LAID) return false; const { canvas } = KEPT;
   KEPT.size(w, h, d); KEPT.draw({ ...o, room: [w, h], dpr: d });
   if (to.width !== canvas.width || to.height !== canvas.height) { to.width = canvas.width; to.height = canvas.height; }
-  const c = to.getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(canvas, 0, 0); KEPT.size(was[0], was[1], 1); return true;
+  const c = to.getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(canvas, 0, 0); KEPT.clear(); return true;
 }
 function make() {
   const canvas = document.createElement('canvas'); canvas.className = 'globe globe-body'; canvas.setAttribute('aria-hidden', 'true');
@@ -150,8 +150,10 @@ function make() {
     canvas, soft,
     /** what is on it is no longer what was drawn */
     get stale() { return stale; },
-    /** @param {number} w @param {number} h @param {number} d pixels to a CSS pixel */
-    size(w, h, d) { canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); stale = true; },
+    /** its size, given again only where it is another: that takes longer than a drawing does @param {number} w @param {number} h @param {number} d pixels to a CSS pixel */
+    size(w, h, d) { const x = Math.round(w * d), y = Math.round(h * d); if (canvas.width !== x || canvas.height !== y) { canvas.width = x; canvas.height = y; } stale = true; },
+    /** nothing on it, until it is next drawn */
+    clear() { gl.clear(gl.COLOR_BUFFER_BIT); stale = true; },
     /** what it is a world of @param {number[][]} homes @param {{ a: number, b: number, arc: number[][] }[]} ways */
     world(homes, ways) {
       /* the same world all visit, unless its towns are laid out another way (13-globe.js seat) */

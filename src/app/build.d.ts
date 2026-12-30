@@ -14,7 +14,8 @@ declare module 'dorkhub:build' {
   export const TOPICS: { own: string, first: string, rest: string };
   /** the pages written before the front page's topics */
   export const EARLIER: { t: string, k: string, h: string }[];
+  /** what the index at the front page's foot calls a topic, if not by its title; '' leaves it out */
+  export const FOOT: Record<string, string>;
 }
 /* the drawings' styles, as words (scripts/build.mjs) */
 declare module '*/plates.css' { const styles: string; export default styles; }
-declare module '*/foot.css' { const styles: string; export default styles; }

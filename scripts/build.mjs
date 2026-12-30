@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { basename, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build, transform } from 'esbuild';
-import { CARDS, EARLIER, FRONT, PLATES, THREADS } from '../lib/front.js';
+import { CARDS, EARLIER, FOOT, FRONT, PLATES, THREADS } from '../lib/front.js';
 import { frontMeta, images, knownPages, metaTags, pageMeta, siteOf } from '../lib/share.js';
 import { trialConfig } from '../lib/trial.js';
 import { KIND_LETTERS } from '../src/shared/suggest.js';
@@ -36,6 +36,7 @@ const buildData = (env, topics) => Object.entries({
   CARDS: CARDS.map(({ t, size, tab, desk }) => ({ t, size, tab, desk })),
   THREADS: THREADS.map(({ a, b, l }) => ({ a, b, l })),
   EARLIER,
+  FOOT,
 }).map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};`).join('\n');
 
 /* The page arrives drawn (src/app/19-first.js): the app's own drawing code runs here once, in Node, as it would for a first
@@ -58,7 +59,7 @@ export async function buildSite(out, env = process.env) {
     b.onResolve({ filter: /^dorkhub:build$/ }, () => ({ path: 'build', namespace: 'dorkhub' }));
     b.onLoad({ filter: /.*/, namespace: 'dorkhub' }, () => ({ contents: buildData(env, topics), loader: 'js' }));
     /* the drawings' styles are words in their script, which puts them in the few pages that have one */
-    b.onLoad({ filter: /[\\/](plates|foot)\.css$/ }, async ({ path }) => ({ contents: (await transform(readFileSync(path, 'utf8'), { loader: 'css', minify: true, charset: 'utf8' })).code.trim(), loader: 'text', watchFiles: [path] }));
+    b.onLoad({ filter: /[\\/]plates\.css$/ }, async ({ path }) => ({ contents: (await transform(readFileSync(path, 'utf8'), { loader: 'css', minify: true, charset: 'utf8' })).code.trim(), loader: 'text', watchFiles: [path] }));
   } }];
   /* names carry a hash of what is inside, so a browser keeps them for good (vercel.json). A module imported on demand
      (the drawings) is a file of its own */
@@ -79,9 +80,9 @@ export async function buildSite(out, env = process.env) {
   const attr = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   const link = (/** @type {string} */ rel, /** @type {string} */ href, more = '') => `<link rel="${rel}" href="${href}"${more}>`;
   const rules = rulesOf(readFileSync(join(out, css), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
-  /* a wide screen's cards are all below its first screen, and nothing is open over a page as it arrives (src/pop.css), so how
-     they look can come with the rest */
-  const later = (/** @type {string} */ selector, /** @type {string} */ within) => (/min-width:\s*1100px/.test(within) && selector.startsWith('.bento')) || /\bdialog\b|\.(sh|om|hc|mi|mn)-|^\.(mi|keys|omni|hcard|pmenu|pop|menu|more-pop|tip|toast)\b|^:is\(\.(pop|more-pop|mi|tip)\b/.test(selector);
+  /* a wide screen's cards are all below its first screen, as the page's foot is on any (src/foot.css), and nothing is open over
+     a page as it arrives (src/pop.css), so how they look can come with the rest */
+  const later = (/** @type {string} */ selector, /** @type {string} */ within) => (/min-width:\s*1100px/.test(within) && selector.startsWith('.bento')) || /^\.(land-foot|lf-|credit)|\bdialog\b|\.(sh|om|hc|mi|mn)-|^\.(mi|keys|omni|hcard|pmenu|pop|menu|more-pop|tip|toast)\b|^:is\(\.(pop|more-pop|mi|tip)\b/.test(selector);
   /** @param {import('../lib/share.js').Meta} meta @param {{ at?: string, id?: string, kind?: string, view?: string, cls?: string, more?: string, text?: string }} [o] what the page arrives
       with: the address it is drawn for, its page, and its first screen */
   const pageHTML = (meta, { at = '', id = '', kind = 'concept', view = '', cls = '', more = '', text = '' } = {}) => {

@@ -131,6 +131,10 @@ word, `api/picture` finds a page's Wikipedia picture, `api/share` answers link p
   at most, so they never change font as they are read.
 - **Files in `/assets` are named by their content.** Browsers keep them, checking once a day, so one found missing during a
   deployment heals. A page left open over a deployment may ask for a drawing that is gone; it reads on without it.
+- The front page's foot is a list in the page (`footHTML` in `src/app/13-landing.js`), set on the curve and lit by `src/app/13-foot.js`, a file
+  fetched once the page has settled. Its world is the hero's own globe (`worldOn` in `13-globe-body.js`): there is one WebGL canvas, lent to
+  the foot while the hero is out of sight and copied to a plain one, so it is drawn when the foot is set or its light changes
+  colour, never while the page scrolls. `src/foot.css` has its styles.
 - What opens over a page is styled in `src/pop.css` and opened by `show()` in `src/app/08-pop.js`, which gives it the colour it is lit in.
   Nothing is open as a page arrives, so the build leaves these styles out of a page's first ones. What is inside a `<details>` is
   out of reach of `*{box-sizing:inherit}`, so a menu in one says how it is measured itself.
