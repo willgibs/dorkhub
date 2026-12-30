@@ -59,7 +59,7 @@ export async function buildSite(out, env = process.env) {
     b.onResolve({ filter: /^dorkhub:build$/ }, () => ({ path: 'build', namespace: 'dorkhub' }));
     b.onLoad({ filter: /.*/, namespace: 'dorkhub' }, () => ({ contents: buildData(env, topics), loader: 'js' }));
     /* the drawings' styles are words in their script, which puts them in the few pages that have one */
-    b.onLoad({ filter: /[\\/]plates\.css$/ }, async ({ path }) => ({ contents: (await transform(readFileSync(path, 'utf8'), { loader: 'css', minify: true, charset: 'utf8' })).code.trim(), loader: 'text', watchFiles: [path] }));
+    b.onLoad({ filter: /[\\/](plates|yw)\.css$/ }, async ({ path }) => ({ contents: (await transform(readFileSync(path, 'utf8'), { loader: 'css', minify: true, charset: 'utf8' })).code.trim(), loader: 'text', watchFiles: [path] }));
   } }];
   /* names carry a hash of what is inside, so a browser keeps them for good (vercel.json). A module imported on demand
      (the drawings) is a file of its own */

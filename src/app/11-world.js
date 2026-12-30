@@ -6,7 +6,7 @@ import { clip, plain, typeset } from '../shared/article.js';
 import { buildAtlas, findRegions, layOut, leadsOf, meetings, placeKeyOf, unjoined } from '../shared/atlas.js';
 import { routeOf, slugOf, topicKey } from '../shared/world.js';
 import { kattr } from './01-data.js';
-import { $, $$, announce, errText, esc, reducedMotion, relTime, save, store, toast, writeList } from './02-util.js';
+import { $, $$, announce, applyTheme, errText, esc, reducedMotion, relTime, save, store, toast, writeList } from './02-util.js';
 import { ic } from './03-icons.js';
 import { CUR, canVT, curPage, go, openTopic, pageOf, trailPages } from './04-pages.js';
 import { WV } from './05-render.js';
@@ -43,7 +43,7 @@ export function atlasNow() {
   NOW = { v: WV, cur, atlas }; return atlas;
 }
 /** what a page leads to that isn't read, nearest first @param {import('../shared/atlas.js').Atlas} atlas @param {number} i */
-const leads = (atlas, i) => leadsOf(atlas, i, pageOf(atlas.places[i]?.pid)?.links || []);
+export const leads = (atlas, i) => leadsOf(atlas, i, pageOf(atlas.places[i]?.pid)?.links || []);
 /** the topics off the coast of the whole world: where pages meet, and while there are few of those, the first ways on
     @param {import('../shared/atlas.js').Atlas} atlas */
 function offTheCoast(atlas) {
@@ -81,18 +81,18 @@ const listed = (/** @type {string[]} */ names, most = 3) => { const n = names.sl
     @param {{ title: string, kind?: string, sub?: string, href: string, at: string, read?: boolean, end?: string }} o */
 const row = ({ title, kind = '', sub = '', href, at, read = true, end = '' }) => `<li><a class="wo-r" href="${esc(href)}" data-at="${esc(at)}"${kattr(kind)}><i class="wo-d${read ? '' : ' off'}" aria-hidden="true"></i><b>${esc(title)}</b>${end ? `<em>${end}</em>` : ''}${sub ? `<span>${sub}</span>` : ''}</a></li>`;
 const placeRow = (/** @type {import('../shared/atlas.js').Atlas} */ atlas, /** @type {number} */ i, sub = '', end = '') => { const p = atlas.places[i], pg = pageOf(p.pid); return row({ title: p.title, kind: p.kind, sub, end, href: routeOf(pg?.req || { title: p.title }), at: `p:${i}` }); };
-const shoreRow = (/** @type {any} */ u, /** @type {string} */ sub) => row({ title: u.title, kind: u.kind, sub, href: routeOf({ title: u.title, lens: store.settings.lens }), at: `u:${u.key}`, read: false });
+export const shoreRow = (/** @type {any} */ u, /** @type {string} */ sub) => row({ title: u.title, kind: u.kind, sub, href: routeOf({ title: u.title, lens: store.settings.lens }), at: `u:${u.key}`, read: false });
 const regionRow = (/** @type {import('../shared/atlas.js').Atlas} */ { regions, places }, /** @type {number} */ i) => { const r = regions[i]; return `<li><button class="wo-r wo-g" type="button" data-at="g:${i}"><b>${esc(r.name)}</b><em>${r.places.length}</em>${r.places.length > 2 || r.named ? `<span class="wo-one">${esc([...r.places].sort((a, b) => places[b].deg - places[a].deg).map(p => places[p].title).join(', '))}</span>` : ''}</button></li>`; };
-const trailRow = (/** @type {any} */ t) => { const ps = trailPages(t); return `<li><button class="wo-r wo-g" type="button" data-at="t:${esc(t.id)}"><b>${esc(clip(ps[0].title, 40))}${ps.length > 1 ? ` <i class="wo-to">to</i> ${esc(clip(ps.at(-1).title, 40))}` : ''}</b><em>${ic('play')}</em><span>${s(ps.length, 'topic')}, ${esc(relTime(t.steps.at(-1)[1]))}</span></button></li>`; };
-const part = (/** @type {string} */ name, /** @type {string[]} */ rows, more = '') => (rows.length ? `<section class="wo-s"><h2 class="lbl">${name}</h2><ul>${rows.join('')}</ul>${more}</section>` : '');
+export const trailRow = (/** @type {any} */ t) => { const ps = trailPages(t); return `<li><button class="wo-r wo-g" type="button" data-at="t:${esc(t.id)}"><b>${esc(clip(ps[0].title, 40))}${ps.length > 1 ? ` <i class="wo-to">to</i> ${esc(clip(ps.at(-1).title, 40))}` : ''}</b><em>${ic('play')}</em><span>${s(ps.length, 'topic')}, ${esc(relTime(t.steps.at(-1)[1]))}</span></button></li>`; };
+export const part = (/** @type {string} */ name, /** @type {string[]} */ rows, more = '') => (rows.length ? `<section class="wo-s"><h2 class="lbl">${name}</h2><ul>${rows.join('')}</ul>${more}</section>` : '');
 /** a list that shows its first few until asked for the rest */
 const folded = (/** @type {string} */ name, /** @type {string[]} */ rows, /** @type {number} */ most) => (rows.length > most + 1 ? part(name, rows.map((r, i) => (i < most ? r : r.replace('<li>', '<li hidden>'))), `<button class="wo-more" type="button" data-wo="more">All ${rows.length}</button>`) : part(name, rows));
 /** what to remember a page by: the one thing kept from it, or else its first line */
 const lineOf = (/** @type {import('../shared/atlas.js').Atlas} */ atlas, /** @type {number} */ i) => { const p = pageOf(atlas.places[i]?.pid); return p?.keep || typeset(plain(p?.deck || '')); };
 const kept = (/** @type {import('../shared/atlas.js').Atlas} */ atlas, /** @type {number} */ i) => !!pageOf(atlas.places[i]?.pid)?.keep;
 /** two topics nothing joins yet, another two each day @param {import('../shared/atlas.js').Atlas} atlas */
-const apart = atlas => { const two = atlas.places.length > 3 ? unjoined(atlas, Math.floor(Date.now() / 864e5)) : null; if (!two) return ''; const [a, b] = two.map(i => atlas.places[i].title); return part('Nothing joins these yet', [`<li><button class="wo-r wo-g" type="button" data-at="b:${two.join()}"><b>${esc(clip(a, 40))} <i class="wo-to">and</i> ${esc(clip(b, 40))}</b><em>${ic('connect')}</em><span>Write the page that does, and land comes up between them.</span></button></li>`]); };
-const metOn = (/** @type {import('../shared/atlas.js').Atlas} */ { places }, /** @type {any} */ u) => `On ${listed(u.from.map((/** @type {number} */ i) => places[i].title))}`;
+export const apart = atlas => { const two = atlas.places.length > 3 ? unjoined(atlas, Math.floor(Date.now() / 864e5)) : null; if (!two) return ''; const [a, b] = two.map(i => atlas.places[i].title); return part('Nothing joins these yet', [`<li><button class="wo-r wo-g" type="button" data-at="b:${two.join()}"><b>${esc(clip(a, 40))} <i class="wo-to">and</i> ${esc(clip(b, 40))}</b><em>${ic('connect')}</em><span>Write the page that does, and land comes up between them.</span></button></li>`]); };
+export const metOn = (/** @type {import('../shared/atlas.js').Atlas} */ { places }, /** @type {any} */ u) => `On ${listed(u.from.map((/** @type {number} */ i) => places[i].title))}`;
 const backTo = (/** @type {string} */ at, /** @type {string} */ name) => `<button class="wo-back" type="button" data-at="${at}">${ic('left')}<span>${esc(name)}</span></button>`;
 
 /** what the column says, for what is chosen on the map @returns {string} */
@@ -184,8 +184,16 @@ function fromAddress() {
   return at >= 0 ? `p:${at}` : g >= 0 ? `g:${places[g].region}` : t && legsOf(store.trails.find((/** @type {any} */ x) => x.id === t)).length ? `t:${t}` : 'all';
 }
 /* nothing read yet: a bare little world, with somewhere to start lying in its water */
-function startIn(/** @type {import('../shared/atlas.js').Atlas} */ atlas) { DOORS.slice(0, 5).forEach((d, rank) => { const key = topicKey(d.t); atlas.ahead.set(key, { key, title: d.t, kind: d.k, hook: d.h, from: [], last: 0, rank }); }); }
-export function showWorld() {
+export function startIn(/** @type {import('../shared/atlas.js').Atlas} */ atlas) { DOORS.slice(0, 5).forEach((d, rank) => { const key = topicKey(d.t); atlas.ahead.set(key, { key, title: d.t, kind: d.k, hook: d.h, from: [], last: 0, rank }); }); }
+/* the trial: four other ways, to compare (11-yw.js), where ?look= asks for one, or did on this visit. Not on dorkhub.com */
+let YW = /** @type {typeof import('./11-yw.js') | null} */ (null), HEARD = false;
+const trying = () => { const q = new URLSearchParams(location.search).get('look'); try { return !!q || !!sessionStorage.getItem('yw-look'); } catch { return !!q; } };
+async function tryLook() {
+  const ya = YW ||= await import('./11-yw.js'); if (VIEW !== 'world' || ya.filled()) return; if (!HEARD) { HEARD = true; ya.listenLooks(showWorld); }
+  const live = ya.lookNow() === 'now'; ya.leaveLook(); document.body.classList.toggle('at-yw', !live); applyTheme(); if (live) { showNow(); ya.showStyles(); ya.showSwitch(); } else { WORLD.leave(); ya.showLook(); nameRegions(() => { if (VIEW === 'world' && document.body.classList.contains('at-yw')) ya.showLook(); }); }
+}
+export function showWorld() { if (trying()) { tryLook(); return; } showNow(); }
+function showNow() {
   document.title = 'Your world: dorkhub'; const seen = store.settings.worldSeen || 0, first = !Object.keys(store.map).length, atlas = atlasNow(), { places } = atlas; QUERY = ''; PAST = 0; NEWS = first ? 0 : seen;
   if (!places.length) startIn(atlas);
   const act = (/** @type {string} */ w, /** @type {string} */ icon, /** @type {string} */ name) => `<button class="tool ib" type="button" data-wo="${w}"${tipAttrs(name)}>${ic(icon)}</button>`;
@@ -201,11 +209,11 @@ export function showWorld() {
 }
 /** the world changed while it was being looked at: a name came, a page was saved */
 function again() { WORLD.map?.set(atlasNow()); WORLD.map?.show(shownNow(), { still: true, instant: true }); if (!QUERY) drawColumn(); }
-export const leaveWorld = () => { hush(); WORLD.leave(); };
+export const leaveWorld = () => { hush(); WORLD.leave(); YW?.leaveLook(); document.body.classList.remove('at-yw'); };
 /** the column's title, which a page's own title travels to and from @returns {HTMLElement | null} */
-export const worldTitle = () => (VIEW === 'world' && ON.k === 'place' ? $('.wo-t') : null);
+export const worldTitle = () => YW?.lookTitle() || (VIEW === 'world' && ON.k === 'place' ? $('.wo-t') : null);
 /** a step back out: from a topic to its region, from a region to the whole @returns {boolean} whether there was one */
-export function stepOut() { const m = WORLD.map; if (!m) return false; if (m.growing) { m.stop(); return true; } if (PAST) { toTime(Infinity); return true; } if (QUERY) { QUERY = ''; drawColumn(); m.show(shownNow()); return true; } if (ON.k === 'all') return false; turnTo(($('.wo-back')?.dataset.at) || 'all'); return true; }
+export function stepOut() { if (document.body.classList.contains('at-yw')) return !!YW?.lookOut(); const m = WORLD.map; if (!m) return false; if (m.growing) { m.stop(); return true; } if (PAST) { toTime(Infinity); return true; } if (QUERY) { QUERY = ''; drawColumn(); m.show(shownNow()); return true; } if (ON.k === 'all') return false; turnTo(($('.wo-back')?.dataset.at) || 'all'); return true; }
 /** where a page is in Your world */
 export const worldRoute = (/** @type {any} */ p) => (p && atlasNow().at.has(placeKeyOf(p)) ? `/world?at=${encodeURIComponent(slugOf(p.title))}` : '/world');
 

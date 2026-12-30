@@ -213,7 +213,7 @@ export function errText(code) {
 export function atOnce(change = () => {}) { const el = document.documentElement; el.classList.add('still'); change(); void getComputedStyle(document.body).backgroundColor; el.classList.remove('still'); }
 /* the theme follows the device unless the reader picked one. The front page is dark in either (Will, 2026-12-28: "one-version dark
    homepage, with the ability to change on the article page itself"): it is a world at night */
-const themeAt = (/** @type {string} */ path) => { const t = store.settings.theme; return path === '/' ? 'dark' : t === 'light' || t === 'dark' ? t : ''; };
+const themeAt = (/** @type {string} */ path) => { const t = store.settings.theme; return path === '/' || (path === '/world' && document.body.classList.contains('at-yw')) ? 'dark' : t === 'light' || t === 'dark' ? t : ''; };
 /** going to this address turns a light page dark, or a dark one light @param {string} path */
 export const turnsTo = path => { const dark = isDark(themeAt(path)); return dark === isDark() ? '' : dark ? 'night' : 'day'; };
 /** the page takes the theme of the address it is at */

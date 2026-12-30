@@ -19,3 +19,4 @@ declare module 'dorkhub:build' {
 }
 /* the drawings' styles, as words (scripts/build.mjs) */
 declare module '*/plates.css' { const styles: string; export default styles; }
+declare module '*/yw.css' { const styles: string; export default styles; }
