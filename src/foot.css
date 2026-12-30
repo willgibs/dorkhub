@@ -1,0 +1,90 @@
+/* the foot of the front page, three ways: a trial (src/app/13-foot.js) */
+.at-start .land-foot[data-foot]{position:relative;isolation:isolate;box-sizing:border-box;max-width:none;margin-top:0;overflow:clip}
+.land-foot[data-foot] .lf-more{display:block;padding:0;border:0}
+.land-foot[data-foot] .lf-more ul{columns:auto}
+.land-foot[data-foot] .lf-more h2{font:500 15px/20px var(--f-ui);color:var(--faint)}
+/* the page never moves to follow a name while the names are being set out */
+.land-foot{overflow-anchor:none}
+.land-foot:not(.set) .lf-more{opacity:0}
+/* until it is dressed again, as tall as it was */
+.at-start .land-foot:not([data-foot]){box-sizing:border-box;min-height:var(--foot-h,0px);margin-top:0}
+/* the fine print: one line, the wordmark at one end and the credits at the other */
+.land-foot[data-foot] .lf-base{display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;align-items:baseline;gap:40px;padding:0;border:0}
+.land-foot[data-foot] .lf-fine{display:contents}
+.land-foot[data-foot] .credit{max-width:104ch;text-align:center;text-wrap:balance}
+.land-foot[data-foot] .lf-cr{justify-self:end}
+.lf-world{position:absolute;left:0;top:0;z-index:-1;width:100%;pointer-events:none}
+.lf-world canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .42s linear}
+.foot-sw{position:fixed;left:50%;bottom:14px;z-index:99;display:flex;gap:2px;padding:4px;border-radius:99px;background:#1B1C20;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 12px 40px #000;transform:translateX(-50%)}
+.foot-sw button{height:32px;padding:0 14px;border:0;border-radius:99px;background:none;color:#A3A7AE;font:500 13px/1 var(--f-ui);cursor:pointer;white-space:nowrap}
+.foot-sw button[aria-pressed="true"]{background:#ECECEE;color:#050506}
+.land-foot[data-foot]{padding-bottom:78px!important}
+@media (max-width:760px){
+  .land-foot[data-foot] .lf-base{display:flex;flex-direction:column;gap:12px}
+  .land-foot[data-foot] .credit{text-align:left;text-wrap:pretty}
+}
+
+/* ---------- dusk ---------- */
+[data-foot="dusk"]{padding-top:150px!important}
+[data-foot="dusk"] .lf-world{transform:scaleY(-1)}
+[data-foot="dusk"] .lf-more h2{margin-bottom:18px}
+[data-foot="dusk"] .lf-more ul{display:grid;column-gap:0}
+[data-foot="dusk"] .lf-more a{padding:4px 0;font-size:inherit;line-height:1.55;color:rgba(236,236,238,.7)}
+[data-foot="dusk"] .lf-more :is(a:hover,a:focus-visible,.read a){color:var(--ink)}
+.lf-ask{position:relative;display:block;margin:clamp(70px,5.4vw,120px) auto 0;padding:10px 24px;border:0;background:none;color:var(--ink);font:650 clamp(40px,4.2vw,84px)/1.05 var(--f-ui);letter-spacing:-.045em;cursor:pointer}
+.lf-ask svg{display:block;width:26px;height:10px;margin:22px auto 0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.5;transition:opacity var(--d-fast) var(--ease-out),transform var(--d-medium) var(--ease-out)}
+.lf-ask:is(:hover,:focus-visible) svg{opacity:1;transform:translateY(-5px)}
+[data-foot="dusk"] .lf-base{margin-top:clamp(52px,3.6vw,90px)}
+@media (max-width:760px){
+  .land-foot[data-foot="dusk"] .lf-base{align-items:center}
+  .land-foot[data-foot="dusk"] .credit{max-width:36ch;text-align:center;text-wrap:balance}
+  .land-foot[data-foot="dusk"] .lf-cr{align-self:center}
+}
+
+/* ---------- threads ---------- */
+[data-foot="threads"]{padding-top:150px!important}
+[data-foot="threads"] .lf-more{position:relative}
+.lf-ties{display:block;overflow:visible}
+.lf-ties path{fill:none;stroke:url(#lfT);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--k,1));transition:opacity var(--d-fast) var(--ease-out)}
+.lit .lf-ties path{opacity:.2}
+.lit .lf-ties path.on{stroke:var(--kc);stroke-width:1.5;opacity:1}
+[data-foot="threads"] .lf-more a{color:rgba(236,236,238,.62)}
+[data-foot="threads"] .lf-more .read a{color:var(--ink)}
+[data-foot="threads"] .lit a{color:rgba(236,236,238,.3)}
+[data-foot="threads"] .lit .tied a{color:var(--ink)}
+[data-foot="threads"] .lit .on a{color:var(--kc);text-decoration-color:transparent}
+.lf-say{display:none}
+@media (min-width:1100px){
+  [data-foot="threads"] .lf-more ul{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:0;height:186px;margin-top:10px}
+  [data-foot="threads"] .lf-more li{display:grid}
+  [data-foot="threads"] .lf-more a{display:flex;align-items:center;padding:0;writing-mode:vertical-rl;font-size:clamp(11.5px,.81vw,16px);line-height:1;white-space:nowrap}
+  [data-foot="threads"] .lf-more .read a::after{margin:7px 0 0;flex:none}
+  .lf-say{display:block;position:absolute;left:0;top:-60px;max-width:300px;opacity:0;transition:opacity var(--d-fast) var(--ease-out)}
+  .lit .lf-say{opacity:1}
+  .lf-say b{display:block;font:600 28px/1.1 var(--f-ui);letter-spacing:-.034em}
+  .lf-say p{margin-top:10px;font:400 15px/1.45 var(--f-ui);color:var(--mute);text-wrap:pretty}
+  [data-foot="threads"] .lf-more h2{position:absolute;left:0;top:-60px;transition:opacity var(--d-fast) var(--ease-out)}
+  [data-foot="threads"] .lit h2{opacity:0}
+}
+@media (max-width:1099px){
+  [data-foot="threads"] .lf-more h2{margin-bottom:18px}
+  .lf-ties{position:absolute;bottom:0;left:0;pointer-events:none}
+  [data-foot="threads"] .lf-more ul{text-align:right}
+  [data-foot="threads"] .lf-more a{padding:3px 0;font-size:15px;line-height:20px;white-space:nowrap}
+  [data-foot="threads"] .lf-more .read a::after{display:none}
+}
+[data-foot="threads"] .lf-base{margin-top:clamp(56px,4.6vw,100px)}
+
+/* ---------- wall ---------- */
+[data-foot="wall"]{padding-top:150px!important}
+[data-foot="wall"] .lf-more h2{margin-bottom:22px}
+[data-foot="wall"] .lf-more ul{display:flex;flex-wrap:wrap;gap:0 .48em;font:600 clamp(25px,2.6vw,56px)/1.23 var(--f-ui);letter-spacing:-.036em;color:transparent;background:radial-gradient(clamp(260px,32vw,680px) circle at var(--x,30%) var(--y,30%),var(--lit,#F4F4F5),color-mix(in srgb,var(--lit,#F4F4F5) 22%,rgba(236,236,238,.46)) 40%,rgba(236,236,238,.27));-webkit-background-clip:text;background-clip:text}
+[data-foot="wall"] .lf-more a{display:block;padding:0;font:inherit;letter-spacing:inherit;color:inherit;text-decoration:none;white-space:nowrap;transition:color var(--d-quick) var(--ease-out)}
+[data-foot="wall"] .lf-more :is(a:hover,a:focus-visible){color:#F4F4F5}
+[data-foot="wall"] .lf-more .read a{color:rgba(236,236,238,.72)}
+[data-foot="wall"] .lf-more .read a::after{width:.14em;height:.14em;margin-left:.16em;vertical-align:.12em}
+.lf-br{flex-basis:100%;height:0}
+.lf-any button{padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:#F4F4F5;cursor:pointer}
+[data-foot="wall"] .lf-base{margin-top:clamp(56px,4.4vw,110px)}
+@media (min-width:761px){ [data-foot="wall"] .lf-more ul{justify-content:space-between} .lf-any{margin-right:auto} }
+@media (prefers-reduced-motion:reduce){ .lf-world canvas{transition:none} }

@@ -126,7 +126,7 @@ function renderFront() {
   nearPics();
   /* the globe, and what lies below the fold, wait on arriving at the top for the heading and the composer to be shown;
      coming back to a place further down, everything is there first */
-  const after = () => { if (!grid.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); const wc = $('#worldStage'); if (wc) mountWorldCard(wc); startFx(); };
+  const after = () => { if (!grid.isConnected) return; mountGlobe($('#view .hero'), { topics: FRONT, threads: THREADS }, new Set(worldIndex().read.keys())); const wc = $('#worldStage'); if (wc) mountWorldCard(wc); startFx(); import('./13-foot.js').then(m => m.dressFoot()); };
   if (FIRST && !(history.state && history.state.y)) requestAnimationFrame(() => setTimeout(after)); else after();
 }
 /* a reader's world takes the last card's slot, at its size: all of it, edge to edge */

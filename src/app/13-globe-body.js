@@ -98,6 +98,14 @@ export function globeBody(stage) {
   if (KEPT) stage.prepend(KEPT.canvas);
   return KEPT;
 }
+/** the same world, drawn once on a canvas of its own: the foot of the front page (13-foot.js), while the hero is out of sight. False where
+    it can't be @param {HTMLCanvasElement} to @param {number} w @param {number} h @param {number} d @param {any} o as draw's */
+export function worldOn(to, w, h, d, o) {
+  if (!KEPT || !LAID) return false; const { canvas } = KEPT, was = [canvas.width, canvas.height];
+  KEPT.size(w, h, d); KEPT.draw({ ...o, room: [w, h], dpr: d });
+  if (to.width !== canvas.width || to.height !== canvas.height) { to.width = canvas.width; to.height = canvas.height; }
+  const c = to.getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(canvas, 0, 0); KEPT.size(was[0], was[1], 1); return true;
+}
 function make() {
   const canvas = document.createElement('canvas'); canvas.className = 'globe globe-body'; canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' }); if (!gl) return null;
