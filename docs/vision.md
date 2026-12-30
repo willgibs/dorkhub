@@ -78,6 +78,9 @@ large; the rest stands back. What is chosen is lit, a point of light, never a fo
 a voice says a line about black holes, the free pages are ten lamps, a trail is a thread with its pages on it. One box takes any key
 and says whose it is. A sheet comes up from the bottom edge on a phone.
 
+A sheet has the front page's horizon: the light comes up behind it, over its top edge. Will chose that (2026-12-29) from three, over
+a glass that blurs the page behind it and one with no box at all.
+
 ## The front page
 
 The composer stands in the middle of the first screen, under "Learn about anything", whose last word steps once through a few

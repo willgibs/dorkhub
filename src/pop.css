@@ -1,14 +1,15 @@
 /* ================= what opens over a page: sheets, menus, cards, tips =================
-   One family (docs/vision.md, Panes). A pane is a dark sheet of glass with a hair of light round it, more of it at the edge
-   nearest to what opened it (--lx, --ly: src/app/08-pop.js), in the colour of what is lit there. What is chosen in one is
-   lit; the rest stands back. Nothing in the first frame is open, so none of this is among a page's first styles
-   (scripts/build.mjs) */
+   One family (docs/vision.md, Panes). A pane is near black with a hair of light round it, more of it at the edge nearest to
+   what opened it (--lx, --ly), in the colour of what is lit there (src/app/08-pop.js). Behind a sheet that light comes up as it
+   does behind the globe. What is chosen in one is lit; the rest stands back. Nothing in the first frame is open, so none of
+   this is among a page's first styles (scripts/build.mjs) */
 :root{--pane:var(--surface);--pane-edge:color-mix(in srgb,var(--ink) 13%,transparent);--pane-sh:0 1px 3px rgba(16,17,20,.06),0 30px 70px -28px rgba(16,17,20,.42);--pick:color-mix(in srgb,var(--ink) 6%,transparent);--scrim:rgba(24,24,27,.26)}
 :root[data-theme="dark"]{--pane:#0D0E11;--pane-sh:0 30px 80px -20px #000;--scrim:rgba(3,3,4,.74)}
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){--pane:#0D0E11;--pane-sh:0 30px 80px -20px #000;--scrim:rgba(3,3,4,.74)} }
-:is(.pop,.more-pop,.menu,.pmenu,.hcard,dialog){--glow:var(--kc,var(--acc));color:var(--ink);background:var(--pane);box-shadow:var(--pane-sh)}
-:is(.pop,.more-pop,.menu,.pmenu,.hcard){border-radius:18px}
-:is(.pop,.more-pop,.menu,.pmenu,.hcard,dialog)::after{content:"";position:absolute;inset:0;z-index:5;padding:1px;border-radius:inherit;pointer-events:none;background:radial-gradient(420px 220px at var(--lx,50%) var(--ly,0%),color-mix(in srgb,var(--glow) 78%,transparent),transparent),linear-gradient(var(--pane-edge),var(--pane-edge));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+:is(.pop,.more-pop,.menu,.pmenu,.hcard,dialog){--glow:var(--kc,var(--acc));color:var(--ink)}
+:is(.pop,.more-pop,.menu,.pmenu,.hcard){border-radius:18px;background:var(--pane);box-shadow:var(--pane-sh)}
+:is(.pop,.more-pop,.menu,.pmenu,.hcard,dialog)::after{content:"";position:absolute;inset:0;z-index:5;padding:1px;border-radius:inherit;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+:is(.pop,.more-pop,.menu,.pmenu,.hcard)::after{background:radial-gradient(420px 220px at var(--lx,50%) var(--ly,0%),color-mix(in srgb,var(--glow) 78%,transparent),transparent),linear-gradient(var(--pane-edge),var(--pane-edge))}
 /* a note is said, not opened: the same pane, small, with no light */
 :is(.tip,.toast){text-wrap:balance;border-radius:12px;background:color-mix(in srgb,var(--surface) 94%,var(--ink));color:var(--ink);font:500 13px/1.4 var(--f-ui);box-shadow:inset 0 0 0 1px var(--pane-edge),0 12px 30px -12px rgba(0,0,0,.5)}
 .tip kbd{color:var(--mute)}
@@ -53,9 +54,12 @@
 :is(.pop,.voice-pop) label:has(:checked)::before,.lamps i.on{background:var(--glow,var(--acc));box-shadow:0 0 0 0 transparent,0 0 12px 1px color-mix(in srgb,var(--glow,var(--acc)) 60%,transparent)}
 :is(.pop label,.voice-pop label,.tile):has(:focus-visible){outline:2px solid var(--glow);outline-offset:-2px}
 
-/* ---------- sheets ---------- */
-dialog{width:min(600px,calc(100vw - 32px));max-height:min(88vh,860px);padding:0;border:0;border-radius:28px;overflow:hidden}
-dialog[open]{animation:sheetin var(--d-medium) var(--ease-out);transform-origin:var(--lx,50%) var(--ly,0%)}
+/* ---------- sheets: a light comes up behind each, over its top edge (Will, 2026-12-29, of three he compared) ---------- */
+dialog{width:min(600px,calc(100vw - 32px));max-height:min(88vh,860px);padding:0;border:0;border-radius:28px;overflow:visible;transform-origin:50% 0;background:radial-gradient(74% 200px at 50% -50px,color-mix(in srgb,var(--glow) 26%,transparent),transparent),var(--pane);box-shadow:0 -46px 90px -52px color-mix(in srgb,var(--glow) 55%,transparent),var(--pane-sh)}
+dialog::after{background:radial-gradient(44% 90px at 50% 0,color-mix(in srgb,var(--glow) 45%,#fff),color-mix(in srgb,var(--glow) 62%,transparent) 48%,transparent),linear-gradient(var(--pane-edge),color-mix(in srgb,var(--pane-edge) 45%,transparent))}
+/* so what is in one is what is cut to its corners, and the light isn't */
+:is(.sh-in,.om-in){border-radius:inherit;overflow:hidden}
+dialog[open]{animation:sheetin var(--d-medium) var(--ease-out)}
 @keyframes sheetin{from{opacity:0;transform:translateY(var(--dist-medium)) scale(var(--scale-m))}}
 dialog::backdrop{background:var(--scrim)}
 dialog[open]::backdrop{animation:fade var(--d-medium) var(--ease-out)}
@@ -200,21 +204,3 @@ dialog[open]::backdrop{animation:fade var(--d-medium) var(--ease-out)}
 }
 @keyframes sheetup{from{transform:translateY(60px);opacity:0}}
 @media (prefers-reduced-motion:reduce){ dialog[open]{animation-name:fade!important} }
-
-/* ================= a trial: the sheets three ways (08-pop.js) ================= */
-/* Glass: what is behind it shows through, blurred */
-[data-pop="glass"] dialog{background:color-mix(in srgb,var(--pane) 80%,transparent);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5)}
-/* Horizon: the light comes up behind it, over its top edge */
-[data-pop="horizon"] dialog{--lx:50%!important;--ly:0%!important;overflow:visible;background:radial-gradient(74% 200px at 50% -50px,color-mix(in srgb,var(--glow) 26%,transparent),transparent),var(--pane);box-shadow:0 -46px 90px -52px color-mix(in srgb,var(--glow) 55%,transparent),var(--pane-sh)}
-[data-pop="horizon"] dialog::after{background:radial-gradient(44% 90px at 50% 0,color-mix(in srgb,var(--glow) 45%,#fff),color-mix(in srgb,var(--glow) 62%,transparent) 48%,transparent),linear-gradient(var(--pane-edge),color-mix(in srgb,var(--pane-edge) 45%,transparent))}
-[data-pop="horizon"] :is(.sh-in,.om-in){border-radius:inherit;overflow:hidden}
-/* Open sky: no box. The page goes dark, and what was asked for stands on it */
-[data-pop="sky"] dialog:not(.omni){width:min(660px,calc(100vw - 32px));max-height:92vh;background:none;box-shadow:none;border-radius:0}
-[data-pop="sky"] dialog#help{width:min(920px,calc(100vw - 32px))}
-[data-pop="sky"] dialog:not(.omni)::after{content:none}
-[data-pop="sky"] dialog::backdrop{background:linear-gradient(var(--base) 55%,color-mix(in srgb,var(--base) 88%,transparent))}
-[data-pop="sky"] .sh-head h2{font-size:clamp(34px,3.2vw,46px);letter-spacing:-.042em}
-.pop-sw{position:fixed;inset:auto auto 18px 18px;margin:0;border:0;z-index:99;display:flex;gap:2px;padding:4px;border-radius:99px;background:#1B1C20;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 12px 40px #000}
-@media (max-width:560px){ dialog .pop-sw{inset:14px auto auto 50%;transform:translateX(-50%)} .omni .pop-sw{display:none} }
-.pop-sw button{height:32px;padding:0 14px;border:0;border-radius:99px;background:none;color:#A3A7AE;font:500 13px/1 var(--f-ui);cursor:pointer;white-space:nowrap}
-.pop-sw button[aria-pressed="true"]{background:#ECECEE;color:#050506}
