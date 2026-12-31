@@ -181,12 +181,12 @@ export function chamberHTML(p, first = { where: '', main: [] }) {
 }
 export const columnHTML = (p, first) => `<div class="column" id="column">${chamberHTML(p, first)}</div><p class="colfoot">Written by AI for this topic. It can make mistakes, so <button type="button" data-act="doubt">check it against Wikipedia</button> before you repeat it.</p>`;
 /* The page's colour is its kind. A new page opens in the colour of the link you followed and takes its
-   own kind from its title line, which arrives before a single word of the page shows; from then on the
-   colour holds for the visit, so it never changes while you read. */
+   own kind from its title line, at the latest in the painting that brings its first words (a slow machine can paint both
+   at once); from then on the colour holds for the visit, so it never changes while you read. */
 export let ACC = null;
 function accentFor(p, A) {
   if (!ACC || ACC.id !== p.id) ACC = { id: p.id, kind: (p.status === 'done' && p.kind) || (p.hint && p.hint.kind) || p.kind || '', settled: p.status === 'done' };
-  if (!ACC.settled && A.kind && !A.blocks.length) { ACC.kind = A.kind; ACC.settled = true; }
+  if (!ACC.settled && A.kind) { ACC.kind = A.kind; ACC.settled = true; }
   if (A.blocks.length) ACC.settled = true;
   return kindOf(ACC.kind) || 'concept';
 }
