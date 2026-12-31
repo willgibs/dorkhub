@@ -59,6 +59,8 @@ async function drawing(plugins) {
  * @param {Record<string, string | undefined>} [env] @returns {Promise<{ first: number, pages: number }>} what a first visit loads, in bytes
  */
 export async function buildSite(out, env = process.env) {
+  /* the article page's looks, to compare: on previews and here, never on dorkhub.com */
+  const trial = { __LOOKS__: String(env.VERCEL_ENV !== 'production') };
   rmSync(out, { recursive: true, force: true });
   cpSync(join(root, 'src', 'static'), out, { recursive: true });
   const known = await knownPages(), topics = topicFiles(); mkdirSync(join(out, 'assets'), { recursive: true }); for (const f of topics) writeFileSync(join(out, f.path), f.text);
@@ -66,12 +68,12 @@ export async function buildSite(out, env = process.env) {
     b.onResolve({ filter: /^dorkhub:build$/ }, () => ({ path: 'build', namespace: 'dorkhub' }));
     b.onLoad({ filter: /.*/, namespace: 'dorkhub' }, () => ({ contents: buildData(env, topics, known), loader: 'js' }));
     /* the drawings' styles are words in their script, which puts them in the few pages that have one */
-    b.onLoad({ filter: /[\\/](plates|globe)\.css$/ }, async ({ path }) => ({ contents: (await transform(readFileSync(path, 'utf8'), { loader: 'css', minify: true, charset: 'utf8' })).code.trim(), loader: 'text', watchFiles: [path] }));
+    b.onLoad({ filter: /[\\/](plates|globe|looks)\.css$/ }, async ({ path }) => ({ contents: (await transform(readFileSync(path, 'utf8'), { loader: 'css', minify: true, charset: 'utf8' })).code.trim(), loader: 'text', watchFiles: [path] }));
   } }];
   /* names carry a hash of what is inside, so a browser keeps them for good (vercel.json). A module imported on demand
      (the drawings) is a file of its own */
   const { metafile } = await build({
-    entryPoints: { app: join(root, 'src/app/main.js'), page: join(root, 'src/page.css') }, bundle: true, format: 'esm', splitting: true, minify: true, sourcemap: true,
+    define: trial, entryPoints: { app: join(root, 'src/app/main.js'), page: join(root, 'src/page.css') }, bundle: true, format: 'esm', splitting: true, minify: true, sourcemap: true,
     outdir: join(out, 'assets'), entryNames: '[name]-[hash]', chunkNames: '[name]-[hash]', external: ['/fonts/*'], charset: 'utf8', metafile: true, logLevel: 'warning', plugins,
   });
   const files = Object.entries(metafile.outputs);
@@ -81,7 +83,7 @@ export async function buildSite(out, env = process.env) {
   const shared = files.filter(([f]) => metafile.outputs[Object.keys(metafile.outputs).find(k => k.endsWith(basename(js))) || '']?.imports.some(i => i.path === f && i.kind === 'import-statement')).map(([f]) => `/assets/${basename(f)}`);
 
   const site = siteOf(env), { firstFront, firstPage, firstTheme } = await drawing(plugins);
-  const early = (await transform(src('early.js'), { minify: true, charset: 'utf8' })).code.trim(), hash = createHash('sha256').update(early).digest('base64');
+  const early = (await transform(src('early.js'), { minify: true, charset: 'utf8', define: trial })).code.trim(), hash = createHash('sha256').update(early).digest('base64');
   /* fills the marks left in head.html and body.html */
   const fill = (/** @type {string} */ html, /** @type {Record<string, string>} */ marks) => html.trimEnd().replace(/<!--([a-z-]+)-->/g, (_, k) => { if (!(k in marks)) throw new Error(`nothing to put at <!--${k}-->`); return marks[k]; });
   const attr = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');

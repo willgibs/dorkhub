@@ -23,7 +23,13 @@ import { init as initFirst } from './19-first.js';
 const styles = /** @type {HTMLLinkElement | null} */ (document.querySelector('link[rel="stylesheet"]'));
 if (styles && !styles.sheet && document.readyState !== 'complete') await new Promise(done => { styles.addEventListener('load', done); addEventListener('load', done); });
 
+/* the article page's looks, to compare (a trial: 20-looks.js); the build leaves them out of production. At home they wait to
+   be asked for, and nothing is loaded for them: a page that waits here is loaded before it can take a key */
+const asked = () => { try { return /[?&]look=/.test(location.search) || !!sessionStorage.getItem('dorkhub:look'); } catch (e) { return false; } };
+const looks = __LOOKS__ && (location.hostname !== 'localhost' || asked()) ? await import('./20-looks.js') : null;
+
 initUtil();
+looks?.init();
 initCount();
 initOrbs();
 initRender();

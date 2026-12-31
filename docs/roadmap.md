@@ -25,6 +25,9 @@ What is live is on dorkhub.com and in git. This is what isn't yet. Keep it short
   another. Fourteen fields that anything has a home in, dark until you read; go down to one, to a topic, along a trail. It replaces the
   land of 2026-12-23, and with it named regions, the line of time and a region's lines to remember. The same globe is at a page's end,
   in the sidebar and on the front page's card. Previews and dev servers have sample worlds at `/sample`.
+- **The article page, rethought** (on a preview since 2026-12-31, for Will to choose): Stage, Sky and Turn, all made of three or four beats
+  that each hang on one number, date or name. The one he picks becomes the page; then the writer learns the new parts, and the ready-made
+  pages are recast. The live writer is unchanged until then.
 - **No more pages written ahead, and no tuning of the suggestions.** Eighty pages and the suggestions as they stand are enough
   (`docs/vision.md`). If the suggestions make trouble, make them simpler.
 
