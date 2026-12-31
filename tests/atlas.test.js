@@ -1,10 +1,12 @@
-// Your world as a place: what is on the map, what makes a region, and a geography that stays put as it grows.
+// Your world as what it is made of: the topics read, how they are tied, the field each is in, and where to go next.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { named } from '../lib/evidence.js';
-import { ROOM, buildAtlas, findRegions, groundOf, heightAt, layOut, leadsOf, meetings, offshore, placeKeyOf, stepFrom, unjoined } from '../src/shared/atlas.js';
-import { ballOf } from '../src/app/11-map-eye.js';
-import { landOf, project, unproject } from '../src/app/11-map-land.js';
+import { filed, filedAs } from '../lib/evidence.js';
+import { DOORS, FRONT } from '../lib/front.js';
+import { knownPages } from '../lib/share.js';
+import { parseArticle } from '../src/shared/article.js';
+import { buildAtlas, leadsOf, meetings, placeKeyOf, subjectsOf, unjoined } from '../src/shared/atlas.js';
+import { FIELDS, fieldOf, readShelf, shelfLine, subjectKey } from '../src/shared/fields.js';
 import { pageId, topicKey } from '../src/shared/world.js';
 import { client } from './helpers.js';
 
@@ -12,11 +14,11 @@ import { client } from './helpers.js';
 const page = (title, links = [], last = 1, extra = {}) => { const req = { title, lens: 'encyclopedic', q: false, ctx: '', bridge: null, ...extra.req }; return { id: pageId(req), title, status: 'done', kind: 'concept', last, first: last, links: links.map(t => [topicKey(t), t, 'thing', `${t} hook`]), ...extra, req }; };
 /** @param {any[]} list */ const byId = list => Object.fromEntries(list.map(p => [p.id, p]));
 /** @param {any} atlas @param {string} title */ const at = (atlas, title) => atlas.places[atlas.at.get(topicKey(title))];
-/** @param {any} atlas */ const kept = atlas => Object.fromEntries(atlas.places.map((/** @type {any} */ p) => [p.key, [p.x, p.y]]));
+/** the field a page went in, by name @param {any} atlas @param {string} title */ const fieldAt = (atlas, title) => FIELDS[at(atlas, title).field].name;
 
-/** Clusters of pages that link one another, and, all of them, one topic nobody has read. @param {number} groups @param {number} each */
+/** Clusters of pages that link one another, each cluster in a field of its own, and, all of them, one topic nobody has read. @param {number} groups @param {number} each */
 function islands(groups, each) {
-  const out = []; for (let i = 0; i < each; i++) for (let g = 0; g < groups; g++) { const near = Array.from({ length: each }, (_, k) => `G${g} T${k}`).filter((_, k) => k !== i && k % 2 === i % 2 || k === i - 1); out.push(page(`G${g} T${i}`, [...near, `Ahead of G${g}`, ...(i === 0 ? ['Between them all'] : [])], out.length + 1)); }
+  const out = []; for (let i = 0; i < each; i++) for (let g = 0; g < groups; g++) { const near = Array.from({ length: each }, (_, k) => `G${g} T${k}`).filter((_, k) => k !== i && k % 2 === i % 2 || k === i - 1); out.push(page(`G${g} T${i}`, [...near, `Ahead of G${g}`, ...(i === 0 ? ['Between them all'] : [])], out.length + 1, { shelf: `${FIELDS[g].name}: subject ${g}` })); }
   return out;
 }
 
@@ -29,85 +31,65 @@ test('a place for every topic read, its ties, and what it leads to', () => {
   assert.equal(A.ties.length, 1); assert.ok(A.ties[0].link && A.ties[0].went, 'the way you went is on the link you used');
   assert.deepEqual([...A.ahead.keys()].sort(), ['diamonds', 'magma', 'vesuvius']); assert.deepEqual([A.ahead.get('magma')?.from, A.ahead.get('magma')?.hook], [[0, 1], 'Magma hook']);
   assert.equal(buildAtlas(byId([a, b]), [], { max: 1 }).places[0].key, 'pompeii', 'with too many, the latest read');
+  const stars = buildAtlas(byId([page('Neutron stars', ['Mars']), page('Supernovas', ['Neutron star', 'Supernova', 'Mars'], 2)]), []); assert.deepEqual([stars.ties.length, [...stars.ahead.keys()]], [1, ['mars']], 'one of a thing is the several already read, and a page is no way on from itself');
 });
 
-test('a connecting page is tied to its pair, and raises land between them', () => {
-  const pair = page('Tulip mania and Radiocarbon dating', [], 3, { req: { bridge: ['Tulip mania', 'Radiocarbon dating'] } }); assert.equal(placeKeyOf(pair), 'c:radiocarbon dating|tulip mania');
-  const A = findRegions(buildAtlas(byId([page('Tulip mania', [], 1), page('Radiocarbon dating', [], 2), pair]), [])); assert.equal(A.ties.length, 2); layOut(A);
-  const [p, q] = [at(A, 'Tulip mania'), A.places.find(x => x.pair)], g = groundOf(A); let wet = 0; for (let s = 0; s <= 20; s++) if (heightAt(g, p.x + (q.x - p.x) * s / 20, p.y + (q.y - p.y) * s / 20) <= 0) wet++;
-  assert.ok(wet < 6, `the way over is mostly land (${wet} of 21 points are sea)`);
+test('a page goes in the field it says, or where what it is tied to is, or by its kind', () => {
+  const said = page('Octopuses', ['Coral reefs'], 1, { shelf: 'Living things: sea creatures' }), tied = page('Coral reefs', ['Octopuses'], 2), alone = page('Byzantium', [], 3, { kind: 'place' }), odd = page('Umami', [], 4, { shelf: '-', kind: 'nothing' });
+  const A = buildAtlas(byId([said, tied, alone, odd]), []); assert.deepEqual(['Octopuses', 'Coral reefs', 'Byzantium', 'Umami'].map(t => fieldAt(A, t)), ['Living things', 'Living things', 'Places', 'Ideas and beliefs']); assert.equal(at(A, 'Octopuses').subject, 'sea creatures');
+  assert.deepEqual(A.fields.map(f => f.length).filter(Boolean), [1, 1, 2]); assert.equal(A.fields.length, FIELDS.length, 'a field for each, dark or not');
+  assert.equal(fieldAt(buildAtlas(byId([alone]), [], { ready: new Map([['byzantium', fieldOf('History')]]) }), 'Byzantium'), 'History', 'a page kept ready has a field before it says so itself');
+  const again = page('Byzantium', [], 9, { req: { lens: 'story' }, shelf: 'History: empires' }), told = page('Byzantium', [], 3, { shelf: 'Places: cities' }); assert.equal(fieldAt(buildAtlas(byId([told, again]), []), 'Byzantium'), 'History', 'read in two voices, it goes by the latest');
+  assert.equal(fieldAt(buildAtlas(byId([told, { ...again, shelf: '' }]), []), 'Byzantium'), 'Places', 'or by the one that says');
 });
 
-test('regions are the pages that belong together, and a name stays with its region as that grows', () => {
-  const pages = islands(3, 5), A = findRegions(buildAtlas(byId(pages), [])); assert.deepEqual(A.regions.map(r => r.places.length), [5, 5, 5]);
-  for (const r of A.regions) assert.equal(new Set(r.places.map(i => A.places[i].title.slice(0, 2))).size, 1, 'each is one cluster'); assert.match(A.regions[0].name, /^Around G\d T\d$/, 'until it has a name it goes by the place it is around');
-  const names = A.regions.map((r, i) => ({ name: `Land ${i}`, keys: r.places.map(p => A.places[p].key), n: 5 })), more = [...pages, page('G1 T9', ['G1 T0', 'G1 T1', 'G1 T2'], 99)];
-  const B = findRegions(buildAtlas(byId(more), []), names); assert.deepEqual(B.regions.map(r => r.named?.name).sort(), ['Land 0', 'Land 1', 'Land 2']);
-  const home = B.regions[at(B, 'G1 T9').region]; assert.equal(home.name, A.regions[at(A, 'G1 T0').region].name.replace(/.*/, names[at(A, 'G1 T0').region].name), 'the new page joined the region it links to'); assert.equal(home.places.length, 6);
+test('a subject shows once three pages share it, however each of them says it', () => {
+  const list = (/** @type {string[]} */ of) => buildAtlas(byId(of.map((s, i) => page(`T${i}`, [], i + 1, { shelf: `Body and mind: ${s}` }))), []), f = fieldOf('Body and mind');
+  assert.deepEqual(subjectsOf(list(['sleep', 'sleep', 'memory']), f), []); assert.deepEqual(subjectsOf(list(['the senses', 'sleep', 'senses', 'memory', 'the senses', 'sleep']), f), [{ name: 'the senses', places: [0, 2, 4] }]);
+  assert.deepEqual(subjectsOf(list(['sleep', 'feelings', 'sleep', 'feelings', 'sleep', 'feelings', 'feelings']), f).map(s => s.name), ['feelings', 'sleep'], 'the largest first'); assert.equal(subjectKey('Films'), subjectKey('the film'));
 });
 
-test('laid out, every name has room and there is sea between regions; the same world lies the same way twice', () => {
-  const make = () => { const A = findRegions(buildAtlas(byId(islands(5, 7)), [])); assert.ok(layOut(A)); return A; }; const A = make(); assert.deepEqual(kept(make()), kept(A));
-  for (const [i, p] of A.places.entries()) for (const q of A.places.slice(i + 1)) assert.ok(Math.hypot((p.x - q.x) / ROOM.x, (p.y - q.y) / ROOM.y) > .75, `${p.title} and ${q.title} are on top of each other`);
-  const g = groundOf(A); for (const p of A.places) assert.ok(heightAt(g, p.x, p.y) > 0, `${p.title} is at sea`);
-  assert.equal(layOut(A, kept(A)), false, 'nothing new, nothing moves');
+test('where pages meet: the topics several lead to, first of all those between two fields', () => {
+  const A = buildAtlas(byId(islands(3, 5)), []), met = meetings(A); assert.deepEqual([met[0].title, met[0].fields.length], ['Between them all', 3], 'three pages, but in three fields');
+  assert.ok(meetings(A, { field: 0, count: 9 }).length && meetings(A, { field: 0, count: 9 }).every(u => u.fields.includes(0))); const i = A.at.get('g0 t0') ?? -1, p = islands(3, 5).find(x => x.title === 'G0 T0'); assert.deepEqual(leadsOf(A, i, p.links).map(u => u.title), ['Ahead of G0', 'Between them all']);
 });
 
-test('read a page at a time, the map grows and what was there hardly moves', () => {
-  const list = islands(4, 6); /** @type {Record<string, number[]>} */ let pos = {}, before = pos; /** @type {any} */ let A; let most = 0;
-  for (let n = 1; n <= list.length; n++) { A = findRegions(buildAtlas(byId(list.slice(0, n)), [])); layOut(A, pos); before = pos; pos = kept(A); if (n > 8) for (const k of Object.keys(before)) most = Math.max(most, Math.hypot(pos[k][0] - before[k][0], pos[k][1] - before[k][1])); }
-  assert.ok(most < 2.2 * ROOM.x, `one page moved a place by ${Math.round(most)}`); assert.equal(A.regions.length, 4);
-  for (const [i, p] of A.places.entries()) for (const q of A.places.slice(i + 1)) assert.ok(Math.hypot((p.x - q.x) / ROOM.x, (p.y - q.y) / ROOM.y) > .6, `${p.title} and ${q.title} are on top of each other`);
+test('two pages nothing joins are from different fields, with no way between those, and change with the day', () => {
+  const A = buildAtlas(byId(islands(4, 4)), []), seen = new Set(); for (let day = 0; day < 12; day++) { const two = unjoined(A, day); assert.ok(two); const [a, b] = two.map(i => A.places[i]); assert.notEqual(a.field, b.field); seen.add(`${a.key}|${b.key}`); } assert.ok(seen.size > 3);
+  const joined = buildAtlas(byId([...islands(2, 3), page('G0 T0 and G1 T0', [], 90, { req: { bridge: ['G0 T0', 'G1 T0'] }, shelf: `${FIELDS[0].name}: x` })]), []); assert.equal(unjoined(joined), null, 'a page that connects two joins their fields');
 });
 
-test('where pages meet: the topics several lead to, first of all those between two regions', () => {
-  const A = findRegions(buildAtlas(byId(islands(3, 5)), [])); const met = meetings(A); assert.equal(met[0].title, 'Between them all', 'three pages, but in three regions'); assert.equal(met[0].regions.length, 3); assert.equal(met.length, 4);
-  assert.ok(meetings(A, { region: 0, count: 9 }).every(u => u.regions.includes(0)));
-  layOut(A); const g = groundOf(A), off = offshore(A, g, met); assert.equal(off.size, 4); for (const { x, y } of off.values()) assert.ok(heightAt(g, x, y) <= 0, 'what is not read yet lies off the coast'); assert.deepEqual([...offshore(A, g, met)], [...off]);
-  const p = list0(A); assert.deepEqual(leadsOf(A, p.i, p.page.links).map(u => u.title), ['Ahead of G0', 'Between them all']);
-});
-/** @param {any} A */ const list0 = A => ({ i: A.at.get('g0 t0'), page: islands(3, 5).find(p => p.title === 'G0 T0') });
-
-test('two pages that belong together go by both their names', () => {
-  const A = findRegions(buildAtlas(byId([page('Octopuses', ['Dreams']), page('Dreams', [], 2)]), [])); assert.deepEqual(A.regions.map(r => r.name), ['Octopuses and Dreams']);
+test('a connecting page is tied to its pair; an empty world, and a world of one', () => {
+  const pair = page('Tulip mania and Radiocarbon dating', [], 3, { req: { bridge: ['Tulip mania', 'Radiocarbon dating'] } }); assert.equal(placeKeyOf(pair), 'c:radiocarbon dating|tulip mania'); assert.equal(buildAtlas(byId([page('Tulip mania', [], 1), page('Radiocarbon dating', [], 2), pair]), []).ties.length, 2);
+  const none = buildAtlas({}, []); assert.deepEqual([none.places.length, meetings(none).length, unjoined(none), none.fields.flat().length], [0, 0, null, 0]); const one = buildAtlas(byId([page('Umami', ['Glutamate'])]), []); assert.deepEqual([one.places.length, unjoined(one)], [1, null]);
 });
 
-test('an empty world, and a world of one', () => {
-  const none = findRegions(buildAtlas({}, [])); assert.equal(layOut(none), false); assert.deepEqual([none.places.length, none.regions.length, meetings(none).length], [0, 0, 0]); landOf(none, groundOf(none)); assert.equal(unjoined(none), null);
-  const start = offshore(none, groundOf(none), ['Black holes', 'Quicksand', 'Stonehenge'].map(t => ({ key: t, title: t, kind: '', hook: '', from: [], last: 0, rank: 0 }))); assert.equal(new Set([...start.values()].map(p => `${p.x},${p.y}`)).size, 3, 'and somewhere to start lies in its water');
-  const one = findRegions(buildAtlas(byId([page('Umami', ['Glutamate'])]), [])); layOut(one); assert.ok(heightAt(groundOf(one), one.places[0].x, one.places[0].y) > 0);
+/* ---------- filing ---------- */
+test('a filing names a field there is, and its subject is a word or few of its own', () => {
+  assert.deepEqual(readShelf('Living things: fungi'), { field: fieldOf('Living things'), subject: 'fungi' }); assert.deepEqual(readShelf('Space'), { field: 0, subject: '' }); assert.equal(readShelf('History: ancient Egypt')?.subject, 'ancient Egypt', 'a name in it keeps its capital');
+  for (const bad of ['', null, '-', 'Animals: cats', 'What it is: a mould', '7']) assert.equal(readShelf(bad), null, String(bad)); for (const loose of ['Space: space', 'Space: stars, planets', 'Space: stars? no', 'Space: what happens to the very largest stars']) assert.equal(readShelf(loose)?.subject, '', loose);
+  assert.equal(shelfLine('living things: Sea creatures.'), 'Living things: sea creatures'); assert.equal(shelfLine('Nowhere: x'), '');
 });
 
-test('the map lies on a ball: what is on screen goes back to where it is, and the ball grows with the world', () => {
-  const eye = { x: 40, y: -30, k: 1.1, ball: 600, tilt: .6, rise: 80, cx: 700, cy: 420 }; assert.deepEqual(project(eye, 40, -30).slice(0, 2).map(Math.round), [700, 420], 'what is looked at is in the middle');
-  for (const [x, y] of [[40, -30], [300, 120], [-260, -240], [90, 380]]) { const [sx, sy, facing] = project(eye, x, y), back = unproject(eye, sx, sy); assert.ok(facing > 0); assert.ok(Math.hypot(back[0] - x, back[1] - y) < .01, `${x},${y} came back as ${back}`); }
-  assert.ok(project(eye, 40, -30, 1)[1] < 420, 'what is high stands up'); assert.ok(project(eye, 40, -30 - 600 * 1.4)[2] < 0, 'and what is far enough is over the horizon');
-  const few = findRegions(buildAtlas(byId(islands(1, 2)), [])), many = findRegions(buildAtlas(byId(islands(6, 7)), [])); layOut(few); layOut(many); assert.ok(ballOf([]) <= ballOf(few.places) && ballOf(few.places) < ballOf(many.places));
+test('the light writer’s answer: a form for one page, a line each for several', () => {
+  assert.equal(filedAs('What it is: a mould\nField: Living things\nSubject: fungi'), 'Living things: fungi'); assert.equal(filedAs('Field: Living things'), 'Living things'); assert.equal(filedAs('I can’t say.'), '');
+  const say = filed(3); assert.equal(say('1. a mould > Living things: fungi'), '{"n":1,"at":"Living things: fungi"}\n'); assert.equal(say('3. Space: stars'), '{"n":3,"at":"Space: stars"}\n'); for (const bad of ['1. Space: stars', '4. Space: stars', '2. Nowhere: at all', 'Here they are:', '', null]) assert.equal(say(bad), '', String(bad));
+  const one = filed(1); assert.equal(one('Field: Culture') + one('Subject: music') + one(null), '{"n":1,"at":"Culture: music"}\n'); const cut = filed(1); assert.equal(cut('Field: Culture') + cut(null), '{"n":1,"at":"Culture"}\n', 'cut short, the field is enough');
 });
 
-test('a page is a summit, the higher the more it is tied to', () => {
-  const hub = page('Hub', ['A', 'B', 'C', 'D', 'E'], 1), A = findRegions(buildAtlas(byId([hub, ...['A', 'B', 'C', 'D', 'E'].map((t, i) => page(t, ['Hub'], i + 2))]), [])); layOut(A); const { tops } = landOf(A, groundOf(A)); assert.ok(tops.every((/** @type {number} */ t) => t > .1), 'every page stands above the sea'); assert.equal(tops.indexOf(Math.max(...tops)), A.at.get('hub'));
+test('pages read before are filed by title and first line alone, and the logs hold neither', async () => {
+  const c = client(), ok = await c.call({ task: 'shelves', input: { pages: [{ title: 'Anglerfish', deck: 'A lamp in the dark.', text: 'x' }, { title: 'Enigma machine', deck: '' }] } }); assert.equal(ok.status, 200);
+  const said = ok.text.trim().split('\n').map(l => JSON.parse(l)); assert.deepEqual(said.map(x => x.n), [1, 2]); assert.ok(said.every(x => readShelf(x.at))); assert.ok(!/Anglerfish|lamp/.test(JSON.stringify(c.logs)));
+  for (const pages of [[], 'x', [{ deck: 'no title' }]]) assert.equal((await c.call({ task: 'shelves', input: { pages } })).status, 400);
 });
 
-test('two pages nothing joins are from different lands, with no way between those, and change with the day', () => {
-  const A = findRegions(buildAtlas(byId(islands(4, 4)), [])); const seen = new Set(); for (let day = 0; day < 12; day++) { const two = unjoined(A, day); assert.ok(two); const [a, b] = two.map(i => A.places[i]); assert.notEqual(a.region, b.region); assert.ok(!A.ties.some(t => (t.link || t.went) && [A.places[t.a].region, A.places[t.b].region].sort().join() === [a.region, b.region].sort().join())); seen.add(two.join()); } assert.ok(seen.size > 3, `${seen.size} in twelve days`);
-  const joined = findRegions(buildAtlas(byId([...islands(2, 3), page('G0 T0 and G1 T0', [], 90, { req: { bridge: ['G0 T0', 'G1 T0'] } })]), [])); assert.ok(joined.regions.length > 0); const two = unjoined(joined); if (two) assert.notEqual(joined.places[two[0]].region, joined.places[two[1]].region);
+test('a page’s last line says where it belongs, and a reader never sees it, whole or half come', () => {
+  const text = '# Slime moulds :: creature\n> One cell, no brain.\n---\nA slime mould solves a maze.\n\n===\n- [[Fungi]] :: Close, but not kin :: creature\n???\nHow does it remember?\n&&&\n[[Fungi]] :: They are nearer to us\n@@@ Living things: fungi\n', A = parseArticle(text, false);
+  assert.equal(A.shelf, 'Living things: fungi'); const plain = parseArticle(text.replace(/@@@.*\n/, ''), false); for (const k of /** @type {const} */ (['blocks', 'questions', 'cards', 'gloss'])) assert.deepEqual(/** @type {any} */ (A)[k], /** @type {any} */ (plain)[k], k);
+  for (let n = text.indexOf('@@@'); n < text.length; n++) assert.ok(!JSON.stringify({ ...parseArticle(text.slice(0, n), true), shelf: '' }).includes('@@'), `at ${n}`);
 });
 
-test('arrow keys go to the place that way, and start from where you are', () => {
-  const pts = [{ x: 0, y: 0 }, { x: 100, y: 10 }, { x: 60, y: 70, cur: true }, { x: -80, y: 0 }]; assert.equal(stepFrom(pts, -1, 'ArrowRight'), 2); assert.equal(stepFrom(pts, 0, 'ArrowRight'), 1); assert.equal(stepFrom(pts, 0, 'ArrowDown'), 2); assert.equal(stepFrom(pts, 0, 'ArrowLeft'), 3); assert.equal(stepFrom(pts, 0, 'ArrowUp'), 0, 'nothing that way');
-});
-
-test('a region’s name: short, its own, and never one of its topics', () => {
-  const say = named({ regions: [{ topics: ['Anglerfish', 'Giant squid'] }, { topics: ['Enigma machine', 'Alan Turing'] }, { topics: ['Honey', 'Miso'] }], taken: ['Night sky'] });
-  assert.equal(say('1. Deep sea'), '{"n":1,"name":"Deep sea"}\n'); assert.equal(say('2) "Codes and scripts."'), '{"n":2,"name":"Codes and scripts"}\n');
-  for (const bad of ['1. Again', '3. Deep sea', '3. Night sky', '3. Honey', '3. Things that ferment slowly in the dark', '3. Food: fermented', '9. Nowhere', 'Here are the names', '', null]) assert.equal(say(bad), '', String(bad));
-  assert.equal(say('3. Fermented foods'), '{"n":3,"name":"Fermented foods"}\n');
-  const one = named({ regions: [{ topics: ['Honey', 'Miso'] }], taken: [] }); for (const bad of ['Wait, there is only one region here.', 'Culinary wonders', 'Basic concepts']) assert.equal(one(bad), '', bad); assert.equal(one('Fermented things'), '{"n":1,"name":"Fermented things"}\n', 'asked about alone, a region needs no number'); assert.equal(one('Taste'), '', 'and gets one name');
-});
-
-test('the writer is asked with titles alone, and answers a line for each region', async () => {
-  const c = client(); const ok = await c.call({ task: 'regions', input: { regions: [{ topics: ['Anglerfish', 'Giant squid', 'Whale falls'], note: 'x' }, { topics: ['Enigma machine', 'Alan Turing', 'Hieroglyphs'] }], taken: [], reader: 'someone' } });
-  assert.equal(ok.status, 200); assert.deepEqual(ok.text.trim().split('\n').map(l => JSON.parse(l)), [{ n: 1, name: 'Deep sea' }, { n: 2, name: 'Codes and ciphers' }]);
-  assert.equal((await c.call({ task: 'regions', input: { regions: [{ topics: ['Alone'] }] } })).status, 400); assert.ok(!JSON.stringify(c.logs).includes('Anglerfish'), 'no titles in the logs');
+test('every page kept ready says where it belongs, and every field has one to start with', async () => {
+  const known = await knownPages(), by = new Map(known.map(p => [p.key, readShelf(parseArticle(p.text, false).shelf)])); for (const p of known) assert.ok(by.get(p.key)?.subject, p.title);
+  const ready = new Set(DOORS.map(d => by.get(topicKey(d.t))?.field)); assert.deepEqual(FIELDS.filter((_, i) => !ready.has(i)).map(f => f.name), []); assert.ok(FRONT.length);
 });

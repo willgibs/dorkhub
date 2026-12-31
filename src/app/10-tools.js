@@ -98,8 +98,9 @@ function renderTime() {
 }
 
 /* ================= connect this page to any topic you've read ================= */
+/** the page it was opened for: the one being read, or one chosen in Your world */ let FROM = /** @type {any} */ (null);
 export function bridgeSheet(p = curPage()) {
-  if (!p || p.status !== 'done') return;
+  if (!p || (p.status !== 'done' && p.status !== 'partial')) return; FROM = p;
   const others = [...worldIndex().read.values()].filter(o => o.id !== p.id && !o.req.bridge && placeKeyOf(o) !== placeKeyOf(p)).sort((a, b) => b.last - a.last);
   if (!others.length) { toast('Read another page first, then connect them.'); return; }
   openSheet('connect', `Connect ${clip(p.title, 60)} to…`, `<p>You get a page on what ties the two together.</p>
@@ -108,7 +109,7 @@ ${others.length > 6 ? `<label class="sr" for="bq">Find one of your topics</label
   setTimeout(() => { if (matchMedia('(hover: hover)').matches) $('#bq')?.focus(); }, 60);
 }
 export function makeBridge(otherId) {
-  const a = curPage(), b = pageOf(otherId); if (!a || !b) return;
+  const a = FROM, b = pageOf(otherId); if (!a || !b) return;
   sheet.close(); openTopic(`${a.title} and ${b.title}`, { via: 'connect', bridge: [a.title, b.title] });
 }
 

@@ -1,25 +1,23 @@
-/* ================= the light of Your world, to compare (trial) =================
-   What the four looks (11-yw-looks.js) are drawn from: points of light, gathered into towns where a page was read and strung along the
-   roads between them, on as many balls as a look asks for, or on none, as stars. And the lit air around a ball. It is the hero's
-   world (13-globe-near.js), made of what one reader has read. */
-/* what a point carries: where it is and how bright (4), its region and the two topics it belongs to (3), its colour (3) */
-export const EACH = 10;
-const HEAD = `precision highp float;uniform mat3 turn;uniform vec3 ball,ink,hue;uniform vec2 room,cam;uniform float dpr,upto,alpha,tinted,size,flat_,soft_,near_;uniform vec4 on,was,hush_;`;
+/* ================= the light of Your world =================
+   What its globe (11-globe-view.js) is drawn from: points of light, gathered into towns where a page was read and strung along the
+   roads between them, and the lit air around the ball. It is the hero's world (13-globe-near.js), made of what one reader has read. */
+/* what a point carries: where it is and how bright (4), its field and the two topics it belongs to (3), its colour (3) */
+const EACH = 10, INK = [.925, .925, .933];
+const HEAD = `precision highp float;uniform mat3 turn;uniform vec3 ball,ink,hue;uniform vec2 room;uniform float dpr,upto,alpha,tinted,size;uniform vec4 on,was;`;
 const POINTS = [`attribute vec4 at;attribute vec3 who;attribute vec3 tint;varying float a;varying vec3 c;varying float k;
   float same(float x,float y){return step(abs(x-y),.5);}
   float level(float who_,vec4 s){return s.x<-.5?1.:mix(1.,mix(.13,1.,same(who_,s.x)),s.y);}
-  void main(){vec3 n=flat_>.5?vec3(0.,0.,1.):turn*at.xyz;vec2 p=flat_>.5?ball.xy+(at.xy-cam*at.z)*ball.z:ball.xy+n.xy*ball.z;
+  void main(){vec3 n=turn*at.xyz;vec2 p=ball.xy+n.xy*ball.z;
   gl_Position=vec4(p.x/room.x*2.-1.,1.-p.y/room.y*2.,0.,1.);
   float up=min(who.y<0.?1.:clamp(upto-who.y,0.,1.),who.z<0.?1.:clamp(upto-who.z,0.,1.));
   float mine=max(max(same(who.y,on.z),same(who.z,on.z))*on.w,max(same(who.y,was.z),same(who.z,was.z))*was.w);
   float lv=level(who.x,on)*level(who.x,was);
   /* the furthest are lost in the lit air */
-  float seen=flat_>.5?1.:smoothstep(.0,.2,n.z)*(.4+.6*smoothstep(.05,.55,n.z));
-  vec2 q=(p-hush_.xy)/hush_.zw;float quiet=mix(.12,1.,smoothstep(.6,1.3,length(q)));
+  float seen=smoothstep(.0,.2,n.z)*(.4+.6*smoothstep(.05,.55,n.z));
   float r=fract(sin(dot(at.xyz,vec3(127.1,311.7,74.7)))*43758.5453);
-  a=at.w*alpha*up*max(lv,mine)*seen*quiet*(1.+1.7*mine);c=mix(mix(ink,tint,tinted),tint,mine*.85);k=at.w;
-  gl_PointSize=((.7+1.15*at.w+.5*pow(r,9.))*size+.55*mine)*dpr*(1.+near_*max(0.,n.z-.4))+.8;}`,
-`varying float a;varying vec3 c;varying float k;void main(){float r=length(gl_PointCoord-.5)*2.;float s=soft_>.5?exp(-r*r*5.)*(1.-r):1.-smoothstep(.4,1.,r);gl_FragColor=vec4(c,1.)*clamp(a*max(s,0.),0.,1.);}`];
+  a=at.w*alpha*up*max(lv,mine)*seen*(1.+1.7*mine);c=mix(mix(ink,tint,tinted),tint,mine*.85);k=at.w;
+  gl_PointSize=((.7+1.15*at.w+.5*pow(r,9.))*size+.55*mine)*dpr+.8;}`,
+`varying float a;varying vec3 c;varying float k;void main(){float r=length(gl_PointCoord-.5)*2.;float s=1.-smoothstep(.4,1.,r);gl_FragColor=vec4(c,1.)*clamp(a*max(s,0.),0.,1.);}`];
 /* the edge of a ball, the air lit from behind it, and a little of that light on its body. `sun`: where along the edge the light is (from
    the top, clockwise), how wide it lies, how strong; `body`: how much of the ball itself is seen */
 const AIR = ['attribute vec2 at;varying vec2 p;void main(){p=at*room;gl_Position=vec4(at.x*2.-1.,1.-at.y*2.,0.,1.);}',
@@ -40,14 +38,15 @@ const AIR = ['attribute vec2 at;varying vec2 p;void main(){p=at*room;gl_Position
   if(h<0.){float b=clamp(-h/1.5,0.,1.)*sun.w;l=l+vec3(.016,.017,.021)*b*(1.-a);a=max(a,b);}
   /* and its ground: a web of small lights over the land, which run together from here */
   if(h<-1.5&&land_.x>0.){vec3 n=vec3(v/ball.z,sqrt(max(0.,1.-d*d/(ball.z*ball.z)))),o=n*turn+land_.z;float f=land_.y,land=smoothstep(.4,.58,vn(o*3.1*f+4.)*.6+vn(o*8.3*f+9.)*.4),big=ridge(vn(o*14.*f+21.),9.),mid_=ridge(vn(o*31.*f+3.),7.),fine=ridge(vn(o*83.*f+5.),4.),dust=vn(o*240.*f);
-    vec2 q=(p-hush_.xy)/hush_.zw;float quiet=mix(.1,1.,smoothstep(.6,1.3,length(q)));
-    float g=land*(.05+.5*big*(.35+.65*fine)+.34*mid_*fine+.1*fine*dust)*(.45+.55*dust)*smoothstep(0.,.3,n.z)*quiet*land_.x;l+=ink*g;a+=g;}
+    float g=land*(.05+.5*big*(.35+.65*fine)+.34*mid_*fine+.1*fine*dust)*(.45+.55*dust)*smoothstep(0.,.3,n.z)*land_.x;l+=ink*g;a+=g;}
   l*=alpha;a*=alpha;float n=(grain(p)+grain(p+7.31)-1.)/255.;gl_FragColor=vec4(clamp(l,0.,1.)+n*step(.002,a),clamp(a,0.,1.));}`];
-const NAMES = ['turn', 'ball', 'ink', 'hue', 'room', 'cam', 'dpr', 'upto', 'alpha', 'tinted', 'size', 'flat_', 'soft_', 'near_', 'on', 'was', 'hush_', 'sun', 'air_', 'land_'];
+const NAMES = ['turn', 'ball', 'ink', 'hue', 'room', 'dpr', 'upto', 'alpha', 'tinted', 'size', 'on', 'was', 'sun', 'air_', 'land_'];
 
 /* one for the visit: a browser allows only so many */
 let KEPT = /** @type {any} */ (null);
-/** @returns {{ canvas: HTMLCanvasElement, soft: boolean, size: (w: number, h: number, d: number) => void, load: (data: Float32Array) => void, draw: (scene: any) => void } | null} */
+/** what is drawn: how big, at how many dots to a pixel, from which points, how many places have come, what is lit, and the parts of it
+    @typedef {{ W: number, H: number, D: number, points: Float32Array, upto: number, lit: { on: number[], was: number[] }, parts: any[] }} Shot */
+/** @returns {{ canvas: HTMLCanvasElement, soft: boolean, draw: (shot: Shot) => void } | null} */
 export const lights = () => (KEPT ||= make());
 function make() {
   const canvas = document.createElement('canvas'); canvas.className = 'yw-gl'; canvas.setAttribute('aria-hidden', 'true');
@@ -64,10 +63,11 @@ function make() {
   const set = (/** @type {any} */ prog, /** @type {any} */ o) => { for (const n of NAMES) { const v = o[n], at = prog.u[n]; if (at == null || v == null) continue; if (n === 'turn') gl.uniformMatrix3fv(at, false, v); else if (typeof v === 'number') gl.uniform1f(at, v); else /** @type {any} */ (gl)[`uniform${v.length}fv`](at, v); } };
   return {
     canvas, soft,
-    size(/** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ d) { const x = Math.round(w * d), y = Math.round(h * d); if (canvas.width !== x || canvas.height !== y) { canvas.width = x; canvas.height = y; } },
-    load(/** @type {Float32Array} */ data) { held = data; if (!kit) return; if (kit.data) gl.deleteBuffer(kit.data); kit.data = buffer(data); },
-    /** @param {{ all: any, parts: any[] }} scene all: what every part shares. A part is `air`, or a run of the points: `from`, `count` */
-    draw({ all, parts }) {
+    /** A part is the ball and its air (it has a `sun`), or a run of the points: `from`, `count`. Several globes take turns with it, so it is
+        given its size and its points each time, and takes them only when they are others */
+    draw({ W, H, D, points, upto, lit, parts }) {
+      const x = Math.round(W * D), y = Math.round(H * D), all = { room: [W, H], dpr: D, ink: INK, hue: INK, upto, on: lit.on, was: lit.was, alpha: 1, tinted: .3, size: 1, turn: [1, 0, 0, 0, 1, 0, 0, 0, 1], air_: 1, land_: [0, 1, 0, 0] };
+      if (canvas.width !== x || canvas.height !== y) { canvas.width = x; canvas.height = y; } if (held !== points) { held = points; if (kit) { if (kit.data) gl.deleteBuffer(kit.data); kit.data = buffer(points); } }
       if (!kit) return; gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); let last = null;
       for (const o of parts) {
         const prog = o.sun ? kit.air : kit.points;

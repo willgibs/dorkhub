@@ -8,7 +8,10 @@ import { build, transform } from 'esbuild';
 import { CARDS, EARLIER, FOOT, FRONT, PLATES, THREADS } from '../lib/front.js';
 import { frontMeta, images, knownPages, metaTags, pageMeta, siteOf } from '../lib/share.js';
 import { trialConfig } from '../lib/trial.js';
+import { parseArticle } from '../src/shared/article.js';
+import { readShelf } from '../src/shared/fields.js';
 import { KIND_LETTERS } from '../src/shared/suggest.js';
+import { topicKey } from '../src/shared/world.js';
 import { firstStyles, rulesOf } from './first-styles.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -16,7 +19,8 @@ const src = (/** @type {string[]} */ ...p) => readFileSync(join(root, 'src', ...
 
 /* What only the build knows, as a module the page imports ('dorkhub:build'; its types are in src/app/build.d.ts): the
    trial's size, and the front page without the sources its claims were checked against. A topic with a card carries its
-   cover's alt text (a), one whose page opens with a drawing the size of its place (c). */
+   cover's alt text (a), one whose page opens with a drawing the size of its place (c); and each the field its page says it is
+   in (f), so Your world knows somewhere to start in a field nothing has been read in. */
 /* The topics the composer suggests (lib/topics), as the page reads them: a line of kinds, a letter each, then the titles.
    The most-read come as a file of their own, small enough to be there by the second letter */
 const FIRST = 9000;
@@ -28,16 +32,19 @@ export function topicFiles() {
     return { name, text, path: `/assets/topics-${name}-${createHash('sha256').update(text).digest('hex').slice(0, 8)}.txt` };
   });
 }
-/** @param {Record<string, string | undefined>} env @param {ReturnType<typeof topicFiles>} topics */
-const buildData = (env, topics) => Object.entries({
+/** @param {Record<string, string | undefined>} env @param {ReturnType<typeof topicFiles>} topics @param {Awaited<ReturnType<typeof knownPages>>} known */
+const buildData = (env, topics, known) => Object.entries({
   TOPICS: Object.fromEntries(topics.map(f => [f.name, f.path])),
   TRIAL_PAGES: trialConfig(env).pages,
-  FRONT: FRONT.map(({ t, k, h }) => ({ t, k, h, a: CARDS.find(x => x.t === t)?.alt, c: PLATES.find(x => x.t === t)?.size })),
+  FRONT: FRONT.map(({ t, k, h }) => ({ t, k, h, f: fieldIn(known, t), a: CARDS.find(x => x.t === t)?.alt, c: PLATES.find(x => x.t === t)?.size })),
   CARDS: CARDS.map(({ t, size, tab, desk }) => ({ t, size, tab, desk })),
   THREADS: THREADS.map(({ a, b, l }) => ({ a, b, l })),
-  EARLIER,
+  EARLIER: EARLIER.map(x => ({ ...x, f: fieldIn(known, x.t) })),
   FOOT,
 }).map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};`).join('\n');
+
+/** @param {Awaited<ReturnType<typeof knownPages>>} known @param {string} title */
+const fieldIn = (known, title) => { const p = known.find(x => x.key === topicKey(title)); return p && readShelf(parseArticle(p.text, false).shelf)?.field; };
 
 /* The page arrives drawn (src/app/19-first.js): the app's own drawing code runs here once, in Node, as it would for a first
    visitor, so what the page shows before its script has come is what the script would have drawn */
@@ -54,12 +61,12 @@ async function drawing(plugins) {
 export async function buildSite(out, env = process.env) {
   rmSync(out, { recursive: true, force: true });
   cpSync(join(root, 'src', 'static'), out, { recursive: true });
-  const topics = topicFiles(); mkdirSync(join(out, 'assets'), { recursive: true }); for (const f of topics) writeFileSync(join(out, f.path), f.text);
+  const known = await knownPages(), topics = topicFiles(); mkdirSync(join(out, 'assets'), { recursive: true }); for (const f of topics) writeFileSync(join(out, f.path), f.text);
   /** @type {import('esbuild').Plugin[]} */ const plugins = [{ name: 'dorkhub-build', setup(b) {
     b.onResolve({ filter: /^dorkhub:build$/ }, () => ({ path: 'build', namespace: 'dorkhub' }));
-    b.onLoad({ filter: /.*/, namespace: 'dorkhub' }, () => ({ contents: buildData(env, topics), loader: 'js' }));
+    b.onLoad({ filter: /.*/, namespace: 'dorkhub' }, () => ({ contents: buildData(env, topics, known), loader: 'js' }));
     /* the drawings' styles are words in their script, which puts them in the few pages that have one */
-    b.onLoad({ filter: /[\\/](plates|yw)\.css$/ }, async ({ path }) => ({ contents: (await transform(readFileSync(path, 'utf8'), { loader: 'css', minify: true, charset: 'utf8' })).code.trim(), loader: 'text', watchFiles: [path] }));
+    b.onLoad({ filter: /[\\/](plates|globe)\.css$/ }, async ({ path }) => ({ contents: (await transform(readFileSync(path, 'utf8'), { loader: 'css', minify: true, charset: 'utf8' })).code.trim(), loader: 'text', watchFiles: [path] }));
   } }];
   /* names carry a hash of what is inside, so a browser keeps them for good (vercel.json). A module imported on demand
      (the drawings) is a file of its own */
@@ -104,7 +111,7 @@ export async function buildSite(out, env = process.env) {
   /* every page written ahead of time has its own copy of the page at its address (cleanUrls serves black-holes.html at
      /black-holes), whose head says what it is, so a link to it unfurls as itself. A card's topic fetches its cover first */
   const cover = (/** @type {string} */ word, /** @type {string} */ shape, /** @type {string} */ at) => link('preload', `/covers/${word}-${shape}-lit.webp`, ` as="image" media="(${at})"`);
-  const known = await knownPages(), pics = images().pages;
+  const pics = images().pages;
   for (const p of known) {
     if (!/^[a-z0-9-]+$/.test(p.word) || existsSync(join(out, `${p.word}.html`))) throw new Error(`a known page can't take the address ${p.path}`);
     const { id, html: view } = firstPage(p);

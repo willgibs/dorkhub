@@ -48,7 +48,9 @@ const MARKER = /^(={3,}|\+{3,}|\?{3,}|&{3,}|!{3,}|-{3,})\s*$/;
    sections' own (a link, a " :: ", a label ending in a colon) and ends at any other line, which the parser would show:
    so a reveal that passes over a run at once never hides anything. */
 const QUIET = new Set(['!!!', '+++', '&&&']);
-const QUIET_LINE = /^[-*•]?\s*\[\[|::|:\W*$/;
+const QUIET_LINE = /^[-*•]?\s*\[\[|::|:\W*$|^@@@ /;
+/* and where the page belongs in Your world, the last line of it: put there by the server, not by the writer (fields.js) */
+const SHELF = /^@@@ (\S.{2,60})$/;
 /** @param {string} text @returns {[number, number][]} */
 export function quietRuns(text) {
   /** @type {[number, number][]} */ const runs = []; let at = 0, from = -1;
@@ -142,7 +144,8 @@ export function yearOf(t) {
  *   `o` how many margin notes came before it (its place among them).
  * @typedef {{ title: string, kind: string, deck: string, blocks: Block[], panels: Panel[], tunnels: Branch[],
  *   gloss: Record<string, Gloss>, notes: { n: number, s: string }[], questions: string[],
- *   keyFacts: { label: string, value: string }[], bodyDone: boolean, wait: boolean }} Article
+ *   keyFacts: { label: string, value: string }[], bodyDone: boolean, wait: boolean, shelf: string }} Article
+ *   `shelf` is where it belongs in Your world, "Living things: fungi" (fields.js), or '' where nobody has said
  */
 /* Writers link both ways round ([[shown|Topic]] and the wiki habit [[Topic|shown]]) and sometimes
    link a plural of a planned topic. The link plan arrives before the body, so every link can be
@@ -248,7 +251,7 @@ export function parseArticle(raw, streaming) {
   /** @type {[string, string][]} */ const kinds = [];
   text = text.replace(/\[\[([^\]\n|]+)\|([^\]\n|]+)\|([a-z]+)\]\]/g, (_, words, topic, kind) => { kinds.push([topic, kind]); return words === topic ? `[[${topic}]]` : `[[${words}|${topic}]]`; });
   /** @type {Article} */
-  const A = { title: '', kind: '', deck: '', blocks: [], panels: [], tunnels: [], gloss: {}, notes: [], questions: [], keyFacts: [], bodyDone: false, wait: false };
+  const A = { title: '', kind: '', deck: '', blocks: [], panels: [], tunnels: [], gloss: {}, notes: [], questions: [], keyFacts: [], bodyDone: false, wait: false, shelf: '' };
   for (const [topic, kind] of kinds) addGloss(A.gloss, topic, kind);
   let mode = 'body', pcount = 0, deckSeen = false, body = false, kept = 0, lastAfter = 0, paraOpen = false, unmarked = false, stray = false;
   /** @type {Set<string> | null} */ let plan = null;
@@ -272,6 +275,7 @@ export function parseArticle(raw, streaming) {
       if (!OPENER.test(L) && isRow(R)) { if (P.rows.length < 8) P.rows.push(cellsOf(R, P.type)); continue; }
       P.done = true; P = null;
     }
+    if ((m = SHELF.exec(L))) { flush(); if (li !== open) A.shelf = m[1]; continue; }
     if (!L || TAG_LINE.test(L)) { flush(); continue; }
     const mk = MARKER.exec(L);
     if (mk) {

@@ -75,3 +75,4 @@ Do Turing's chemical patterns really explain animal markings?
 [[Manchester Baby]] :: Stored its program as charges on a picture tube
 [[Turing test]] :: Can conversation alone show that something thinks?
 [[Turing pattern]] :: Spots and stripes arising from an almost uniform chemical soup
+@@@ Technology: computers

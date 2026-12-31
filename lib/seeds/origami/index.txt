@@ -77,3 +77,4 @@ How do scientists fold DNA into shapes smaller than a virus?
 [[Flat-foldability]] :: Deciding if a crease pattern folds flat is computationally hard.
 [[Heart stent]] :: Folded mesh that expands inside a blocked artery.
 [[Shrinkable paper crane]] :: Folded models that collapse with a pull of the tail.
+@@@ Culture: art

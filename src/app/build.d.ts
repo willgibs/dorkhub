@@ -2,9 +2,9 @@
 declare module 'dorkhub:build' {
   /** free pages a month per device (DH_TRIAL_PAGES when the page was built) */
   export const TRIAL_PAGES: number;
-  /** the front page's topics: title, kind, hook, what its cover shows if it has a card (a), and the size of the drawing
-      its page opens with, if it has one (c) */
-  export const FRONT: { t: string, k: string, h: string, a?: string, c?: string }[];
+  /** the front page's topics: title, kind, hook, its field in Your world (f, of src/shared/fields.js), what its cover shows if it
+      has a card (a), and the size of the drawing its page opens with, if it has one (c) */
+  export const FRONT: { t: string, k: string, h: string, f?: number, a?: string, c?: string }[];
   /** the front page's cards, in their order: the topic, its size, its size on a tablet, and its size on a wide screen, if
       that shows it */
   export const CARDS: { t: string, size: string, tab?: string, desk?: 'large' | 'tall' | 'wide' | 'one' }[];
@@ -13,10 +13,10 @@ declare module 'dorkhub:build' {
   /** where the topics to suggest are: ours, the most-read, and the rest */
   export const TOPICS: { own: string, first: string, rest: string };
   /** the pages written before the front page's topics */
-  export const EARLIER: { t: string, k: string, h: string }[];
+  export const EARLIER: { t: string, k: string, h: string, f?: number }[];
   /** what the index at the front page's foot calls a topic, if not by its title; '' leaves it out */
   export const FOOT: Record<string, string>;
 }
-/* the drawings' styles, as words (scripts/build.mjs) */
+/* the drawings' styles, and Your world's, as words (scripts/build.mjs) */
 declare module '*/plates.css' { const styles: string; export default styles; }
-declare module '*/yw.css' { const styles: string; export default styles; }
+declare module '*/globe.css' { const styles: string; export default styles; }

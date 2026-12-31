@@ -72,3 +72,4 @@ How can I predict when the aurora will appear?
 [[Auroral oval]] :: The permanent ring of light that circles each magnetic pole.
 [[Steve (atmospheric phenomenon)|STEVE]] :: A mauve ribbon of sky glow discovered by citizen scientists.
 [[Jupiter's aurorae|Jovian aurora]] :: Aurorae on Jupiter shine in ultraviolet and X-rays.
+@@@ Space: the sky

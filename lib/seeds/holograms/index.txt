@@ -85,3 +85,4 @@ What does the holographic principle say about black holes?
 [[Black holes]] :: Their entropy scales with area, inspiring a holographic universe.
 [[Optical tweezers]] :: Shaped laser beams that trap and steer microscopic particles.
 [[Diffraction grating]] :: Microscopic ridges that split light into the foil's colours.
+@@@ Science: light

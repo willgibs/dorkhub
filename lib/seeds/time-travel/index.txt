@@ -79,3 +79,4 @@ Why do GPS satellites need relativity corrections?
 [[Novikov self-consistency principle]] :: Physics may simply refuse to let you change anything.
 [[Chronology protection conjecture]] :: Hawking's bet that nature forbids time machines.
 [[The Time Machine]] :: Wells's 1895 novel that gave the idea its modern shape.
+@@@ Science: physics

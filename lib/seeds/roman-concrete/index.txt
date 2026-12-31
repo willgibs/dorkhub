@@ -68,3 +68,4 @@ Why does modern reinforced concrete crack as the steel rusts?
 [[Self-healing material]] :: Things designed to mend their own cracks
 [[Hot mixing]] :: Fierce chemistry that may explain those white lumps
 [[Portland cement]] :: The grey powder under almost every modern city
+@@@ Technology: buildings

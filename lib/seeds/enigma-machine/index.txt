@@ -85,3 +85,4 @@ How many people worked at Bletchley Park during the war?
 [[Ultra (intelligence)]] :: Secret intelligence from decrypts, hidden behind elaborate cover stories.
 [[Permutation]] :: Rearrangements of items, the mathematics hiding inside every Enigma setting.
 [[Kriegsmarine]] :: German navy whose stricter Enigma procedures resisted breaking longest.
+@@@ Technology: machines

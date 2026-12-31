@@ -132,7 +132,7 @@ const journeys = {
     await ask(page, 'Supernovas'); await done(page, 'Supernovas'); await ask(other, 'Fingerprints'); await done(other, 'Fingerprints');
     await page.keyboard.press('s'); await page.waitForFunction(() => document.querySelector('.tool.save')?.getAttribute('aria-pressed') === 'true'); await page.waitForTimeout(600);
     need((await kept(page)).join() === 'Black holes,DNA,Fingerprints,Supernovas', `kept: ${await kept(page)}`);
-    await page.reload(); await page.keyboard.press('g'); await page.locator('.wo-sum', { hasText: '4 topics' }).waitFor();
+    await page.reload(); await page.keyboard.press('g'); await page.locator('.yw-sum', { hasText: '4 topics' }).waitFor();
   },
   'two tabs on one page: the whole copy and the newest are kept': async (page, { context }) => {
     const other = await context.newPage(), stored = () => page.evaluate(() => { const w = JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}'), p = /** @type {any} */ (Object.values(w.pages).find((/** @type {any} */ p) => p.title === 'Sourdough')); return { text: String(p.text), saved: !!p.saved, status: p.status, theme: w.settings.theme }; });
@@ -148,12 +148,12 @@ const journeys = {
     /* the newer one is there once the old one is left */
     await other.locator('.logo').click(); await other.waitForSelector('.hero'); await other.goBack(); await done(other, 'Sourdough'); need(/second mock/.test(await words(other)), 'the old one came back');
   },
-  'a tab left and come back to: the trail goes on, the map keeps its places, and the front page its place': async (page, { context }) => {
+  'a tab left and come back to: the trail goes on, both pages are in Your world, and the front page keeps its place': async (page, { context }) => {
     await page.goto(`${base}/tide-pools`); if (await page.locator('.guard [data-act="write-page"]').count()) await page.locator('.guard [data-act="write-page"]').click(); await done(page); await page.waitForTimeout(600);
     const [next] = await Promise.all([context.waitForEvent('page'), page.evaluate(() => { open('/pompeii'); })]); await done(next, 'Pompeii'); await next.waitForTimeout(600);
     const steps = await page.evaluate(() => JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').trails.map((/** @type {any} */ t) => t.steps.map((/** @type {any} */ s) => s[3]).join()).join(' | ')); need(steps === 'start,link', `trails: ${steps}`);
-    await next.keyboard.press('g'); await next.waitForSelector('#woMap .mp'); await page.keyboard.press('s');
-    await next.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').map || {}).length === 2, null, { timeout: 5000 }).catch(() => need(false, 'the places on the map were lost'));
+    await next.keyboard.press('g'); await next.locator('.yw-sum', { hasText: '2 topics' }).waitFor(); await page.keyboard.press('s');
+    await next.waitForFunction(() => Object.values(JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').pages || {}).some((/** @type {any} */ p) => p.saved), null, { timeout: 5000 }).catch(() => need(false, 'what the other tab saved was lost'));
     await page.goto(base); await page.locator('[data-card="diamonds"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); const top = () => page.locator('[data-card="diamonds"]').evaluate(e => Math.round(e.getBoundingClientRect().top)), at = await top();
     await page.reload(); await page.waitForSelector('#ways .wc'); await page.waitForTimeout(800); need(Math.abs(await top() - at) < 5, `the card was at ${at}, now ${await top()}`);
   },
@@ -209,34 +209,38 @@ const journeys = {
     await recap(); await page.locator('.tr-wait .tstate').waitFor(); need(await page.locator('.cd-k').count() === 3 && await page.locator('.fan-door[data-walk]').count() === 4, 'the trail is whole');
     await page.unroute('**/api/write'); await page.locator('[data-act="recap-again"]').click(); await page.locator('.cd-k').nth(3).waitFor(); need(await page.locator('.tr-wait > *').count() === 0, 'and nothing is left to say');
   },
-  'your world: a page adds to it, and it is searched, walked by keyboard and gone back to': async page => {
+  'your world: a page adds to it, and it is gone down to, walked by keyboard and gone back to': async page => {
     for (const t of ['black-holes', 'supernovas', 'dna', 'fingerprints', 'enigma-machine', 'pompeii', 'volcanoes']) { await page.goto(`${base}/${t}`); await done(page); }
-    /* the page's own land comes up at its end, and leads to its place on the map */
-    await page.keyboard.press('s'); const strip = page.locator('.ws'); await strip.scrollIntoViewIfNeeded(); await strip.locator('.mp').waitFor(); need(/Beside/.test(await strip.innerText()), await strip.innerText()); await strip.click();
-    await page.locator('.wo-t', { hasText: 'Volcanoes' }).waitFor(); need(new URL(page.url()).search === '?at=volcanoes' && await page.locator('.wo-a .save').getAttribute('aria-pressed') === 'true', 'its place, and that it is saved');
-    /* a step out at a time, to the whole of it */
-    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.locator('.wo-sum', { hasText: '7 topics' }).waitFor(); need(new URL(page.url()).pathname + new URL(page.url()).search === '/world', page.url());
-    await page.locator('.wo-s', { hasText: 'Saved' }).locator('a', { hasText: 'Volcanoes' }).waitFor(); await page.waitForTimeout(1200); await page.screenshot({ path: `${shots}/world.png` });
-    await page.fill('#woFind', 'black'); await page.press('#woFind', 'Enter'); await page.locator('.wo-t', { hasText: 'Black holes' }).waitFor(); await page.locator('[data-wo="open"]').click(); await done(page, 'Black holes');
-    await page.goBack(); await page.locator('.wo-t', { hasText: 'Black holes' }).waitFor(); await page.focus('#woMap .mp'); await page.keyboard.press('ArrowRight'); await page.waitForFunction(() => /, (read|not read yet)$/.test(document.querySelector('#srLive')?.textContent || ''));
-    await page.goto(base); const card = page.locator('.wc-world'); await card.scrollIntoViewIfNeeded(); await card.locator('.mp').waitFor(); need(/7 topics/i.test(await card.innerText()), 'the front page shows it'); await card.click(); await page.waitForURL('**/world');
+    /* where the page is comes up at its end, and leads to its place on the globe */
+    await page.keyboard.press('s'); const strip = page.locator('.ws'); await strip.scrollIntoViewIfNeeded(); await strip.locator('.gs').waitFor(); await strip.locator('.gs-n.me', { hasText: 'Volcanoes' }).waitFor(); need(/Your world: Earth/.test(await strip.innerText()), await strip.innerText()); await strip.click();
+    await page.locator('.yw-t', { hasText: 'Volcanoes' }).waitFor(); const at = () => new URL(page.url()).pathname + new URL(page.url()).search; need(at() === '/world?at=volcanoes' && await page.locator('.yw-a .save').getAttribute('aria-pressed') === 'true', 'its place, and that it is saved');
+    /* a step out, to the whole of it; along the fields by keyboard, one to the next, dark or not */
+    await page.keyboard.press('Escape'); await page.locator('.yw-sum', { hasText: '7 topics in' }).waitFor(); need(at() === '/world', at()); await page.waitForTimeout(1200); await page.screenshot({ path: `${shots}/world.png` });
+    await page.locator('.yw-row button', { hasText: 'Space' }).click(); await page.locator('.yw-sum', { hasText: '2 topics' }).waitFor(); need(at() === '/world?field=space', at()); await page.keyboard.press('ArrowRight'); await page.locator('.yw-t', { hasText: 'Science' }).waitFor(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await page.locator('.yw-t', { hasText: 'Technology' }).waitFor();
+    /* a topic from its field, its page, and back to where it was */
+    await page.locator('.yw-p.on', { hasText: 'Enigma machine' }).locator('i').click(); await page.locator('.yw-t', { hasText: 'Enigma machine' }).waitFor(); await page.locator('[data-yw="open"]').click(); await done(page, 'Enigma machine'); await page.goBack(); await page.locator('.yw-t', { hasText: 'Enigma machine' }).waitFor(); need(at() === '/world?at=enigma-machine', at());
+    await page.goto(base); const card = page.locator('.wc-world'); await card.scrollIntoViewIfNeeded(); await card.locator('.gs').waitFor(); need(/7 topics/i.test(await card.innerText()), 'the front page shows it'); await card.click(); await page.waitForURL('**/world');
   },
-  'your world: two topics are connected by a page, and what is not read yet opens from the coast': async (page, { writes }) => {
+  'your world: two topics are connected by a page, and what is not read yet opens from it': async (page, { writes }) => {
     for (const t of ['black-holes', 'dna', 'pompeii']) { await page.goto(`${base}/${t}`); await done(page); }
-    await page.goto(`${base}/world?at=black-holes`); await page.locator('[data-wo="link"]').click(); await page.locator('.wo-body a', { hasText: 'DNA' }).click(); await page.waitForFunction(() => location.pathname.startsWith('/connect/')); await done(page); need(writes() === 1, `${writes()} written`);
-    await page.keyboard.press('g'); await page.locator('.wo-sum', { hasText: '4 topics' }).waitFor(); const ahead = page.locator('.wo-s').first().locator('a').first(), to = await ahead.locator('b').innerText(); await ahead.click(); await done(page, to);
-    await page.goto(`${base}/world`); await page.locator('.wo-sum', { hasText: '5 topics' }).waitFor();
+    await page.goto(`${base}/world?at=black-holes`); await page.locator('[data-yw="link"]').click(); await page.locator('#sheet [data-bridge]', { hasText: 'DNA' }).click(); await page.waitForFunction(() => location.pathname.startsWith('/connect/')); await done(page); need(writes() === 1, `${writes()} written`);
+    await page.keyboard.press('g'); await page.locator('.yw-sum', { hasText: '4 topics' }).waitFor(); const ahead = page.locator('.yw-next'), to = await ahead.locator('span').innerText(); await ahead.click(); await done(page, to);
+    await page.goto(`${base}/world`); await page.locator('.yw-sum', { hasText: '5 topics' }).waitFor();
   },
-  'your world: it starts bare, goes back in time, and says what to remember': async page => {
-    await page.goto(`${base}/world`); await page.locator('.wo-t', { hasText: 'Your world' }).waitFor(); need(await page.locator('.wo-rail').count() === 0, 'no time to go back in yet'); const start = page.locator('.wo-in a').first(), to = await start.locator('b').innerText(); await start.click(); await done(page, to);
-    for (const t of ['supernovas', 'dna', 'fingerprints', 'enigma-machine', 'pompeii', 'volcanoes']) { await page.goto(`${base}/${t}`); await done(page); }
-    /* the line of time: back to the first page, and to now */
-    await page.goto(`${base}/world`); const rail = page.locator('.wo-rail'); await page.locator('#woMap .mp').waitFor(); await rail.focus(); await page.keyboard.press('Home'); need(/: 1 topic, the last /.test(await rail.getAttribute('aria-valuetext') || ''), await rail.getAttribute('aria-valuetext')); await page.locator('.wo-when b', { hasText: /^1$/ }).waitFor();
-    await page.keyboard.press('Escape'); need(await rail.getAttribute('aria-valuetext') === 'Now', 'Escape comes back to now'); need(await page.locator('.wo-when').isHidden(), 'and the count goes');
-    /* two that nothing joins, and a region's lines to remember, written where they are */
-    need(/ and /.test(await page.locator('[data-at^="b:"] b').innerText()), 'two topics nothing joins');
-    await page.goto(`${base}/world?at=volcanoes`); await page.locator('.wo-t', { hasText: 'Volcanoes' }).waitFor(); const region = page.locator('.wo-back'); if (/Your world/.test(await region.innerText())) { await region.click(); await page.locator('.wo-g[data-at^="g:"]').first().click(); } else await region.click();
-    await page.locator('[data-wo="keep"]').click(); await page.locator('.wo-s h2', { hasText: 'What to remember' }).waitFor(); need(await page.locator('[data-wo="keep"]').count() === 0, 'there is nothing left to ask for'); await fits(page);
+  'your world: it starts dark, and a page written here is filed by its title and first line alone': async page => {
+    /** @type {any[]} */ const asked = []; page.on('request', r => { if (r.url().endsWith('/api/write') && r.postDataJSON()?.task === 'shelves') asked.push(r.postDataJSON().input); });
+    await page.goto(`${base}/world`); await page.locator('.yw-sum', { hasText: 'dark until you read' }).waitFor(); need(await page.locator('.yw-row button').count() === 14 && await page.locator('.yw-all').count() === 0, 'fourteen fields, and no list yet');
+    /* a dark field opens on a page to start with, there at once */
+    await page.locator('.yw-row button', { hasText: 'Everyday life' }).click(); await page.locator('.yw-sum', { hasText: 'Nothing here yet' }).waitFor(); const start = page.locator('.yw-next'), to = await start.locator('span').innerText(); await start.click(); await done(page, to);
+    await ask(page, 'Sourdough'); await done(page, 'Sourdough'); await page.keyboard.press('g'); await page.locator('.yw-sum', { hasText: '2 topics' }).waitFor();
+    await page.waitForFunction(() => Object.values(JSON.parse(localStorage.getItem('dorkhub:world:v1') || '{}').pages).every((/** @type {any} */ p) => p.shelf)); need(asked.length === 1 && asked[0].pages.length === 1 && Object.keys(asked[0].pages[0]).sort().join() === 'deck,title', JSON.stringify(asked)); await page.reload(); await page.locator('.yw-sum', { hasText: '2 topics' }).waitFor(); await page.waitForTimeout(500); need(asked.length === 1, 'asked once');
+  },
+  'your world, after a while: a subject three pages share, the list and its search, and a trail over it': async page => {
+    await page.goto(`${base}/robots.txt`); await page.evaluate(async () => { const w = await (await fetch('/sample/40.json')).json(); localStorage.setItem('dorkhub:world:v1', JSON.stringify(w)); });
+    await page.goto(`${base}/world?field=space`); await page.locator('.yw-subs button', { hasText: 'spaceflight' }).click(); need(await page.locator('.yw-p.pk').count() === 3, 'its three topics, alone'); await fits(page);
+    await page.locator('.yw-cue').click(); await page.locator('#ywFind').waitFor(); await page.fill('#ywFind', 'zzz'); await page.locator('.yw-none', { hasText: 'zzz' }).waitFor(); await page.fill('#ywFind', 'octo'); need(await page.locator('.yw-cols li:visible').count() === 1, 'one matches'); await page.press('#ywFind', 'Enter'); await page.locator('.yw-t', { hasText: 'Octopuses' }).waitFor();
+    await page.goto(`${base}/world`); const trail = page.locator('[data-trail]').first(); await trail.scrollIntoViewIfNeeded(); await trail.click(); await page.locator('.yw-t .wo-to').waitFor(); need(/^\?trail=/.test(new URL(page.url()).search), page.url()); await page.locator('[data-yw="steps"]').click(); await page.locator('.trail-list').waitFor(); await page.keyboard.press('Escape'); await page.locator('#sheet').waitFor({ state: 'hidden' });
+    const [file] = await Promise.all([page.waitForEvent('download'), (async () => { await page.goto(`${base}/world`); await page.locator('[data-yw="image"]').click(); })()]); need(file.suggestedFilename() === 'my-dorkhub-world.png', file.suggestedFilename());
   },
   'a link from outside is written only when asked, and a trail link lets you walk it': async (page, { writes }) => {
     await page.goto(`${base}/a-guarded-topic`); await page.locator('.guard [data-act="write-page"]').waitFor(); need(writes() === 0, 'the link spent a page');

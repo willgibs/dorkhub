@@ -78,3 +78,4 @@ Where does the Mandelbrot set stop looking like itself?
 [[Snowflakes]] :: Six arms that grow alike without communicating
 [[Fractal antenna]] :: Folded geometry squeezes a long aerial into little room
 [[Lorenz attractor]] :: The butterfly shape at the heart of chaos
+@@@ Mathematics: geometry

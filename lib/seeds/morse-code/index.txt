@@ -76,3 +76,4 @@ Why was SOS chosen as the international distress signal?
 [[Amateur radio]] :: Hobbyists bouncing signals off the sky, and sometimes the Moon
 [[Jeremiah Denton]] :: Smuggled a one-word report out through his eyelids
 [[Voyager probes]] :: Carrying sounds of Earth into interstellar space
+@@@ Technology: inventions

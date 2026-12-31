@@ -65,3 +65,4 @@ How do drug trials separate medicines from the placebo effect?
 [[Sham surgery]] :: the most unsettling control group in medicine
 [[Nocebo effect]] :: expecting harm can be enough to feel it
 [[Animal magnetism]] :: a magnetic fluid that toppled patients and failed blindfolded
+@@@ Body and mind: medicine

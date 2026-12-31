@@ -74,3 +74,4 @@ What is lonsdaleite and has anyone made gem-sized samples of it?
 [[Blood diamond]] :: Gems that funded wars and prompted a global certification scheme.
 [[Ringwoodite]] :: Deep-mantle mineral, found in diamonds, that locks away water.
 [[Diamond anvil cell]] :: Tabletop device using diamonds to squeeze matter to planetary pressures.
+@@@ Science: materials

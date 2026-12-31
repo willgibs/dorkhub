@@ -72,3 +72,4 @@ Why did Penrose tilings matter to the study of crystals?
 [[Nautilus]] :: A living submarine that builds itself ever larger rooms
 [[Penrose tiling]] :: Perfect order that never repeats
 [[Quasicrystal]] :: A forbidden symmetry that turned out to exist
+@@@ Mathematics: numbers
