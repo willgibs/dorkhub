@@ -73,3 +73,4 @@ Could a flare as large as Carrington's knock out power grids today?
 [[Voyager probes]] :: Still reporting from the space between the stars.
 [[Parker Solar Probe]] :: A spacecraft that flies through the corona behind a heat shield.
 [[White dwarf]] :: A dead star's core packed to the size of Earth.
+@@@ Space: stars

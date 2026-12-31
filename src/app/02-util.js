@@ -71,11 +71,10 @@ export function shut(d) { if (d.open) leave(d, () => { d.open = false; }); }
 export function settle(el) { for (const [e, l] of [...LEAVING]) if (!el || e === el) l.finish(); }
 
 /* ================= storage: your world, kept in this browser =================
-   Pages by id (pageId: topic, voice, question, sense, pair), the trails you took between them, where
-   each topic sits in Your world, and settings. */
+   Pages by id (pageId: topic, voice, question, sense, pair), the trails you took between them, and settings. */
 export const WORLD_KEY = 'dorkhub:world:v1';
 /** a world nothing has been read in */
-function newWorld() { return { v: 1, pages: {}, trails: [], map: {}, regions: [], current: '', settings: readSettings(null) }; }
+function newWorld() { return { v: 1, pages: {}, trails: [], current: '', settings: readSettings(null) }; }
 /** @type {any} */ export let store = newWorld();
 let saveTimer = 0;
 /* What is saved for a page in place of what this tab shows: the page being written again, as it was (put back unless the
@@ -125,7 +124,6 @@ export function takeIn(mine = !!saveTimer) {
   }
   if (j) {
     mergeTrails(store.trails, Array.isArray(j.trails) ? j.trails : [], mine);
-    Object.assign(store.map, mine ? { ...j.map, ...store.map } : j.map); if (Array.isArray(j.regions) && (!mine || !store.regions.length)) store.regions = j.regions;
     if ((j.settings?.at || 0) > (store.settings.at || 0)) { store.settings = readSettings(j.settings); applyTheme(); }
   }
   set = JSON.stringify(store.settings);
@@ -212,8 +210,8 @@ export function errText(code) {
    theme's paper behind the new theme's ink for as long as it lasts */
 export function atOnce(change = () => {}) { const el = document.documentElement; el.classList.add('still'); change(); void getComputedStyle(document.body).backgroundColor; el.classList.remove('still'); }
 /* the theme follows the device unless the reader picked one. The front page is dark in either (Will, 2026-12-28: "one-version dark
-   homepage, with the ability to change on the article page itself"): it is a world at night */
-const themeAt = (/** @type {string} */ path) => { const t = store.settings.theme; return path === '/' ? 'dark' : t === 'light' || t === 'dark' ? t : ''; };
+   homepage, with the ability to change on the article page itself"), and so is Your world: both are a world at night */
+const themeAt = (/** @type {string} */ path) => { const t = store.settings.theme; return path === '/' || path === '/world' ? 'dark' : t === 'light' || t === 'dark' ? t : ''; };
 /** going to this address turns a light page dark, or a dark one light @param {string} path */
 export const turnsTo = path => { const dark = isDark(themeAt(path)); return dark === isDark() ? '' : dark ? 'night' : 'day'; };
 /** the page takes the theme of the address it is at */
@@ -245,8 +243,6 @@ store = (() => {
       base.settings = readSettings(j.settings);
       if (j.pages && typeof j.pages === 'object') base.pages = j.pages;
       if (Array.isArray(j.trails)) base.trails = j.trails.filter(t => t && t.id && Array.isArray(t.steps));
-      if (j.map && typeof j.map === 'object') base.map = j.map;
-      if (Array.isArray(j.regions)) base.regions = j.regions.filter(r => r && typeof r.name === 'string' && Array.isArray(r.keys));
       if (typeof j.current === 'string') base.current = j.current;
     }
   } catch (e) { /* start fresh */ }

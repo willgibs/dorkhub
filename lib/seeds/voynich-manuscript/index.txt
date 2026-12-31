@@ -68,3 +68,4 @@ Which other ancient scripts are still waiting to be deciphered?
 [[Constructed language]] :: Tongues designed on purpose, from philosophy to Klingon
 [[Cardan grille]] :: A perforated card that hides a message in plain sight
 [[Hieroglyphs]] :: Pictures that turned out to record sounds as well
+@@@ Culture: books

@@ -82,3 +82,4 @@ How do police lift prints from a crime scene?
 [[Turing pattern]] :: Reaction-diffusion stripes that may explain how ridges self-organise.
 [[Latent print development]] :: Dusting, fuming and chemicals that reveal invisible prints.
 [[Mayfield case]] :: A famous misidentification that shook confidence in print matching.
+@@@ Body and mind: medicine

@@ -17,7 +17,7 @@ import { PF, closePMenu, hc, hcard, hideCard, hideSel, keepsSheet, lastTouch, op
 import { exportTrail, sheet, sheetTrail, trailSheet } from './08-sheets.js';
 import { renderVoice } from './09-start.js';
 import { IDXKIND, applySide, bridgeSheet, listen, makeBridge, narrow, openIndexEntry, recall, renderIndex, renderIndexList, renderQuiz, renderSide, setIDXKIND, setIDXSORT, setSIDE, stopListening, toggleSide } from './10-tools.js';
-import { leaveStrip, leaveWorld, rethemeMaps, showWorld, stepOut, worldTitle } from './11-world.js';
+import { leaveStrip, leaveWorld, showWorld, stepOut, worldTitle } from './11-world.js';
 import { closeMenu, omni, openOmni, openPage, renderThemeBtn, renderWorldBtn, setFab, syncFab } from './12-chrome.js';
 import { DOORS, drawStart, homeEnd, mountPlate, seedMirror, startLanding, stopLanding, stopPlate, surprise, toWays } from './13-landing.js';
 import { forgetKey, keysSheet, renderKeyBtn, saveKey } from './15-keys.js';
@@ -175,7 +175,7 @@ function rewrite(p) {
   openTopic(p.req.title, { via: 'link', lens, ctx: p.req.ctx, q: p.req.q, bridge: p.req.bridge });
 }
 /* everything drawn on a canvas in the theme's colours draws again in the new ones */
-const rerenderTheme = () => { rethemeMaps(); rethemeOrbs(); rethemePics(); };
+const rerenderTheme = () => { rethemeOrbs(); rethemePics(); };
 let wasNarrow, sheetW = 0, sizeT = 0;
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */

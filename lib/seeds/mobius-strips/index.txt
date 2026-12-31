@@ -71,3 +71,4 @@ How did M. C. Escher draw objects that could never be built?
 [[Recycling symbol]] :: A student's design now printed on billions of packages
 [[Möbius aromaticity]] :: A twist in a molecule rewrites the stability rules
 [[Paper folding]] :: A single sheet can solve problems ruler and compass cannot
+@@@ Mathematics: geometry

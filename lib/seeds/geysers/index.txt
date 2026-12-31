@@ -68,3 +68,4 @@ Are there geysers on other planets or moons?
 [[Polymerase chain reaction]] :: Copying a trace of DNA into billions
 [[Hydrothermal vents]] :: Scalding springs where life runs without sunlight
 [[Cryovolcano]] :: Eruptions of ice and slush on frozen worlds
+@@@ Earth: volcanoes

@@ -73,3 +73,4 @@ Why are places so much easier to remember than lists?
 [[Songlines]] :: routes across Australia remembered and renewed through song
 [[Major system]] :: turns any number into consonants, then into words
 [[Spaced repetition]] :: review just before you forget, at widening intervals
+@@@ Body and mind: memory

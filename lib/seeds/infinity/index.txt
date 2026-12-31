@@ -78,3 +78,4 @@ Can an infinite hotel with every room full still take guests?
 [[Kurt Gödel]] :: Showed the continuum hypothesis cannot be refuted, then found unprovable truths.
 [[Russell's paradox]] :: A one-line contradiction that broke naive set theory.
 [[Rubik's Cube]] :: Enormous but finite, with every position within 20 moves.
+@@@ Mathematics: numbers

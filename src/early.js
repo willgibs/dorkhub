@@ -8,8 +8,8 @@
     /* the settings are the last thing in the record, and flat: read alone, however long the record is */
     const s = world.lastIndexOf('"settings":{'); if (s >= 0) set = JSON.parse(world.slice(s + 11, world.indexOf('}', s) + 1));
   } catch (e) { /* storage is off, or not ours */ }
-  /* the front page arrives dark, and stays so */
-  if (at !== '/' && (set.theme === 'light' || set.theme === 'dark')) d.dataset.theme = set.theme;
+  /* the front page and Your world are dark in either theme */
+  const theme = at === '/' || location.pathname === '/world' ? 'dark' : set.theme; if (theme === 'light' || theme === 'dark') d.dataset.theme = theme;
   const other = at !== location.pathname || (history.state && history.state.y)
     /* a page: their own copy of it, the sidebar beside it, the page they came from named above it, or another voice */
     || (here && (world.includes(`${JSON.stringify(here)}:`) || set.side === 'open' || document.referrer.startsWith(`${location.origin}/`) || /[?&](v|in|q)=/.test(location.search)));

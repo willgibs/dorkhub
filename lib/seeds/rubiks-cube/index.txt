@@ -81,3 +81,4 @@ How do speedcubers solve a cube blindfolded?
 [[Thistlethwaite's algorithm]] :: Early method guaranteeing a solution within 52 moves.
 [[Permutation parity]] :: The hidden rule that forbids swapping just two pieces.
 [[Budapest]] :: City where the cube was born and the first championship held.
+@@@ Sport and games: puzzles

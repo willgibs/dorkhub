@@ -19,7 +19,8 @@ or *Lewis gun*. Keep a script under about 20 page loads a minute on the live sit
    Origami, and the light takes each kind's colour; then press "Anything else?", which goes back up to the box.
 4. A page, such as `/black-holes`. Then `/origami` and `/magnets`, whose drawings follow the pointer.
 5. The moves: a card's picture and title travel into its page, and travel home on Back. The same for links and Your world.
-6. Your world, after reading six or more pages so it has a shape.
+6. Your world, after reading a dozen pages across a few fields: arrive on the horizon, scroll until the globe is whole, press a field, then a
+   topic. The play button lights it page by page, in the order they were read. On a dev server `/sample` fills it.
 7. A link pasted into a message, unfolding as its picture.
 8. An article in dark and in light (the front page is always dark), and a phone at 390 px.
 

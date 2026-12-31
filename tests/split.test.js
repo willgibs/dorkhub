@@ -21,6 +21,7 @@ const all = {
   section3: '## Never One Pole\n\nSaw a magnet in two and each half has both its poles, down to a single atom of it.\n\nAt the [[Magnetic hill of Atlantis|Magnetic hill of Atlantis|place]] nobody has found a lone one either, though theory has room for it.',
   ways: ['Compass', 'Aurora', 'Magnetic hill of Atlantis', 'Ferrite', 'Magnet', 'Neutron star', 'Homing pigeon', 'Maglev', 'Pigeon post', 'Curie temperature'].map(t => `- [[${t}]] :: ${t} is stranger than it looks :: thing`).join('\n') + '\n???\nWhy does heat destroy a magnet?\nCan a magnet have only one pole?\nHow strong is the strongest magnet?',
   nearest: 'Magnet\nMagnetism',
+  shelf: 'What it is: iron that pulls\nField: Science\nSubject: physics',
   /* a line that is there will do, and one is written where there is none */
   lines: (/** @type {string} */ prompt) => [...prompt.matchAll(/^(\d+)\. (.+)\nThe line: (.+)$/gm)].map(([, n, topic, line]) => `${n}. ${line === '(to be written)' ? `${topic} holds a surprise of its own` : 'ok'}`).join('\n'),
 };
@@ -37,7 +38,7 @@ const known = (source = article, asked = /** @type {string[][]} */ ([])) => ({
   openingsOf: /** @type {any} */ (async (/** @type {string[]} */ names) => new Map(names.filter(n => real.includes(n)).map(n => [n, `${n} is a real thing.`]))),
 });
 /** which call a prompt is @param {string} p */
-const callOf = p => (p.includes('Write the top of one page') ? 'top' : p.includes('stand three facts') ? 'facts' : p.includes('Plan this page') ? 'plan' : p.includes('Choose what its reader might open next') ? 'ways' : p.includes('Which articles in the English') ? 'nearest' : p.includes('leads to the topics below') ? 'lines' : `section${/You write section (\d)/.exec(p)?.[1]}`);
+const callOf = p => (p.includes('An encyclopedia keeps each page in one of these fields') ? 'shelf' : p.includes('Write the top of one page') ? 'top' : p.includes('stand three facts') ? 'facts' : p.includes('Plan this page') ? 'plan' : p.includes('Choose what its reader might open next') ? 'ways' : p.includes('Which articles in the English') ? 'nearest' : p.includes('leads to the topics below') ? 'lines' : `section${/You write section (\d)/.exec(p)?.[1]}`);
 
 /** A model that answers each call in small pieces, as a writer streams, and notes each call and how many were still
     streaming when it began. An answer may be a list, one for each time it is asked. @param {Record<string, any>} answers @param {any[]} seen */
@@ -117,6 +118,7 @@ How strong is the strongest magnet?
 [[Lodestone]] :: Lodestone holds a surprise of its own
 [[Compass]] :: Compass holds a surprise of its own
 [[Curie temperature]] :: Curie temperature holds a surprise of its own
+@@@ Science: physics
 `;
 
 test('a page in parts reads as one page: each topic linked once, and never the page itself', async () => {
@@ -125,10 +127,11 @@ test('a page in parts reads as one page: each topic linked once, and never the p
   assert.deepEqual([w.reason, w.notes, w.free], ['stop', { source: 'exact' }, new Lane().free], 'every place in the queue is given back');
   assert.ok(w.times.every(t => typeof t === 'number'), 'the log hears when the first words and the plan were there');
   /* the top, the facts, the plan and the ways on at once; then the three sections at once */
-  const parts = w.seen.filter(s => s.which !== 'lines'); assert.deepEqual([parts.slice(0, 4).map(s => s.which).sort(), parts.slice(4).map(s => s.which)], [['facts', 'plan', 'top', 'ways'], ['section1', 'section2', 'section3']]);
+  const parts = w.seen.filter(s => s.which !== 'lines' && s.which !== 'shelf'); assert.deepEqual([parts.slice(0, 4).map(s => s.which).sort(), parts.slice(4).map(s => s.which)], [['facts', 'plan', 'top', 'ways'], ['section1', 'section2', 'section3']]);
   assert.ok(parts[3].open === 3 && parts[6].open >= 2, 'none waits for another');
-  assert.equal(w.seen.length - parts.length, 3, 'the ways on have their lines held to their articles, and what a section links has lines from them');
-  assert.deepEqual([w.usage.inputTokens, w.usage.outputTokens, w.usage.inputTokenDetails.cacheReadTokens], [1000, 100, 400], 'what all of them used');
+  assert.equal(w.seen.length - parts.length, 4, 'the ways on have their lines held to their articles, what a section links has lines from them, and it is filed');
+  const filing = w.seen.find(s => s.which === 'shelf').prompt; assert.ok(filing.includes('Magnets') && filing.includes('Invisible hands that move iron.') && !filing.includes('Lodestones'), 'by its title and first line'); assert.ok(!w.seen.some(s => s.which !== 'shelf' && s.prompt.includes('Sport and games')), 'and the writer never hears of the fields');
+  assert.deepEqual([w.usage.inputTokens, w.usage.outputTokens, w.usage.inputTokenDetails.cacheReadTokens], [1100, 110, 440], 'what all of them used');
   assert.deepEqual(w.seen.find(s => s.which === 'top').stop, TOP_STOP);
   /* all but the ways on read the article; a section hears the whole plan, which part is its own and what the page is about */
   for (const s of parts) assert.equal(s.prompt.includes('Lodestones were known by 600 BC'), s.which !== 'ways', `${s.which} reads the article`);
@@ -197,9 +200,13 @@ test('the facts and the ways on may fail; the top, the plan or a section may not
   const late = await write({ ...all, section3: no }); assert.deepEqual([late.reason, late.errors.length], ['error', 1]); assert.ok(late.text.trimEnd().endsWith('a magnetised needle.\n\n## Never One Pole'), 'what was written stays');
   const vague = await write({ ...all, plan: ['I would tell of rocks.', all.plan] }); assert.deepEqual([vague.reason, vague.text], ['stop', written], 'a plan that names nothing is asked for again');
 });
+test('a page nobody could file, or filed too late, is whole without it', async () => {
+  const bare = written.replace(/@@@ .*\n$/, ''); for (const shelf of [new Error('down'), 'Nowhere I know of', 'silence']) { const lane = new Lane(), w = await write({ ...all, shelf }, { lane }); assert.deepEqual([w.text, w.reason, w.errors], [bare, 'stop', []], String(shelf)); await new Promise(yes => { setTimeout(yes, 5); }); assert.equal(lane.free, new Lane().free, 'one still unanswered is let go'); }
+});
+
 test('a call slow to speak is asked a second time, and the first to answer is heard', async () => {
   const w = await write({ ...all, plan: ['silence', all.plan] }); assert.deepEqual([w.reason, w.errors, w.text, w.free], ['stop', [], written, new Lane().free]);
-  assert.equal(w.seen.filter(s => s.which === 'plan').length, 2); assert.equal(w.usage.inputTokens, 1000, 'the one not heard is dropped');
+  assert.equal(w.seen.filter(s => s.which === 'plan').length, 2); assert.equal(w.usage.inputTokens, 1100, 'the one not heard is dropped');
 });
 test('a call the provider is too busy for is asked again, and a page waits its turn rather than fail', async () => {
   const busy = new APICallError({ message: "Number of concurrent requests across all models has exceeded your organization's limit.", url: 'x', requestBodyValues: {}, statusCode: 429 });
@@ -228,10 +235,10 @@ test('a reader who leaves stops every call, and every place is given back', asyn
 test("a live page is written in parts and kept, on Dorkhub's credit or a reader's key", async () => {
   /** @type {any[]} */ const seen = []; const via = (/** @type {string} */ v, /** @type {any} */ answers = all) => ({ id: 'anthropic/claude-sonnet-5.5', model: model(answers, seen), byok: v === 'reader' ? 'anthropic' : null, via: v, quick: { id: 'anthropic/claude-haiku-5.5', model: model(answers, seen) } });
   const wiki = known(), c = client({ writer: via('anthropic'), wiki }), first = await c.call(pageBody('Magnets'));
-  assert.deepEqual([first.text, first.tail, seen.length], [written, null, 10]);
-  const log = c.logs.at(-1); assert.deepEqual([log.split, log.end, log.in, log.source, 'unchecked' in log, typeof log.first], [true, 'ok', 1000, 'exact', false, 'number']);
+  assert.deepEqual([first.text, first.tail, seen.length], [written, null, 11]);
+  const log = c.logs.at(-1); assert.deepEqual([log.split, log.end, log.in, log.source, 'unchecked' in log, typeof log.first], [true, 'ok', 1100, 'exact', false, 'number']);
   assert.ok(!JSON.stringify(c.logs).includes('agnet'), 'the log never names a topic');
-  assert.equal((await c.call(pageBody('Magnets'))).headers.get('x-dh-cache'), 'hit'); assert.equal(seen.length, 10, 'kept for the next reader');
+  assert.equal((await c.call(pageBody('Magnets'))).headers.get('x-dh-cache'), 'hit'); assert.equal(seen.length, 11, 'kept for the next reader');
   assert.equal((await client({ writer: via('reader'), wiki }).call(pageBody('Magnets'))).text, written, "a reader's key gets the same page");
   /* it fails before its first word: the page costs the reader nothing */
   const f = client({ writer: via('anthropic', { ...all, top: new Error('overloaded') }), env: { DH_TRIAL_PAGES: '1' }, wiki });
@@ -262,7 +269,7 @@ test('to Anthropic: no call thinks first, and the small one goes to the quick mo
   const r = splitPage({ writer: by('anthropic/claude-sonnet-5.5', 'claude-sonnet-5-5'), quick: by('anthropic/claude-haiku-5.5', 'claude-haiku-5-5'), input, wiki: known() });
   let text = ''; for await (const c of r.textStream) text += c;
   assert.equal(text, written);
-  for (const b of sent) assert.deepEqual([b.model, b.thinking?.type], /^(?:facts|lines)$/.test(b.which) ? ['claude-haiku-5-5', 'disabled'] : ['claude-sonnet-5-5', 'between_tools'], b.which);
+  for (const b of sent) assert.deepEqual([b.model, b.thinking?.type], /^(?:facts|lines|shelf)$/.test(b.which) ? ['claude-haiku-5-5', 'disabled'] : ['claude-sonnet-5-5', 'between_tools'], b.which);
   /* the rules every part of every page begins with are the same to the letter, and Anthropic is asked to keep them */
   const kept = sent.filter(b => b.model === 'claude-sonnet-5-5').map(b => b.messages[0].content[0]); assert.equal(kept.length, 6);
   for (const c of kept) assert.deepEqual([c.text, c.cache_control], [HOUSE, { type: 'ephemeral' }]);

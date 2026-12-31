@@ -76,3 +76,4 @@ Could a magnetic monopole ever actually be found?
 [[Northern lights]] :: Solar particles funnelled by Earth's field to glow overhead.
 [[William Gilbert]] :: Elizabethan physician who argued the whole Earth is a magnet.
 [[Electromagnet]] :: Magnetism switched on and off by electric current.
+@@@ Science: physics

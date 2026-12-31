@@ -19,7 +19,7 @@ export function sampleWorld(ready, n, { now = Date.now(), settings = {} } = {}) 
     for (let i = 0; i < long; i++) {
       const ways = here ? near(here).filter(fresh) : []; let to = ways[Math.floor(rnd() * ways.length)]; const start = !to; if (start) { if (i > 3) break; to = STARTS.find(fresh) || [...all.keys()].find(fresh) || ''; }
       const p = all.get(to); if (!p) break; read.add(to); const req = { title: p.title, lens: 'encyclopedic', q: /\?$/.test(p.title), ctx: '', bridge: null }, id = pageId(req);
-      pages[id] = { id, req, title: p.title, status: 'done', text: p.text, deck: p.A.deck, kind: p.A.kind, hint: null, first: at, last: at, saved: rnd() < .15 ? at + 6e4 : 0, links: p.links };
+      pages[id] = { id, req, title: p.title, status: 'done', text: p.text, deck: p.A.deck, kind: p.A.kind, shelf: p.A.shelf, hint: null, first: at, last: at, saved: rnd() < .15 ? at + 6e4 : 0, links: p.links };
       steps.push([id, at, start ? null : from, start ? 'start' : 'link']); from = id; here = to; at += (3 + rnd() * 6) * 6e4;
     }
     trails.unshift({ id: `t${trails.length}`, steps }); at = Math.min(at + Math.max(4e6, (now - at) / Math.max(2, (count - read.size) / 4) * (.5 + rnd())), now - 36e5 + read.size * 1e4);

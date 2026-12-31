@@ -73,7 +73,7 @@ function finalize(p) {
   const A = parseArticle(p.text || '', false);
   p.title = clip(shownTitle(p, A), 120);
   p.deck = A.deck || p.deck; if (A.kind) p.kind = A.kind;
-  p.links = linksFrom(A, p); touchWorld();
+  p.links = linksFrom(A, p); /* where it is in Your world, if whoever filed it has said */ p.shelf = A.shelf || p.shelf || ''; touchWorld();
   if (p.id === CUR) document.title = `${p.title}: dorkhub`;
 }
 

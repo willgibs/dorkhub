@@ -84,3 +84,4 @@ What is the Schumann resonance caused by lightning?
 [[St. Elmo's fire]] :: Sailors' ghostly glow on masts before a strike.
 [[Lightning rod]] :: Franklin's pointed metal invention that still guards buildings.
 [[Triboelectric effect]] :: Rubbing and colliding surfaces shuffles charge, as in a storm cloud.
+@@@ Earth: weather

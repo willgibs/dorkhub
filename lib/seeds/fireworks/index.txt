@@ -83,3 +83,4 @@ Where do the metals in fireworks come from?
 [[Supernovas]] :: Stellar explosions that scattered the metals now in every shell.
 [[Bioluminescence]] :: Living cold light, the opposite of firework heat.
 [[Nucleosynthesis]] :: How stars build elements from hydrogen upward.
+@@@ Science: chemistry

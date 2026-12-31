@@ -74,3 +74,4 @@ Can an earthquake make solid ground behave like a liquid?
 [[Slow earthquake]] :: Faults that slip for weeks without a shudder
 [[Induced seismicity]] :: Human plumbing waking faults that had long been quiet
 [[Earthquake early warning]] :: Radio signals outrunning the shaking by precious seconds
+@@@ Earth: rocks
