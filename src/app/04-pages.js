@@ -21,19 +21,23 @@ export function ensurePage(req, hint = null) {
   else if (hint && !p.hint) p.hint = hint;
   return p;
 }
-const displayText = p => { const r = REV.get(p.id); const t = p.text || ''; return r ? t.slice(0, Math.floor(r.shown)) : t; };
+/* the article page's looks, while they are compared (20-looks.js): a page's text as a look has it, from the text shown so far */
+let AS = /** @type {((p: any, shown: string, live: boolean) => string) | null} */ (null), ASKEY = 0;
+export function readAs(/** @type {typeof AS} */ f) { AS = f; ASKEY++; }
+const asRead = (p, t, live) => (AS ? AS(p, t, live) : t);
+const displayText = p => { const r = REV.get(p.id); const t = p.text || ''; return asRead(p, r ? t.slice(0, Math.floor(r.shown)) : t, isLive(p)); };
 export const isLive = p => p.status === 'digging' || p.status === 'empty' || REV.has(p.id);
 export function parsed(p) {
   const t = displayText(p); const live = isLive(p); const c = PCACHE.get(p); const len = (p.text || '').length;
-  if (c && c.len === t.length && c.live === live && c.src === len) return c.A;
-  const A = parseArticle(t, live); PCACHE.set(p, { len: t.length, live, src: len, A }); return A;
+  if (c && c.len === t.length && c.live === live && c.src === len && c.as === ASKEY) return c.A;
+  const A = parseArticle(t, live); PCACHE.set(p, { len: t.length, live, src: len, as: ASKEY, A }); return A;
 }
 /* Everything received so far, not just what has been revealed: hooks and kinds for link cards. */
 const FCACHE = new WeakMap();
 export function full(p) {
-  const live = p.status === 'digging' || p.status === 'empty'; const c = FCACHE.get(p); const t = p.text || '';
-  if (c && c.len === t.length && c.live === live) return c.A;
-  const A = parseArticle(t, live); FCACHE.set(p, { len: t.length, live, A }); return A;
+  const live = p.status === 'digging' || p.status === 'empty'; const c = FCACHE.get(p); const t = asRead(p, p.text || '', live);
+  if (c && c.len === t.length && c.live === live && c.as === ASKEY) return c.A;
+  const A = parseArticle(t, live); FCACHE.set(p, { len: t.length, live, as: ASKEY, A }); return A;
 }
 /* what a link on one page says about where it goes: its hook and its kind, so the next page arrives in colour */
 function hintFor(p, target) {

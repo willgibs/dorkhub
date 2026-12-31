@@ -190,7 +190,11 @@ function accentFor(p, A) {
   if (A.blocks.length) ACC.settled = true;
   return kindOf(ACC.kind) || 'concept';
 }
-export function paint(p, streamOnly) {
+/* the article page's looks, while they are compared (20-looks.js): it draws the body and the end, and is told after each painting */
+let LOOKS = /** @type {{ body: (p: any, sec: HTMLElement, A: any, live: boolean) => boolean, after: (p: any, sec: HTMLElement) => void } | null} */ (null);
+export const setLooks = (/** @type {typeof LOOKS} */ l) => { LOOKS = l; };
+export function paint(p, streamOnly) { draw(p, streamOnly); const sec = secFor(p.id); if (sec && LOOKS) LOOKS.after(p, sec); }
+function draw(p, streamOnly) {
   const sec = secFor(p.id); if (!sec) return;
   const A = parsed(p); const live = isLive(p);
   /* a page arrived at from outside waits for the reader's word (guard in 16-router.js) */
@@ -206,7 +210,7 @@ export function paint(p, streamOnly) {
   if (!live) letGo(liftWaits(sec));
   const art = $('.article', sec); if (art.getAttribute('aria-busy') !== String(live)) { art.setAttribute('aria-busy', String(live)); if (!live && p.status === 'done' && p.id === CUR) announce(`${shownTitle(p, A)}: page ready.`); }
   const acc = accentFor(p, A); if (document.documentElement.dataset.accent !== acc) document.documentElement.dataset.accent = acc;
-  paintHead(p, sec, A, live); paintBody(p, sec, A, live); paintEnd(p, sec, A, live);
+  paintHead(p, sec, A, live); if (!LOOKS?.body(p, sec, A, live)) { paintBody(p, sec, A, live); paintEnd(p, sec, A, live); }
 
   if (!streamOnly) {
     paintTools(p, sec); paintDoubt(p, sec);
@@ -415,7 +419,7 @@ function paintPanel(el, p, node, j) {
   setHTML($('.pn-h', el), `<span data-text="${esc(plain(p.title) || ui.label || p.type)}">${label}</span>`);
   patch($('.pn-rows', el), ui.rows(p, node, j));
 }
-const panelItem = (p, j, node) => ({ k: 'pn' + j, tag: 'section', cls: 'panel', fill: el => paintPanel(el, p, node, j) });
+export const panelItem = (p, j, node) => ({ k: 'pn' + j, tag: 'section', cls: 'panel', fill: el => paintPanel(el, p, node, j) });
 
 /* a note that points at a topic you've read says so, quietly */
 function noteItem(n, p, j) {
@@ -445,8 +449,8 @@ function extrasItems(node, i) {
    it has arrived, the dots take its colours and grow into a mosaic along a diagonal sweep (the
    reveal of libraries.dev's Image, MIT), and the photo itself fades in sharp over them. A picture
    seen on an earlier visit appears plainly. */
-const PICLOAD = new Set(), PICASKED = new Set(), PICAT = new Map(), PICFRESH = new Set(), PICREADY = new Map(), PICS = new Set(), PICFAIL = new Set();
-function picFor(node, A) {
+export const PICLOAD = new Set(), PICASKED = new Set(), PICAT = new Map(), PICFRESH = new Set(), PICREADY = new Map(), PICS = new Set(), PICFAIL = new Set();
+export function picFor(node, A) {
   if (node.pic !== undefined || PICLOAD.has(node.id) || PICFAIL.has(node.id)) return;
   const title = titleLocked(node) ? node.title : A.deck ? shownTitle(node, A) : ''; if (!title) return;
   PICLOAD.add(node.id); PICASKED.add(node.id);
@@ -469,7 +473,7 @@ function picShape(p) {
   const r = p.w && p.h ? p.w / p.h : 1.5;
   return { tall: r < 1.2, style: `--par:${(r < 1.2 ? r : Math.max(r, PIC_WIDE)).toFixed(4)}` };
 }
-function picItem(p, fresh) {
+export function picItem(p, fresh) {
   const by = [p.credit ? esc(p.credit) : 'Wikimedia Commons', esc(p.license)].filter(Boolean).join(' · ');
   const pl = picShape(p);
   return { k: 'pic', tag: 'figure', cls: `pic${pl.tall ? ' tall' : ''}`, html: `<div class="pic-box${fresh ? ' loading' : ''}" style="${pl.style}">${fresh ? '<canvas class="pic-field" aria-hidden="true"></canvas>' : ''}<img src="${esc(p.src)}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" decoding="async"></div><figcaption>${p.desc ? `<span>${esc(p.desc)}</span>` : ''}<a href="${esc(p.file)}" target="_blank" rel="noopener noreferrer">${by}</a></figcaption>` };
@@ -631,13 +635,15 @@ function paintBody(node, sec, A, live) {
   existing.forEach(el => el.remove());
 }
 
+/** the head and the ways on, measured again */
+export function refit() { for (const h of $$('.a-head')) { h._fit = ''; const kf = $('.keyfacts', h); if (kf) kf._fit = ''; fitHead(h); } for (const t of $$('.cd-t')) { t._fw = ''; fitWord(t, .66); } }
 /* written from other modules */
 export function setACC(v) { return (ACC = v); }
 
 /* What this module does when the page starts. main.js runs these in order, after every module has loaded. */
 export function init() {
 FROM_VIA = new Set(['link', 'card', 'question', 'select', 'peek', 'around', 'connect']);
-document.fonts?.ready.then(() => { for (const h of $$('.a-head')) { h._fit = ''; const kf = $('.keyfacts', h); if (kf) kf._fit = ''; fitHead(h); } for (const t of $$('.cd-t')) { t._fw = ''; fitWord(t, .66); } });
+document.fonts?.ready.then(refit);
 /* A photo that fails to load never prints its alt text over the page (Will, 2026-10-19): a cover steps aside
    for the dark under it, and a page's lead picture that fails on a later visit is dropped, like one that failed to
    arrive the first time (the alt text is transparent meanwhile, so it never shows even for a moment). An image's error

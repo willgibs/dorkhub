@@ -20,3 +20,6 @@ declare module 'dorkhub:build' {
 /* the drawings' styles, and Your world's, as words (scripts/build.mjs) */
 declare module '*/plates.css' { const styles: string; export default styles; }
 declare module '*/globe.css' { const styles: string; export default styles; }
+declare module '*/looks.css' { const styles: string; export default styles; }
+/** the article page's looks are in this build (a trial: 20-looks.js) */
+declare const __LOOKS__: boolean;

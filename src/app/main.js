@@ -23,7 +23,11 @@ import { init as initFirst } from './19-first.js';
 const styles = /** @type {HTMLLinkElement | null} */ (document.querySelector('link[rel="stylesheet"]'));
 if (styles && !styles.sheet && document.readyState !== 'complete') await new Promise(done => { styles.addEventListener('load', done); addEventListener('load', done); });
 
+/* the article page's looks, to compare (a trial: 20-looks.js); the build leaves them out of production */
+const looks = __LOOKS__ ? await import('./20-looks.js') : null;
+
 initUtil();
+looks?.init();
 initCount();
 initOrbs();
 initRender();
