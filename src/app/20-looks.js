@@ -205,8 +205,6 @@ function wear(/** @type {string} */ look) {
 /* What this module does when the page starts. */
 export function init() {
   const asked = new URLSearchParams(location.search).get('look'); let kept = ''; try { kept = sessionStorage.getItem(KEY) || ''; } catch (e) { /* fine */ }
-  /* at home it waits to be asked for, so the tests walk the page that is live */
-  if (location.hostname === 'localhost' && !asked && !kept) return;
   const style = document.createElement('style'); style.textContent = STYLES; document.head.append(style); setLooks({ body, after });
   const el = document.createElement('div'); el.className = 'lk-b'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Article page designs to compare');
   el.innerHTML = `${LOOKS.map(([k, n]) => `<button type="button" data-look="${k}">${n}</button>`).join('')}<button type="button" data-try>Next page</button>`; document.body.append(el);
