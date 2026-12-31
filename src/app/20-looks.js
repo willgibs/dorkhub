@@ -246,15 +246,15 @@ function turn(sec, now) {
   const read = mid((s + t.H * .5 - t.from) / Math.max(1, t.to - t.from)), sun = -(x * (74 + read * 32) + z * 74);
   ground.style.clipPath = `circle(${t.R - .5}px at ${C[0].toFixed(1)}px ${C[1].toFixed(1)}px)`; const cv = /** @type {HTMLCanvasElement} */ ($('canvas', lit)); cv.style.transformOrigin = `${o.ball[0]}px ${o.ball[1]}px`; cv.style.transform = `translate(${(C[0] - o.ball[0]).toFixed(1)}px,${(C[1] - o.ball[1]).toFixed(1)}px) rotate(${sun.toFixed(2)}deg)`;
   const night = $('.lk-turn', sec), show = (/** @type {number} */ v) => mid(v).toFixed(3); night.style.setProperty('--marks', show(Math.min((U1 - .72) / .28, 1 - U2 / .4))); night.style.setProperty('--view', show(mix(1, .26, x) * (1 - z))); night.style.setProperty('--swing', x.toFixed(3)); night.style.setProperty('--drift', `${(-mid(s / Math.max(1, t.to)) * t.H * .1).toFixed(1)}px`); sec.style.setProperty('--title', show(1.25 - U1 * 1.7));
-  /* where the edge crosses the bar */
-  const dy = 28 - C[1], w = Math.abs(dy) < t.R ? Math.sqrt(t.R * t.R - dy * dy) : 0; sec._x = w && C[0] + w > t.W - 60 && C[0] - w < t.W - 330 ? Math.max(0, C[0] - w) : -1;
+  /* where the edge crosses the bar: -1 while the night is under all of it, -2 while the ground is */
+  const dy = 28 - C[1], w = Math.abs(dy) < t.R ? Math.sqrt(t.R * t.R - dy * dy) : 0, l = C[0] - w; sec._x = w && C[0] + w > t.W - 60 && l < t.W - 330 ? (l < 110 ? -2 : l) : -1;
   if (U1 !== a1 || U2 !== a2) { if (!TRAF) { if (now === undefined) TLAST = performance.now(); TRAF = requestAnimationFrame(n => { TRAF = 0; const at = $('.chamber'); if (at && LOOK === 'turn' && at._t) turn(at, n); TLAST = n; bar(); }); } }
 }
 
 /* the bar is over the night while the night is under it */
 function bar() {
   const sec = /** @type {any} */ ($('.chamber')), mine = VIEW === 'page' && sec?.dataset.own === 'true', on = mine && LOOK === 'sky', turns = mine && LOOK === 'turn' && sec._x !== undefined, side = turns && sec._x >= 0, low = !!sec && (on || turns) && !!$('.a-end', sec).childElementCount;
-  const edge = on ? (parseFloat(sec.style.getPropertyValue('--edge')) || 0) - 28 > scrollY : turns ? !side : mine && LOOK === 'stage' && !WIDE.matches && $('.a-head', sec).getBoundingClientRect().bottom > 28, end = low && ($(on ? '.a-end' : '.lk-ways', sec)?.getBoundingClientRect().top ?? 1) < (on ? -40 : 90);
+  const edge = on ? (parseFloat(sec.style.getPropertyValue('--edge')) || 0) - 28 > scrollY : turns ? sec._x === -1 : mine && LOOK === 'stage' && !WIDE.matches && $('.a-head', sec).getBoundingClientRect().bottom > 28, end = low && ($(on ? '.a-end' : '.lk-ways', sec)?.getBoundingClientRect().top ?? 1) < (on ? -40 : 90);
   if (side) root.style.setProperty('--split', `${Math.round(sec._x + sec.getBoundingClientRect().left)}px`);
   document.body.classList.toggle('lk-over', edge || end); document.body.classList.toggle('lk-late', end); document.body.classList.toggle('lk-split', side || (mine && LOOK === 'stage' && WIDE.matches));
 }
@@ -262,6 +262,8 @@ function bar() {
 let WAS = '';
 function after(/** @type {any} */ p, /** @type {HTMLElement} */ sec) {
   if (!inLook() || sec.dataset.own !== 'true') { bar(); return; } root.style.setProperty('--nacc', nightHex());
+  /* a drawing among the words has its height in the frame it comes in */
+  if (LOOK === 'stage' && !WIDE.matches) figs(sec);
   if (!sec.dataset.dressed) { sec.dataset.dressed = '1'; WAS = ''; const ro = new ResizeObserver(redraw); for (const s of ['.a-head', '.a-body', '.a-end']) ro.observe($(s, sec)); UP = p.status === 'done' ? 1 : 0; SWING = TO = 0; }
   const busy = p.status === 'digging', goal = !busy ? 1 : $('.bt p:not(.lk-wait)', sec) ? .8 : $('.deck', sec) ? .42 : .2, sig = `${LOOK}${goal}${root.dataset.accent}`; if (sig === WAS) return; WAS = sig; lay(sec); light(); GOAL = goal; run(); bar();
 }

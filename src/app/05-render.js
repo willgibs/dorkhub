@@ -248,8 +248,10 @@ export function headParts(p, A, live) {
   /* a page that can't simply be read names its state beside its kind, and says what is true where the deck goes; its
      title is what the reader asked for, whole (a page's own title, shortened to keep, is the writer's to give) */
   const st = stateOf(p);
-  const title = st && !A.title ? capFirst(p.req.title) : shownTitle(p, A);
-  const kind = A.kind || (ACC && ACC.id === p.id && ACC.kind) || p.kind || '';
+  /* in the designs being compared, what was asked stands until the writer's own title is whole, so it never grows by a line */
+  const unnamed = !!LOOKS && live && !A.deck && !A.blocks.length && !REV.get(p.id)?.from && !titleLocked(p);
+  const title = (st && !A.title) || unnamed ? capFirst(p.req.title) : shownTitle(p, A);
+  const kind = unnamed ? '' : A.kind || (ACC && ACC.id === p.id && ACC.kind) || p.kind || '';
   const lens = p.req.lens !== 'encyclopedic' && LENS_PHRASE[p.req.lens] ? LENS_PHRASE[p.req.lens] : '';
   const from = fromOf(p);
   const where = `${kind ? `<span class="kind"${kattr(kind)}>${esc(capFirst(kind))}</span>` : ''}${st ? `<span class="lbl st-l">${esc(st.label)}</span>` : ''}${p.req.bridge ? '<span class="kind plain">A connecting page</span>' : ''}${lens ? `<span class="kind lens">${esc(lens)}</span>` : ''}${from ? `<a class="from" href="${esc(routeOf(from.req))}" data-goto="${esc(from.id)}"${kattr(from.kind)}><span>From</span><b>${esc(clip(from.title, 44))}</b></a>` : ''}`;
