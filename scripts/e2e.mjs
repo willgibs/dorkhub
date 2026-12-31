@@ -81,8 +81,11 @@ const journeys = {
   'suggestions: the keys choose one, Escape puts them away, and nothing typed leaves the page': async (page, { writes }) => {
     const asked = /** @type {string[]} */ ([]); page.on('request', r => { asked.push(`${r.url()} ${r.postData() || ''}`); });
     const rows = page.locator('.sg'), open = page.locator('.composer.open'), chosen = () => page.locator('.sg[aria-selected="true"]').innerText();
-    await page.goto(base); await page.locator('#seedIn').pressSequentially('sourd'); await rows.first().waitFor(); await page.screenshot({ path: `${shots}/suggestions.png` });
+    /* the longest list is kept back until one is chosen, as on a slow line */
+    let letGo = () => {}; const held = new Promise(r => { letGo = () => r(0); }), rest = page.waitForResponse(/topics-rest-/); rest.catch(() => {}); await page.route(/topics-rest-/, async r => { await held; await r.continue(); });
+    await page.goto(base); await page.locator('#seedIn').pressSequentially('sourd'); await rows.filter({ hasText: 'Sourdough starter' }).waitFor(); await page.screenshot({ path: `${shots}/suggestions.png` });
     await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); need(/Sourdough starter/.test(await chosen()) && await page.getAttribute('#seedIn', 'aria-activedescendant') === 'sg1', 'the second is chosen');
+    letGo(); await (await rest).finished(); await page.waitForTimeout(300); need(/Sourdough starter/.test(await chosen()), 'it is still chosen when more topics have come');
     await page.keyboard.press('Escape'); await open.waitFor({ state: 'detached' }); need(await page.inputValue('#seedIn') === 'sourd', 'Escape kept what was typed');
     await page.locator('#seedIn').pressSequentially('ough s'); await rows.first().waitFor(); need(!asked.some(a => /sourd/i.test(a)) && writes() === 0, 'nothing typed was sent');
     await page.keyboard.press('ArrowDown'); need(/Sourdough starter/.test(await chosen()), 'the first is chosen'); await page.keyboard.press('Enter'); await done(page, 'Sourdough starter'); need(new URL(page.url()).pathname === '/sourdough-starter', 'its address');

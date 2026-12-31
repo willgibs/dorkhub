@@ -50,7 +50,8 @@ const rowHTML = (x, i, typed) => `<li class="sg" role="option" id="sg${i}" data-
 /** offer what the box may be on its way to */
 export function offer() {
   const i = box(), ul = list(); if (!i || !ul) return; const typed = i.value.trim().replace(/\s+/g, ' ');
-  if (!typed) SHUT = false; else wantTopics(offer);
+  /* the lists come after the first letters: what a reader has picked by then stays picked, and its row where it is */
+  if (!typed) SHUT = false; else wantTopics(() => { if (AT < 0) offer(); });
   const none = !typed || SHUT || typed.length > 60 || i.value.includes('\n') || document.activeElement !== i;
   ({ list: LIST, said: SAID } = none ? { list: [], said: undefined } : offers(typed, Math.max(3, Math.min(6, Math.floor((seen().height - 138) / 42)))));
   if (LIST.length) ul.innerHTML = LIST.map((x, n) => rowHTML(x, n, typed)).join('');
